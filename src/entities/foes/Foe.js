@@ -4,10 +4,15 @@ import { FOE_SHEETS } from '../../art/kit.js';
 import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 
+const WORN = [0xffffff, 0xe6c6cc, 0xb88c9a];      // la couleur le quitte peu à peu
+
 /**
  * Un ennemi. Cette classe gère ce qu'ils ont tous : vie, équilibre, recul,
- * regard, mort. Chaque espèce décrit son comportement dans `think`, et ses
- * états par `enter(nom, animation)`.
+ * regard, usure, mort. Chaque espèce décrit son comportement dans `think`, et
+ * ses états par `enter(nom, animation)`.
+ *
+ * Aucune barre n'indique sa vie. Elle se lit sur lui (`wear`) : 0, il est
+ * intact ; 1, il saigne et change de façon de se battre ; 2, il est à bout.
  */
 export class Foe extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, kind, tx, ty) {
@@ -23,11 +28,11 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.body.setSize(w, h, false).setOffset(sheet.ox - w / 2, sheet.oy - h).setMaxVelocity(600, 460);
     this.maxHp = Math.round(stats.hp * settings.difficulty.hp);
     this.hp = this.maxHp;
-    this.trail = this.hp;          // barre blanche qui rattrape la rouge
+    this.wear = 0;
+    this.leak = 0;
     this.poise = stats.poise;
     this.touch = stats.touch;
     this.touchPower = 1;
-    this.barTime = 0;
     this.rest = 0.4 + Math.random() * 0.6;
     this.noticed = false;
     this.dead = false;
@@ -46,17 +51,20 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
 
   face(dir) { this.facing = dir; this.setFlipX(dir < 0); }
   enter(state, anim) { this.state = state; this.clock = 0; if (anim) this.show(anim, true); }
-  show(anim, restart = false) { const key = `${this.kind}-${anim}`; if (restart || this.anims.currentAnim?.key !== key) this.play(key); }
+  show(anim, restart = false) {
+    const key = `${this.kind}-${anim}`;
+    if (restart || this.anims.currentAnim?.key !== key) this.play(key);
+    this.anims.timeScale = anim === 'idle' ? 1 + this.wear * 0.4 : 1;      // blessé, il halète
+  }
 
   /** Loin de l'écran, il attend. */
   sleep() { this.body.setVelocity(0, 0); if (this.body.allowGravity) this.body.setGravityY(0); }
 
   step(dt, player) {
     this.clock += dt;
-    this.barTime -= dt;
-    this.trail = Math.max(this.hp, this.trail - this.maxHp * dt * 0.7);
-    if (this.flash > 0 && (this.flash -= dt) <= 0) this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(WORN[this.wear]).setTintMode(Phaser.TintModes.MULTIPLY);
     if (this.dead) { this.#rot(dt); return; }
+    if (this.wear || this.stunned) this.#bleed(dt);
     if (this.state !== 'stunned' && this.poise < this.stats.poise) this.poise = Math.min(this.stats.poise, this.poise + dt * this.stats.poise * 0.16);
     this.rest -= dt * settings.difficulty.pace;
     const dx = player.x - this.x, dy = player.y - this.y;
@@ -91,11 +99,12 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   /** Encaisse un coup d'Eon. Renvoie vrai s'il en meurt. */
   wound(amount, { dir, push, stagger }) {
     this.hp = Math.max(0, this.hp - amount);
-    this.barTime = 5;
     this.noticed = true;
-    this.flash = 0.07;
+    this.flash = this.hp > 0 ? 0.09 : 0.16;
     this.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     if (this.hp <= 0) { this.#die(dir); return true; }
+    const [torn, spent] = this.stats.worn, left = this.hp / this.maxHp, wear = left > torn ? 0 : left > spent ? 1 : 2;
+    if (wear > this.wear) { this.wear = wear; this.#weaken(); }
     this.poise -= stagger;
     if (this.poise <= 0 && this.state !== 'stunned') {
       this.enter('stunned', 'hurt');
@@ -120,8 +129,34 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     return false;
   }
 
+  get heart() { return { x: this.x, y: this.body.center.y }; }
+
+  /** Il vient de passer un cap : quelque chose cède en lui, et ça se voit. */
+  #weaken() {
+    const { effects } = this.scene, { x, y } = this.heart, { ichor, elite, hurtSound } = this.stats;
+    effects.burst(x, y, ichor, elite ? 26 : 12);
+    effects.release(x, y, ichor, elite ? 24 : 10, 18);
+    if (elite) { effects.ring(x, y, 'glow-menace', 5); effects.shake(3, 0.25); }
+    audio.play(elite ? 'fracas' : hurtSound, { rate: 0.8 });
+    this.worsen?.(this.wear);
+  }
+
+  /** Ce qui s'échappe de lui : goutte à goutte, puis sans arrêt. Sonné, il perd ses étincelles. */
+  #bleed(dt) {
+    if ((this.leak -= dt) > 0) return;
+    const { effects } = this.scene, { body, stats, stunned } = this, w = stats.body[0];
+    this.leak = (stunned ? 0.05 : [0, 0.34, 0.1][this.wear]) * (0.6 + Math.random() * 0.8);
+    const x = this.x + (Math.random() - 0.5) * w;
+    if (stunned && stats.elite) effects.release(this.x, body.y + 4, [0xffc45a, 0xfff4c8], 1, 26);
+    else if (stats.glows) effects.release(x, body.y + Math.random() * body.height, stats.ichor, 1);
+    else effects.burst(x, body.y + body.height * 0.5, stats.ichor, 1, -this.facing);
+  }
+
   #die(dir) {
     this.dead = true;
+    const { x, y } = this.heart, { ichor, elite } = this.stats;
+    this.scene.effects.bloom(x, y, ichor, elite);
+    if (elite) this.scene.effects.slow(0.6, 0.3);
     this.enter('dead', 'death');
     this.body.setVelocity(dir * (this.stats.elite ? 20 : 90), this.stats.elite ? 0 : -80);
     this.died?.();
@@ -129,8 +164,10 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
 
   #rot(dt) {
     this.body.setVelocityX(this.body.velocity.x * Math.exp(-5 * dt));
-    if (this.clock < 1.5) return;
-    this.setAlpha(Math.max(0, 1 - (this.clock - 1.5) * 1.6));
+    if (this.clock < 1.2) return;
+    // Le corps s'en va en lumière.
+    if (Math.random() < dt * 40) this.scene.effects.release(this.x, this.y - 6, this.stats.ichor, 1, this.stats.body[0] * 1.4);
+    this.setAlpha(Math.max(0, 1 - (this.clock - 1.2) * 1.4));
     if (this.alpha <= 0) this.gone = true;
   }
 

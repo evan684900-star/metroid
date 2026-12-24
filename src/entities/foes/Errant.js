@@ -12,6 +12,7 @@ export class Errant extends Foe {
 
   notice() { this.sound('errant', 0.7); }
   died() { this.light.power = 0; }
+  worsen() { this.light.power = 1; this.light.flicker = 0.35; this.sound('errant', 0.8); }
   destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
 
   think(dt, player, gap) {
@@ -48,7 +49,7 @@ export class Errant extends Foe {
     this.enter('strike', 'cast');
     const aim = Math.atan2(gap.dy + 20, gap.dx - this.facing * 14);
     // Affaibli, il en crache trois.
-    const fan = this.hp < this.maxHp * 0.6 ? [-1, 0, 1] : [0];
+    const fan = this.wear ? [-1, 0, 1] : [0];
     for (const i of fan) this.combat.shoot(x, y, Math.cos(aim + i * orb.spread) * orb.speed, Math.sin(aim + i * orb.spread) * orb.speed, orb.damage);
   }
 }

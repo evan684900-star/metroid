@@ -50,7 +50,7 @@ button:disabled { color: #66708c; cursor: default; }
 @keyframes breathe { 50% { opacity: 0.35; } }
 
 nav { display: flex; flex-direction: column; align-items: flex-start; }
-.menu nav { font-size: 1.45em; }
+.menu nav { font-size: 1.45em; margin-top: auto; }
 nav button { position: relative; padding: 0.22em 0; min-height: 44px; transition: transform 0.15s, color 0.15s; }
 nav button small { display: block; font-size: 0.62em; line-height: 1.1; color: var(--mist); }
 nav button:disabled small { color: inherit; }
@@ -90,6 +90,13 @@ kbd {
 
 .mouse { display: inline-block; height: 1.42em; aspect-ratio: 13 / 17; image-rendering: pixelated; vertical-align: -0.4em; }
 
+/* Les boutons de l'écran, en petit, dans les phrases. */
+.mini { display: inline-grid; place-items: center; position: relative; width: 1.75em; height: 1.75em; border-radius: 50%; vertical-align: -0.5em; background: var(--deep); box-shadow: inset 0 0 0 2px #6b7b9c; }
+.mini .icon { width: 74%; height: 74%; }
+.tilt i { width: 44%; height: 44%; border-radius: 50%; background: var(--bone); translate: calc(var(--dx) * 0.32em) calc(var(--dy) * 0.32em); }
+.tilt.run i { background: var(--flame); }
+.mini.rest::before { content: ''; width: 0.5em; height: 0.65em; border: solid var(--bone); border-width: 0 0.18em; }
+
 /* --- Icônes : les images du jeu, agrandies pixel par pixel --- */
 .icon { display: block; image-rendering: pixelated; object-fit: contain; }
 
@@ -124,7 +131,7 @@ kbd {
   mask: repeating-conic-gradient(#000 0 13deg, transparent 13deg 15deg), radial-gradient(closest-side, transparent 86%, #000 88%); mask-composite: intersect;
 }
 .dial::after { content: ''; position: absolute; inset: 0.32em; border-radius: 50%; background: rgb(4 5 15 / 0.66); z-index: -1; }
-.dial .icon { width: 78%; height: 78%; }
+.dial .icon { width: 62%; height: 62%; }
 .life { position: relative; width: calc(var(--max, 100) * 0.115em); height: 1.25em; filter: drop-shadow(0 2px 0 var(--night)); }
 .life::before, .life i, .life b { content: ''; position: absolute; inset: 0 auto 0 0; width: 100%; clip-path: polygon(0 14%, 50% 0, 100% 10%, calc(100% - 0.55em) 50%, 100% 92%, 50% 84%, 0 100%); }
 .life::before { background: rgb(10 8 26 / 0.8); }
@@ -140,7 +147,7 @@ kbd {
 .echo b { display: block; height: 100%; width: calc(var(--now, 0) * 100%); background: linear-gradient(#aef5e6 0 34%, #4fd0c8 34%); transition: width 0.15s; }
 .casts { display: flex; gap: 0.5em; padding-top: 0.1em; }
 .cast { display: flex; align-items: center; gap: 0.25em; transition: opacity 0.2s; }
-.cast .icon { width: 1.75em; height: 1.75em; }
+.cast .icon { width: 1.6em; height: 1.6em; }
 .cast kbd { font-size: 0.68em; opacity: 0.85; }
 .cast .mouse { height: 1.15em; vertical-align: 0; }
 .cast.poor { opacity: 0.35; }
@@ -150,9 +157,11 @@ kbd {
 @keyframes shaken { 20% { translate: -5px 2px; } 40% { translate: 4px -3px; } 60% { translate: -3px 0; } 80% { translate: 2px 2px; } }
 .vitals.perfect .dial::before { animation: perfect 0.7s ease-out; }
 @keyframes perfect { from { rotate: -200deg; filter: brightness(2.4); } }
-.hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 48%, rgb(150 20 38 / 0.75)); }
-.hurt.on { animation: hurt 0.55s ease-out; }
-@keyframes hurt { from { opacity: 1; } }
+/* Blessé, le monde se referme ; presque mort, il ne se rouvre plus tout à fait. */
+.hurt { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s; background: radial-gradient(ellipse at center, transparent 30%, rgb(60 6 24 / 0.7) 72%, rgb(4 3 12 / 0.95)); }
+.hud:has(.vitals.low) .hurt { opacity: 0.5; }
+.hurt.on { animation: hurt 0.7s ease-out; }
+@keyframes hurt { 0%, 22% { opacity: 1; } }
 
 /* Un écran ouvert par-dessus le jeu efface les jauges. */
 #ui:has(.screen:not([hidden])) .hud { visibility: hidden; }
@@ -179,26 +188,50 @@ html:not(.touch) [data-touch-only] { display: none; }
 .touch .hud > .inscription { bottom: auto; top: 22%; }
 .touch .vitals { --dial: 3em; }
 .touch .casts { display: none; }
-div.touch { position: absolute; inset: auto 0 0; display: flex; gap: 10px; align-items: flex-end; justify-content: space-between; padding: 0 max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
-div.touch button, .pause-button { pointer-events: auto; touch-action: none; display: grid; place-items: center; background: rgb(18 22 58 / 0.6); border: 2px solid rgb(159 176 200 / 0.5); }
-div.touch button { width: 58px; height: 58px; font-size: 16px; line-height: 1; }
-div.touch [data-hold='dodge'] { font-size: 14px; }
-div.touch button.held { background: rgb(255 196 90 / 0.35); border-color: var(--flame); }
-div.touch .icon { width: 42px; height: 42px; }
-.cross { display: grid; grid-template: 'u u' 'l r' 'd d' / 72px 72px; gap: 6px; justify-items: center; }
-.cross [data-hold='up'] { grid-area: u; } .cross [data-hold='left'] { grid-area: l; } .cross [data-hold='right'] { grid-area: r; } .cross [data-hold='down'] { grid-area: d; }
-div.touch .cross button { width: 72px; height: 62px; }
-div.touch .cross [data-hold='up'], div.touch .cross [data-hold='down'] { height: 38px; }
-.cross button::before { content: ''; border: 9px solid transparent; border-right: 14px solid var(--bone); margin-left: -12px; }
-.cross [data-hold='right']::before { rotate: 180deg; margin: 0 -12px 0 0; }
-.cross [data-hold='up']::before { rotate: 90deg; margin: -10px 0 0; }
-.cross [data-hold='down']::before { rotate: -90deg; margin: 10px 0 0; }
-.magic { display: flex; gap: 8px; margin-inline: auto; }
-.acts { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; align-items: end; justify-items: end; }
-div.touch [data-hold='jump'], div.touch [data-hold='attack'] { height: 72px; width: 72px; }
-.can-act .act[hidden] { display: grid !important; }
-.can-act .act { border-color: var(--flame) !important; }
-.pause-button { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 46px; height: 46px; }
+/* Couche tactile : tout l'écran écoute, le stick naît sous le pouce gauche. Les pastilles
+   sont placées par leur centre, depuis le coin bas droit, en arc autour du pouce. */
+div.touch { --k: 1; position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+div.touch.petits { --k: 0.85; }
+div.touch.grands { --k: 1.18; }
+.pad {
+  --r: 27px;
+  position: absolute; width: calc(var(--r) * 2 * var(--k)); height: calc(var(--r) * 2 * var(--k));
+  right: calc((var(--x) - var(--r)) * var(--k) + max(6px, env(safe-area-inset-right)));
+  bottom: calc((var(--y) - var(--r)) * var(--k) + max(6px, env(safe-area-inset-bottom)));
+  display: grid; place-items: center; border-radius: 50%; pointer-events: none;
+  background: rgb(8 9 30 / 0.42); box-shadow: inset 0 0 0 2px rgb(159 176 200 / 0.42);
+  transition: transform 0.12s, background 0.18s, opacity 0.2s;
+}
+.pad .icon { width: 58%; height: 58%; opacity: 0.94; }
+.pad[data-hold='jump'] { --r: 41px; --x: 50px; --y: 52px; }
+.pad[data-hold='attack'] { --r: 37px; --x: 140px; --y: 46px; }
+.pad[data-hold='dodge'] { --r: 32px; --x: 44px; --y: 138px; }
+.pad[data-hold='onde'] { --x: 116px; --y: 122px; }
+.pad[data-hold='griffe'] { --r: 25px; --x: 178px; --y: 112px; }
+.pad[data-hold='vision'] { --r: 25px; --x: 104px; --y: 188px; }
+.pad[data-hold='interact'] { --r: 29px; --x: 40px; --y: 214px; box-shadow: inset 0 0 0 2px var(--flame); background: rgb(90 50 20 / 0.5); animation: appear 0.2s; }
+.pad.held { transform: scale(0.9); background: rgb(255 196 90 / 0.34); box-shadow: inset 0 0 0 2px var(--flame); transition-duration: 0s; }
+.pad.poor { opacity: 0.4; }
+.pad.fresh { animation: fresh 0.9s ease-in-out 6; }
+@keyframes fresh { 50% { transform: scale(1.14); box-shadow: inset 0 0 0 3px var(--flame), 0 0 22px var(--flame); } }
+.stick {
+  --r: 50px;
+  position: absolute; left: calc(max(14px, env(safe-area-inset-left)) + 22px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 16px);
+  width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; pointer-events: none; opacity: 0.55;
+  background: rgb(8 9 30 / 0.34); box-shadow: inset 0 0 0 2px rgb(159 176 200 / 0.36);
+}
+.stick.held { opacity: 1; }
+.stick i { position: absolute; inset: 27px; border-radius: 50%; background: rgb(243 234 210 / 0.5); }
+.stick.held i { background: rgb(243 234 210 / 0.8); }
+.stick.running i { background: var(--flame); }
+.swap-button { position: absolute; top: max(0.5em, env(safe-area-inset-top)); left: max(0.6em, env(safe-area-inset-left)); width: 72px; height: 72px; pointer-events: auto; touch-action: none; }
+.swap-button::after { content: ''; position: absolute; right: 6px; bottom: 8px; border: 6px solid transparent; border-left: 8px solid var(--flame); border-right: 0; }
+.pause-button {
+  position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); width: 52px; height: 52px;
+  display: grid; place-items: center; border-radius: 50%; pointer-events: auto; touch-action: none; background: rgb(8 9 30 / 0.42); box-shadow: inset 0 0 0 2px rgb(159 176 200 / 0.42);
+}
+.turn { font-size: 0.85em; color: var(--mist); margin-top: 1.4em; }
+@media (orientation: landscape) { .turn { display: none; } }
 .pause-button::before { content: ''; width: 14px; height: 18px; border: solid var(--bone); border-width: 0 5px; }
 
 /* --- Cinématiques --- */

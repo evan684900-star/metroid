@@ -58,15 +58,15 @@ export class Movement {
     this.grounded = !['hang', 'climb'].includes(this.state) && body.blocked.down && body.velocity.y >= 0;
     if (this.grounded) {
       if (!before) this.#land();
-      this.coyote = P.coyoteTime;
+      this.coyote = P.coyoteTime * c.ease;
       this.refreshAir();
       this.lastWall = 0;
     } else {
       this.coyote -= dt;
       this.fallSpeed = Math.max(0, body.velocity.y);
     }
-    this.jumpAsk = c.jump ? P.jumpBuffer : this.jumpAsk - dt;
-    this.dodgeAsk = c.dodge ? P.dodge.buffer : this.dodgeAsk - dt;
+    this.jumpAsk = c.jump ? P.jumpBuffer * c.ease : this.jumpAsk - dt;
+    this.dodgeAsk = c.dodge ? P.dodge.buffer * c.ease : this.dodgeAsk - dt;
     for (const k of ['dodgeWait', 'lock', 'dropping', 'grabWait', 'landTimer', 'wallGrace']) this[k] -= dt;
     // Une fois sous la plateforme, la suivante doit pouvoir le rattraper.
     if (this.dropping > 0 && this.player.y > this.dropFrom + 10) this.dropping = 0;

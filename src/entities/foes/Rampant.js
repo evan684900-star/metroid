@@ -6,6 +6,7 @@ export class Rampant extends Foe {
 
   sleep() { super.sleep(); this.body.setGravityY(1000); }
   notice() { this.sound('rampant', 0.8); }
+  worsen() { this.sound('bete'); }
 
   think(dt, player, gap) {
     const { body, stats } = this, onGround = body.blocked.down;

@@ -1,4 +1,5 @@
 import { DEPTH } from '../data/constants.js';
+import { view, snap, glide } from '../core/viewport.js';
 
 const HEIGHT = 300;
 const LAYERS = [
@@ -31,7 +32,7 @@ export class Backdrop {
   }
 
   resize() {
-    const { width: w, height: h } = this.scene.scale;
+    const { width: w, height: h } = view;
     this.sky.setDisplaySize(Math.max(w, 640), Math.max(h, 360));
     this.sky.setPosition(Math.round((w - this.sky.displayWidth) / 2), Math.round((h - this.sky.displayHeight) / 2));
     for (const { strip, ground } of this.layers) { strip.setSize(w, HEIGHT); ground.setSize(w, h); }
@@ -48,18 +49,18 @@ export class Backdrop {
   }
 
   update(time, scrollX, scrollY) {
-    const h = this.scene.scale.height;
+    const h = view.height;
     const offset = scrollY - (this.roomHeight - h) / 2;
     for (const { strip, ground, fx, fy, base } of this.layers) {
-      strip.tilePositionX = Math.round(scrollX * fx + time * this.drift * fx);
-      strip.y = Math.round(h * base - HEIGHT - offset * fy);
+      strip.tilePositionX = glide(scrollX * fx + time * this.drift * fx);
+      strip.y = snap(h * base - HEIGHT - offset * fy);
       ground.y = strip.y + HEIGHT;
     }
-    this.near.tilePositionX = Math.round(scrollX * 0.45);
-    this.near.tilePositionY = Math.round(scrollY * 0.45);
+    this.near.tilePositionX = glide(scrollX * 0.45);
+    this.near.tilePositionY = glide(scrollY * 0.45);
     for (const { sprite, speed, fx, y } of this.fogs) {
-      sprite.tilePositionX = scrollX * fx + (time / 1000) * speed;
-      sprite.y = Math.round(h * y - 48 - offset * 0.12);
+      sprite.tilePositionX = glide(scrollX * fx + (time / 1000) * speed);
+      sprite.y = snap(h * y - 48 - offset * 0.12);
     }
   }
 }

@@ -1,15 +1,15 @@
-import { DEPTH } from '../data/constants.js';
 import { settings } from '../core/settings.js';
 import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
+import { view } from '../core/viewport.js';
 import { Projectile } from '../entities/foes/Projectile.js';
 import { Mote } from '../entities/props/Mote.js';
 
 const rect = (x, y, facing, [back, front, up, down]) => new Phaser.Geom.Rectangle(facing > 0 ? x - back : x - front, y - up, back + front, up - down);
 const overlap = Phaser.Geom.Intersects.RectangleToRectangle;
 const bounds = (body) => new Phaser.Geom.Rectangle(body.x, body.y, body.width, body.height);
-const bar = (body, grow = 0) => new Phaser.Geom.Rectangle(body.x - grow, body.y - grow, body.width + grow * 2, body.height + grow * 2);
+const swell = (body, grow) => new Phaser.Geom.Rectangle(body.x - grow, body.y - grow, body.width + grow * 2, body.height + grow * 2);
 
 /**
  * L'arbitre : qui touche qui, combien ça fait mal, et ce que ça rapporte.
@@ -22,7 +22,6 @@ export class Combat {
     this.shots = [];
     this.motes = [];
     this.sure = false;             // prochain coup critique garanti (esquive parfaite)
-    this.bars = scene.add.graphics().setDepth(DEPTH.glow + 1);
 
     player.on('strike', (move, weapon, struck) => this.#swing(move, weapon, struck));
     player.on('slash', (move, weapon, id) => effects.slash(player, move, id));
@@ -78,19 +77,20 @@ export class Combat {
     const x = Phaser.Math.Clamp(player.x + dir * 30, foe.body.x, foe.body.right), y = Phaser.Math.Clamp(player.y - 20, foe.body.y + 4, foe.body.bottom - 4);
     const died = foe.wound(amount, { dir, push: blow.push, stagger: (blow.stagger ?? 1) * (crit ? 1.5 : 1) });
 
-    effects.number(amount, foe.x, foe.body.y - 6, crit ? 'crit' : 'normal');
-    effects.impact(x, y, crit || died ? 1.4 : 1);
-    effects.burst(x, y, foe.stats.ichor, crit ? 16 : 9, dir);
-    effects.hold(died ? 0.09 : crit ? 0.08 : blow.heavy ? 0.06 : 0.035);
-    effects.shake(crit || blow.heavy ? 2.4 : 1.1, 0.14);
+    effects.hit(x, y, dir, foe.stats.ichor, { crit, heavy: blow.heavy });
+    effects.hold(died ? (foe.stats.elite ? 0.14 : 0.09) : crit ? 0.085 : blow.heavy ? 0.065 : 0.04);
+    effects.shake(died || crit || blow.heavy ? 2.4 : 1.1, 0.14);
+    bus.emit('struck', { crit, died });
     audio.play(crit ? 'crit' : foe.stats.hurtSound);
     if (blow.kind === 'arme') player.vitals.gain(blow.echo);
     if (!died) return;
     audio.play(foe.stats.deathSound);
-    if (blow.leech) { player.vitals.heal(blow.leech); effects.number(blow.leech, player.x, player.y - 44, 'heal'); }
+    if (blow.leech) this.mend(blow.leech);
     save.data.kills++;
     this.#spill(foe);
   }
+
+  mend(amount) { this.player.vitals.heal(amount); this.effects.mend(this.player, amount > 10); }
 
   /** Braises lâchées par un ennemi abattu. */
   #spill(foe) {
@@ -120,11 +120,13 @@ export class Combat {
       return false;
     }
     const amount = Math.max(1, Math.round(damage * this.difficulty.harm)), dir = Math.sign(player.x - fromX) || -player.facing;
-    effects.number(amount, player.x, player.y - 44, 'harm');
-    effects.impact(player.x, player.y - 18, 1.2);
-    effects.burst(player.x, player.y - 18, [0xec7150, 0xc13a3f, 0x851d35], 12, dir);
-    effects.hold(0.1);
-    effects.shake(4, 0.28);
+    // Tout s'arrête, le monde s'assombrit, la musique s'étouffe : on sait qu'on a eu mal.
+    effects.fracture(player.x, player.y - 18, dir);
+    effects.slow(0.14, 0.5);
+    effects.hold(0.13);
+    effects.shake(4.5, 0.3);
+    player.glint(0xffffff, 0.06);
+    audio.duck(0.5, 0.3);
     bus.emit('hurt', amount);
     player.hurt(amount, dir);
     return true;
@@ -145,14 +147,14 @@ export class Combat {
   // --- À chaque image --------------------------------------------------------------------
 
   update(dt, time) {
-    const { player } = this, { scrollX, scrollY, width, height } = this.scene.cameras.main;
+    const { player } = this, { scrollX, scrollY } = this.scene.cameras.main, { width, height } = view;
     const near = (o, m) => o.x > scrollX - m && o.x < scrollX + width + m && o.y > scrollY - m && o.y < scrollY + height + m;
     const body = bounds(player.body);
     this.foes = this.foes.filter((foe) => {
       if (foe.gone) { foe.destroy(); return false; }
       if (!near(foe, 160)) { foe.sleep(); return true; }
       foe.step(dt, player);
-      if (!foe.dead && foe.touch && overlap(bar(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking });
+      if (!foe.dead && foe.touch && overlap(swell(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking });
       return true;
     });
     this.shots = this.shots.filter((shot) => {
@@ -167,25 +169,9 @@ export class Combat {
     });
     this.motes = this.motes.filter((m) => {
       if (!m.update(dt, time, player)) return true;
-      if (m.kind === 'vie') { player.vitals.heal(10); this.effects.number(10, player.x, player.y - 44, 'heal'); } else player.vitals.gain(5);
+      if (m.kind === 'vie') this.mend(10); else player.vitals.gain(5);
       audio.play('echo');
       return false;
     });
-    this.#drawBars();
-  }
-
-  /** Barres de vie, seulement au-dessus des ennemis déjà touchés. */
-  #drawBars() {
-    const { bars } = this;
-    bars.clear();
-    for (const foe of this.foes) {
-      if (foe.dead || foe.hp >= foe.maxHp || foe.barTime <= 0) continue;
-      const w = foe.stats.elite ? 46 : 26, x = Math.round(foe.x - w / 2), y = Math.round(foe.body.y - 11);
-      bars.fillStyle(0x0a0614, 0.9).fillRect(x - 1, y - 1, w + 2, 5);
-      bars.fillStyle(0xf3ead2).fillRect(x, y, Math.ceil(w * foe.trail / foe.maxHp), 3);
-      bars.fillStyle(0xc13a3f).fillRect(x, y, Math.ceil(w * foe.hp / foe.maxHp), 3);
-      bars.fillStyle(0xec7150).fillRect(x, y, Math.ceil(w * foe.hp / foe.maxHp), 1);
-      if (foe.stats.elite) bars.fillStyle(0x7f8cb0).fillRect(x, y + 4, Math.ceil(w * Math.max(0, foe.poise) / foe.stats.poise), 1);
-    }
   }
 }

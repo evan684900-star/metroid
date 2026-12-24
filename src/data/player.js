@@ -19,6 +19,7 @@ export const PLAYER = {
   maxFall: 420,
   coyoteTime: 0.1,      // on peut encore sauter juste après le bord
   jumpBuffer: 0.13,     // saut demandé juste avant de toucher le sol
+  touchEase: 1.5,       // au doigt, ces deux délais sont plus généreux
   doubleJumpSpeed: 318,
 
   dodge: { speed: 250, time: 0.26, safe: 0.24, wait: 0.16, buffer: 0.14 },

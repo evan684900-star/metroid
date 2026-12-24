@@ -1,5 +1,7 @@
 // Caméra d'exploration : anticipe la direction, ignore les petits sauts,
-// et reste calée sur les pixels pour éviter tout tremblement.
+// et reste calée sur les pixels de l'écran pour éviter tout tremblement.
+import { view, snap } from '../core/viewport.js';
+
 const approach = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 
 export class CameraRig {
@@ -14,7 +16,6 @@ export class CameraRig {
     this.shakeTime = 0;
     this.shakeForce = 0;
     this.cine = { x: 0, y: 0, mix: 0 };   // point visé par une cinématique (mix : 0 = Eon, 1 = le point)
-    this.camera.setBounds(0, 0, bounds.width, bounds.height);
     this.snap();
   }
 
@@ -28,8 +29,7 @@ export class CameraRig {
 
   update(dt) {
     const { target, camera, bounds } = this;
-    const w = camera.width;
-    const h = camera.height;
+    const { width: w, height: h } = view;
     const speed = Math.abs(target.body.velocity.x);
     this.lookX = approach(this.lookX, target.facing * (20 + speed * 0.24), speed > 20 ? 1.9 : 1.1, dt);
 
@@ -41,18 +41,19 @@ export class CameraRig {
     if (target.grounded) this.anchorY = approach(this.anchorY, target.y, 5, dt);
     else if (Math.abs(gap) > slack) this.anchorY = approach(this.anchorY, target.y - Math.sign(gap) * slack, 11, dt);
 
-    let x = Math.round(target.x) + Math.round(this.lookX) - Math.round(w / 2);
-    let y = Math.round(this.anchorY - this.lifted - h * 0.6);
+    // Eon et le décor avancent du même pas : on cale d'abord sa position, puis le reste.
+    let x = snap(target.x) + snap(this.lookX) - Math.round(w / 2);
+    let y = this.anchorY - this.lifted - h * (h > w ? 0.52 : 0.6);      // en portrait, les pouces couvrent le bas
     const { cine } = this;
-    if (cine.mix > 0) { x += Math.round((cine.x - w / 2 - x) * cine.mix); y += Math.round((cine.y - h / 2 - y) * cine.mix); }
+    if (cine.mix > 0) { x += (cine.x - w / 2 - x) * cine.mix; y += (cine.y - h / 2 - y) * cine.mix; }
     x = Phaser.Math.Clamp(x, 0, Math.max(0, bounds.width - w));
     y = Phaser.Math.Clamp(y, 0, Math.max(0, bounds.height - h));
     if (this.shakeTime > 0) {
       this.shakeTime -= dt;
       const f = this.shakeForce * Math.min(1, this.shakeTime * 2);
-      x += Math.round((Math.random() - 0.5) * 2 * f);
-      y += Math.round((Math.random() - 0.5) * 2 * f);
+      x += (Math.random() - 0.5) * 2 * f;
+      y += (Math.random() - 0.5) * 2 * f;
     }
-    camera.setScroll(x, y);
+    camera.setScroll(snap(x), snap(y));
   }
 }

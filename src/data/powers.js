@@ -7,7 +7,7 @@ export const POWERS = {
     damage: 18, speed: 290, life: 0.8, pause: 0.28,
   },
   dash: {
-    name: 'Dash abyssal', icon: 'relique-dash', cost: 0, key: 'run',
+    name: 'Dash abyssal', icon: 'relique-dash', cost: 0, key: 'run!',
     text: 'L’esquive devient un trait d’ombre, même en l’air. Rien ne te touche, et les voiles te laissent passer.',
   },
   saut: {

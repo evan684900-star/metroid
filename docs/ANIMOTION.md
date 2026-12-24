@@ -69,6 +69,12 @@ arme sont sur l'image ; le tracé lumineux du coup est ajouté par le jeu.
 | Lance abyssale | `1` 93-98 · `2` 99-104 · `3` 105-112 · `haut` 113-117 · `air` 118-123 · `bas` 124-127 · `tenir` 128-131 · `charge` 132-139 |
 | Faux maudite | `1` 140-147 · `2` 148-155 · `haut` 156-161 · `air` 162-169 · `bas` 170-173 · `tenir` 174-177 · `charge` 178-188 |
 
+### Eon qui porte son arme
+`eon-epee.png`, `eon-spectrale.png`, `eon-lance.png` et `eon-faux.png` : images de **124 × 100 px**,
+pieds en x = 60, y = 82. Ce sont **les mêmes images, dans le même ordre**, que la planche `eon`, avec
+l'arme en main. Si tu redessines `eon.png`, refais donc aussi ces quatre planches : dès qu'Eon a une
+arme, ce sont elles qu'on voit.
+
 ## Ennemis
 Tournés vers la **droite**, une planche chacun dans `assets/art/`.
 

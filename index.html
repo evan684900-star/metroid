@@ -28,28 +28,18 @@
       <p class="hint"></p>
       <p class="prompt" role="status"></p>
       <p class="fallen" role="status">Le Silence te rend à la lumière</p>
-      <button class="pause-button" type="button" data-touch-only aria-label="Pause"></button>
       <div class="touch" data-touch-only>
-        <div class="cross">
-          <button type="button" data-hold="up" aria-label="Haut"></button>
-          <button type="button" data-hold="left" aria-label="Gauche"></button>
-          <button type="button" data-hold="right" aria-label="Droite"></button>
-          <button type="button" data-hold="down" aria-label="Bas"></button>
-        </div>
-        <div class="magic">
-          <button type="button" data-hold="onde" data-needs="onde" aria-label="Onde spectrale"></button>
-          <button type="button" data-hold="griffe" data-needs="griffe" aria-label="Griffe dimensionnelle"></button>
-          <button type="button" data-hold="vision" data-needs="vision" aria-label="Vision des souvenirs"></button>
-        </div>
-        <div class="acts">
-          <button type="button" data-hold="interact" data-needs="onde" class="act">Agir</button>
-          <button type="button" data-hold="swap" data-needs="weapons">Arme</button>
-          <button type="button" data-toggle="run">Courir</button>
-          <button type="button" data-hold="dodge">Esquiver</button>
-          <button type="button" data-hold="attack" data-needs="weapon">Frapper</button>
-          <button type="button" data-hold="jump">Sauter</button>
-        </div>
+        <div class="stick" aria-hidden="true"><i></i></div>
+        <div class="pad" role="button" data-hold="jump" aria-label="Sauter"></div>
+        <div class="pad" role="button" data-hold="attack" data-needs="weapon" aria-label="Frapper"></div>
+        <div class="pad" role="button" data-hold="dodge" aria-label="Esquiver"></div>
+        <div class="pad" role="button" data-hold="onde" data-needs="onde" aria-label="Onde spectrale"></div>
+        <div class="pad" role="button" data-hold="griffe" data-needs="griffe" aria-label="Griffe dimensionnelle"></div>
+        <div class="pad" role="button" data-hold="vision" data-needs="vision" aria-label="Vision des souvenirs"></div>
+        <div class="pad" role="button" data-hold="interact" aria-label="Agir" hidden></div>
       </div>
+      <button class="swap-button" type="button" data-touch-only aria-label="Changer d’arme" hidden></button>
+      <button class="pause-button" type="button" data-touch-only aria-label="Pause"></button>
     </div>
 
     <!-- Écran-titre -->
@@ -66,6 +56,7 @@
         <button type="button" data-action="newGame">Nouvelle partie</button>
         <button type="button" data-open="options">Options</button>
       </nav>
+      <p class="turn" data-touch-only>À l’horizontale, tu verras plus loin.</p>
     </section>
 
     <section class="screen panel" data-screen="confirm" aria-label="Nouvelle partie" hidden>
@@ -108,6 +99,8 @@
           <label>Effets sonores <span><input id="opt-sfx" type="range" min="0" max="100" step="5" data-setting="sfx"><output></output></span></label>
           <button type="button" data-difficulty>Difficulté <span></span></button>
           <button type="button" data-effects>Effets visuels <span></span></button>
+          <button type="button" data-pads data-touch-only>Taille des boutons <span></span></button>
+          <button type="button" data-buzz data-touch-only>Vibrations <span></span></button>
           <button type="button" data-fullscreen>Plein écran <span></span></button>
         </div>
         <h3>Commandes</h3>

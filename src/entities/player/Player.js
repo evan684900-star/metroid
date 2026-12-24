@@ -1,6 +1,6 @@
 import { PLAYER as P } from '../../data/player.js';
 import { DEPTH } from '../../data/constants.js';
-import { EON, ARMS } from '../../art/kit.js';
+import { EON, ARMS, CARRY } from '../../art/kit.js';
 import { Scarf } from '../../life/Scarf.js';
 import { input } from '../../core/input.js';
 import { save } from '../../core/save.js';
@@ -9,7 +9,7 @@ import { Movement } from './Movement.js';
 import { Arsenal } from './Arsenal.js';
 import { Vitals } from './Vitals.js';
 
-const IDLE = { axis: 0, up: false, down: false, downPress: false, run: false, jump: false, jumpHeld: false, dodge: false, dash: false, attack: false, attackHeld: false };
+const IDLE = { axis: 0, up: false, down: false, downPress: false, run: false, jump: false, jumpHeld: false, dodge: false, dash: false, attack: false, attackHeld: false, ease: 1 };
 
 /**
  * Eon. Cette classe assemble ses organes : Movement (déplacements), Arsenal
@@ -28,7 +28,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.body.setOffset(EON.ox - P.body.width / 2, EON.oy - P.body.height);
     this.body.setMaxVelocity(1000, P.maxFall);
 
-    this.arms = scene.add.sprite(x, y, 'eon-armes', 0).setDepth(DEPTH.player).setOrigin(ARMS.ox / ARMS.width, ARMS.oy / ARMS.height).setVisible(false);
+    this.arms = scene.add.sprite(x, y, 'eon', 0).setDepth(DEPTH.player).setVisible(false);
     this.scarf = new Scarf(scene, x, y - 26, DEPTH.player - 1);
     this.facing = 1;
     this.shown = true;
@@ -40,7 +40,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.guard = null;         // d'où elle vient : 'dodge', 'dash', 'hurt'
     this.once = null;
     this.movement = new Movement(this, grid);
-    this.arsenal = new Arsenal(this, this.arms);
+    this.arsenal = new Arsenal(this);
     this.arsenal.equip(save.data.weapon);
     this.vitals = new Vitals();
     this.play('eon-idle');
@@ -72,23 +72,47 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.scarf.reset(x, y - 26);
   }
 
-  // Deux planches se relaient (mains nues, arme en main) : une seule est visible.
+  // Trois planches se relaient sur les mêmes pieds : mains nues, arme portée, arme qui frappe.
   setVisible(on) { this.shown = on; this.scarf?.setVisible(on); return this.#relay(); }
   setAlpha(a) { this.fade = a; this.scarf?.setAlpha(a); this.arms?.setAlpha(a); return super.setAlpha(a); }
   setDepth(d) { this.arms?.setDepth(d); return super.setDepth(d); }
+  /** L'image d'Eon réellement visible. */
+  get figure() { return this.arms.visible ? this.arms : this; }
+  get #swinging() { return !!this.arsenal.active && !this.pose && !this.script; }
+
   #relay() {
-    const armed = !!this.arsenal?.active && !this.pose && !this.script;
-    this.arms?.setVisible(this.shown && armed);
-    return super.setVisible(this.shown && !armed);
+    const id = this.arsenal?.id;
+    if (id && this.#swinging) this.#hold('eon-armes', ARMS, this.arsenal.image);
+    else if (id) this.#hold(`eon-${id}`, CARRY, this.frame.name);
+    this.arms?.setVisible(this.shown && !!id);
+    return super.setVisible(this.shown && !id);
+  }
+
+  #hold(key, sheet, image) {
+    const { arms } = this;
+    if (arms.texture.key !== key) arms.setTexture(key, image).setOrigin(sheet.ox / sheet.width, sheet.oy / sheet.height);
+    else if (arms.frame.name !== image) arms.setFrame(image);
   }
 
   /** Après la physique : l'arme et l'écharpe rejoignent le corps. */
   dress(time, dt) {
     this.arms.setPosition(this.x, this.y);
     this.#relay();
-    const armed = this.arms.visible, sheet = armed ? ARMS : EON, frame = armed ? this.arms.frame : this.frame;
-    const [nx, ny] = sheet.necks[Number(frame.name)] ?? [sheet.ox, sheet.oy - 26];
+    const striking = this.arms.visible && this.#swinging, sheet = striking ? ARMS : EON;
+    const [nx, ny] = sheet.necks[striking ? this.arsenal.image : Number(this.frame.name)] ?? [sheet.ox, sheet.oy - 26];
+    this.scarf.life = this.vitals.hp / this.vitals.maxHp;
     this.scarf.update(time, dt, { x: this.x + (nx - sheet.ox) * (this.flipX ? -1 : 1), y: this.y + ny - sheet.oy }, this.facing);
+  }
+
+  /** Une couleur le recouvre un instant : blessure ou soin. */
+  glint(color, seconds) {
+    this.shine = seconds;
+    for (const s of [this, this.arms]) s.setTint(color).setTintMode(Phaser.TintModes.FILL);
+  }
+
+  #fadeGlint(dt) {
+    if (!(this.shine > 0) || (this.shine -= dt) > 0) return;
+    for (const s of [this, this.arms]) s.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
   }
 
   readControls() {
@@ -102,6 +126,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       dodge: pressed('dodge') || input.tapped('run'),
       dash: pressed('dodge') || pressed('run'),
       attack: pressed('attack'), attackHeld: down('attack'),
+      ease: input.thumbs ? P.touchEase : 1,
     };
   }
 
@@ -115,6 +140,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.movement.step(c, dt);
     this.#animate(c, dt);
     this.#flicker();
+    this.#fadeGlint(dt);
   }
 
   /** Geste de pouvoir : fige la pose un instant. */

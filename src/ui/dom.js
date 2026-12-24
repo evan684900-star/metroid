@@ -1,7 +1,7 @@
 // Petits outils pour fabriquer l'interface HTML.
+import { EMBLEM, emblem } from '../art/emblems.js';
 import { ART } from '../art/manifest.js';
 import { PROPS_FILE } from '../art/kit.js';
-import { input } from '../core/input.js';
 
 export const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -18,36 +18,6 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 
-export const kbd = (label) => h('kbd', {}, label);
-
-const MOUSE = [
-  '  #########  ', ' #LLLL#RRRR# ', '#LLLLL#RRRRR#', '#LLLL#W#RRRR#', '#LLLL#W#RRRR#', '#LLLL#W#RRRR#', '#LLLLL#RRRRR#', '#LLLLL#RRRRR#',
-  '#############', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', ' #.........# ', '  #.......#  ', '   #######   ',
-];
-/** Petite souris en pixels, le bouton utile allumé : 'gauche', 'droit' ou 'molette'. */
-export function mouse(part) {
-  const c = h('canvas', { class: 'mouse', width: MOUSE[0].length, height: MOUSE.length }), ctx = c.getContext('2d');
-  c.setAttribute('role', 'img');
-  c.setAttribute('aria-label', part === 'molette' ? 'Molette' : `Clic ${part}`);
-  const lit = { gauche: 'L', droit: 'R', molette: 'W' }[part];
-  MOUSE.forEach((row, y) => [...row].forEach((k, x) => {
-    if (k === ' ') return;
-    ctx.fillStyle = k === '#' ? '#c3cfe0' : k === lit ? '#ffc45a' : k === '.' ? '#12163a' : '#2c3a66';
-    ctx.fillRect(x, y, 1, 1);
-  }));
-  return c;
-}
-
-/** La touche d'une action, ou la souris quand c'est un clic. */
-export const cap = (action) => (input.mouse(action) ? mouse(input.mouse(action)) : kbd(input.label(action)));
-
-/** Touches d'une action. 'up+attack' : deux touches ensemble ; 'attack…' : à maintenir ; 'run!' : appui bref. */
-export function keycaps(combo) {
-  const how = { '…': ' maintenu', '!': ' bref' }[combo.at(-1)] ?? '';
-  const caps = combo.replace(/[…!]/, '').split('+').flatMap((a, i) => (i ? [' + ', cap(a)] : [cap(a)]));
-  return how ? [...caps, how] : caps;
-}
-
 let sheet = null;
 /** Image du jeu réutilisée dans l'interface, découpée dans la planche du décor. */
 export function icon(name, className = '') {
@@ -56,6 +26,14 @@ export function icon(name, className = '') {
   if (!sheet) { sheet = new Image(); sheet.src = PROPS_FILE; }
   const draw = () => c.getContext('2d').drawImage(sheet, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
   if (sheet.complete && sheet.naturalWidth) draw(); else sheet.addEventListener('load', draw, { once: true });
+  return c;
+}
+
+/** Emblème de l'interface : arme, pouvoir ou geste (voir art/emblems.js). */
+export function badge(name) {
+  const c = h('canvas', { class: 'icon badge', width: EMBLEM, height: EMBLEM });
+  c.setAttribute('aria-hidden', 'true');
+  c.getContext('2d').drawImage(emblem(name), 0, 0);
   return c;
 }
 

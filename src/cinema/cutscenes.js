@@ -84,7 +84,7 @@ export const drawSword = (s, relic) => async (d) => {
   effects.sparks.emitParticleAt(relic.x, relic.y - 26, 40);
   effects.ring(relic.x, relic.y - 30, 'glow-warm', 2.2);
   await present(s, d, 'epee-plantee', {
-    icon: 'arme-epee', title: WEAPONS.epee.name, text: 'Elle a oublié ton nom. Tes mains, non.',
+    icon: 'epee', title: WEAPONS.epee.name, text: 'Elle a oublié ton nom. Tes mains, non.',
     keys: [['attack', 'Frapper, jusqu’à trois fois'], ['up+attack', 'Vers le haut'], ['down+attack', 'En l’air : rebondir sur l’ennemi'], ['attack…', 'Coup chargé'], ['run!', 'Esquiver']],
   });
   await d.to(rig.cine, { mix: 0 }, 0.7);
@@ -106,7 +106,7 @@ export const receive = (s, relic) => async (d) => {
   const from = { x: item.x, y: item.y };
   await d.run(1.5, (t) => {
     const a = t * Math.PI * 2.5, r = 34 * (1 - t);
-    item.setPosition(Math.round(from.x + (player.x - from.x) * t + Math.cos(a) * r - 34 * (1 - t)), Math.round(from.y + (player.y - 34 - from.y) * t + Math.sin(a) * r * 0.5));
+    item.setPosition(from.x + (player.x - from.x) * t + Math.cos(a) * r - 34 * (1 - t), from.y + (player.y - 34 - from.y) * t + Math.sin(a) * r * 0.5);
     item.setAlpha(1 - Math.max(0, t - 0.8) * 5);
     if (Math.random() < 0.5) effects.wisps.emitParticleAt(item.x, item.y, 1);
   }, 'linear');
@@ -122,7 +122,7 @@ export const receive = (s, relic) => async (d) => {
     griffe: [['griffe', 'Déchirer']],
     vision: [['vision', 'Se souvenir']],
   }[id];
-  await present(s, d, null, { icon: power.icon, title: power.name, text: power.text, keys });
+  await present(s, d, null, { icon: id, title: power.name, text: power.text, keys });
   await d.to(rig.cine, { mix: 0 }, 0.7);
   release(s);
 };
@@ -142,7 +142,7 @@ export const openChest = (s, relic) => async (d) => {
   await camera;
   const w = WEAPONS[weapon];
   await present(s, d, relic.icon, w
-    ? { icon: w.icon, title: w.name, text: w.text, keys: [['swap', 'Changer d’arme']] }
+    ? { icon: weapon, title: w.name, text: w.text, keys: [['swap', 'Changer d’arme']] }
     : gain === 'vie' ? { icon: 'eclat-vie', title: 'Éclat de vie', text: 'Quelqu’un l’avait mis de côté pour toi. Ta vie maximale augmente.' }
       : { icon: 'eclat-echo', title: 'Éclat d’Echo', text: 'Il chante encore un peu. Ton Echo maximal augmente.' });
   if (!w) player.vitals.fill();
@@ -157,7 +157,7 @@ async function present(s, d, key, card) {
   const held = key && place(s, key, player.x, player.y - 58, DEPTH.fx);
   if (held) held.setAlpha(0);
   d.sound('relique');
-  if (held) await d.run(0.5, (t) => held.setAlpha(t).setY(Math.round(player.y - 50 - 10 * t)));
+  if (held) await d.run(0.5, (t) => held.setAlpha(t).setY(player.y - 50 - 10 * t));
   await d.card(card, 3.8 + (card.keys?.length ?? 0) * 0.9);
   if (held) await d.run(0.25, (t) => held.setAlpha(1 - t));
   held?.destroy();

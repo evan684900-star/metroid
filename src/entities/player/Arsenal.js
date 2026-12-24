@@ -8,13 +8,13 @@ const HOLD = 0.2;           // garder le bouton appuyé au-delà prépare un cou
 
 /**
  * L'arme en main : enchaînements, coups chargés, moment où la lame touche.
- * L'image affichée suit le geste, donc un arrêt sur image fige aussi la lame.
+ * L'image à montrer (`image`) suit le geste, donc un arrêt sur image fige aussi la lame.
  */
 export class Arsenal {
-  constructor(player, sprite) {
+  constructor(player) {
     this.player = player;
-    this.sprite = sprite;
     this.id = '';
+    this.image = 0;
     this.reset();
   }
 
@@ -110,7 +110,7 @@ export class Arsenal {
   #end() { this.move = null; this.charging = false; this.ready = false; this.window = CHAIN; }
 
   #frame() {
-    const { sheet, sprite } = this, at = Math.floor(this.clock * sheet.fps);
-    sprite.setFrame(sheet.start + (sheet.loop ? at % sheet.count : Math.min(sheet.count - 1, at)));
+    const { sheet } = this, at = Math.floor(this.clock * sheet.fps);
+    this.image = sheet.start + (sheet.loop ? at % sheet.count : Math.min(sheet.count - 1, at));
   }
 }

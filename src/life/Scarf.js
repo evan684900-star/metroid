@@ -4,6 +4,8 @@ const COUNT = 9, LENGTH = 3.1;
 /** L'écharpe d'Eon : une petite corde simulée, dessinée pixel par pixel. */
 export class Scarf {
   constructor(scene, x, y, depth) {
+    this.life = 1;             // elle raccourcit avec la vie d'Eon
+    this.shown = 1;
     this.g = scene.add.graphics().setDepth(depth);
     this.points = Array.from({ length: COUNT }, (_, i) => ({ x: x - i * 2, y: y + i, px: x - i * 2, py: y + i }));
   }
@@ -26,17 +28,20 @@ export class Scarf {
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, f = (d - LENGTH) / d;
       if (i === 1) { b.x -= dx * f; b.y -= dy * f; } else { a.x += dx * f * 0.5; a.y += dy * f * 0.5; b.x -= dx * f * 0.5; b.y -= dy * f * 0.5; }
     }
+    this.shown += (this.life - this.shown) * Math.min(1, step * 5);
     this.#draw();
   }
 
   #draw() {
     const { g, points } = this;
-    g.clear();
+    // La grille de l'écharpe suit celle d'Eon : le nœud ne tremble jamais sur son cou.
+    const ox = points[0].x - Math.round(points[0].x), oy = points[0].y - Math.round(points[0].y);
+    g.clear().setPosition(ox, oy);
     const done = new Set();
-    const total = (COUNT - 1) * 4;
+    const total = Math.round((COUNT - 1) * 4 * (0.3 + 0.7 * this.shown));
     for (let k = total; k >= 0; k--) {
       const i = Math.min(COUNT - 2, k >> 2), f = k / 4 - i, a = points[i], b = points[i + 1];
-      const x = Math.round(a.x + (b.x - a.x) * f), y = Math.round(a.y + (b.y - a.y) * f), id = x * 8192 + y;
+      const x = Math.round(a.x + (b.x - a.x) * f - ox), y = Math.round(a.y + (b.y - a.y) * f - oy), id = x * 8192 + y;
       if (done.has(id)) continue;
       done.add(id);
       const tail = k / total, wide = tail > 0.86 ? 1 : tail > 0.15 ? 3 : 2;

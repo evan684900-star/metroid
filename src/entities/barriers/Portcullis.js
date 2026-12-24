@@ -1,3 +1,4 @@
+import { snap } from '../../core/viewport.js';
 import { DEPTH, TILE } from '../../data/constants.js';
 import { place } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
@@ -61,7 +62,7 @@ export class Portcullis extends Barrier {
 
   #raise() {
     // La planche fait six tuiles de haut : on rogne ce qui dépasse du linteau.
-    const { gate } = this, extra = Math.max(0, 88 - this.height), up = Math.round((this.height - 6) * this.lift);
+    const { gate } = this, extra = Math.max(0, 88 - this.height), up = snap((this.height - 6) * this.lift);
     gate.y = this.bottom - up;
     gate.setCrop(0, extra + up, gate.width, gate.height - extra - up);
   }

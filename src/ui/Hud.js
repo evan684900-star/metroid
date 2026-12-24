@@ -1,8 +1,8 @@
 import { bus } from '../core/bus.js';
 import { save } from '../core/save.js';
-import { WEAPONS } from '../data/weapons.js';
 import { POWERS } from '../data/powers.js';
-import { h, icon, cap } from './dom.js';
+import { h, badge } from './dom.js';
+import { cap } from './caps.js';
 
 const CAST = ['onde', 'griffe', 'vision'];     // pouvoirs qui coûtent de l'Echo
 
@@ -76,9 +76,9 @@ export class Hud {
   refresh() {
     const { weapon, weapons, abilities } = save.data;
     const dial = this.$('.dial');
-    dial.replaceChildren(...(weapon ? [icon(WEAPONS[weapon].icon)] : []));
+    dial.replaceChildren(...(weapon ? [badge(weapon)] : []));
     dial.classList.toggle('many', weapons.length > 1);
-    this.$('.casts').replaceChildren(...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, icon(POWERS[id].icon), this.touch ? null : cap(id))));
+    this.$('.casts').replaceChildren(...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), this.touch ? null : cap(id))));
     this.$('.vitals').classList.toggle('bare', !weapon && !abilities.length);
     this.$('.echo').classList.toggle('off', !abilities.some((a) => CAST.includes(a)));
   }
@@ -106,7 +106,7 @@ export class Hud {
     bus.on('prompt', (text) => {
       this.root.classList.toggle('can-act', !!text);
       if (!text) { prompt.classList.remove('show'); return; }
-      prompt.replaceChildren(...(this.touch ? [text] : [cap('interact'), ` ${text}`]));
+      prompt.replaceChildren(cap('interact'), ` ${text}`);
       this.#flash(prompt);
     });
     bus.on('zone', ({ title, subtitle }) => {
@@ -116,22 +116,13 @@ export class Hud {
     });
   }
 
-  /** Conseils, tirés des touches réelles du joueur. */
+  /** Conseils, avec les vraies commandes du joueur. */
   #hint(id) {
     const armed = !!save.data.weapon, k = cap;
-    if (this.touch) {
-      const text = {
-        move: 'Avance avec les flèches', jump: 'Garde « Sauter » appuyé pour sauter plus haut', run: 'Active « Courir » pour sauter plus loin',
-        sword: armed ? '« Frapper » : les ronces ne tiendront pas longtemps' : 'Ces ronces ne cèdent qu’à une lame. Il y en a une, plus à gauche',
-        down: 'Bas : se laisser tomber à travers une plateforme', grab: 'Saute vers un rebord pour t’y accrocher. Contre un mur, saute encore',
-        timed: 'La herse retombe vite. Réveille le cristal, puis file',
-      }[id];
-      return text ? [text] : null;
-    }
     return {
       move: [k('left'), k('right'), ' pour avancer'],
       jump: [k('jump'), ' pour sauter, plus haut si tu gardes appuyé'],
-      run: ['Garde ', k('run'), ' appuyé pour courir et sauter plus loin'],
+      run: this.touch ? ['Pousse le stick à fond ', k('run'), ' pour courir et sauter plus loin'] : ['Garde ', k('run'), ' appuyé pour courir et sauter plus loin'],
       sword: armed ? [k('attack'), ' pour frapper : les ronces ne tiendront pas longtemps'] : ['Ces ronces ne cèdent qu’à une lame. Il y en a une, plus à gauche'],
       down: [k('down'), ' pour se laisser tomber à travers une plateforme'],
       grab: ['Saute vers un rebord pour t’y accrocher. Contre un mur, ', k('jump'), ' relance le saut'],

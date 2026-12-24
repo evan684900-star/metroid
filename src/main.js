@@ -1,4 +1,5 @@
-import { computeViewport, keepViewportFitted } from './core/viewport.js';
+import { firstView, keepViewportFitted, view } from './core/viewport.js';
+import { pace } from './core/pace.js';
 import { input } from './core/input.js';
 import { bus } from './core/bus.js';
 import { audio } from './core/audio.js';
@@ -8,8 +9,6 @@ import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { IntroScene } from './scenes/IntroScene.js';
 import { GameScene } from './scenes/GameScene.js';
-
-const view = computeViewport();
 
 const ui = new UI(document.getElementById('ui'));
 input.init();
@@ -22,7 +21,7 @@ const game = new Phaser.Game({
   banner: false,
   audio: { noAudio: true },          // le son passe par core/audio.js
   input: { keyboard: false, mouse: false, touch: false, gamepad: false }, // voir core/input.js
-  scale: { mode: Phaser.Scale.NONE, width: view.width, height: view.height, zoom: view.zoom },
+  scale: { mode: Phaser.Scale.NONE, ...firstView() },
   physics: { default: 'arcade', arcade: { fps: 120, gravity: { x: 0, y: 0 } } },
   loader: { imageLoadType: 'HTMLImageElement' },
   scene: [BootScene, TitleScene, IntroScene, GameScene],
@@ -33,4 +32,4 @@ const flow = new Flow(game, ui);
 bus.on('ready', () => flow.showTitle());
 
 // Poignée de débogage, utilisée aussi par les tests automatiques.
-if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio };
+if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace };

@@ -3,7 +3,8 @@ import { ART } from './manifest.js';
 import { canvas, hash } from './pixels.js';
 
 export const EON = ART.eon;
-export const ARMS = ART.arms;            // Eon arme en main : autre planche, mêmes pieds
+export const ARMS = ART.arms;            // Eon qui frappe : autre planche, mêmes pieds
+export const CARRY = ART.carry;          // Eon qui porte son arme : mêmes numéros d'images que EON
 export const FOE_SHEETS = ART.foes;
 export const COVERS = ART.covers;        // pans de mur posés par-dessus un passage
 
@@ -11,6 +12,7 @@ export const COVERS = ART.covers;        // pans de mur posés par-dessus un pas
 export const SPRITES = {
   eon: { file: 'assets/art/eon.png', sheet: EON },
   'eon-armes': { file: 'assets/art/eon-armes.png', sheet: ARMS },
+  ...Object.fromEntries(['epee', 'spectrale', 'lance', 'faux'].map((id) => [`eon-${id}`, { file: `assets/art/eon-${id}.png`, sheet: CARRY }])),
   ...Object.fromEntries(Object.entries(FOE_SHEETS).map(([name, sheet]) => [name, { file: `assets/art/${name}.png`, sheet }])),
 };
 export const PROPS_FILE = 'assets/art/props.png';

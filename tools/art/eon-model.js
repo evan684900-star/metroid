@@ -18,9 +18,11 @@ vec3 J(int i){return vec3(uP[i*3],uP[i*3+1],uP[i*3+2]);}
 #define WTILT uP[48]
 #define ROLL uP[49]
 #define CHARGE uP[50]
+// Où l'arme est tenue : la main, l'autre main ou le dos.
+#define GRIP vec3(uP[51],uP[52],uP[53])
 // Armes : x le long de la lame depuis la main, y le tranchant, z l'épaisseur.
 vec2 arm(vec3 p){
- vec3 q=p-J(8);q.xy=rot(WANG)*q.xy;q.xz=rot(WTILT)*q.xz;vec2 r=vec2(1e3,0);
+ vec3 q=p-GRIP;q.xy=rot(WANG)*q.xy;q.xz=rot(WTILT)*q.xz;vec2 r=vec2(1e3,0);
  if(WEAPON<1.5){ // Épée ancienne : lame large, ébréchée, gouttière et garde de bronze
   float t=clamp((q.x-3.)/30.,0.,1.);float w=mix(3.3,2.4,t)*(1.-smoothstep(.82,1.,t)*.95);w-=max(0.,noise(vec3(q.x*.45,sign(q.y)*9.,2.))-.6)*3.6;
   float d=max(max(abs(q.y)-w,abs(q.z)-1.1+abs(q.y)*.2),max(3.-q.x,q.x-33.));r=vec2(d*.8,IRON);
@@ -99,7 +101,7 @@ vec2 map(vec3 p){
 void surface(vec3 p,vec3 n,inout float m,inout float L){
  if(m==CLOAK||m==CLOAK2)L+=(noise(p*.9)-.5)*.10;
  if(m==GOLD)L=L*.75+.32;
- if(WEAPON>.5){vec3 q=p-J(8);q.xy=rot(WANG)*q.xy;
+ if(WEAPON>.5){vec3 q=p-GRIP;q.xy=rot(WANG)*q.xy;
   if(m==IRON){if(WEAPON<1.5){L=L*.3+.70;if(abs(q.y)<.8&&q.x<22.)L-=.30;L-=max(0.,noise(p*.8)-.6)*.7;}else L=L*.7+.16;}
   if(m==RUNE)L=.35+.6*noise(vec3(q.x*.25,PHASE,0))+CHARGE*.4;
   if(m==FUNGUS)L=.45+.5*noise(vec3(q.x*.3,PHASE,1.))+CHARGE*.4;
@@ -162,6 +164,7 @@ function pose(o) {
   const params = J.flat();
   params[40] = sway; params[41] = flare; params[42] = lift; params[43] = phase; params[44] = blink; params[45] = nod;
   params[46] = weapon; params[47] = ang; params[48] = tilt; params[49] = roll; params[50] = charge;
+  params.splice(51, 3, ...J[8]);
   const at = (v) => { const c = Math.cos(roll), s = Math.sin(roll), y0 = v[1] - 13; return [v[0] * c - y0 * s, v[0] * s + y0 * c + 13, v[2]]; };
   return { params, blink, nod, head: at(head), roll, yaw, neck: project(at([che[0] - 0.4, che[1] + 3.2, 0]), yaw) };
 }
@@ -347,6 +350,37 @@ export const ARMS_ANIMS = Object.fromEntries(Object.entries({
   lance: kit(3, { 1: [LANCE1, T6, 20], 2: [tiltKeys(LANCE1, 16), T6, 20], 3: [LANCE3, T8, 20], haut: [both(UP).map(([t, o]) => [t, { ...o, ang: Math.min(o.ang, 96 * deg) }]), T5, 20], air: [airborne(LANCE1), T6, 22], bas: [both(DOWN), [0, 0.4, 0.7, 1], 20], tenir: [held(3, { grip: 13, ang: 0, hands: [[-8, -1, 0.6], [0, 0]] }), 0, 9, true], charge: [lunge(LANCE1, 2), T8, 20] }),
   faux: kit(4, { 1: [REAP1, T8, 17], 2: [REAP2, T8, 17], haut: [both(UP), T6, 18], air: [airborne(REAP1), T8, 19], bas: [both(DOWN), [0, 0.4, 0.7, 1], 17], tenir: [held(4, { grip: -10, ang: 150, hands: [[-5, 6.4, 0], [0, 0]] }), 0, 8, true], charge: [SPIN(4, { grip: -9 }), 11, 22] }),
 }).flatMap(([w, moves]) => Object.entries(moves).map(([k, a]) => [`${w}-${k}`, a])));
+
+// ---------------------------------------------------------------- l'arme portée hors combat
+export const CARRY_W = 124, CARRY_H = 100, CARRY_OX = 60, CARRY_OY = 82;
+const HAND = (p) => p.slice(24, 27), OTHER = (p) => p.slice(30, 33), BACK = (p) => [p[3] - 4.4, p[4] + 9, 1.6];
+/**
+ * Une image de la planche `eon`, l'arme en plus. `ang` en degrés, 0 devant, 90 en l'air ;
+ * une paire va de l'un à l'autre au fil de l'animation. `slide` fait coulisser la hampe.
+ */
+function carry(frame, u, weapon, { by = HAND, ang, tilt = 0, slide = 0 }) {
+  const params = frame.params.slice(), a = (Array.isArray(ang) ? mix(ang[0], ang[1], Math.min(1, u * 1.4)) : ang) * deg, [x, y, z] = by(params);
+  params[46] = weapon; params[47] = a; params[48] = tilt;
+  params.splice(51, 3, x + Math.cos(a) * slide, y + Math.sin(a) * slide, z);
+  return { ...frame, params };
+}
+const PORTS = {
+  epee: { w: 1, rest: -24, walk: -20, run: 196, up: -38, air: 12, land: -6, trail: 186, back: { ang: -116 }, prayer: { ang: 90 } },
+  spectrale: { w: 2, rest: 204, walk: 200, run: 190, up: 214, air: 176, land: 184, trail: 184, back: { ang: -118 }, prayer: { ang: 90 } },
+  lance: { w: 3, rest: 80, slide: 11, walk: 66, run: 12, up: 30, air: 24, land: 34, trail: 178, back: { ang: 58, slide: -14 }, prayer: { ang: 90, slide: 12 }, sink: 5 },
+  faux: { w: 4, rest: 97, slide: 8, walk: 118, run: 150, up: 128, air: 140, land: 146, trail: 170, back: { ang: 64, slide: -14 }, prayer: { ang: 90, slide: 7 }, sink: 3 },
+};
+/** Toute la planche `eon`, dans le même ordre, avec l'arme `id` : mêmes numéros d'images. */
+export function carried(id) {
+  const { w, rest, slide = 0, walk, run, up, air, land, trail, back, prayer, sink = 0 } = PORTS[id], dos = { by: BACK, ...back };
+  const how = {
+    idle: { ang: rest, slide }, gaze: { ang: rest, slide }, walk: { ang: walk, slide: slide * 0.6 }, run: { ang: run }, land: { ang: [land, rest], slide: slide * 0.7 },
+    jump: { ang: up }, apex: { ang: (up + air) / 2 }, fall: { ang: air }, double: { ang: 6 }, dash: { ang: trail }, dodge: dos,
+    hurt: { ang: [60, 20] }, death: { ang: [50, 2] }, reach: { by: OTHER, ang: rest, slide }, cast: { by: OTHER, ang: trail }, claw: { by: OTHER, ang: trail },
+    kneel: { ang: [rest, prayer.ang], slide: (prayer.slide ?? 0) + sink }, focus: prayer,
+  };
+  return Object.fromEntries(Object.entries(EON_ANIMS).map(([k, a]) => [k, { ...a, frames: a.frames.map((f, i) => carry(f, i / Math.max(1, a.frames.length - 1), w, how[k] ?? dos)) }]));
+}
 
 /** Les armes seules, en diagonale : HUD, équipement, autels. */
 export const ARM_ICONS = { model: { name: 'armes', yaw: 0, pitch: 0, glsl: `${eonModel.glsl.replace('vec2 map(vec3 p){', 'vec2 body(vec3 p){')}`.replace('void surface(', 'vec2 map(vec3 p){return arm(p);}\nvoid surface(') },

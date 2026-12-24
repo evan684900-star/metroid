@@ -1,4 +1,5 @@
 import { TILE, DEPTH } from '../data/constants.js';
+import { glide } from '../core/viewport.js';
 
 export class Water {
   constructor(scene, areas) {
@@ -15,8 +16,8 @@ export class Water {
 
   update(time) {
     for (const { body, glint } of this.areas) {
-      body.tilePositionX = Math.round(time * 0.006);
-      glint.tilePositionX = Math.round(-time * 0.011);
+      body.tilePositionX = glide(time * 0.006);
+      glint.tilePositionX = glide(-time * 0.011);
       glint.setAlpha(0.6 + Math.sin(time * 0.0017) * 0.2);
     }
   }

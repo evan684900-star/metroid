@@ -59,7 +59,9 @@ export class Director {
   /** Appelle `tick(0→1)` pendant `seconds`. */
   run(seconds, tick, ease = 'soft') {
     if (this.skipping || seconds <= 0) { tick?.(1); return Promise.resolve(); }
-    return new Promise((resolve, reject) => { this.steps.add({ time: 0, seconds, tick, ease: EASE[ease], resolve, reject }); });
+    const step = new Promise((resolve, reject) => { this.steps.add({ time: 0, seconds, tick, ease: EASE[ease], resolve, reject }); });
+    step.catch(() => {});                          // coupée en route alors que personne ne l'attendait : rien de grave
+    return step;
   }
 
   wait(seconds) { return this.run(seconds); }

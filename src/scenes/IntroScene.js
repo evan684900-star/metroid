@@ -3,6 +3,8 @@ import { EON, place } from '../art/kit.js';
 import { canvas } from '../art/pixels.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
+import { view, glide, soften, lens } from '../core/viewport.js';
+import { pace } from '../core/pace.js';
 import { Backdrop } from '../world/Backdrop.js';
 import { Director } from '../cinema/Director.js';
 
@@ -14,7 +16,8 @@ export class IntroScene extends Phaser.Scene {
   constructor() { super('Intro'); }
 
   create() {
-    const { width: w, height: h } = this.scale;
+    const { width: w, height: h } = view;
+    lens(this, () => this.#stretch());
     this.backdrop = new Backdrop(this, h, { near: false, city: true });
     this.pan = Math.max(0, 520 - w * 0.5);    // le Cadran entre peu à peu dans le cadre
     this.panSpeed = 8;
@@ -47,6 +50,14 @@ export class IntroScene extends Phaser.Scene {
     this.director.play((d) => this.#story(d)).then(() => this.scene.isActive() && bus.emit('intro-end'));
   }
 
+  /** Le téléphone a tourné en pleine cinématique : le décor couvre de nouveau tout l'écran. */
+  #stretch() {
+    const { width: w, height: h } = view;
+    this.backdrop.resize();
+    for (const part of [this.balcony[0], this.flash, this.dark, this.night]) part.setSize(w, h);
+    for (const light of this.lights) light.setSize(w, light.height);
+  }
+
   /** Repère les fenêtres de la cité et les rallume par groupes. */
   #lights() {
     const source = this.textures.get('bg-far').getSourceImage(), { width: W, height: H } = source;
@@ -64,8 +75,9 @@ export class IntroScene extends Phaser.Scene {
         }
       }
       sheets.forEach((ctx, i) => this.textures.addCanvas(`city-${i}`, ctx.canvas));
+      soften(this, sheets.map((_, i) => `city-${i}`));
     }
-    this.lights = Array.from({ length: LIGHT_GROUPS }, (_, i) => this.add.tileSprite(0, 0, this.scale.width, H, `city-${i}`).setOrigin(0).setDepth(DEPTH.far + 0.2).setBlendMode(Phaser.BlendModes.ADD));
+    this.lights = Array.from({ length: LIGHT_GROUPS }, (_, i) => this.add.tileSprite(0, 0, view.width, H, `city-${i}`).setOrigin(0).setDepth(DEPTH.far + 0.2).setBlendMode(Phaser.BlendModes.ADD));
   }
 
   async #story(d) {
@@ -119,17 +131,18 @@ export class IntroScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    pace.watch(delta);
     const dt = Math.min(delta / 1000, 0.05);
     this.clock += dt;
     this.pan += dt * this.panSpeed;
     this.director.update(dt);
     this.backdrop.update(time, 0, 0);
     const [far, mid] = this.backdrop.layers, { strip } = far;
-    strip.tilePositionX = Math.round(this.pan);
-    mid.strip.tilePositionX = Math.round(this.pan * 2.4);
+    strip.tilePositionX = glide(this.pan);
+    mid.strip.tilePositionX = glide(this.pan * 2.4);
     // La bande noire cache le haut de l'écran : on descend la cité d'autant.
     if (this.balcony[0].visible) { strip.y += 56; far.ground.y += 56; }
-    this.sun.setPosition(600 - this.pan, strip.y + 108);
+    this.sun.setPosition(600 - strip.tilePositionX, strip.y + 108);
     for (const l of this.lights) { l.tilePositionX = strip.tilePositionX; l.y = strip.y; }
   }
 }

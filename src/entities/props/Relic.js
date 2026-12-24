@@ -61,7 +61,7 @@ export class Relic {
     if (this.taken || !this.glow) return;
     const beat = Math.sin(time * 0.0022 + this.x);
     this.glow.setAlpha(0.55 + beat * 0.15);
-    if (this.float) { this.item.y = Math.round(this.float + beat * 3); this.glow.y = this.item.y; }
+    if (this.float) { this.item.y = this.float + beat * 3; this.glow.y = this.item.y; }
   }
 
   /** Vide le trésor de son contenu ; la cinématique s'occupe du reste. */

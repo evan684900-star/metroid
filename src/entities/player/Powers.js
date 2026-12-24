@@ -92,8 +92,7 @@ export class Powers {
     if (this.focus < FOCUS.time) return;
     this.focus = 0.0001;
     if (!vitals.spend(FOCUS.cost)) return;
-    vitals.heal(FOCUS.heal);
-    scene.effects.number(FOCUS.heal, player.x, player.y - 44, 'heal');
+    this.combat.mend(FOCUS.heal);
     scene.effects.ring(player.x, player.y - 18);
     audio.play('repos', { near: 0.7 });
   }

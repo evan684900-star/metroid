@@ -1,6 +1,6 @@
 // Fabrique les images du jeu dans assets/art et leur fiche src/art/manifest.js.
 //   node tools/art/bake.mjs            tout
-//   node tools/art/bake.mjs eon props  seulement ces lots (eon, armes, ennemis, props, fonds, salles)
+//   node tools/art/bake.mjs eon props  seulement ces lots (eon, armes, port, ennemis, props, fonds, salles)
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { serve } from '../serve.mjs';
@@ -71,6 +71,8 @@ try {
   }
   if (wants('eon')) manifest.eon = await sheet('eon');
   if (wants('armes')) manifest.arms = await sheet('eon-armes');
+  // Eon l'arme en main : mêmes images, dans le même ordre, que la planche `eon`.
+  if (wants('port')) for (const id of ['epee', 'spectrale', 'lance', 'faux']) { const { width, height, ox, oy } = await sheet(`eon-${id}`); manifest.carry = { width, height, ox, oy }; }
   if (wants('ennemis')) { manifest.foes = {}; for (const name of ['rampant', 'errant', 'chevalier']) manifest.foes[name] = await sheet(name); }
   if (wants('props')) {
     const items = (await shares('props(')).sort((a, b) => b.image.h - a.image.h || a.key.localeCompare(b.key));

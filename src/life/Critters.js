@@ -1,5 +1,6 @@
 import { DEPTH } from '../data/constants.js';
 import { audio } from '../core/audio.js';
+import { snap } from '../core/viewport.js';
 
 /** Oiseau pâle, posé, qui s'envole quand on approche. */
 export class Bird {
@@ -52,8 +53,8 @@ export class Moths {
   update(time) {
     const t = time * 0.001;
     for (const m of this.list) {
-      m.sprite.x = Math.round(this.x + Math.cos(t * m.s + m.a) * m.r + Math.sin(t * 3.7 * m.s) * 4);
-      m.sprite.y = Math.round(this.y + Math.sin(t * m.s * 1.4 + m.a) * m.r * 0.6 + Math.cos(t * 5.3) * 2);
+      m.sprite.x = snap(this.x + Math.cos(t * m.s + m.a) * m.r + Math.sin(t * 3.7 * m.s) * 4);
+      m.sprite.y = snap(this.y + Math.sin(t * m.s * 1.4 + m.a) * m.r * 0.6 + Math.cos(t * 5.3) * 2);
     }
   }
 }

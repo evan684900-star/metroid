@@ -1,3 +1,5 @@
+import { snap } from '../core/viewport.js';
+
 /**
  * Objet souple : l'image est découpée en bandes qui ondulent.
  * `hang` (chaînes, lianes) se balance d'un bloc ; `cloth` (bannières) ondule.
@@ -32,7 +34,7 @@ export class Sway {
     for (let i = 0; i < n; i++) {
       const u = (i + 1) / n;
       const idle = this.mode === 'cloth' ? Math.sin(t * 2.2 - u * 5) * this.amp * u : Math.sin(t) * this.amp * u ** 1.4;
-      this.strips[i].x = Math.round(this.x + idle + this.swing * u ** 1.5);
+      this.strips[i].x = snap(this.x + idle + this.swing * u ** 1.5);
     }
   }
 }

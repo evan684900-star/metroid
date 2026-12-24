@@ -1,3 +1,4 @@
+import { snap } from '../../core/viewport.js';
 import { TILE, DEPTH } from '../../data/constants.js';
 import { place } from '../../art/kit.js';
 
@@ -40,7 +41,7 @@ export class GreatDoor {
 
   /** `t` de 0 à 1 : le vantail descend dans le sol, on rogne ce qui passe dessous. */
   sink(t) {
-    const height = this.leaf.height, sunk = Math.round(height * t);
+    const height = this.leaf.height, sunk = snap(height * t);
     this.leaf.setCrop(0, 0, this.leaf.width, height - sunk);
     this.leaf.y = this.y + sunk;
     this.eye.setAlpha(0.9 * Math.max(0, 1 - t * 1.6)).setY(this.eyeY + sunk);

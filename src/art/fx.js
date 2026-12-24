@@ -143,6 +143,22 @@ export function impactSheet() {
   return c;
 }
 
+/** Entaille : le trait que laisse un coup en travers de sa cible. */
+export const GASH = { width: 84, height: 13, frames: 5 };
+export function gashSheet() {
+  const { width: W, height: H, frames } = GASH, c = canvas(W * frames, H), ctx = c.getContext('2d');
+  for (let f = 0; f < frames; f++) {
+    const tail = [0, 0, 0.12, 0.4, 0.68][f], head = [0.72, 1, 1, 1, 1][f], fat = [5, 4.4, 2.8, 1.7, 0.9][f];
+    ctx.drawImage(paint(W, H, (x, y) => {
+      const t = (x + 0.5) / W;
+      if (t < tail || t > head) return -1;
+      const half = fat * Math.sin(Math.PI * t) ** 1.4 * (0.82 + 0.18 * Math.sin(t * 31 + f)), d = Math.abs(y - H / 2 + 0.5 - Math.sin(t * 3.1) * 1.1);
+      return d > half + 0.25 ? -1 : d < half * 0.5 ? 0xffffff : d < half * 0.8 ? 0xfff0c8 : 0xf4b45c;
+    }), f * W, 0);
+  }
+  return c;
+}
+
 /** Croissant sonore de l'Onde spectrale. */
 export const WAVE = { width: 44, height: 64, frames: 4 };
 export function waveSheet() {
@@ -223,15 +239,3 @@ export const mote = (colors) => paint(7, 7, (x, y) => {
   const d = Math.abs(x - 3) + Math.abs(y - 3);
   return d > 3 ? -1 : colors[d];
 });
-
-// Chiffres de dégâts, une lettre par pixel allumé.
-const SHAPES = { 0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71122', 8: '75757', 9: '75717', '!': '22202' };
-export function number(text, color) {
-  const W = text.length * 4 + 1, H = 7;
-  const on = (x, y) => { const i = Math.floor((x - 1) / 4), cx = (x - 1) % 4; const row = SHAPES[text[i]]?.[y - 1]; return x > 0 && cx < 3 && row !== undefined && (Number(row) >> (2 - cx)) & 1; };
-  return paint(W, H, (x, y) => {
-    if (on(x, y)) return color;
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (on(x + i, y + j)) return 0x0a0614;
-    return -1;
-  });
-}

@@ -1,4 +1,4 @@
-import { EON, SPRITES, PROPS_FILE, BACKDROPS, COVERS, sliceProps, ivy } from '../art/kit.js';
+import { EON, ARMS, CARRY, SPRITES, PROPS_FILE, BACKDROPS, COVERS, sliceProps, ivy } from '../art/kit.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
 import * as fx from '../art/fx.js';
 import { slashSheet, SLASH_FRAMES } from '../art/slash.js';
@@ -6,6 +6,7 @@ import { canvas } from '../art/pixels.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { WEAPONS } from '../data/weapons.js';
 import { bus } from '../core/bus.js';
+import { soften } from '../core/viewport.js';
 
 /** Charge les images, prépare textures et animations, puis prévient l'interface. */
 export class BootScene extends Phaser.Scene {
@@ -54,12 +55,14 @@ export class BootScene extends Phaser.Scene {
     add('dot', fx.dot(1));
     add('dot2', fx.dot(2));
     add('impact', fx.impactSheet(), [fx.IMPACT.size, fx.IMPACT.size]);
+    add('gash', fx.gashSheet(), [fx.GASH.width, fx.GASH.height]);
     add('wave', fx.waveSheet(), [fx.WAVE.width, fx.WAVE.height]);
     add('rift', fx.riftSheet(), [fx.RIFT.width, fx.RIFT.height]);
     add('orb', fx.orbSheet(), [fx.ORB.size, fx.ORB.size]);
     add('veil', fx.veil());
     add('mote-echo', fx.mote([0xffffff, 0xaef5e6, 0x4fd0c8, 0x1f7d92]));
     add('mote-vie', fx.mote([0xffffff, 0xffc9b0, 0xec5a50, 0x851d35]));
+    soften(this, [...BACKDROPS, 'fog', 'water', 'glint', 'veil']);
     this.#slashes(add);
     this.#animations();
     bus.emit('loading', 1);
@@ -82,7 +85,7 @@ export class BootScene extends Phaser.Scene {
     const make = (key, sheet, start, end, frameRate, repeat = -1) =>
       this.anims.create({ key, frameRate, repeat, frames: this.anims.generateFrameNumbers(sheet, { start, end }) });
     for (const [key, { sheet }] of Object.entries(SPRITES)) {
-      if (key === 'eon-armes') continue;             // ces images suivent le geste, voir Arsenal.js
+      if (sheet === ARMS || sheet === CARRY) continue;      // ces images suivent Eon et ses gestes, voir Player.js
       for (const [name, a] of Object.entries(sheet.anims)) make(`${key}-${name}`, key, a.start, a.start + a.count - 1, a.fps, a.loop ? -1 : 0);
     }
     for (const name of ['idle', 'gaze']) { const a = EON.anims[name]; make(`ghost-${name}`, 'ghost', a.start, a.start + a.count - 1, a.fps); }
@@ -90,6 +93,7 @@ export class BootScene extends Phaser.Scene {
     make('bird-fly', 'bird', 2, 3, 11);
     make('moth-fly', 'moth', 0, 1, 16);
     make('impact', 'impact', 0, fx.IMPACT.frames - 1, 26, 0);
+    make('gash', 'gash', 0, fx.GASH.frames - 1, 26, 0);
     make('wave', 'wave', 0, fx.WAVE.frames - 1, 16);
     make('rift', 'rift', 0, fx.RIFT.frames - 1, 17, 0);
     make('orb', 'orb', 0, fx.ORB.frames - 1, 12);

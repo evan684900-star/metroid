@@ -1,11 +1,12 @@
 import { bus } from '../core/bus.js';
-import { h, icon, keycaps } from './dom.js';
+import { h, icon, badge } from './dom.js';
+import { EMBLEMS } from '../art/emblems.js';
+import { keycaps } from './caps.js';
 
 /** Bandes noires, sous-titres et carte des trésors. Une touche propose de passer, une deuxième passe. */
 export class Cinema {
-  constructor(root, touch, blocked) {
+  constructor(root, blocked) {
     this.root = root;
-    this.touch = touch;
     this.blocked = blocked;      // vrai quand un écran ou une transition a la main
     this.on = false;
     this.armed = 0;
@@ -34,9 +35,9 @@ export class Cinema {
 
   #content({ icon: name, title, text, keys = [] }) {
     return [
-      icon(name),
+      EMBLEMS.includes(name) ? badge(name) : icon(name),
       h('div', {}, h('h2', {}, title), h('p', {}, text),
-        keys.length && !this.touch ? h('dl', {}, ...keys.map(([combo, what]) => h('div', {}, h('dt', {}, ...keycaps(combo)), h('dd', {}, what)))) : null),
+        keys.length ? h('dl', {}, ...keys.map(([combo, what]) => h('div', {}, h('dt', {}, ...keycaps(combo)), h('dd', {}, what)))) : null),
     ];
   }
 

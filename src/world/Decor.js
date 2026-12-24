@@ -1,6 +1,7 @@
 import { TILE, DEPTH } from '../data/constants.js';
 import { place, columnTexture, chainTexture } from '../art/kit.js';
 import { hash } from '../art/pixels.js';
+import { view } from '../core/viewport.js';
 import { Sway } from '../life/Sway.js';
 import { Bird } from '../life/Critters.js';
 
@@ -70,7 +71,7 @@ export class Decor {
 
   /** Tout ce qui bouge sans qu'on lui demande, seulement près de l'écran. */
   update(time, dt, player) {
-    const { scrollX, scrollY, width, height } = this.scene.cameras.main;
+    const { scrollX, scrollY } = this.scene.cameras.main, { width, height } = view;
     for (const [i, s] of this.shades.entries()) s.y = height + 34 + (i % 3) * 14;
     for (const s of this.soft) if (s.x > scrollX - 60 && s.x < scrollX + width + 60 && s.y < scrollY + height && s.y + s.height > scrollY) s.update(time, dt, player);
     this.birds = this.birds.filter((b) => b.update(time, dt, player));

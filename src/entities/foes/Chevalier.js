@@ -12,7 +12,18 @@ export class Chevalier extends Foe {
   sleep() { super.sleep(); this.body.setGravityY(1000); }
   notice() { this.sound('chevalier'); this.scene.emitFight?.(this); }
 
+  /** L'armure se fend : la braise qu'elle retenait éclaire la salle. */
+  worsen(wear) {
+    this.light ??= this.scene.lighting.add({ x: this.x, y: this.y - 30, radius: 70, power: 0, flicker: 0.3 });
+    this.light.power = wear * 0.45;
+    this.sound('chevalier', 0.8);
+  }
+
+  died() { if (this.light) this.light.power = 0; }
+  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+
   think(dt, player, gap) {
+    if (this.light) { this.light.x = this.x; this.light.y = this.y - 30; }
     const { body, stats } = this;
     if (this.reeling(dt)) return;
     switch (this.state) {
@@ -69,7 +80,7 @@ export class Chevalier extends Foe {
     this.landed = false;
     this.face(gap.dir);
     // Blessé, il ne laisse plus souffler : le deuxième coup suit le premier.
-    if (this.hp < this.maxHp * stats.rage && !this.chained && gap.x < stats.reach * 1.5) { this.chained = true; this.#ready(this.move === 'chop' ? 'sweep' : 'chop'); return; }
+    if (this.wear && !this.chained && gap.x < stats.reach * 1.5) { this.chained = true; this.#ready(this.move === 'chop' ? 'sweep' : 'chop'); return; }
     this.chained = false;
     this.rest = stats.rest + Math.random() * 0.5;
     this.enter('chase', 'idle');

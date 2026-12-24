@@ -1,4 +1,5 @@
 import { DEPTH } from '../../data/constants.js';
+import { glide } from '../../core/viewport.js';
 import { Barrier } from './Barrier.js';
 
 /** Voile d'ombre : seul le dash passe au travers. */
@@ -16,8 +17,8 @@ export class Veil extends Barrier {
   blocks(player) { return !player.phasing; }
 
   update(dt, time, player, effects) {
-    this.back.setTilePosition(Math.round(time * 0.012), Math.round(time * 0.02));
-    this.front.setTilePosition(Math.round(-time * 0.017), Math.round(time * 0.034));
+    this.back.setTilePosition(glide(time * 0.012), glide(time * 0.02));
+    this.front.setTilePosition(glide(-time * 0.017), glide(time * 0.034));
     this.edges.forEach((e, i) => e.setAlpha(0.35 + 0.25 * Math.sin(time * 0.004 + i * 2)));
     if ((this.wait -= dt) > 0 || Math.abs(player.x - this.x) > 420) return;
     this.wait = 0.12;

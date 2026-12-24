@@ -90,8 +90,8 @@ export class Story {
   async #claim(relic) {
     Progress.collect(relic.data);
     const { player } = this.scene, { type, weapon } = relic.data;
-    if (weapon) player.arsenal.equip(weapon);
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
+    if (weapon) player.arsenal.equip(weapon);        // pas avant : elle est encore dans la pierre ou le coffre
     player.vitals.tell();
   }
 

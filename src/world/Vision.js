@@ -1,4 +1,5 @@
 import { TILE, DEPTH } from '../data/constants.js';
+import { view } from '../core/viewport.js';
 import { place } from '../art/kit.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
@@ -48,10 +49,9 @@ export class Vision {
   }
 
   update(dt, time, effects) {
-    const { width, height } = this.scene.scale;
     if (this.active) { this.left -= dt; if (this.left <= 0) { this.left = 0.0001; this.stop(); } }
     const fading = this.active && this.left < 2 && Math.floor(this.left * 7) % 2;
-    this.veil.setSize(width, height).setAlpha(this.active ? 0.1 + 0.02 * Math.sin(time * 0.004) : Math.max(0, this.veil.alpha - dt * 0.4));
+    this.veil.setSize(view.width, view.height).setAlpha(this.active ? 0.1 + 0.02 * Math.sin(time * 0.004) : Math.max(0, this.veil.alpha - dt * 0.4));
     for (const s of this.slabs) {
       const goal = this.active ? (fading ? 0.35 : 0.9) : 0.05 + 0.03 * Math.sin(time * 0.002 + s.top);
       s.image.setAlpha(s.image.alpha + (goal - s.image.alpha) * Math.min(1, dt * 9));

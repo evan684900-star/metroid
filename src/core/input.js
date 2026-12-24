@@ -65,6 +65,7 @@ function end(action) { if (performance.now() - (since.get(action) ?? -1e9) < TAP
 
 export const input = {
   enabled: false,                // vrai seulement pendant le jeu
+  thumbs: false,                 // on joue au doigt sur l'écran
 
   init() {
     window.addEventListener('keydown', (e) => {
@@ -104,8 +105,9 @@ export const input = {
 
   clear() { for (const set of [keysDown, touchDown, queued, pressed, taps, tapsQueued, since]) set.clear(); },
 
-  setTouch(action, down) {
-    if (down && !touchDown.has(action)) begin(action);
+  /** `quiet` : l'état change sans compter comme un appui (courir au stick n'est pas un dash). */
+  setTouch(action, down, quiet = false) {
+    if (down && !quiet && !touchDown.has(action)) begin(action);
     if (down) touchDown.add(action); else touchDown.delete(action);
   },
 

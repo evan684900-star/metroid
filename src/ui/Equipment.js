@@ -3,7 +3,8 @@ import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { WEAPONS, WEAPON_ORDER } from '../data/weapons.js';
 import { POWERS, POWER_ORDER } from '../data/powers.js';
-import { h, icon, keycaps } from './dom.js';
+import { h, badge } from './dom.js';
+import { keycaps } from './caps.js';
 
 /** Armes et pouvoirs dans le menu pause. Une case vide promet quelque chose. */
 export class Equipment {
@@ -18,11 +19,11 @@ export class Equipment {
     const { weapons, weapon, abilities } = save.data;
     this.weapons.replaceChildren(...WEAPON_ORDER.map((id) => {
       const owned = weapons.includes(id), { name } = WEAPONS[id];
-      return h('button', { type: 'button', 'data-weapon': id, disabled: !owned, 'aria-label': owned ? name : 'Arme inconnue', 'aria-pressed': String(id === weapon), onclick: () => this.#wield(id) }, owned ? icon(WEAPONS[id].icon) : null);
+      return h('button', { type: 'button', 'data-weapon': id, disabled: !owned, 'aria-label': owned ? name : 'Arme inconnue', 'aria-pressed': String(id === weapon), onclick: () => this.#wield(id) }, owned ? badge(id) : null);
     }));
     this.powers.replaceChildren(...POWER_ORDER.map((id) => {
       const owned = abilities.includes(id), { name } = POWERS[id];
-      return h('button', { type: 'button', 'data-power': id, disabled: !owned, 'aria-label': owned ? name : 'Pouvoir inconnu' }, owned ? icon(POWERS[id].icon) : null);
+      return h('button', { type: 'button', 'data-power': id, disabled: !owned, 'aria-label': owned ? name : 'Pouvoir inconnu' }, owned ? badge(id) : null);
     }));
     this.#describe(weapon ? this.weapons.querySelector(`[data-weapon="${weapon}"]`) : null);
   }

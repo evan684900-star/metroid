@@ -1,14 +1,15 @@
 import { DEPTH } from '../data/constants.js';
+import { view } from '../core/viewport.js';
 import { SLASH_FRAMES } from '../art/slash.js';
-import { hash } from '../art/pixels.js';
-import { number } from '../art/fx.js';
 
-const TEXT = { normal: 0xf3ead2, crit: 0xffc45a, harm: 0xec5a50, heal: 0x9fe8a0 };
+const GOLD = [0xffc45a, 0xfff4c8, 0xef7d31];
+const DARK = [0x0a0614, 0x2a1236, 0x851d35];
 
 /**
- * Tout ce qui se voit d'un choc : étincelles, tracés, chiffres, secousses,
- * arrêts sur image et ralentis. Aucun de ces effets ne change une règle du jeu,
- * sauf le temps lui-même (`hold` et `slow`).
+ * Tout ce qui se voit d'un choc : entailles, éclats, lueurs, secousses, arrêts
+ * sur image et ralentis. Le jeu n'affiche ni chiffre ni barre de vie ennemie :
+ * c'est ici qu'un coup doit se sentir. Aucun de ces effets ne change une règle
+ * du jeu, sauf le temps lui-même (`hold` et `slow`).
  */
 export class Effects {
   constructor(scene, rig) {
@@ -17,41 +18,103 @@ export class Effects {
     this.frozen = 0;
     this.slowed = 0;
     this.pace = 1;
-    this.flying = [];          // chiffres et images fantômes en cours
+    this.flying = [];          // images brèves en cours
+    this.ink = 0xffffff;
     this.create();
   }
 
   // --- Particules -----------------------------------------------------------
 
   create() {
-    const { scene } = this, { width: w, height: h } = scene.scale;
+    const { scene } = this, { width: w, height: h } = view;
     const breath = { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.7 };
     this.dust = scene.add.particles(0, 0, 'dot', {
       x: { min: -40, max: w + 40 }, y: { min: 0, max: h }, lifespan: 6000, frequency: 90, advance: 5000,
       speedX: { min: -6, max: 6 }, speedY: { min: -8, max: 3 }, alpha: breath, tint: [0x8fb8c8, 0xf4e6c4, 0xffffff],
     }).setDepth(DEPTH.terrain - 1);
+    const ink = { onEmit: () => this.ink };                 // couleur du prochain éclat, choisie juste avant
     const manual = (key, config, depth = DEPTH.fx) => scene.add.particles(0, 0, key, { emitting: false, ...config }).setDepth(depth);
     this.puffs = manual('dot2', { lifespan: { min: 220, max: 480 }, speedX: { min: -34, max: 34 }, speedY: { min: -24, max: -3 }, alpha: { start: 0.55, end: 0 }, tint: [0x8c93a8, 0x57617e] });
     this.drops = manual('dot2', { lifespan: { min: 350, max: 800 }, speedX: { min: -60, max: 60 }, speedY: { min: -170, max: -50 }, gravityY: 460, alpha: { start: 0.95, end: 0.1 }, tint: [0xbfe6da, 0x5fa3b0] }, DEPTH.propsFront);
     this.sparks = manual('dot2', { lifespan: { min: 700, max: 1900 }, speed: { min: 15, max: 95 }, gravityY: -34, alpha: { start: 1, end: 0 }, tint: [0xffc45a, 0xef7d31, 0xfff4c8], blendMode: 'ADD' }, DEPTH.glow);
-    this.shards = manual('dot2', { lifespan: { min: 260, max: 620 }, speed: { min: 60, max: 230 }, gravityY: 420, alpha: { start: 1, end: 0.2 }, tint: [0xffffff] }, DEPTH.propsFront);
+    this.shards = manual('dot2', { lifespan: { min: 260, max: 620 }, speed: { min: 60, max: 230 }, gravityY: 420, alpha: { start: 1, end: 0.2 }, tint: ink }, DEPTH.propsFront);
     this.wisps = manual('dot2', { lifespan: { min: 500, max: 1200 }, speed: { min: 8, max: 46 }, gravityY: -26, alpha: { start: 0.9, end: 0 }, tint: [0xb07cf0, 0x5a2a9a, 0x7fe3d8], blendMode: 'ADD' }, DEPTH.glow);
+    this.souls = manual('dot2', { lifespan: { min: 600, max: 1700 }, speed: { min: 12, max: 90 }, gravityY: -70, alpha: { start: 1, end: 0 }, tint: ink, blendMode: 'ADD' }, DEPTH.glow);
   }
 
-  destroy() { for (const e of [this.dust, this.puffs, this.drops, this.sparks, this.shards, this.wisps]) e.destroy(); }
+  destroy() { for (const e of [this.dust, this.puffs, this.drops, this.sparks, this.shards, this.wisps, this.souls]) e.destroy(); }
 
   /** Éclats colorés projetés dans une direction. */
   burst(x, y, colors, count, dir = 0) {
     const { shards } = this;
-    shards.setParticleTint(colors[Math.floor(Math.random() * colors.length)]);
+    this.ink = colors[Math.floor(Math.random() * colors.length)];
     shards.setEmitterAngle(dir > 0 ? { min: -65, max: 25 } : dir < 0 ? { min: 155, max: 245 } : { min: 0, max: 360 });
-    for (let i = 0; i < count; i++) { if (i % 3 === 0) shards.setParticleTint(colors[i % colors.length]); shards.emitParticleAt(x, y, 1); }
+    for (let i = 0; i < count; i++) { if (i % 3 === 0) this.ink = colors[i % colors.length]; shards.emitParticleAt(x, y, 1); }
+  }
+
+  /** Lueurs colorées qui montent : ce qui s'échappe d'un corps. */
+  release(x, y, colors, count, spread = 0) {
+    for (let i = 0; i < count; i++) {
+      this.ink = colors[Math.floor(Math.random() * colors.length)];
+      this.souls.emitParticleAt(x + (Math.random() - 0.5) * spread, y + (Math.random() - 0.5) * spread, 1);
+    }
+  }
+
+  // --- Coups et blessures ------------------------------------------------------------
+
+  /** Trait lumineux en travers du corps touché. */
+  gash(x, y, dir, { angle = (Math.random() - 0.5) * 70, scale = 1, tint = 0 } = {}) {
+    const s = this.once('gash', x, y, { depth: DEPTH.glow, flip: dir < 0, scale, angle });
+    if (tint) s.setTint(tint);
+    return s;
+  }
+
+  /** Un coup porté. Un critique se lit à sa croix d'or, un coup lourd à son éclat. */
+  hit(x, y, dir, colors, { crit = false, heavy = false } = {}) {
+    const angle = (Math.random() - 0.5) * 60;
+    this.gash(x, y, dir, { angle, scale: crit ? 1.35 : heavy ? 1.2 : 0.95 });
+    this.impact(x, y, crit ? 1.2 : 0.75);
+    this.burst(x, y, colors, crit ? 18 : heavy ? 14 : 9, dir);
+    if (!crit) return;
+    this.gash(x, y, dir, { angle: angle + 90, scale: 1.1, tint: GOLD[0] });
+    this.ring(x, y, 'glow-warm', 0.9, 0.6);
+    this.release(x, y, GOLD, 12, 8);
+  }
+
+  /** Un ennemi s'éteint : sa lumière quitte le corps d'un coup. */
+  bloom(x, y, colors, big = false) {
+    this.impact(x, y, big ? 1.7 : 1.3);
+    // Le reste attend la fin de l'arrêt sur image : d'abord le silence, puis la couleur.
+    this.#after(() => {
+      this.ring(x, y, 'glow-warm', big ? 1.5 : 0.8, big ? 0.6 : 0.5);
+      this.burst(x, y, colors, big ? 34 : 14);
+      this.release(x, y, colors, big ? 46 : 20, big ? 40 : 18);
+    });
+  }
+
+  #after(then) { this.flying.push({ life: 0, total: 1, tick: () => {}, end: then }); }
+
+  /** Eon est touché : une déchirure noire, cernée de blanc. */
+  fracture(x, y, dir) {
+    const angle = (Math.random() - 0.5) * 50;
+    this.gash(x, y, dir, { angle, scale: 2 });
+    this.gash(x, y, dir, { angle, scale: 1.5, tint: DARK[0] }).setTintMode(Phaser.TintModes.FILL);
+    this.impact(x, y, 1.3);
+    this.burst(x, y, DARK, 16, dir);
+    this.burst(x, y, [0xec7150, 0xc13a3f], 6, dir);
+  }
+
+  /** De la vie revient à Eon ; `full` : un vrai soin, pas quelques gouttes volées. */
+  mend(player, full = true) {
+    this.ring(player.x, player.y - 18, 'glow-warm', full ? 0.9 : 0.5, full ? 0.8 : 0.4);
+    for (let i = 0; i < (full ? 12 : 5); i++) this.release(player.x + (Math.random() - 0.5) * 20, player.y - Math.random() * 30, [0xffc9b0, 0xffc45a, 0xec7150], 1);
+    if (full) player.glint(0xffe2c0, 0.1);
   }
 
   // --- Images brèves ---------------------------------------------------------------
 
   once(key, x, y, { depth = DEPTH.propsFront, flip = false, scale = 1, angle = 0, add = false } = {}) {
-    const s = this.scene.add.sprite(Math.round(x), Math.round(y), key, 0).setDepth(depth).setFlipX(flip).setScale(scale).setAngle(angle).play(key);
+    const s = this.scene.add.sprite(x, y, key, 0).setDepth(depth).setFlipX(flip).setScale(scale).setAngle(angle).play(key);
     if (add) s.setBlendMode(Phaser.BlendModes.ADD);
     s.once('animationcomplete', () => s.destroy());
     return s;
@@ -61,7 +124,7 @@ export class Effects {
     const [shape, x, y, size] = move.slash;
     const s = this.once(`slash-${id}-${shape}-${size}`, player.x + x * player.facing, player.y - y, { depth: DEPTH.player + 1, flip: player.facing < 0 });
     // Le tracé suit Eon pendant qu'il se dessine.
-    this.flying.push({ life: SLASH_FRAMES / 24, tick: () => s.active && s.setPosition(Math.round(player.x + x * player.facing), Math.round(player.y - y)) });
+    this.flying.push({ life: SLASH_FRAMES / 24, tick: () => s.active && s.setPosition(player.x + x * player.facing, player.y - y) });
   }
 
   impact(x, y, scale = 1) { this.once('impact', x, y, { depth: DEPTH.glow, scale, angle: Math.floor(Math.random() * 4) * 90 }); }
@@ -73,18 +136,10 @@ export class Effects {
     this.flying.push({ life: 0.26, total: 0.26, tick: (t) => g.setAlpha(alpha * t), end: () => g.destroy() });
   }
 
-  number(value, x, y, kind = 'normal') {
-    const text = `${value}${kind === 'crit' ? '!' : ''}`, key = `num-${kind}-${text}`, { textures } = this.scene;
-    if (!textures.exists(key)) textures.addCanvas(key, number(text, TEXT[kind]));
-    const n = this.scene.add.image(Math.round(x + (hash(value, this.flying.length) - 0.5) * 14), Math.round(y), key).setDepth(DEPTH.foreground - 1).setScale(kind === 'crit' ? 2 : 1);
-    let vy = kind === 'crit' ? -74 : -58, fy = n.y;
-    this.flying.push({ life: 0.7, total: 0.7, tick: (t, dt) => { fy += vy * dt; vy += 130 * dt; n.y = Math.round(fy); n.setAlpha(Math.min(1, t * 3)); }, end: () => n.destroy() });
-  }
-
   /** Anneau de lumière qui s'ouvre : coup chargé prêt, esquive parfaite. */
-  ring(x, y, key = 'glow-cold', scale = 1.6) {
-    const g = this.scene.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(0.2);
-    this.flying.push({ life: 0.32, total: 0.32, tick: (t) => g.setScale(0.2 + (1 - t) * scale).setAlpha(t), end: () => g.destroy() });
+  ring(x, y, key = 'glow-cold', scale = 1.6, power = 1) {
+    const g = this.scene.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(0.2).setAlpha(power);
+    this.flying.push({ life: 0.32, total: 0.32, tick: (t) => g.setScale(0.2 + (1 - t) * scale).setAlpha(t * power), end: () => g.destroy() });
     return g;
   }
 

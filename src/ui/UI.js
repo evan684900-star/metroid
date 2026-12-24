@@ -25,9 +25,9 @@ export class UI {
 
     this.hud = new Hud(this.$('.hud'), this.touch);
     this.pads = new TouchControls(this.$('.hud'));
-    this.options = new Options(this.screens.get('options'));
+    this.options = new Options(this.screens.get('options'), this.touch);
     this.equipment = new Equipment(this.screens.get('pause'));
-    this.film = new Cinema(root, this.touch, () => this.locked || !!this.current);
+    this.film = new Cinema(root, () => this.locked || !!this.current);
     this.#buttons();
     this.#keyboard();
     this.#gamepad();
@@ -58,6 +58,7 @@ export class UI {
   #render() {
     const { current } = this;
     for (const [name, el] of this.screens) el.hidden = name !== current;
+    this.pads.release();
     if (!current) { document.activeElement?.blur?.(); return; }
     if (current === 'menu') this.#refreshContinue();
     if (current === 'options') this.options.refresh();
@@ -75,7 +76,7 @@ export class UI {
 
   showHud(on) {
     this.hud.show(on);
-    if (on) this.pads.refresh(); else this.pads.setRun(false);
+    if (on) this.pads.refresh(); else this.pads.release();
   }
 
   ending({ playTime, kills, deaths }) {

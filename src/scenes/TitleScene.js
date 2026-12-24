@@ -6,6 +6,8 @@ import { Sway } from '../life/Sway.js';
 import { Bird, Moths } from '../life/Critters.js';
 import { Scarf } from '../life/Scarf.js';
 import { settings } from '../core/settings.js';
+import { view, lens } from '../core/viewport.js';
+import { pace } from '../core/pace.js';
 import { audio } from '../core/audio.js';
 
 const AFAR = { x: -9999, y: 0 };
@@ -18,19 +20,17 @@ export class TitleScene extends Phaser.Scene {
     this.#compose();
     audio.music('titre', { fade: 2 });
     audio.ambience({ wind: 0.8, drips: 0, fire: 0.5 });
-    const onResize = () => this.scene.restart();
-    this.scale.on('resize', onResize);
-    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+    lens(this, () => this.scene.restart());
   }
 
   #compose() {
-    const { width: w, height: h } = this.scale;
+    const { width: w, height: h } = view;
     const portrait = w < h;
     const x = Math.round(w * (portrait ? 0.5 : 0.74));
     const y = Math.round(h * (portrait ? 0.62 : 0.76));
     this.backdrop = new Backdrop(this, h, { near: false, drift: 0.05 });
     this.lighting = new Lighting(this, { alpha: 0.42 });
-    this.lighting.setEnabled(settings.get('effects') === 'full');
+    this.lighting.setEnabled(settings.get('effects') === 'full' && !pace.dim);
     this.soft = [];
 
     // Une corniche en surplomb du vide, portée par une colonne.
@@ -68,6 +68,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    pace.watch(delta);
     const dt = Math.min(delta / 1000, 0.05);
     this.backdrop.update(time, 300, 0);
     this.lighting.update(time, 0, 0);

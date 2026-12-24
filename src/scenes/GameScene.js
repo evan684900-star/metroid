@@ -1,10 +1,13 @@
 import { TILE, DEPTH } from '../data/constants.js';
 import { ROOMS } from '../data/rooms/index.js';
+import { WEAPONS } from '../data/weapons.js';
 import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { settings } from '../core/settings.js';
+import { lens } from '../core/viewport.js';
+import { pace } from '../core/pace.js';
 import { RoomGrid } from '../world/RoomGrid.js';
 import { Terrain } from '../world/Terrain.js';
 import { Backdrop } from '../world/Backdrop.js';
@@ -102,6 +105,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    pace.watch(delta);
     const dt = this.effects.time(Math.min(delta / 1000, MAX_STEP));
     if (!dt) return;                             // arrêt sur image
     input.poll();
@@ -141,7 +145,9 @@ export class GameScene extends Phaser.Scene {
 
   wield(id) {
     if (!Progress.wield(id)) return;
-    this.player.arsenal.equip(id);
+    const { player } = this;
+    player.arsenal.equip(id);
+    this.effects.release(player.x + player.facing * 8, player.y - 14, WEAPONS[id].colors, 14, 18);
     audio.play('move');
   }
 
@@ -158,7 +164,7 @@ export class GameScene extends Phaser.Scene {
     const { scrollX, scrollY } = this.cameras.main, { player } = this;
     this.eonLight.x = player.x;
     this.eonLight.y = player.y - 20;
-    this.eonGlow.setPosition(Math.round(player.x), Math.round(player.y) - 26);
+    this.eonGlow.setPosition(player.x, player.y - 26);
     this.effects.dust.setPosition(scrollX, scrollY);
     this.backdrop.update(time, scrollX, scrollY);
     this.lighting.update(time, scrollX, scrollY);
@@ -166,7 +172,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   #applyQuality() {
-    const full = settings.get('effects') === 'full';
+    const full = settings.get('effects') === 'full' && !pace.dim;
     this.lighting.setEnabled(full);
     this.effects.dust.frequency = full ? 90 : 420;
     this.decor.setQuality(full);
@@ -180,16 +186,21 @@ export class GameScene extends Phaser.Scene {
     player.on('jumped', () => kick(4));
     player.on('landed', (speed) => kick(speed > 260 ? 12 : 6));
     player.on('stepped', (speed) => { if (speed > 110 || player.wading) kick(2); });
-    player.on('dodge', () => { kick(8); effects.ghost(player, 0x4d5f8f, 0.4); });
+    player.on('dodge', () => { kick(8); effects.ghost(player.figure, 0x4d5f8f, 0.4); });
     player.on('dash', () => effects.wisps.emitParticleAt(player.x, player.y - 18, 14));
-    player.on('dashing', () => { if (trail++ % 2 === 0) effects.ghost(player, trail % 4 ? 0x8f5fd0 : 0x4fd0c8); });
+    player.on('dashing', () => { if (trail++ % 2 === 0) effects.ghost(player.figure, trail % 4 ? 0x8f5fd0 : 0x4fd0c8); });
     player.on('doubled', () => { effects.wisps.emitParticleAt(player.x, player.y, 12); effects.ring(player.x, player.y, 'glow-cold', 0.8); });
     player.on('sliding', (side) => { if (Math.random() < 0.3) effects.puffs.emitParticleAt(player.x + side * 6, player.y - 6, 1); });
     player.on('died', () => story.fall());
 
-    const offSettings = bus.on('settings', ({ key }) => key === 'effects' && this.#applyQuality());
+    const offSettings = bus.on('settings', ({ key }) => {
+      if (key !== 'effects') return;
+      pace.trust();
+      this.#applyQuality();
+    });
+    const offPace = bus.on('pace', () => this.#applyQuality());
     const offWield = bus.on('wield', (id) => this.wield(id));
-    const onResize = () => {
+    lens(this, () => {
       this.backdrop.resize();
       this.lighting.resize();
       effects.destroy();
@@ -197,8 +208,7 @@ export class GameScene extends Phaser.Scene {
       this.#applyQuality();
       this.rig.snap();
       this.#syncCamera(this.time.now);
-    };
-    this.scale.on('resize', onResize);
-    this.events.once('shutdown', () => { offSettings(); offWield(); effects.reset(); this.scale.off('resize', onResize); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
+    });
+    this.events.once('shutdown', () => { offSettings(); offPace(); offWield(); effects.reset(); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
   }
 }

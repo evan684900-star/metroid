@@ -23,7 +23,7 @@ const WANTED = process.argv.slice(2);   // npm test -- debut combat ... pour n'e
 const game = (room, x, y, more = {}) => ({ version: 1, playTime: 60, room, position: { x: x * 16, y: y * 16 }, weapons: ['epee'], weapon: 'epee', items: ['epee'], flags: { 'ronces-seuil': true, greatDoorOpen: true, prologueDone: true }, zones: ['ruines', 'reliquaire'], ...more });
 
 /** `peace` : aucun ennemi, pour les parcours où seul le décor compte. */
-async function openGame(options, store, { peace = true } = {}) {
+async function openGame(options, store, { peace = true, query } = {}) {
   // Un navigateur par scénario : ils ne se volent pas les images par seconde.
   const browser = await playwright.chromium.launch();
   opened.getStore().push(browser);
@@ -32,7 +32,7 @@ async function openGame(options, store, { peace = true } = {}) {
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.stack));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await boot(page);
+  await boot(page, false, query);
   await page.evaluate((on) => netherion.game.registry.set('peace', on), peace);
   return page;
 }
@@ -47,8 +47,9 @@ async function resume(store, options) {
 }
 const scene = (page, read, arg) => page.evaluate(([code, a]) => (new Function('s', 'a', `return (${code})(s, a)`))(netherion.game.scene.getScene('Game'), a), [read.toString(), arg]);
 const calm = (page) => page.waitForFunction(() => !netherion.game.scene.getScene('Game').busy, null, { timeout: 30000 });
-async function boot(page, again = false) {
-  if (again) await page.reload(); else await page.goto(`http://localhost:${PORT}/#debug`);
+// Sans carte graphique, l'image fine coûte cher : `?fin=1` l'allège, sauf dans le scénario qui la vérifie.
+async function boot(page, again = false, query = '?fin=1') {
+  if (again) await page.reload(); else await page.goto(`http://localhost:${PORT}/${query}#debug`);
   await waitState(page, 'title');
   await page.waitForTimeout(700);
   await page.evaluate(installBot);
@@ -60,6 +61,19 @@ const info = (page) => page.evaluate(() => {
   return { x: s.player.x / 16, y: s.player.y / 16, grounded: s.player.grounded, vx: s.player.body.velocity.x, anim: s.player.anims.currentAnim.key, busy: s.busy };
 });
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('netherion:save')));
+
+/** De vrais doigts : `set([id, x, y], …)` pose, déplace ou lève selon ce qui était déjà posé. */
+async function thumbs(page) {
+  const cdp = await page.context().newCDPSession(page), down = new Map();
+  const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y })) });
+  return {
+    async set(...steps) {
+      const last = new Map(steps.map((s) => [s[0], s]));
+      if ([...down.keys()].some((id) => !last.has(id))) { down.clear(); await send('touchEnd', []); }
+      for (const s of steps) { const known = down.has(s[0]); down.set(s[0], s); await send(known ? 'touchMove' : 'touchStart', [...down.values()]); }
+    },
+  };
+}
 
 function installBot() {
   const held = new Set();
@@ -213,6 +227,7 @@ async epee() {
   await route(page, [['go', 29.6], ['tap', 'KeyE']]);
   await page.waitForTimeout(200); await calm(page);
   check('l’épée ancienne est en main', (await saved(page)).weapon === 'epee' && await scene(page, (s) => !!s.player.arsenal.weapon));
+  check('elle se voit, même sans frapper', await scene(page, (s) => s.player.figure.visible && s.player.figure.texture.key === 'eon-epee' && !s.player.visible));
   check('trois coups ouvrent les ronces', await route(page, [['go', 35.6], ['tap', 'KeyJ', 1], ['until', 380], ['tap', 'KeyJ', 1], ['until', 380], ['tap', 'KeyJ', 1], ['until', 900], ['go', 40]]));
   await route(page, [['go', 45.5]]);
   await page.keyboard.down('KeyD');
@@ -506,6 +521,18 @@ async combat() {
   });
   check('Onde, Griffe et recueillement dépensent l’Echo', magic.afterWave === 15 && magic.afterClaw === 35 && magic.paid >= 65 && magic.hp > 40, JSON.stringify(magic));
 
+  // Sans barre de vie, c'est l'ennemi lui-même qui dit où il en est.
+  const worn = await page.evaluate(() => {
+    const s = netherion.game.scene.getScene('Game'), k = s.combat.foes.find((f) => f.kind === 'chevalier' && !f.dead);
+    k.hp = k.maxHp; k.wear = 0;                      // l'Onde l'a peut-être déjà entamé
+    const tints = [k.wear];
+    for (const part of [0.45, 0.45]) { k.wound(k.maxHp * part, { dir: 1, push: 0, stagger: 0 }); k.step(0.2, s.player); tints.push(k.wear, k.tintTopLeft); }
+    const seen = { tints, lit: k.light?.power };
+    k.hp = k.maxHp; k.wear = 0; k.light.power = 0;
+    return seen;
+  });
+  check('un ennemi blessé se voit sur lui', worn.tints[0] === 0 && worn.tints[1] === 0 && worn.tints[3] === 2 && worn.tints[2] !== worn.tints[4] && worn.lit > 0, JSON.stringify(worn));
+
   // Eon attend, les bras ballants, devant le chevalier.
   await page.evaluate(() => { const s = netherion.game.scene.getScene('Game'), k = s.combat.foes.find((f) => f.kind === 'chevalier' && !f.dead); s.player.safe = 0; s.player.vitals.hp = 30; s.player.placeAt(k.x - 44, k.y); });
   await page.waitForFunction(() => netherion.game.scene.getScene('Game').player.dead, null, { timeout: 12000 }).catch(() => {});
@@ -542,11 +569,99 @@ async mobile() {
   await phone.waitForTimeout(400);
   await phone.touchscreen.tap(300, 200); await phone.touchscreen.tap(300, 200);
   await phone.waitForFunction(() => !netherion.game.scene.getScene('Game').busy);
+  const fingers = await thumbs(phone);
   const before = await info(phone);
-  await phone.locator('[data-hold=right]').dispatchEvent('pointerdown', { pointerId: 1 }).catch(() => {});
-  await phone.waitForTimeout(700);
+  await fingers.set([1, 150, 250], [1, 168, 250]);
+  await phone.waitForTimeout(500);
   await shot(phone, '13-mobile-jeu');
-  check('bouton tactile « droite »', (await info(phone)).x > before.x + 1, JSON.stringify([before, await info(phone)]));
+  const walk = await info(phone);
+  check('le stick naît sous le pouce et fait marcher', walk.x > before.x + 1 && walk.vx > 60 && walk.vx < 100, JSON.stringify([before, walk]));
+  await fingers.set([1, 215, 252]);
+  await phone.waitForTimeout(350);
+  const run = await info(phone);
+  check('poussé à fond, il fait courir', run.vx > 130, JSON.stringify(run));
+  await fingers.set([1, 168, 250]);
+  const turned = await phone.waitForFunction(() => netherion.game.scene.getScene('Game').player.body.velocity.x < -60, null, { timeout: 2000 }).catch(() => null);
+  check('revenir en arrière retourne Eon sans lever le pouce', !!turned, JSON.stringify(await info(phone)));
+  await fingers.set();
+  await phone.waitForTimeout(250);
+  check('lever le pouce arrête Eon', Math.abs((await info(phone)).vx) < 5);
+},
+
+async fluide() {
+  const page = await openGame({ viewport: { width: 480, height: 270 }, deviceScaleFactor: 2 }, null, { query: '' });
+  check('l’image est rendue aussi finement que l’écran', await page.evaluate(() => netherion.view.zoom === 2 && netherion.view.fine === 2));
+  await page.evaluate(() => netherion.game.scene.getScenes(true)[0].scene.start('Intro'));
+  await page.waitForFunction(() => netherion.game.scene.getScene('Intro').clock > 3, null, { timeout: 20000 });
+  // Une seconde de cinématique, image par image : le fond doit avancer à chacune.
+  const seen = await page.evaluate(() => {
+    const { game } = netherion, s = game.scene.getScene('Intro'), { strip } = s.backdrop.layers[0];
+    for (const o of s.children.list) if (o !== strip && o !== s.dark) o.setVisible(false);
+    game.loop.sleep();
+    const shots = [];
+    for (let i = 0, t = game.loop.time; i < 60; i++) { game.step(t += 1000 / 60, 1000 / 60); shots.push(game.canvas.toDataURL()); }
+    game.loop.wake();
+    return { still: shots.filter((v, i) => i && v === shots[i - 1]).length, blank: shots[0] === shots[59] };
+  });
+  check('en cinématique, le fond avance à chaque image', seen.still === 0 && !seen.blank, JSON.stringify(seen));
+
+  // Appareil trop lent : l'image s'allège par paliers, et un palier inutile est annulé.
+  const ladder = await page.evaluate(() => {
+    const { pace, view } = netherion, seen = [], drag = (ms, n) => { for (let i = 0; i < n; i++) pace.watch(ms); seen.push([view.fine, pace.dim]); };
+    Object.assign(pace, { average: 16.7, late: 0, rest: 0, undo: null, done: false });
+    drag(16.7, 200); drag(40, 90); drag(30, 60); drag(30, 90); drag(30, 90);
+    return { seen, canvas: [netherion.game.canvas.width, view.width * view.fine] };
+  });
+  check('une machine lente reçoit une image plus légère', ladder.seen[0][0] === 2 && !ladder.seen[0][1] && ladder.seen[1][1] === true && ladder.canvas[0] === ladder.canvas[1], JSON.stringify(ladder));
+},
+
+async doigts() {
+  const phone = await openGame({ ...playwright.devices['iPhone 13 landscape'], defaultBrowserType: undefined }, game('reliquaire', 30, 40, { abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'], weapons: ['epee', 'lance'], lanterns: ['vestibule'] }));
+  await phone.touchscreen.tap(200, 200);
+  await phone.locator('[data-continue]').tap();
+  await waitState(phone, 'playing'); await calm(phone); await phone.waitForTimeout(400);
+  const fingers = await thumbs(phone);
+  const at = (action) => phone.evaluate((a) => { const r = document.querySelector(`.pad[data-hold=${a}]`).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 }; }, action);
+  const read = (code) => scene(phone, code);
+  await read((s) => { s.seen = []; s.player.on('jumped', () => s.seen.push('saut')); s.player.on('strike', () => s.seen.push('coup')); s.player.on('dash', () => s.seen.push('dash')); });
+  const jump = await at('jump'), attack = await at('attack'), dodge = await at('dodge');
+
+  await fingers.set([2, jump.x - 20, jump.y + jump.r + 6]);
+  await phone.waitForTimeout(160); await fingers.set();
+  check('un appui un peu à côté compte quand même', (await read((s) => s.seen)).includes('saut'));
+  await phone.waitForTimeout(1200);
+
+  await read((s) => { s.seen.length = 0; });
+  await fingers.set([2, attack.x, attack.y]); await phone.waitForTimeout(120);
+  await fingers.set([2, jump.x, jump.y]); await phone.waitForTimeout(400); await fingers.set();
+  check('le pouce glisse de Frapper à Sauter', await read((s) => s.seen.includes('saut') && s.seen.includes('coup')), JSON.stringify(await read((s) => s.seen)));
+  await phone.waitForTimeout(1200);
+
+  await read((s) => { s.seen.length = 0; });
+  await fingers.set([1, 150, 250], [2, jump.x, jump.y]); await phone.waitForTimeout(200);
+  await fingers.set([1, 215, 250]); await phone.waitForTimeout(200); await fingers.set();
+  check('pousser le stick en l’air ne déclenche pas le dash', !(await read((s) => s.seen)).includes('dash'));
+  await phone.waitForTimeout(900);
+  await fingers.set([2, dodge.x, dodge.y]); await phone.waitForTimeout(80); await fingers.set();
+  check('le bouton d’esquive, si', (await read((s) => s.seen)).includes('dash'));
+  await phone.waitForTimeout(700);
+
+  check('« Agir » se cache quand il ne sert pas', await phone.evaluate(() => document.querySelector('.pad[data-hold=interact]').hidden));
+  await read((s) => { s.player.vitals.hp = 40; s.player.vitals.gain(100); });
+  await phone.waitForTimeout(150);
+  await shot(phone, '19-mobile-boutons');
+  const heal = await at('interact');
+  await fingers.set([2, heal.x, heal.y]); await phone.waitForTimeout(1300); await fingers.set();
+  check('blessé, il apparaît et soigne', heal.r > 10 && await read((s) => s.player.vitals.hp) > 60);
+
+  await phone.locator('.swap-button').tap(); await phone.waitForTimeout(200);
+  check('toucher l’arme en change, dans la main aussi', await read((s) => s.player.arsenal.id === 'lance' && s.player.figure.texture.key === 'eon-lance'));
+
+  await phone.locator('.pause-button').tap(); await phone.waitForTimeout(300);
+  await phone.locator('[data-screen=pause] [data-open=options]').tap(); await phone.waitForTimeout(300);
+  await phone.locator('[data-pads]').tap();
+  await shot(phone, '20-mobile-options');
+  check('les options montrent les boutons du téléphone', await phone.evaluate(() => document.querySelectorAll('.keys .mini').length > 8 && !document.querySelector('.keys kbd') && document.querySelector('div.touch').classList.contains('grands')));
 },
 };
 
