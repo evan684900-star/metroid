@@ -17,6 +17,7 @@ const BINDINGS = {
   griffe: ['KeyF'],
   vision: ['KeyC'],
   swap: ['KeyQ', 'WheelDown', 'WheelUp'],
+  map: ['Tab'],                            // et la lettre M, où qu'elle soit sur le clavier
   weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'],
   pause: ['Escape', 'KeyP'],
 };
@@ -34,13 +35,14 @@ const PAD = {
   onde: (p) => p.buttons[5]?.pressed,
   vision: (p) => p.buttons[6]?.pressed,
   run: (p) => p.buttons[7]?.pressed,
-  swap: (p) => p.buttons[8]?.pressed || p.buttons[11]?.pressed,
+  swap: (p) => p.buttons[10]?.pressed || p.buttons[11]?.pressed,
+  map: (p) => p.buttons[8]?.pressed,
   pause: (p) => p.buttons[9]?.pressed,
 };
 
 const AZERTY = { KeyA: 'Q', KeyQ: 'A', KeyW: 'Z', KeyZ: 'W' };
 const NAMES = {
-  Space: 'Espace', ShiftLeft: 'Maj', ShiftRight: 'Maj', Escape: 'Échap',
+  Space: 'Espace', Tab: 'Tab', ShiftLeft: 'Maj', ShiftRight: 'Maj', Escape: 'Échap',
   ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓',
   Mouse0: 'Clic', Mouse2: 'Clic droit', WheelDown: 'Molette', WheelUp: 'Molette',
 };
@@ -70,7 +72,7 @@ export const input = {
   init() {
     window.addEventListener('keydown', (e) => {
       if (/^Key[A-Z]$/.test(e.code) && e.key.length === 1) learned.set(e.code, e.key.toUpperCase());
-      const action = actionOf.get(e.code);
+      const action = e.key?.toLowerCase() === 'm' ? 'map' : actionOf.get(e.code);
       // Une touche déjà utilisée par un menu ne doit pas aussi agir dans le jeu.
       if (!action || !this.enabled || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();

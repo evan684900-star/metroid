@@ -4,6 +4,7 @@ import { Foe } from './Foe.js';
 export class Errant extends Foe {
   constructor(scene, x, y) {
     super(scene, 'errant', x, y);
+    this.floats = true;
     this.body.setAllowGravity(false);
     this.phase = Math.random() * 6;
     this.setAlpha(0.92);

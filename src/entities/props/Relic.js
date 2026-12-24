@@ -1,12 +1,15 @@
 import { TILE, DEPTH } from '../../data/constants.js';
 import { WEAPONS } from '../../data/weapons.js';
 import { POWERS } from '../../data/powers.js';
+import { CHARMS } from '../../data/story.js';
 import { place } from '../../art/kit.js';
+import { save } from '../../core/save.js';
 import { Progress } from '../../systems/Progress.js';
 
-const COLD = 'glow-cold', WARM = 'glow-warm';
+const COLD = 'glow-cold', WARM = 'glow-warm', RIFT = 'glow-rift';
+const BUILD = { rocher: 'rock', autel: 'altar', coffre: 'chest', eclat: 'shard', souvenir: 'memory' };
 
-/** Trésor du monde : épée plantée, autel de pouvoir, coffre ou éclat flottant. */
+/** Trésor du monde : épée plantée, autel de pouvoir, coffre, éclat flottant ou souvenir. */
 export class Relic {
   constructor(scene, data) {
     this.scene = scene;
@@ -14,13 +17,21 @@ export class Relic {
     this.x = data.x * TILE;
     this.y = data.y * TILE;
     this.taken = Progress.has(data.id);
-    this[{ rocher: 'rock', autel: 'altar', coffre: 'chest', eclat: 'shard' }[data.type]]();
+    // Certains autels ne se montrent qu'une fois leur gardien vaincu.
+    this.hidden = !!data.after && !save.data.bosses.includes(data.after);
+    if (!this.hidden) this[BUILD[data.type]]();
   }
 
-  get label() { return { rocher: 'Prendre l’épée', autel: 'Toucher', coffre: 'Ouvrir' }[this.data.type]; }
+  get label() { return { rocher: 'Prendre l’épée', autel: 'Toucher', coffre: 'Ouvrir', souvenir: 'Se souvenir' }[this.data.type]; }
   get reach() { return this.data.type === 'autel' ? 34 : 28; }
   /** L'image de ce qu'il contient, pour la montrer au-dessus d'Eon. */
-  get icon() { const { weapon, power, gain } = this.data; return weapon ? WEAPONS[weapon].icon : power ? POWERS[power].icon : `eclat-${gain}`; }
+  get icon() {
+    const { weapon, power, gain, object, charm, type } = this.data;
+    if (weapon) return WEAPONS[weapon].icon;
+    if (power) return POWERS[power].icon;
+    if (charm) return CHARMS[charm].icon;
+    return object ? `objet-${object}` : type === 'souvenir' ? 'souvenir' : `eclat-${gain}`;
+  }
 
   #halo(x, y, key, radius, power = 0.85) {
     this.glow = this.scene.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.7);
@@ -35,11 +46,11 @@ export class Relic {
   }
 
   altar() {
-    place(this.scene, 'autel', this.x, this.y + 1, DEPTH.props);
+    this.stand = place(this.scene, 'autel', this.x, this.y + 1, DEPTH.props);
     if (this.taken) return;
     this.float = this.y - 50;
     this.item = place(this.scene, this.icon, this.x, this.float, DEPTH.props + 1);
-    this.#halo(this.x, this.float, this.data.power === 'griffe' || this.data.power === 'dash' ? 'glow-rift' : COLD, 110);
+    this.#halo(this.x, this.float, ['griffe', 'dash'].includes(this.data.power) || this.data.charm ? RIFT : COLD, 110);
   }
 
   chest() {
@@ -54,14 +65,33 @@ export class Relic {
     this.#halo(this.x, this.y, this.data.gain === 'vie' ? WARM : COLD, 58);
   }
 
+  /** `y` : hauteur du flottement ; le sol est une tuile et demie plus bas. */
+  memory() {
+    this.ground = this.y + 25;
+    if (this.taken) return;
+    this.float = this.y;
+    this.item = place(this.scene, 'souvenir', this.x, this.y, DEPTH.props);
+    this.#halo(this.x, this.y, WARM, 52, 0.7);
+  }
+
+  /** L'autel monte du sol, là où le gardien est tombé. */
+  appear() {
+    if (!this.hidden) return;
+    this.hidden = false;
+    this[BUILD[this.data.type]]();
+    for (const part of [this.stand, this.item, this.glow]) if (part) { part.setAlpha(0); this.scene.tweens.add({ targets: part, alpha: 1, duration: 1400 }); }
+    if (this.stand) { const { y } = this.stand; this.stand.y = y + 26; this.scene.tweens.add({ targets: this.stand, y, duration: 1600, ease: 'Cubic.Out' }); }
+  }
+
   /** Les éclats se prennent en passant, le reste avec E. */
   touches(player) { return !this.taken && this.data.type === 'eclat' && Math.abs(player.x - this.x) < 15 && Math.abs(player.y - 14 - this.y) < 24; }
 
   update(time) {
     if (this.taken || !this.glow) return;
     const beat = Math.sin(time * 0.0022 + this.x);
-    this.glow.setAlpha(0.55 + beat * 0.15);
+    if (this.data.type !== 'autel' || this.stand.alpha === 1) this.glow.setAlpha(0.55 + beat * 0.15);
     if (this.float) { this.item.y = this.float + beat * 3; this.glow.y = this.item.y; }
+    if (this.data.type === 'souvenir') this.item.setScale(1 + beat * 0.06, 1);
   }
 
   /** Vide le trésor de son contenu ; la cinématique s'occupe du reste. */
@@ -70,6 +100,6 @@ export class Relic {
     if (this.box) this.box.destroy(), this.box = place(this.scene, 'coffre-ouvert', this.x, this.y + 1, DEPTH.props);
     this.item?.destroy();
     this.scene.tweens.add({ targets: this.glow, alpha: 0, duration: 700 });
-    this.scene.tweens.add({ targets: this.light, power: 0.25, duration: 900 });
+    this.scene.tweens.add({ targets: this.light, power: this.data.type === 'souvenir' ? 0 : 0.25, duration: 900 });
   }
 }

@@ -92,6 +92,12 @@ export class Effects {
     });
   }
 
+  /** Un filet d'air file d'un point à un autre. */
+  gust(x, y, tx, ty) {
+    const s = this.scene.add.image(x, y, 'dot2').setDepth(DEPTH.glow).setAlpha(0).setTint(Math.random() < 0.5 ? 0xf2e4ff : 0x9adbe8).setScale(3, 1).setRotation(Math.atan2(ty - y, tx - x));
+    this.flying.push({ life: 0.4, total: 0.4, tick: (t) => { const k = (1 - t) ** 2; s.setPosition(x + (tx - x) * k, y + (ty - y) * k).setAlpha(0.8 * Math.sin(t * Math.PI)); }, end: () => s.destroy() });
+  }
+
   #after(then) { this.flying.push({ life: 0, total: 1, tick: () => {}, end: then }); }
 
   /** Eon est touché : une déchirure noire, cernée de blanc. */

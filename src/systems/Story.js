@@ -1,4 +1,8 @@
 import { TILE } from '../data/constants.js';
+import { ROOMS } from '../data/rooms/index.js';
+import { PEOPLE, DOCKS, conversation } from '../data/dialogues.js';
+import { MEMORIES, shards, has } from '../data/story.js';
+import { FOE_SHEETS } from '../art/kit.js';
 import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
@@ -6,12 +10,14 @@ import { Relic } from '../entities/props/Relic.js';
 import { Throne } from '../entities/props/Throne.js';
 import { Lantern } from '../entities/props/Lantern.js';
 import { GreatDoor } from '../entities/props/GreatDoor.js';
+import { Person } from '../entities/people/Person.js';
 import { Progress } from './Progress.js';
 import * as films from '../cinema/cutscenes.js';
+import * as tales from '../cinema/tales.js';
 
 const NIGHT = [3, 5, 14];
 
-/** Les événements d'une salle : lanternes, trésors, portes, mort et cinématiques. */
+/** Les événements d'une salle : lanternes, trésors, rencontres, passages, mort et cinématiques. */
 export class Story {
   constructor(scene, room) {
     this.scene = scene;
@@ -19,9 +25,12 @@ export class Story {
     const { flags, lanterns } = save.data;
     this.lanterns = room.lanterns.map((l) => Object.assign(new Lantern(scene, scene.lighting, l, lanterns.includes(l.id)), { verse: l.verse }));
     this.sealed = room.id === 'seuil';        // seule la porte du Seuil réclame des lanternes
-    this.door = new GreatDoor(scene, scene.lighting, room.door, { litCount: this.sealed ? this.litCount : 3, open: !this.sealed || !!flags.greatDoorOpen });
+    this.door = room.door ? new GreatDoor(scene, scene.lighting, room.door, { litCount: this.sealed ? this.litCount : 3, open: !this.sealed || !!flags.greatDoorOpen }) : null;
     this.relics = (room.relics ?? []).map((r) => new Relic(scene, r));
-    this.throne = room.throne ? new Throne(scene, room.throne) : null;
+    this.people = (room.people ?? []).filter((p) => FOE_SHEETS[p.who]).map((p) => new Person(scene, p));
+    const seat = room.throne ?? room.return;
+    this.throne = seat ? new Throne(scene, seat, { drawn: !!room.throne }) : null;
+    for (const p of this.people) if (p.dock && !save.data.docks.includes(p.dock)) p.far = true;      // quai encore inconnu
   }
 
   get litCount() { return this.room.lanterns.filter((l) => save.data.lanterns.includes(l.id)).length; }
@@ -30,19 +39,24 @@ export class Story {
   offerTo(guide) {
     for (const relic of this.relics) {
       if (relic.data.type === 'eclat') continue;
-      guide.offer({ x: relic.x, y: relic.y, reach: relic.reach, when: () => !relic.taken, label: () => relic.label, act: () => this.#claim(relic) });
+      guide.offer({ x: relic.x, y: relic.ground ?? relic.y, reach: relic.reach, when: () => !relic.taken && !relic.hidden, label: () => relic.label, act: () => this.#claim(relic) });
     }
     for (const lantern of this.lanterns) guide.offer({ x: lantern.x, y: lantern.y, reach: 30, when: () => lantern.lit && !this.#threatened(), label: () => 'Se reposer', act: () => this.#rest(lantern) });
+    for (const person of this.people) guide.offer({ x: person.x, y: person.y, reach: 34, when: () => !person.gone, label: () => PEOPLE[person.who].say, act: () => this.#meet(person) });
+    if (this.throne) guide.offer({ x: this.throne.x, y: this.throne.y, reach: 40, when: () => this.#seated(), label: () => (this.room.throne ? 'S’asseoir' : 'Remonter'), act: () => this.#sit() });
   }
 
   /** Impossible de se reposer avec un ennemi sur les talons. */
   #threatened() { const { combat, player } = this.scene; return combat.foes.some((f) => !f.dead && f.noticed && Math.hypot(f.x - player.x, f.y - player.y) < 200); }
 
   /** Joue une cinématique : le monde continue de vivre, mais Eon obéit au script. */
-  async film(script, ...args) {
+  async film(script, ...args) { return this.#play({}, script, ...args); }
+  /** Même chose pour un simple passage : pas de bandes noires. */
+  async pass(script, ...args) { return this.#play({ quiet: true }, script, ...args); }
+  async #play(options, script, ...args) {
     const { scene } = this;
     scene.busy = true;
-    await scene.director.play(script(scene, ...args));
+    await scene.director.play(script(scene, ...args), options);
     scene.busy = false;
   }
 
@@ -52,13 +66,16 @@ export class Story {
     for (const l of this.lanterns) l.update(time);
     for (const r of this.relics) r.update(time);
     const { scene } = this, { player } = scene;
+    for (const p of this.people) p.update(time, player, scene.effects);
     if (scene.busy || player.dead) return;
-    const shard = this.relics.find((r) => r.touches(player));
+    const shard = this.relics.find((r) => !r.hidden && r.touches(player));
     if (shard) { this.#gather(shard); return; }
+    const exit = this.#exit(player);
+    if (exit) { this.#leave(exit); return; }
     if (!player.grounded || player.movement.busy) return;
     this.#lanterns(player);
-    this.#door(player);
-    if (this.throne && !scene.busy && Math.abs(player.x - this.throne.x) < 46 && Math.abs(player.y - this.throne.y) < 20 && !save.data.flags.throneSeen) this.#finale();
+    if (this.door) this.#door(player);
+    if (this.room.throne && !scene.busy && this.#beside() && !save.data.flags.throneSeen) this.#discoverThrone();
   }
 
   // --- Lanternes --------------------------------------------------------------------
@@ -89,7 +106,8 @@ export class Story {
 
   async #claim(relic) {
     Progress.collect(relic.data);
-    const { player } = this.scene, { type, weapon } = relic.data;
+    const { player } = this.scene, { type, weapon, id } = relic.data;
+    if (type === 'souvenir') { await this.film(tales.remember, relic, MEMORIES[id]); return; }
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
     if (weapon) player.arsenal.equip(weapon);        // pas avant : elle est encore dans la pierre ou le coffre
     player.vitals.tell();
@@ -106,7 +124,48 @@ export class Story {
     bus.emit('message', { text: gain === 'vie' ? 'Éclat de vie. Ta vie maximale augmente.' : 'Éclat d’Echo. Ton Echo maximal augmente.', seconds: 3.4 });
   }
 
-  // --- Portes --------------------------------------------------------------------------
+  // --- Rencontres -----------------------------------------------------------------------
+
+  async #meet(person) {
+    const { data } = save, talk = conversation(person.who, person.talk);
+    let goal = null;
+    if (person.dock && !data.docks.includes(person.dock)) data.docks.push(person.dock);
+    if (talk.id) data.talks.push(talk.id);
+    const docks = person.dock ? data.docks.filter((d) => d !== person.dock) : [];
+    await this.film(tales.meet, person, talk, docks.map((d) => DOCKS[d].name), (i) => { goal = docks[i] ?? null; });
+    person.told = true;
+    if (talk.gift) this.#give(talk.gift);
+    save.commit();
+    if (goal) this.#sail(goal);
+  }
+
+  #give(gift) {
+    const { player, effects } = this.scene;
+    Progress.collect(gift);
+    player.vitals.fill();
+    effects.ring(player.x, player.y - 20, 'glow-warm', 2);
+    audio.play('cristal');
+    bus.emit('message', { text: 'Éclat de vie. Ta vie maximale augmente.', seconds: 3.4 });
+  }
+
+  async #sail(goal) {
+    const quay = ROOMS[goal].people.find((p) => p.dock === goal);
+    await this.pass(films.leave, 0);
+    this.travel(goal, { x: quay.x - 2.4, y: quay.y }, { by: 'barque', face: 1 });
+  }
+
+  // --- Passages --------------------------------------------------------------------------
+
+  #exit(player) {
+    const x = player.x / TILE, feet = player.y / TILE, head = feet - 1.3;
+    return (this.room.exits ?? []).find((e) => { const slack = e.h === 1 ? 0.6 : 0; return x > e.x - slack && x < e.x + e.w + slack && feet > e.y && head < e.y + e.h; });
+  }
+
+  async #leave(exit) {
+    const [room, id] = exit.to, goal = ROOMS[room].exits.find((e) => e.id === id), side = exit.h > 1 ? (exit.x > 2 ? 1 : -1) : 0;
+    await this.pass(films.leave, side);
+    this.travel(room, { x: goal.stand[0], y: goal.stand[1] }, { by: 'passage', face: goal.face });
+  }
 
   #door(player) {
     const { door, scene } = this;
@@ -121,43 +180,59 @@ export class Story {
 
   async #cross() {
     const { flags } = save.data, first = this.sealed && !flags.prologueDone;
-    if (first) { flags.prologueDone = true; await this.film(films.crossDoor); } else await this.film(films.stepThrough);
-    this.travel(this.room.door.to, this.room.door.at);
+    if (first) { flags.prologueDone = true; await this.film(films.crossDoor); } else await this.pass(films.stepThrough);
+    const { to, at } = this.room.door;
+    this.travel(to, at, { by: 'porte', face: ROOMS[to].door.side });
   }
 
-  travel(room, at) {
-    const seen = save.data.zones.includes(room);
+  /** Change de salle. `by` : 'porte', 'passage', 'barque' ou 'trône' ; `face` : où regarder en arrivant. */
+  travel(room, at, { by = 'passage', face = 1 } = {}) {
+    const first = !save.data.zones.includes(ROOMS[room].zone) || (room === 'reliquaire' && !save.data.explored.reliquaire);
     save.data.room = room;
     save.data.position = { x: at.x * TILE, y: at.y * TILE };
     save.commit();
     const { player } = this.scene;
-    this.scene.scene.restart({ arriving: true, first: !seen, vitals: { hp: player.vitals.hp, echo: player.vitals.echo } });
+    this.scene.scene.restart({ arriving: { by, face, first }, vitals: { hp: player.vitals.hp, echo: player.vitals.echo } });
+  }
+
+  // --- Le trône ------------------------------------------------------------------------------
+
+  #beside() { const { player } = this.scene; return Math.abs(player.x - this.throne.x) < 46 && Math.abs(player.y - this.throne.y) < 20; }
+  /** Il faut les quatre éclats pour descendre ; en bas, il remonte toujours. */
+  #seated() { return this.room.return ? true : !!save.data.flags.throneSeen && shards().length === 4; }
+
+  async #discoverThrone() {
+    save.data.flags.throneSeen = true;
+    save.data.position = { x: this.throne.x - 60, y: this.throne.y };
+    save.commit();
+    await this.film(films.finale, this.throne, 4 - shards().length);
+  }
+
+  async #sit() {
+    const { flags } = save.data, first = !!this.room.throne && !flags.throneSunk, { to, at } = this.throne;
+    if (this.room.throne) flags.throneSunk = true;
+    if (first) await this.film(tales.sink, this.throne); else await this.pass(tales.ride, this.throne, this.room.throne ? 1 : -1);
+    this.travel(to, at, { by: 'trône', face: 1 });
   }
 
   // --- Fins --------------------------------------------------------------------------------
 
-  async #finale() {
-    save.data.flags.throneSeen = true;
-    save.data.position = { x: this.throne.x - 90, y: this.throne.y };
+  /** Le Cœur s'est tu : à Eon de décider. */
+  async conclude() {
+    let end = 'taire';
+    await this.film(tales.choice, has('derniere-note'), (pick) => { end = pick; });
+    save.data.ending = end;
     save.commit();
-    await this.film(films.finale, this.throne);
+    await this.film(end === 'chanter' ? tales.sing : tales.hush);
     this.scene.busy = true;
-    bus.emit('chapter-end', { playTime: save.data.playTime, kills: save.data.kills, deaths: save.data.deaths });
+    const { playTime, kills, deaths, items, explored } = save.data;
+    bus.emit('chapter-end', { ending: end, playTime, kills, deaths, items: items.length, explored });
   }
 
-  /** Reprend l'exploration devant le trône après l'écran de fin. */
+  /** Reprend l'exploration à la dernière lanterne après l'écran de fin. */
   resume() {
-    const { scene } = this, { player } = scene;
-    player.placeAt(save.data.position.x, save.data.position.y);
-    player.setAlpha(1);
-    player.pose = null;
-    player.script = null;
-    scene.eonGlow.setAlpha(1);
-    scene.rig.cine.mix = 0;
-    scene.cameras.main.resetFX();
-    audio.music(this.room.music, { fade: 3 });
-    scene.rig.snap();
-    scene.busy = false;
+    const { scene } = this;
+    scene.scene.restart({ reborn: true });
   }
 
   /** Eon tombe : la nuit, puis la dernière lanterne. */

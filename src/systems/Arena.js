@@ -1,0 +1,98 @@
+import { TILE } from '../data/constants.js';
+import { BOSSES } from '../data/bosses.js';
+import { SHARDS } from '../data/story.js';
+import { save } from '../core/save.js';
+import { audio } from '../core/audio.js';
+import { bus } from '../core/bus.js';
+import { TITANS } from '../entities/bosses/index.js';
+import { Gate } from '../entities/barriers/Gate.js';
+import { challenge, victory, silenceTheHeart, summonVoice } from '../cinema/battles.js';
+
+const INSET = 64;            // il faut être bien entré pour que les grilles tombent
+
+/** Le lieu d'un combat de boss : grilles, réveil, musique, victoire et récompense. */
+export class Arena {
+  constructor(scene, data) {
+    Object.assign(this, { scene, data, id: data.id, sheet: BOSSES[data.id], state: 'waiting', boss: null });
+    const [x, y, w, h] = data.arena;
+    this.field = { left: x * TILE, right: (x + w) * TILE, top: y * TILE, floor: data.y * TILE };
+    this.gates = data.gates.map((g) => new Gate(scene, this.sheet.gate, g));
+    scene.physics.add.collider(scene.player, this.gates.map((g) => g.zone));
+    if (!this.beaten) return;
+    this.state = 'over';
+    if (this.id === 'coeur') this.#keepVoice();
+  }
+
+  get beaten() { return save.data.bosses.includes(this.id); }
+  get fighting() { return this.state === 'fight'; }
+
+  /** Place le boss endormi : à l'entrée de la salle, et après chaque repos. */
+  enlist() {
+    if (this.beaten) return;
+    const boss = new TITANS[this.id](this.scene, this.data);
+    this.scene.terrain.collideWith(boss);
+    this.scene.combat.foes.push(boss);
+    this.boss = boss;
+  }
+
+  lower(t) { for (const g of this.gates) g.lower(t); }
+
+  update() {
+    const { scene, boss, field } = this, { player } = scene;
+    if (this.state === 'waiting') {
+      const inside = player.x > field.left + INSET && player.x < field.right - INSET && player.y > field.top && player.y <= field.floor + 2;
+      if (boss && inside && player.grounded && !scene.busy && !player.dead) this.#open();
+      return;
+    }
+    if (!this.fighting) return;
+    if (boss && !boss.dead) boss.x = Phaser.Math.Clamp(boss.x, field.left + 20, field.right - 20);
+    if (player.dead) { this.state = 'lost'; bus.emit('boss', null); }
+  }
+
+  async #open() {
+    this.state = 'intro';
+    const { flags } = save.data, met = `met-${this.id}`, known = !!flags[met];
+    flags[met] = true;
+    await this.scene.story.film(challenge, this, known);
+    this.lower(1);
+    this.boss.unleash();
+    this.scene.rig.duel = this.boss;
+    this.state = 'fight';
+  }
+
+  /** Annonce le boss : sa barre apparaît, sa musique commence. */
+  announce() {
+    bus.emit('boss', { name: this.sheet.name, marks: this.boss.stats.worn, hp: 1 });
+    this.scene.score.stage(this.sheet.music);
+  }
+
+  /** Le dernier coup vient de porter. On sauvegarde avant la cinématique : elle peut être coupée. */
+  async win() {
+    this.state = 'over';
+    this.scene.rig.duel = null;
+    const { scene } = this, { player, story } = scene, { data } = save;
+    data.bosses.push(this.id);
+    if (SHARDS[this.id]) data.items.push(`cadran-${this.id}`);
+    Object.assign(data, { room: scene.room.id, position: { x: Phaser.Math.Clamp(player.x, this.field.left + 40, this.field.right - 40), y: this.field.floor } });
+    save.commit();
+    audio.music(null, { fade: 1.6 });
+    bus.emit('equipment');
+    scene.time.delayedCall(900, () => bus.emit('boss', null));
+    player.shield(4, 'victoire');
+    if (this.id !== 'coeur') {
+      await story.film(victory, this);
+      this.boss.gone = true;
+      scene.score.stage(null);
+      return;
+    }
+    await story.film(silenceTheHeart, this);
+    this.#keepVoice();
+    story.conclude();
+  }
+
+  /** La Voix reste là où le Cœur battait. Elle attendra le temps qu'il faut. */
+  #keepVoice() {
+    this.voice ??= summonVoice(this.scene, this.data.x * TILE, this.field.floor);
+    this.scene.guide.offer({ x: this.voice.x, y: this.field.floor, reach: 34, when: () => this.state === 'over', label: () => 'Lui répondre', act: () => this.scene.story.conclude() });
+  }
+}

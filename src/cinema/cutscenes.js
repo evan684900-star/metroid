@@ -3,14 +3,15 @@
 import { DEPTH } from '../data/constants.js';
 import { WEAPONS } from '../data/weapons.js';
 import { POWERS } from '../data/powers.js';
+import { WELCOME, OBJECTS, CHARMS } from '../data/story.js';
 import { place } from '../art/kit.js';
 import { audio } from '../core/audio.js';
 import { Choir } from '../life/Choir.js';
 
-const NIGHT = [4, 5, 16];
+export const NIGHT = [4, 5, 16];
 
 /** Eon marche jusqu'à `x`, s'arrête et se tourne vers `facing`. */
-async function stand(s, d, x, facing, seconds = 1.1) {
+export async function stand(s, d, x, facing, seconds = 1.1) {
   const { player } = s, goal = Math.round(x);
   player.script = {};
   await d.run(seconds, () => {
@@ -23,7 +24,7 @@ async function stand(s, d, x, facing, seconds = 1.1) {
 }
 
 /** Rend la main au joueur, quoi qu'il se soit passé. */
-function release(s) {
+export function release(s) {
   s.player.pose = null;
   s.player.script = null;
 }
@@ -93,7 +94,7 @@ export const drawSword = (s, relic) => async (d) => {
 
 /** Un pouvoir se donne. */
 export const receive = (s, relic) => async (d) => {
-  const { player, rig, effects } = s, id = relic.data.power, power = POWERS[id];
+  const { player, rig, effects } = s, id = relic.data.power, gift = id ? POWERS[id] : CHARMS[relic.data.charm];
   Object.assign(rig.cine, { x: relic.x, y: relic.y - 50, mix: 0 });
   const camera = d.to(rig.cine, { mix: 1 }, 1.3);
   await stand(s, d, relic.x + (player.x > relic.x ? 33 : -33), player.x > relic.x ? -1 : 1);
@@ -122,14 +123,14 @@ export const receive = (s, relic) => async (d) => {
     griffe: [['griffe', 'Déchirer']],
     vision: [['vision', 'Se souvenir']],
   }[id];
-  await present(s, d, null, { icon: id, title: power.name, text: power.text, keys });
+  await present(s, d, null, { icon: id ?? gift.icon, title: gift.name, text: gift.text, keys });
   await d.to(rig.cine, { mix: 0 }, 0.7);
   release(s);
 };
 
 /** Un coffre s'ouvre. */
 export const openChest = (s, relic) => async (d) => {
-  const { player, rig, effects } = s, { weapon, gain } = relic.data;
+  const { player, rig, effects } = s, { weapon, gain, object } = relic.data;
   Object.assign(rig.cine, { x: relic.x, y: relic.y - 34, mix: 0 });
   const camera = d.to(rig.cine, { mix: 0.8 }, 0.9);
   const side = player.x > relic.x ? 1 : -1;
@@ -143,15 +144,16 @@ export const openChest = (s, relic) => async (d) => {
   const w = WEAPONS[weapon];
   await present(s, d, relic.icon, w
     ? { icon: weapon, title: w.name, text: w.text, keys: [['swap', 'Changer d’arme']] }
-    : gain === 'vie' ? { icon: 'eclat-vie', title: 'Éclat de vie', text: 'Quelqu’un l’avait mis de côté pour toi. Ta vie maximale augmente.' }
+    : object ? { icon: relic.icon, title: OBJECTS[object].name, text: OBJECTS[object].text }
+      : gain === 'vie' ? { icon: 'eclat-vie', title: 'Éclat de vie', text: 'Quelqu’un l’avait mis de côté pour toi. Ta vie maximale augmente.' }
       : { icon: 'eclat-echo', title: 'Éclat d’Echo', text: 'Il chante encore un peu. Ton Echo maximal augmente.' });
-  if (!w) player.vitals.fill();
+  if (gain) player.vitals.fill();
   await d.to(rig.cine, { mix: 0 }, 0.6);
   release(s);
 };
 
 /** Eon lève sa trouvaille pendant que la carte s'affiche. */
-async function present(s, d, key, card) {
+export async function present(s, d, key, card) {
   const { player } = s;
   player.pose = 'receive';
   const held = key && place(s, key, player.x, player.y - 58, DEPTH.fx);
@@ -288,25 +290,36 @@ export const crossDoor = (s) => async (d) => {
 export const stepThrough = (s) => async (d) => {
   const { player } = s;
   player.script = {};
-  if (!d.skipping) s.cameras.main.fadeOut(380, 255, 226, 176);
+  s.cameras.main.fadeOut(380, 255, 226, 176);
   await d.run(0.42, (t) => { player.setAlpha(1 - t); s.eonGlow.setAlpha(1 - t); });
 };
 
+/** Eon sort par un bord de la salle ; `side` : -1, 0 (en haut ou en bas) ou 1. */
+export const leave = (s, side) => async (d) => {
+  s.player.script = { axis: side, run: Math.abs(s.player.body.velocity.x) > 110 };
+  s.cameras.main.fadeOut(300, ...NIGHT);
+  await d.wait(0.36);
+};
+
 /** De l'autre côté. La première fois, on prend le temps de regarder. */
-export const arrive = (s, first) => async (d) => {
-  const { player, rig, room } = s, { door } = room;
-  player.face(door.side);
-  s.rig.snap();
-  s.cameras.main.fadeIn(first ? 1600 : 500, 255, 226, 176);
+export const arrive = (s, { by, face, first }) => async (d) => {
+  const { player, rig, room } = s, light = by === 'porte' ? [255, 226, 176] : NIGHT, words = WELCOME[room.id];
+  player.face(face);
+  rig.snap();
+  s.cameras.main.fadeIn(first ? 1600 : 420, ...light);
   player.script = {};
-  if (!first) { await d.wait(0.3); release(s); return; }
+  if (!first || !words) {
+    if (by === 'passage') player.script = { axis: face };
+    await d.wait(by === 'passage' ? 0.28 : 0.3);
+    release(s);
+    return;
+  }
+  const [dx, dy] = words.look;
   player.pose = 'gaze';
-  Object.assign(rig.cine, { x: player.x + 150, y: player.y - 70, mix: 1 });
+  Object.assign(rig.cine, { x: player.x + dx * 6, y: player.y - 70, mix: 1 });
   await d.wait(1.2);
-  const pan = d.to(rig.cine, { x: player.x + 420 }, 4.6);
-  await d.say('Personne n’attendait derrière la porte.', 2.6);
-  d.sound('whisper');
-  await d.say('Mais la voix, elle, n’est pas partie loin.', 2.6);
+  const pan = d.to(rig.cine, { x: player.x + dx * 16, y: player.y - 70 + dy * 16 }, 1.6 + words.lines.length * 2.2);
+  for (const line of words.lines) { d.sound('whisper'); await d.say(line, 2.2 + line.length * 0.018); }
   await pan;
   player.pose = null;
   await d.to(rig.cine, { mix: 0 }, 1.4);
@@ -326,8 +339,8 @@ export const reborn = (s) => async (d) => {
   release(s);
 };
 
-/** Le trône vide. Fin de ce chapitre. */
-export const finale = (s, throne) => async (d) => {
+/** Le trône vide. `missing` : éclats qu'il reste à retrouver. */
+export const finale = (s, throne, missing) => async (d) => {
   const { player, rig, effects } = s;
   audio.music('trone', { fade: 1.5 });
   Object.assign(rig.cine, { x: throne.x, y: throne.y - 60, mix: 0 });
@@ -359,6 +372,10 @@ export const finale = (s, throne) => async (d) => {
   await d.wait(0.9);
   d.sound('whisper');
   await d.say('« Assieds-toi, Eon. Tu as assez dormi. »', 3.6);
-  if (!d.skipping) { s.cameras.main.fadeOut(1500, ...NIGHT); await d.wait(1.6); }
+  await d.say(missing > 0 ? 'Le trône ne bouge pas. Il lui manque encore quelqu’un.' : 'Quatre encoches s’allument. Le trône attend.', 3);
   player.pose = null;
+  await d.run(1.2, (t) => { throne.wake(1 - t * 0.6); s.eonLight.radius = 182 - 70 * t; });
+  await d.to(rig.cine, { mix: 0 }, 0.8);
+  audio.music(s.room.music, { fade: 3 });
+  release(s);
 };

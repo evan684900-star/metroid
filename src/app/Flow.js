@@ -2,6 +2,7 @@ import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { wait } from '../ui/dom.js';
 
 /** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du chapitre. */
 export class Flow {
@@ -20,7 +21,11 @@ export class Flow {
       quit: () => this.quitToMenu(),
       keepExploring: () => this.keepExploring(),
     };
-    bus.on('pause-request', () => this.pause());
+    this.roaming = false;    // la salle suivante se charge
+
+    bus.on('travelling', () => { this.roaming = true; });
+    bus.on('entered', () => { this.roaming = false; this.landed?.(); if (this.owed) { this.owed = false; this.pause(); } });
+    bus.on('pause-request', (screen) => this.pause(screen));
     bus.on('chapter-end', (info) => this.ending(info));
     bus.on('intro-end', () => this.#afterIntro());
     bus.on('cinema', (on) => { if (this.state === 'playing') { input.clear(); input.enabled = !on; } });
@@ -65,30 +70,37 @@ export class Flow {
   }
 
   play() {
-    return this.#transition(() => { this.ui.close(); this.#enterWorld(); });
+    return this.#transition(() => { this.ui.close(); return this.#enterWorld(); });
   }
 
   #afterIntro() {
     if (this.state !== 'intro') return undefined;
-    return this.#transition(() => { this.scenes.stop('Intro'); this.#enterWorld({ waking: true }); });
+    return this.#transition(() => { this.scenes.stop('Intro'); return this.#enterWorld({ waking: true }); });
   }
 
-  #enterWorld(data) {
+  /** Résolue quand la salle est chargée et prête à être montrée. */
+  #arrival() { this.roaming = true; return Promise.race([new Promise((done) => { this.landed = done; }), wait(25000)]); }
+
+  async #enterWorld(data) {
     this.scenes.stop('Title');
+    const there = this.#arrival();
     this.scenes.start('Game', data);
+    await there;
     this.state = 'playing';
     this.ui.showHud(true);
-    input.enabled = true;
+    input.enabled = !this.ui.cinema;
   }
 
-  pause() {
+  /** `screen` : 'pause', 'map' ou 'journal'. */
+  pause(screen = 'pause') {
     if (this.state !== 'playing' || this.moving || this.ui.cinema) return;
+    if (this.roaming) { this.owed = true; return; }      // on ne fige pas une salle qui se charge
     this.state = 'paused';
     this.scenes.pause('Game');
     input.enabled = false;
     input.clear();
     audio.play('back');
-    this.ui.open('pause');
+    this.ui.open(screen);
   }
 
   resume() {
@@ -123,9 +135,10 @@ export class Flow {
   keepExploring() {
     return this.#transition(() => {
       this.ui.close();
+      const there = this.#arrival();
       this.scenes.getScene('Game').story.resume();
       this.state = 'playing';
-      input.enabled = true;
+      return there;
     });
   }
 }

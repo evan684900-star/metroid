@@ -1,0 +1,85 @@
+import { Boss } from './Boss.js';
+import { Tremor } from '../foes/threats.js';
+
+/** Le Gardien Sans Visage : il frappe la pierre depuis cent ans. Il sait où elle casse. */
+export class Gardien extends Boss {
+  choose(player, { x }) {
+    const p = this.phase;
+    if (x > 210) return this.pick({ charge: 4, quarry: p > 1 ? 2 : 0, slam: 1.5 });
+    return this.pick({ slam: 3, sweep: x < 130 ? 3 : 1, charge: x > 120 ? 1 : 0, quarry: p > 1 ? 1 : 0 });
+  }
+
+  stalk({ x, dir }) {
+    this.face(dir);
+    if (x > 110) { this.tread(dir, this.stats.walk * 0.7); this.#step(); } else { this.body.setVelocityX(0); this.show('idle'); }
+  }
+
+  #step() { if ((this.stride = (this.stride ?? 0) - this.dt) < 0) { this.stride = 0.44; this.sound('pierre', 0.8); this.scene.effects.shake(1, 0.12); } }
+
+  /** Masse abattue : deux ondes de choc, et la voûte s'en souvient. */
+  *slam() {
+    const { slam, stones, walk } = this.stats, { scene } = this, p = this.phase;
+    yield* this.close(96, walk * 1.6);
+    for (let i = 0; i < (p === 3 ? 3 : 1); i++) {
+      this.face(this.gap.dir);
+      yield* this.ready('wind', slam.ready * (i ? 0.62 : 1 - this.wear * 0.1), { glow: [-6, -118], sound: 'pierre' });
+      yield* this.strike(slam, { 0.36: () => {
+        const x = this.x + this.facing * 72;
+        scene.effects.shake(5, 0.35);
+        scene.effects.puffs.emitParticleAt(x, this.y - 4, 22);
+        this.sound('gardien-coup');
+        for (const dir of [-1, 1]) this.combat.unleash(new Tremor(scene, x + dir * 14, this.y, dir, { reach: 420, speed: 200 + this.wear * 25 }));
+        if (p > 1) this.rain(p, stones);
+      } });
+    }
+    yield 0.35;
+  }
+
+  *sweep() {
+    const { sweep, walk } = this.stats;
+    yield* this.close(104, walk * 1.6, 1);
+    yield* this.ready('draw', sweep.ready * (1 - this.wear * 0.12), { glow: [-40, -50], sound: 'armure' });
+    yield* this.strike(sweep);
+    if (this.phase > 1 && this.gap.x < 140) { this.face(this.gap.dir); yield* this.ready('draw', 0.26, { glow: [-40, -50] }); yield* this.strike(sweep); }
+    yield 0.25;
+  }
+
+  /** Il traverse l'arène, et c'est le mur qui l'arrête. */
+  *charge() {
+    const { run, stones } = this.stats, { effects } = this.scene, { body } = this;
+    yield* this.ready('draw', 0.62, { glow: [10, -80], sound: 'gardien' });
+    this.enter('strike', 'charge');
+    const { facing } = this;
+    for (let t = 0; t < 2.6 && !this.blockedAhead(facing); t += this.dt) {
+      this.touchPower = 2;
+      body.setVelocityX(facing * run * Math.min(1, 0.3 + t * 2));
+      this.#step();
+      if (Math.random() < this.dt * 30) effects.puffs.emitParticleAt(this.x - facing * 24, this.y - 3, 2);
+      yield;
+    }
+    body.setVelocityX(0);
+    effects.shake(6, 0.4);
+    effects.puffs.emitParticleAt(this.x + facing * 34, this.y - 40, 26);
+    this.sound('fracas');
+    this.rain(2 + this.phase, { ...stones, spread: 260 });
+    this.enter('open', 'kneel');
+    yield 1.15;
+  }
+
+  /** Il hurle, et le plafond répond. */
+  *quarry() {
+    this.enter('wind', 'roar');
+    this.warn(0, -90);
+    yield 0.4;
+    this.sound('gardien');
+    this.scene.effects.shake(4, 0.9);
+    this.rain(5 + this.phase * 2, { ...this.stats.stones, spread: 300, gap: 0.16 });
+    yield 1.3;
+  }
+
+  *shift() {
+    this.enter('shift', 'kneel');
+    yield 0.6;
+    yield* this.quarry();
+  }
+}

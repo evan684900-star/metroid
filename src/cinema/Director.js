@@ -20,19 +20,22 @@ export class Director {
     scene.events.once('shutdown', () => this.destroy());
   }
 
-  async play(script) {
+  /** `quiet` : simple passage, sans bandes noires ni proposition de passer. */
+  async play(script, { quiet = false } = {}) {
     if (this.active) return;
     this.active = true;
+    this.quiet = quiet;
     this.skipping = false;
-    bus.emit('cinema', true);
+    if (!quiet) bus.emit('cinema', true);
     try { await script(this); } catch (error) { if (!(error instanceof Cut)) throw error; return; }
     this.active = false;
+    if (quiet) return;
     bus.emit('subtitle', null);
     bus.emit('cinema', false);
   }
 
   skip() {
-    if (!this.active) return;
+    if (!this.active || this.quiet || this.hangUp) return;
     this.skipping = true;
     audio.hush();
     for (const s of [...this.steps]) this.#finish(s);
@@ -42,7 +45,8 @@ export class Director {
     this.offSkip();
     for (const s of this.steps) s.reject(new Cut());
     this.steps.clear();
-    if (this.active) { this.active = false; bus.emit('subtitle', null); bus.emit('cinema', false); }
+    this.hangUp?.();
+    if (this.active && !this.quiet) { this.active = false; bus.emit('subtitle', null); bus.emit('cinema', false); }
   }
 
   update(dt) {
@@ -81,6 +85,22 @@ export class Director {
     bus.emit('card', card);
     try { await this.wait(seconds); } finally { bus.emit('card', null); }
     await this.wait(0.3);
+  }
+
+  /**
+   * Dialogue : `lines` défilent au rythme du joueur ; renvoie le numéro du choix fait, ou null.
+   * Passer une cinématique s'arrête ici : on ne saute ni une rencontre, ni une décision.
+   */
+  talk(conversation) {
+    this.skipping = false;
+    const said = new Promise((resolve, reject) => {
+      const close = () => { off(); this.hangUp = null; };
+      const off = bus.on('dialogue-done', (choice) => { close(); resolve(choice); });
+      this.hangUp = () => { close(); bus.emit('dialogue', null); reject(new Cut()); };
+      bus.emit('dialogue', conversation);
+    });
+    said.catch(() => {});
+    return said;
   }
 
   /** Affiche un sous-titre, puis l'efface. */

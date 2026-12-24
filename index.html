@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Nétherion</title>
-  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge et à l'auréole brisée, dans les ruines englouties d'un royaume souterrain : cinématiques, musique d'orchestre, combats rapides, quatre armes, cinq pouvoirs, passages secrets et lanternes à rallumer. Ambiance sombre, bleu nuit et or.">
+  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge et à l'auréole brisée, dans les ruines englouties d'un royaume souterrain : sept régions reliées entre elles (ruines, forêt, mines, cathédrale, lac, palais, abîme), carte du monde, cinq boss, dialogues et souvenirs, deux fins. Cinématiques, musique d'orchestre, combats rapides, quatre armes, cinq pouvoirs, passages secrets. Ambiance sombre, bleu nuit et or.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#04050f">
   <meta name="description" content="Nétherion, un metroidvania en pixel art jouable dans le navigateur.">
@@ -23,6 +23,7 @@
         <div class="casts"></div>
       </div>
       <div class="zone" role="status"><strong></strong><span></span></div>
+      <div class="boss" role="status"><strong></strong><div class="needle"></div></div>
       <p class="toast" role="status"></p>
       <p class="inscription" role="status"></p>
       <p class="hint"></p>
@@ -39,6 +40,7 @@
         <div class="pad" role="button" data-hold="interact" aria-label="Agir" hidden></div>
       </div>
       <button class="swap-button" type="button" data-touch-only aria-label="Changer d’arme" hidden></button>
+      <button class="map-button" type="button" data-touch-only aria-label="Carte"></button>
       <button class="pause-button" type="button" data-touch-only aria-label="Pause"></button>
     </div>
 
@@ -76,6 +78,8 @@
           <h2>Pause</h2>
           <nav>
             <button type="button" data-action="resume" data-back>Reprendre</button>
+            <button type="button" data-open="map">Carte</button>
+            <button type="button" data-open="journal">Journal</button>
             <button type="button" data-open="options">Options</button>
             <button type="button" data-action="quit">Revenir au menu</button>
           </nav>
@@ -88,6 +92,26 @@
           <div class="slots powers"></div>
           <div class="about" role="status"></div>
         </div>
+      </div>
+    </section>
+
+    <section class="screen map" data-screen="map" aria-label="Carte du monde" hidden>
+      <canvas role="img" aria-label="Carte des salles explorées"></canvas>
+      <p class="where"></p>
+      <ul class="legend"></ul>
+      <div class="tools">
+        <button type="button" data-zoom="1" aria-label="Approcher">+</button>
+        <button type="button" data-zoom="-1" aria-label="Éloigner">−</button>
+        <button type="button" data-back>Fermer</button>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="journal" aria-label="Journal" hidden>
+      <div class="box journal">
+        <header><h2>Journal</h2><p class="goal"></p></header>
+        <div class="entries"></div>
+        <div class="page" role="status"></div>
+        <nav><button type="button" data-back>Retour</button></nav>
       </div>
     </section>
 
@@ -109,10 +133,10 @@
       </div>
     </section>
 
-    <section class="screen panel ending" data-screen="ending" aria-label="Fin du chapitre" hidden>
+    <section class="screen panel ending" data-screen="ending" aria-label="Fin" hidden>
       <div class="box">
-        <h2>Un trône vide</h2>
-        <p>La suite de Nétherion se cache plus bas. En attendant, il reste des coffres que tu n’as pas ouverts.</p>
+        <h2></h2>
+        <p class="tale"></p>
         <p class="stats"></p>
         <nav>
           <button type="button" data-action="keepExploring">Continuer à explorer</button>
@@ -124,6 +148,8 @@
     <div class="bars" aria-hidden="true"></div>
     <p class="subtitle" role="status"></p>
     <div class="card" role="status"></div>
+    <div class="talk" role="dialog" aria-live="polite" hidden><strong></strong><p></p><nav></nav></div>
+    <div class="travel" aria-hidden="true"></div>
     <p class="skip">Appuie encore pour passer</p>
     <div class="veil"></div>
     <div class="loading"><p>Nétherion s’éveille</p><i></i></div>

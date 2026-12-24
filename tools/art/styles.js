@@ -1,0 +1,157 @@
+// La matière de chaque région : roche des mines, racines de la forêt, pierre de
+// taille de la cathédrale, marbre du royaume, chair de l'Abîme.
+// Chaque style décrit un relief `h`, une lumière `L` et une matière `m`
+// (1 : pierre, 3 : ce qui pousse, coule ou brille) pour un pixel du terrain.
+import { vnoise } from './sculpt.js';
+
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const hash = (x, y = 0, s = 0) => { let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const fbm = (x, y, s) => vnoise(x, y, s) * 0.55 + vnoise(x * 2.1, y * 2.1, s + 3) * 0.3 + vnoise(x * 4.3, y * 4.3, s + 7) * 0.15;
+
+/** Cellules irrégulières : distance au centre, à la frontière, et identité. */
+function cell(x, y, size, s) {
+  const X = x / size, Y = y / size, i = Math.floor(X), j = Math.floor(Y);
+  let a = 9, b = 9, id = 0, dx = 0, dy = 0;
+  for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) {
+    const cx = i + u + hash(i + u, j + v, s), cy = j + v + hash(i + u, j + v, s + 1), d = Math.hypot(X - cx, Y - cy);
+    if (d < a) { b = a; a = d; id = Math.imul(i + u, 7919) ^ Math.imul(j + v, 104729); dx = X - cx; dy = Y - cy; } else if (d < b) b = d;
+  }
+  return { edge: (b - a) * size, near: a, id, dx, dy };
+}
+
+/** Roche taillée au pic : grandes facettes penchées, cassées en plus petites. */
+function facets(x, y, s, big = 34, small = 12) {
+  const wx = x + (vnoise(x / 11, y / 11, s) - 0.5) * 12, wy = y * 1.25 + (vnoise(x / 11, y / 11, s + 1) - 0.5) * 12;
+  const A = cell(wx, wy, big, s + 2), B = cell(wx, wy, small, s + 4);
+  const tilt = (c, k) => (c.dx * (hash(c.id, 1, s) - 0.5) + c.dy * (hash(c.id, 2, s) - 0.5)) * k;
+  let h = 6 + tilt(A, 26) + tilt(B, 8) + fbm(x / 6, y / 6, s + 6) * 1.6 + Math.sin(y / 5 + vnoise(x / 40, y / 30, s + 7) * 9) * 0.5;
+  let L = 0.94 + (hash(A.id, 3, s) - 0.5) * 0.34 + (hash(B.id, 4, s) - 0.5) * 0.14;
+  if (A.edge < 1.7) { h -= 3; L -= 0.24; } else if (B.edge < 0.9) { h -= 1.2; L -= 0.08; }
+  return { h, L };
+}
+
+/** Racines entrelacées : des tubes d'écorce qui passent les uns sur les autres. */
+function roots(x, y, s, scale = 1) {
+  let h = 1 + fbm(x / 7, y / 7, s) * 2.4, L = 0.5 + (fbm(x / 24, y / 24, s + 1) - 0.5) * 0.3;
+  for (let k = 0; k < 4; k++) {
+    const flat = k % 2 === 0, sx = (flat ? 62 : 24) * scale, sy = (flat ? 20 : 66) * scale;
+    const wx = x + (vnoise(x / 30, y / 30, s + 10 + k) - 0.5) * 34, wy = y + (vnoise(x / 30, y / 30, s + 20 + k) - 0.5) * 34;
+    const v = Math.abs(vnoise(wx / sx, wy / sy, s + 30 + k) - 0.5), w = 0.05 + 0.055 * vnoise(x / 60, y / 60, s + 40 + k);
+    if (v >= w) { if (v < w * 1.35 && h > 2) { h -= 1.4; L -= 0.14; } continue; }
+    const t = v / w; h = 4 + k * 1.7 + Math.sqrt(1 - t * t) * 6 + (vnoise(flat ? x / 11 : x / 1.8, flat ? y / 1.8 : y / 11, s + 50) - 0.5) * 2;
+    L = 0.86 + k * 0.07 - t * 0.12;
+  }
+  return { h, L };
+}
+
+/** Chair : muscles gonflés, plis noirs, veines de braise. */
+function flesh(x, y, s, size = 26) {
+  const wx = x + (vnoise(x / 19, y / 19, s) - 0.5) * 30, wy = y + (vnoise(x / 19, y / 19, s + 1) - 0.5) * 30;
+  const c = cell(wx, wy * 1.3, size, s + 2), fibre = vnoise(wx / 2.6 + wy / 9, wy / 15, s + 5);
+  let h = 3 + Math.sqrt(Math.max(0, 1 - c.near * c.near * 0.9)) * 9 + (fibre - 0.5) * 2.6, L = 0.9 + (hash(c.id, 1, s) - 0.5) * 0.2 - c.near * 0.16, m = 1;
+  if (c.edge < 2.2) { h -= 3; L -= 0.26; }
+  const v = Math.abs(vnoise(wx / 40, wy / 40, s + 8) - 0.5);
+  if (v < 0.014) { m = 3; h += 2; L = 0.92; } else if (v < 0.03) L += 0.08;
+  return { h, L, m };
+}
+
+const deepen = (o, d, x, y, s, force = 0.8) => { const k = step(12, 52, d + (fbm(x / 26, y / 26, s + 8) - 0.5) * 30); o.L *= 1 - k * force; o.h *= 1 - k * 0.35; if (o.m === 3 && k > 0.5) o.m = 1; return o; };
+
+/** Terrain : `u` pixels sous le sol, `above` pixels au-dessus du plafond, `d` distance au vide. */
+export const GROUND = {
+  roche(x, y, { d, u, above, seed: s }) {
+    const o = { ...facets(x, y, s), m: 1 };
+    if (u < 8) { const c = cell(x, y * 0.4, 15, s + 60); o.h = 7 + (hash(c.id, 1, s) - 0.5) * 2.4 + fbm(x / 5, y / 4, s) * 1.6 - (c.edge < 1 ? 3 : 0); o.L = 1.16 - u * 0.055 + (hash(c.id, 2, s) - 0.5) * 0.18 + (u === 0 ? 0.16 : 0); } else if (u < 11) o.L -= 0.26;
+    // Filons de cristal
+    const wx = x + (vnoise(x / 17, y / 17, s + 70) - 0.5) * 26, v = Math.abs(vnoise(wx / 58, y / 44, s + 71) - 0.5), rich = vnoise(x / 120, y / 100, s + 72);
+    if (rich > 0.56 && v < 0.03 && u > 8) { const b = cell(x, y, 5, s + 73); if (b.edge > 0.8) { o.m = 3; o.h += 3 + b.dx * 6; o.L = 0.55 + hash(b.id, 1, s) * 0.5; } else { o.h -= 1; o.L -= 0.2; } }
+    if (above < 4) o.L -= 0.1;
+    return deepen(o, d, x, y, s);
+  },
+
+  racine(x, y, { d, u, above, seed: s }) {
+    const o = { ...roots(x, y, s), m: 1 };
+    if (u < 9) { o.h = 7 + Math.sin((x + vnoise(x / 40, y, s) * 60) / 9) * 1.2 + (vnoise(x / 9, y / 1.7, s + 60) - 0.5) * 3; o.L = 1.02 - u * 0.05; }
+    // Mousse épaisse sur tout ce qui regarde le ciel
+    const damp = fbm(x / 70, y / 90, s + 30), reach = 5 + (damp - 0.3) * 26 + vnoise(x / 3.4, 0, s + 31) * 8 + (vnoise(x / 13, y / 40, s + 32) - 0.5) * 14;
+    if (u < reach && above > 5) { const c = vnoise(x / 2.3, y / 1.6, s + 33); if (u < reach * 0.6 || c > 0.42) { o.m = 3; o.h += 2 + c * 4; o.L = 1.04 - u * 0.026 + (c - 0.5) * 0.28 + (u === 0 ? 0.12 : 0) - (u > reach - 3 ? 0.14 : 0); } }
+    else if (d < 7 && u > 30 && fbm(x / 18, y / 18, s + 34) > 0.6 && vnoise(x / 2.2, y / 2, s + 35) > 0.45) { o.m = 3; o.L = 0.5; }
+    return deepen(o, d, x, y, s, 0.76);
+  },
+
+  taille(x, y, { d, u, above, seed: s }) {
+    const o = { h: 0, L: 1, m: 1 };
+    if (u < 13) {
+      // Moulure : filet, gorge, tore, denticules
+      const round = (c, r) => Math.sqrt(Math.max(0, r * r - (u - c) ** 2));
+      o.h = u < 3 ? 9 : u < 4 ? 4 : u < 9 ? 5 + round(6, 3) * 1.2 : (x % 8 < 5 ? 6 : 1.5);
+      o.L = u < 3 ? 1.16 - u * 0.04 + (u === 0 ? 0.14 : 0) : u < 4 ? 0.5 : u < 9 ? 1.02 - (u - 4) * 0.05 : x % 8 < 5 ? 0.78 : 0.34;
+      if (Math.floor(x + hash(Math.floor(x / 46), 3, s) * 9) % 46 === 0) { o.h -= 3; o.L -= 0.2; }
+      if (vnoise(x / 13, y / 9, s + 63) > 0.74) { o.h -= 3; o.L -= 0.16; }
+    } else {
+      const r = Math.floor((y + 4) / 20), k = Math.floor((x + (r % 2) * 22) / 44), dx = (x + (r % 2) * 22) % 44, dy = (y + 4) % 20, tone = hash(k, r, s);
+      const e = Math.min(dx, 43 - dx, dy, 19 - dy);
+      o.h = 4 + Math.min(1.6, e) * 1.1 + tone * 0.9 + fbm(x / 10, y / 10, s) * 1.3 + (hash(x, y, 2) - 0.5) * 0.3; o.L = 0.9 + (tone - 0.5) * 0.18 - (e < 1 ? 0.18 : 0);
+      if (tone > 0.965 && d > 8) { o.h = 1; o.L = 0.34; }
+      // Une rosace aveugle de loin en loin
+      const rx = ((x % 176) + 176) % 176 - 88, ry = u - 40; if (u < 70 && above > 70 && hash(Math.floor(x / 176), Math.floor((y - u) / 16), s + 5) > 0.5) { const q = Math.hypot(rx, ry), a = Math.atan2(ry, rx); if (q < 24) { const petal = Math.hypot(q - 13, Math.sin(a * 3) * 6); o.h = q > 20 ? 7 : petal < 6 ? 1.5 : 5.5; o.L = q > 20 ? 0.95 : petal < 6 ? 0.36 : 0.8; } }
+    }
+    // Cire rouge figée en coulures
+    const drip = (vnoise(x / 2.7, 0, s + 31) - 0.62) * 60 * step(0.5, 0.62, vnoise(x / 44, y / 200, s + 32));
+    if (above > 5 && u < drip) { o.m = 3; o.h = 7 + (vnoise(x / 2.7, y / 14, s + 33)) * 4; o.L = 0.95 - u * 0.008 + (u > drip - 4 ? 0.12 : 0); }
+    return deepen(o, d, x, y, s, 0.82);
+  },
+
+  marbre(x, y, { d, u, above, seed: s }) {
+    const o = { h: 0, L: 1, m: 1 }, vein = Math.abs(vnoise((x + fbm(x / 20, y / 20, s) * 50) / 30, (y + fbm(x / 18, y / 22, s + 2) * 40) / 40, s + 3) - 0.5);
+    if (u < 12) {
+      o.h = u < 4 ? 9 : u < 6 ? 6 : u < 9 ? 8 : 4; o.L = u < 4 ? 1.2 - u * 0.05 + (u === 0 ? 0.12 : 0) : u < 6 ? 0.86 : u < 9 ? 1 : 0.5;
+      if (u === 4 || u === 5) { o.m = 3; o.L = 0.9 + hash(x >> 2, 1, s) * 0.12; }
+    } else if (u < 26 && d > 4) {
+      // Frise de grecques dorées
+      const gx = ((x % 16) + 16) % 16, gy = u - 13; const key = gy === 0 || gy === 11 || (gx === 1 && gy < 9) || (gy === 8 && gx < 12 && gx > 0) || (gx === 11 && gy > 2 && gy < 9) || (gy === 3 && gx > 4 && gx < 12) || (gx === 5 && gy > 2 && gy < 6);
+      const gone = vnoise(x / 17, y / 11, s + 61) > 0.62;
+      o.h = key && !gone ? 6 : 3; o.L = key && !gone ? 0.88 : 0.5; if (key && !gone) o.m = 3;
+    } else {
+      const r = Math.floor(y / 32), k = Math.floor((x + (r % 2) * 24) / 48), dx = (x + (r % 2) * 24) % 48, dy = y % 32, e = Math.min(dx, 47 - dx, dy, 31 - dy), tone = hash(k, r, s);
+      o.h = e < 1 ? 1.5 : e < 5 ? 6 : e < 6 ? 4 : 5.4 + fbm(x / 12, y / 12, s) * 1.2; o.L = 0.94 + (tone - 0.5) * 0.2 - (e < 1 ? 0.3 : e === 5 ? 0.14 : 0);
+      if (tone > 0.9 && d > 6) { const f = facets(x, y, s + 4, 22, 9); o.h = f.h * 0.5; o.L = f.L * 0.52; }
+    }
+    if (o.m === 1) { if (vein < 0.014) o.L -= 0.2; else if (vein < 0.03) o.L += 0.07; }
+    const cr = Math.abs(vnoise(x / 36 + 3, y / 30, s + 44) - 0.5); if (cr < 0.01) { o.h -= 3; o.L -= 0.2; if (o.m === 3) o.m = 1; }
+    return deepen(o, d, x, y, s, 0.8);
+  },
+
+  chair(x, y, { d, u, seed: s }) {
+    const o = flesh(x, y, s);
+    if (u < 11) { const c = cell(x + vnoise(x / 23, 1, s) * 20, y * 0.8, 15, s + 60), swell = Math.sqrt(Math.max(0, 1 - c.near * c.near)); o.h = 4 + swell * 9; o.L = 0.72 + swell * 0.42 - u * 0.03 + (u === 0 ? 0.18 : 0); o.m = 1; if (c.edge < 1.4 && u > 1) { o.h -= 3; o.L -= 0.3; } if (hash(c.id, 5, s) > 0.9 && c.near < 0.26) { o.m = 3; o.L = 1; } }
+    return deepen(o, d, x, y, s, 0.74);
+  },
+};
+
+/** Murs du fond, plus calmes que le terrain. `f` : distance au bord d'une fenêtre. */
+export const WALL = {
+  roche(x, y, { seed: s }) { const o = facets(x, y, s + 80, 58, 21); return { h: o.h * 0.75, L: 0.62 * o.L + 0.06, m: 2 }; },
+  racine(x, y, { seed: s }) { const o = roots(x, y, s + 80, 1.5), moss = fbm(x / 26, y / 30, s + 90) > 0.6 && vnoise(x / 2.6, y / 2.1, s + 91) > 0.44; return { h: o.h * 0.7, L: moss ? 0.46 : 0.18 + o.L * 0.5, m: moss ? 3 : 2 }; },
+  chair(x, y, { seed: s }) { const o = flesh(x, y, s + 80, 46); return { h: o.h * 0.6, L: o.m === 3 ? 0.62 : o.L * 0.62, m: o.m === 3 ? 3 : 2 }; },
+  taille(x, y, { f, seed: s }) {
+    const r = Math.floor(y / 26), dx = (x + (r % 2) * 29) % 58, dy = y % 26, e = Math.min(dx, 57 - dx, dy, 25 - dy), tone = hash(Math.floor((x + (r % 2) * 29) / 58), r, s);
+    const o = { h: 3 + Math.min(1.4, e) + fbm(x / 12, y / 12, s) * 1.4, L: 0.6 + (tone - 0.5) * 0.13 - (e < 1 ? 0.12 : 0), m: 2 };
+    if (f < 9) { o.h = 6 - Math.abs(f - 4.5) * 0.8 + (f < 2 ? 2 : 0); o.L = 0.94 - f * 0.02; if ((y + (x >> 5)) % 13 === 0) o.h -= 2; } else if (f < 11) o.L -= 0.24;
+    // Faisceaux de colonnettes qui montent jusqu'à la voûte
+    const p = Math.abs(((x + 96) % 192) - 96); if (f > 12 && p < 13) { const t = ((p + 2.2) % 4.4) - 2.2; o.h = 6 + Math.sqrt(Math.max(0, 4.84 - t * t)) * 2; o.L = 0.8 - (Math.abs(t) > 1.7 ? 0.2 : 0); if (y % 96 < 5) { o.h = 10; o.L = 0.88; } } else if (f > 12 && p < 16) o.L -= 0.2;
+    const soot = vnoise(x / 9, y / 110, s + 46); if (soot > 0.58) o.L -= (soot - 0.58) * 0.8;
+    return o;
+  },
+  marbre(x, y, { f, seed: s }) {
+    const dx = ((x % 80) + 80) % 80, dy = y % 112, e = Math.min(dx, 79 - dx, dy, 111 - dy), vein = Math.abs(vnoise((x + fbm(x / 20, y / 20, s) * 50) / 30, y / 44, s + 3) - 0.5);
+    const o = { h: e < 3 ? 6 : e < 5 ? 3 : e < 7 ? 5 : 4 + fbm(x / 14, y / 14, s), L: 0.62 - (e >= 3 && e < 5 ? 0.18 : 0) + (hash(Math.floor(x / 80), Math.floor(y / 112), s) - 0.5) * 0.08, m: 2 };
+    if (e === 5) { o.m = 3; o.L = 0.62; }
+    if (vein < 0.012) o.L -= 0.13;
+    if (f < 9) { o.h = 6 - Math.abs(f - 4.5) * 0.8; o.L = 0.92 - f * 0.02; o.m = f > 5 && f < 8 ? 3 : 2; if (o.m === 3) o.L = 0.76; } else if (f < 11) o.L -= 0.22;
+    const p = Math.abs(((x + 120) % 240) - 120); if (f > 12 && p < 14) { o.m = 2; o.h = 6 + Math.abs(Math.sin(p * 0.9)) * 2.4; o.L = 0.84; if (y % 224 < 7) { o.m = 3; o.L = 0.7; } } else if (f > 12 && p < 17) o.L -= 0.2;
+    const cr = Math.abs(vnoise(x / 40, y / 44, s + 44) - 0.5); if (cr < 0.008) { o.h -= 3; o.L -= 0.18; }
+    return o;
+  },
+};

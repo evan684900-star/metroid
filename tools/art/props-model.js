@@ -23,7 +23,7 @@ void weather(vec3 p,vec3 n,inout float m,inout float L){
   if(mo>.70&&n.y>-.2)m=MOSS;}}
 `;
 
-const M = (name, glsl, bakes, extra = {}) => ({ name, glsl: FIGURE + glsl, bakes, ...extra });
+export const M = (name, glsl, bakes, extra = {}) => ({ name, glsl: FIGURE + glsl, bakes, ...extra });
 
 export const PROPS = [
   // ------------------------------------------------------------- statues

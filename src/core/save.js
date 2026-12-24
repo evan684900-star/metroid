@@ -4,7 +4,6 @@ const KEY = 'save';
 const VERSION = 1;
 
 // `position` est toujours le dernier point sûr : lanterne ou entrée de salle.
-// Le format prévoit déjà les parties suivantes du projet (boss, quêtes).
 function blank() {
   return {
     version: VERSION,
@@ -21,9 +20,12 @@ function blank() {
     vessels: { vie: 0, echo: 0 },
     kills: 0,
     deaths: 0,
-    bosses: [],
+    bosses: [],            // gardiens vaincus
     zones: [],
-    quests: {},
+    explored: {},          // salle → numéros des pièces déjà vues, pour la carte
+    talks: [],             // répliques déjà entendues, voir data/dialogues.js
+    docks: [],             // quais où la barque sait revenir
+    ending: '',            // dernier choix fait au fond de l'Abîme
   };
 }
 

@@ -40,8 +40,10 @@ export class TouchControls {
     layer.addEventListener('contextmenu', (e) => e.preventDefault());
 
     this.swap.addEventListener('pointerdown', (e) => { e.preventDefault(); input.setTouch('swap', true); input.setTouch('swap', false); });
-    root.querySelector('.pause-button').addEventListener('click', () => bus.emit('pause-request'));
+    root.querySelector('.pause-button').addEventListener('click', () => bus.emit('pause-request', 'pause'));
     window.addEventListener('blur', () => this.release());
+    root.querySelector('.map-button').addEventListener('click', () => bus.emit('pause-request', 'map'));
+    root.querySelector('.map-button').append(badge('carte'));
     bus.on('equipment', () => this.refresh());
     bus.on('prompt', (text) => { this.near = !!text; this.#offer(); });
     bus.on('vitals', (v) => this.#vitals(v));

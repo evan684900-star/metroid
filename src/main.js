@@ -30,6 +30,7 @@ const game = new Phaser.Game({
 keepViewportFitted(game);
 const flow = new Flow(game, ui);
 bus.on('ready', () => flow.showTitle());
+ui.eon = () => { const { player } = game.scene.getScene('Game'); return player ?? { x: 0, y: 0 }; };
 
 // Poignée de débogage, utilisée aussi par les tests automatiques.
 if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace };

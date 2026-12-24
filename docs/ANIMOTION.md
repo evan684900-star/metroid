@@ -83,6 +83,24 @@ Tournés vers la **droite**, une planche chacun dans `assets/art/`.
 | Rampant des sols, `rampant.png` | 72×52, pieds (36, 47) | `idle` 0-5 · `walk` 6-13 · `wind` 14-17 · `leap` 18-20 · `hurt` 21-22 · `death` 23-30 |
 | Esprit errant, `errant.png` | 64×70, pieds (28, 65) | `idle` 0-7 · `wind` 8-14 · `cast` 15-18 · `hurt` 19-20 · `death` 21-29 |
 | Chevalier corrompu, `chevalier.png` | 140×112, pieds (58, 100) | `idle` 0-7 · `walk` 8-15 · `wind` 16-21 · `chop` 22-28 · `draw` 29-33 · `sweep` 34-40 · `hurt` 41-42 · `death` 43-52 |
+| Phalène des soupirs, `phalene.png` | 68×62, pieds (32, 46) | `idle` 0-7 · `wind` 8-12 · `dive` 13-14 · `hurt` 15-16 · `death` 17-24 |
+| Brame, `brame.png` | 116×108, pieds (52, 100) | `idle` 0-5 · `walk` 6-13 · `wind` 14-19 · `charge` 20-25 · `kick` 26-32 · `hurt` 33-34 · `death` 35-43 |
+| Fouisseur, `fouisseur.png` | 100×98, pieds (42, 88) | `idle` 0-3 · `walk` 4-7 · `wind` 8-11 · `bite` 12-19 · `sway` 20-25 · `spit` 26-32 · `dive` 33-37 · `hurt` 38-39 · `death` 40-47 |
+| Veilleur de pierre, `veilleur.png` | 136×118, pieds (58, 108) | `sleep` 0-0 · `idle` 1-6 · `walk` 7-14 · `wind` 15-20 · `slam` 21-27 · `gaze` 28-33 · `hurt` 34-35 · `death` 36-44 |
+| Choriste sans bouche, `choriste.png` | 68×80, pieds (30, 72) | `idle` 0-5 · `walk` 6-11 · `wind` 12-17 · `sing` 18-21 · `hurt` 22-23 · `death` 24-31 |
+| Noyé, `noye.png` | 92×68, pieds (40, 60) | `rise` 0-6 · `idle` 7-12 · `walk` 13-20 · `wind` 21-25 · `grab` 26-32 · `hurt` 33-34 · `death` 35-42 |
+| Méduse des vœux, `meduse.png` | 60×72, pieds (28, 64) | `idle` 0-7 · `wind` 8-13 · `shock` 14-17 · `hurt` 18-19 · `death` 20-27 |
+| Duelliste de la garde, `duelliste.png` | 150×92, pieds (58, 80) | `idle` 0-7 · `walk` 8-13 · `salute` 14-21 · `wind` 22-26 · `lunge` 27-33 · `parry` 34-37 · `riposte` 38-45 · `hop` 46-50 · `hurt` 51-52 · `death` 53-61 |
+| **Gardien Sans Visage**, `gardien.png` | 212×176, pieds (98, 160) | `sleep` 0-1 · `rise` 2-8 · `idle` 9-16 · `walk` 17-24 · `wind` 25-31 · `slam` 32-38 · `draw` 39-44 · `sweep` 45-51 · `charge` 52-57 · `roar` 58-65 · `hurt` 66-67 · `kneel` 68-72 · `death` 73-84 |
+| **Reine des Murmures**, `reine.png` | 176×172, pieds (82, 160) | `sleep` 0-3 · `rise` 4-11 · `idle` 12-19 · `torn` 20-27 · `wind` 28-33 · `sweep` 34-40 · `call` 41-47 · `root` 48-55 · `whisper` 56-59 · `hurt` 60-61 · `kneel` 62-66 · `sink` 67-73 · `emerge` 74-80 · `death` 81-92 |
+| **Chevalier du Silence**, `silence.png` | 260×172, pieds (112, 156) | `sleep` 0-0 · `rise` 1-7 · `idle` 8-15 · `walk` 16-23 · `dash` 24-26 · `wind` 27-32 · `chop` 33-39 · `draw` 40-44 · `sweep` 45-51 · `coil` 52-56 · `thrust` 57-63 · `toll` 64-73 · `plunge` 74-75 · `stab` 76-81 · `hurt` 82-83 · `kneel` 84-88 · `death` 89-99 |
+| **Dévoreur d’Échos**, `devoreur.png` | 156×116, pieds (74, 104) | `sleep` 0-5 · `rise` 6-14 · `idle` 15-22 · `walk` 23-30 · `inhale` 31-34 · `gulp` 35-40 · `spit` 41-48 · `crouch` 49-53 · `leap` 54-55 · `land` 56-61 · `bite` 62-69 · `hurt` 70-71 · `kneel` 72-76 · `death` 77-88 |
+| **Cœur de l’Abîme**, `coeur.png` | 176×182, pieds (88, 168) | `sleep` 0-7 · `idle` 8-17 · `gaze` 18-25 · `rage` 26-33 · `wind` 34-39 · `burst` 40-45 · `hurt` 46-47 · `death` 48-61 |
+| Le Scribe, `scribe.png` | 60×58, pieds (28, 52) | `idle` 0-9 · `talk` 10-15 |
+| L’Enfant, `enfant.png` | 40×58, pieds (19, 52) | `idle` 0-7 · `talk` 8-13 |
+| Le Passeur, `passeur.png` | 116×108, pieds (56, 98) | `idle` 0-9 · `talk` 10-17 |
+
+Les boss sont en gras. Le Reflet n’a pas de planche : c’est Eon, assombri par le jeu.
 
 ## Décor
 Une image par modèle, à la taille indiquée. Le point d'appui (pied, clou ou crochet) de
@@ -103,15 +121,25 @@ chacun est `ox`, `oy` dans `src/art/manifest.js` : le modèle doit rester posé 
 | Reliques | `relique-onde` · `relique-dash` · `relique-saut` · `relique-griffe` · `relique-vision` 32×32 · `eclat-vie` · `eclat-echo` 18×22 |
 | Plantes | `glowcaps-0` 34×24 · `glowcaps-1` 26×18 · `lotus` 58×20 |
 | Premier plan | `foreground-0` 172×78 · `foreground-1` 92×106 · `foreground-2` 160×76 · `foreground-3` 132×62 |
+| Forêt | `arbre-0` 150×196 · `arbre-1` 150×196 · `arbre-2` 150×196 · `souche` 64×40 · `champi-0` 44×42 · `champi-1` 34×28 · `fougere-0` 52×30 · `fougere-1` 38×22 · `grille-foret` 34×150 · `trone-ronces` 92×140 · `tremplin` 48×24 · `tremplin-bas` 48×24 |
+| Mines | `etai` 100×114 · `wagonnet` 66×38 · `roue` 92×94 · `lampe` 20×42 · `cristaux-2` 124×80 · `cristaux-0` 56×46 · `cristaux-1` 44×34 · `cristaux-3` 26×20 · `minerai` 38×16 · `nacelle` 68×28 · `grille-fer` 30×152 |
+| Cathédrale | `orgue` 118×148 · `banc` 50×32 · `lutrin` 36×52 · `candelabre` 56×84 · `pendule` 76×60 |
+| Lac | `roseaux-0` 48×48 · `roseaux-1` 38×34 · `ponton` 78×26 · `stele-noyee` 34×44 · `nacelle-lac` 80×32 |
+| Royaume | `lustre` 56×60 · `table` 76×42 · `portrait-0` 50×66 · `portrait-1` 50×66 · `portrait-2` 50×66 · `garde-or` 54×112 |
+| Cœur | `cote-0` 86×104 · `cote-1` 66×72 · `cote-2` 30×30 · `oeuf-0` 50×40 · `oeuf-1` 34×24 · `grille-os` 42×152 |
+| Éclats du cadran | `cadran-gardien` 34×34 · `cadran-reine` 34×34 · `cadran-devoreur` 34×34 · `cadran-silence` 34×34 |
+| Objets et souvenirs | `souvenir` 24×24 · `relique-note` 24×24 · `objet-couronne` 28×30 · `objet-diapason` 28×30 · `objet-langue` 28×30 · `objet-liste` 28×30 · `objet-masque` 28×30 · `objet-peigne` 28×30 |
 
 À savoir :
 - `column-shaft-*` s'empilent : le haut doit se raccorder au bas. Même chose pour `chain-link`.
 - `lantern` : une statue agenouillée tend une cage **vide**, le jeu y ajoute la flamme.
 - `door-leaf`, `-half` et `-open` sont la même porte, œil fermé, entrouvert puis ouvert.
 - `platform-*` : on marche à 4 px du haut de l'image.
+- `tremplin` et `tremplin-bas` sont le même champignon, au repos puis écrasé.
+- `pendule` est la lame seule : le jeu la suspend à une chaîne et la balance autour de son crochet.
 
 ## Fonds et salles
 `bg-far` (cité), `bg-city` (la même avant la catastrophe), `bg-mid`, `bg-near` et `bg-sky`
-sont dans `assets/art/`. Les bords gauche et droit se raccordent, sauf pour le ciel. Le sol et les
+sont dans `assets/art/`, comme ceux de chaque région (`foret-far`, `foret-mid`…). Les bords gauche et droit se raccordent, sauf pour le ciel. Le sol et les
 murs (`terrain-*`, `wall-*`), les murs fissurés (`cicatrice-*`) et les murs oubliés (`mur-*`) sont peints
 d'après le plan des salles : à retoucher en dernier.

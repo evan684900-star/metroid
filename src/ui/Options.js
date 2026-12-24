@@ -18,6 +18,7 @@ const KEYS = [
   ['Onde spectrale', () => keycaps('onde')],
   ['Griffe', () => keycaps('griffe')],
   ['Vision', () => keycaps('vision')],
+  ['Carte', () => keycaps('map')],
   ['Pause', () => keycaps('pause')],
 ];
 const PADS = { petits: 'Petits', normaux: 'Normaux', grands: 'Grands' };

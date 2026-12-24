@@ -1,11 +1,22 @@
 import { DEPTH, TILE } from '../../data/constants.js';
 
-/** Orbe d'un esprit. Un coup de lame bien placé le renvoie. */
+/** Ce qu'on peut cracher. `turn` : virage en radians par seconde ; `fall` : pesanteur ; `solid` : la lame ne le renvoie pas. */
+export const SHOTS = {
+  orbe: { key: 'orb', turn: 0.55, glow: 'glow-menace', debris: [0xffd0c0, 0xe04a5a, 0x7a1840] },
+  souffle: { key: 'orb-souffle', turn: 1.15, glow: 'glow-cold', debris: [0xf0ffd8, 0x9fdc8a, 0x2f7a5a], sound: 'souffle' },
+  note: { key: 'orb-note', fall: 260, glow: 'glow-rift', debris: [0xf2e4ff, 0xb07cf0, 0x5a2a9a], sound: 'crache' },
+  caillou: { key: 'caillou', fall: 420, solid: true, spin: 6, debris: [0x8a6a58, 0x57413a, 0xc09a78], sound: 'terre' },
+  etincelle: { key: 'orb-eclair', turn: 0, glow: 'glow-cold', debris: [0xffffff, 0x9ff0ff, 0x3a78c8], sound: 'decharge' },
+  sang: { key: 'orb', turn: 0, glow: 'glow-menace', debris: [0xffd0c0, 0xe04a5a, 0x7a1840], sound: 'orbe' },
+};
+
+/** Projectile d'un ennemi. Un coup de lame bien placé le renvoie, sauf s'il est en pierre. */
 export class Projectile {
-  constructor(scene, x, y, vx, vy, damage) {
-    Object.assign(this, { vx, vy, damage, owner: 'esprit', life: 4.5 });
-    this.sprite = scene.add.sprite(x, y, 'orb').setDepth(DEPTH.fx + 1).play('orb');
-    this.halo = scene.add.image(x, y, 'glow-menace').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(1.2);
+  constructor(scene, x, y, vx, vy, damage, look = SHOTS.orbe) {
+    Object.assign(this, { vx, vy, damage, look, solid: !!look.solid, owner: 'ennemi', life: look.life ?? 4.5 });
+    this.sprite = scene.add.sprite(x, y, look.key).setDepth(DEPTH.fx + 1);
+    if (scene.anims.exists(look.key)) this.sprite.play(look.key);
+    if (look.glow) this.halo = scene.add.image(x, y, look.glow).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(look.glow === 'glow-menace' ? 1.2 : 0.7);
   }
 
   get x() { return this.sprite.x; }
@@ -13,30 +24,34 @@ export class Projectile {
   get area() { return new Phaser.Geom.Rectangle(this.x - 5, this.y - 5, 10, 10); }
 
   reflect(dir) {
-    const speed = Math.hypot(this.vx, this.vy) * 2.3;
+    const speed = Math.max(300, Math.hypot(this.vx, this.vy) * 2.3);
     this.owner = 'eon';
     this.vx = dir * speed;
-    this.vy *= -0.3;
+    this.vy = this.look.fall ? -40 : this.vy * -0.3;
     this.life = 1.6;
     this.sprite.setTint(0x9ff5e6);
-    this.halo.setTexture('glow-cold').setScale(0.7);
+    this.halo?.setTexture('glow-cold').setScale(0.7);
   }
 
   update(dt, player, grid) {
-    if (this.owner !== 'eon') {
+    const { turn = 0, fall = 0, spin = 0 } = this.look, enemy = this.owner !== 'eon';
+    if (enemy && turn) {
       // Il se laisse un peu attirer, pas assez pour être injuste.
       const speed = Math.hypot(this.vx, this.vy), want = Math.atan2(player.y - 14 - this.y, player.x - this.x), now = Math.atan2(this.vy, this.vx);
-      const turn = Phaser.Math.Clamp(Phaser.Math.Angle.Wrap(want - now), -0.55 * dt, 0.55 * dt);
-      this.vx = Math.cos(now + turn) * speed; this.vy = Math.sin(now + turn) * speed;
+      const bend = Phaser.Math.Clamp(Phaser.Math.Angle.Wrap(want - now), -turn * dt, turn * dt);
+      this.vx = Math.cos(now + bend) * speed; this.vy = Math.sin(now + bend) * speed;
     }
+    this.vy += fall * dt * (enemy ? 1 : 0.4);
     this.sprite.x += this.vx * dt; this.sprite.y += this.vy * dt;
-    this.halo.setPosition(this.x, this.y);
+    if (spin) this.sprite.rotation += spin * dt * Math.sign(this.vx);
+    this.halo?.setPosition(this.x, this.y);
     this.life -= dt;
     if (this.life > 0 && !grid.solid(Math.floor(this.x / TILE), Math.floor(this.y / TILE))) return true;
+    if (this.life > 0) this.sprite.scene.effects.burst(this.x, this.y, this.look.debris, 5);
     this.destroy();
     return false;
   }
 
-  burst(effects) { effects.burst(this.x, this.y, [0xffd0c0, 0xe04a5a, 0x7a1840], 9); this.destroy(); }
-  destroy() { this.sprite.destroy(); this.halo.destroy(); }
+  burst(effects) { effects.burst(this.x, this.y, this.look.debris, 9); this.destroy(); }
+  destroy() { this.sprite.destroy(); this.halo?.destroy(); }
 }

@@ -5,10 +5,11 @@ note, les bruitages et le vent sont des prises de son réelles. Tout est en **CC
 (domaine public), donc utilisable librement, même dans une version vendue.
 
 ## Musique
-Composée pour le jeu (`tools/audio/compose.py`) et jouée avec
+Composée pour le jeu (`tools/audio/compose.py` et `regions.py`) et jouée avec
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios
 (CC0) : violons, violon seul, altos, violoncelles, contrebasse, harpe, flûte, hautbois,
-cor, trombone, orgue, piano droit, glockenspiel, timbales et gong. Dans les combats, les cordes
+cor, trombone, trompette, tuba, clarinette, basson, orgue, piano droit, glockenspiel, xylophone,
+marimba, cloches tubulaires, timbales et gong. Dans les combats, les cordes
 jouent en *spiccato* : une note, un coup d'archet sec.
 
 | Fichier | Moment |
@@ -19,11 +20,17 @@ jouent en *spiccato* : une note, un coup d'archet sec.
 | `porte.mp3` | ouverture de la Grande Porte |
 | `reliquaire.mp3` | exploration du Reliquaire |
 | `combat.mp3` | dès qu'un ennemi attaque |
-| `trone.mp3` | dernière scène |
+| `trone.mp3` | le trône, et la question de la Voix |
+| `foret.mp3`, `mines.mp3`, `cathedrale.mp3`, `lac.mp3`, `royaume.mp3`, `coeur.mp3` | exploration de chaque région |
+| `boss.mp3` | Gardien, Reine et Dévoreur |
+| `boss-lame.mp3` | Chevalier du Silence |
+| `boss-coeur.mp3` | Cœur de l'Abîme |
+| `fin.mp3` | la fin où l'on chante |
 
 ## Bruitages et ambiance
 Prises de [freesound.org](https://freesound.org), découpées et mixées par
 `tools/audio/effects.py`. Licence CC0 vérifiée sur la page de chaque son.
+Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises, ralenties, retournées ou superposées.
 
 | Usage | Prise | Auteur |
 |---|---|---|
@@ -66,4 +73,5 @@ Prises de [freesound.org](https://freesound.org), découpées et mixées par
 | esprit errant | [Ghost Moan 1.wav](https://freesound.org/people/SirBedlam/sounds/329519/) | SirBedlam |
 | mort de l’esprit | [Cavernous Moan](https://freesound.org/people/magnuswaker/sounds/581090/) | magnuswaker |
 | armure du chevalier | [Footstep Armor - Knight](https://freesound.org/people/Vrymaa/sounds/770065/) | Vrymaa |
+| battements du Cœur | [heart beat lav mic](https://freesound.org/people/martian/sounds/787636/) | martian |
 | voix du chevalier | [Monster Growl](https://freesound.org/people/Kurlyjoe/sounds/476947/) | Kurlyjoe |

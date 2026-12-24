@@ -49,13 +49,19 @@ export class Movement {
   /** Vrai pendant le dash : les voiles d'ombre laissent passer. */
   get phasing() { return this.state === 'dash'; }
 
+  /** Ce qui porte Eon à la place de la pierre : nacelle, dalle oubliée, dalle qui tremble. */
+  #perch() {
+    if (!this.body.touching.down) this.player.perch = null;
+    return this.player.perch;
+  }
+
   enter(state) { this.state = state; this.clock = 0; }
 
   step(c, dt) {
     const { body } = this;
-    const before = this.grounded;
+    const before = this.grounded, floor = this.#perch();
     this.clock += dt;
-    this.grounded = !['hang', 'climb'].includes(this.state) && body.blocked.down && body.velocity.y >= 0;
+    this.grounded = !['hang', 'climb'].includes(this.state) && (body.blocked.down || !!floor) && body.velocity.y >= Math.min(0, floor?.velocity.y ?? 0) - 1;
     if (this.grounded) {
       if (!before) this.#land();
       this.coyote = P.coyoteTime * c.ease;
@@ -321,7 +327,7 @@ export class Movement {
   #onPlatform() {
     const { player, grid } = this, row = Math.floor((player.y + 2) / TILE);
     const tiles = [-HALF + 1, HALF - 1].map((dx) => grid.at(Math.floor((player.x + dx) / TILE), row));
-    return player.onMemory || (tiles.includes(PLATFORM) && !tiles.includes(0));
+    return !!player.perch || (tiles.includes(PLATFORM) && !tiles.includes(0));
   }
 
   #drop() {

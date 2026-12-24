@@ -126,6 +126,9 @@ export class Hud {
       sword: armed ? [k('attack'), ' pour frapper : les ronces ne tiendront pas longtemps'] : ['Ces ronces ne cèdent qu’à une lame. Il y en a une, plus à gauche'],
       down: [k('down'), ' pour se laisser tomber à travers une plateforme'],
       grab: ['Saute vers un rebord pour t’y accrocher. Contre un mur, ', k('jump'), ' relance le saut'],
+      spring: ['Tombe sur le champignon : il te renvoie plus haut que tes jambes'],
+      lift: ['La nacelle t’attend. Monte, et laisse-la travailler'],
+      map: ['Ouvre la carte avec ', k('map'), ' : elle retient les passages fermés'],
       timed: ['La herse retombe vite. Réveille le cristal avec ', k('onde'), ', puis file'],
     }[id] ?? null;
   }

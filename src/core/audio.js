@@ -12,6 +12,17 @@ const TRACKS = {
   reliquaire: { loop: true },
   combat: { loop: true, fresh: true },   // repart toujours du début
   trone: {},
+  // Les régions (tools/audio/regions.py)
+  foret: { loop: true },
+  mines: { loop: true },
+  cathedrale: { loop: true },
+  lac: { loop: true },
+  royaume: { loop: true },
+  coeur: { loop: true },
+  boss: { loop: true, fresh: true },
+  'boss-lame': { loop: true, fresh: true },
+  'boss-coeur': { loop: true, fresh: true },
+  fin: {},
 };
 const BEDS = { wind: ['vent', 0.8], drips: ['gouttes', 0.8], fire: ['feu', 0.7] };
 const LOOP_MARGIN = 0.25;        // les boucles contiennent 0,6 s de reprise : on y cache le raccord
@@ -20,8 +31,8 @@ const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
 let out;                         // nœuds de volume : music, score, sfx
-let tape = null;                 // bande des bruitages décodée
-let shift = 0;                   // décalage ajouté par le décodeur MP3 du navigateur
+const TAPES = ['effets', 'betes'];
+const tapes = [];                // bandes de bruitages décodées : { buffer, shift }, où `shift` est le décalage ajouté par le décodeur MP3
 let wanted = null;               // morceau demandé : { name, since, fade }
 let current = null;              // morceau qui joue : { name, source, gain }
 const beds = {};
@@ -96,15 +107,14 @@ async function playWanted() {
   current = { name: ask.name, source, gain, from, at: ctx.currentTime, span: buffer.duration - LOOP_REPEAT };
 }
 
-async function openTape() {
+async function openTape(number) {
   try {
-    const buffer = await decode('effets');
+    const buffer = await decode(TAPES[number]);
     // Le clic placé au début de la bande dit de combien le décodeur a décalé le son.
     const data = buffer.getChannelData(0), end = Math.floor(buffer.sampleRate * 0.3);
     let best = 0;
     for (let i = 1; i < end; i++) if (Math.abs(data[i]) > Math.abs(data[best])) best = i;
-    shift = best / buffer.sampleRate - MARK;
-    tape = buffer;
+    tapes[number] = { buffer, shift: best / buffer.sampleRate - MARK };
   } catch { /* déjà signalé par load() */ }
 }
 
@@ -133,7 +143,7 @@ export const audio = {
       out = { music: volume(curve(settings.get('music')), limiter), sfx: volume(curve(settings.get('sfx')), limiter) };
       out.score = volume(SCORE, out.music);
       ctx.resume?.().catch(() => {});
-      openTape();
+      TAPES.forEach((_, i) => openTape(i));
       for (const name of Object.keys(BEDS)) openBed(name);
       playWanted();
     } catch (error) {
@@ -144,14 +154,15 @@ export const audio = {
 
   /** Joue un bruitage, avec une prise et une hauteur légèrement différentes à chaque fois. */
   play(name, { near = 1, rate = 1 } = {}) {
-    if (ctx?.state !== 'running' || !tape || !SOUNDS[name]) return;
-    const takes = SOUNDS[name], [at, length] = takes[Math.floor(Math.random() * takes.length)];
+    if (ctx?.state !== 'running' || !SOUNDS[name]) return;
+    const takes = SOUNDS[name], [at, length, number = 0] = takes[Math.floor(Math.random() * takes.length)], tape = tapes[number];
+    if (!tape) return;
     const source = ctx.createBufferSource(), gain = ctx.createGain();
-    source.buffer = tape;
+    source.buffer = tape.buffer;
     if (length < 1.5) source.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
     gain.gain.value = near * (length < 1.5 ? 0.85 + Math.random() * 0.15 : 1);
     source.connect(gain).connect(out.sfx);
-    source.start(0, Math.max(0, at + shift), length);
+    source.start(0, Math.max(0, at + tape.shift), length);
     if (length > 2) { const voice = { source, gain }; voices.add(voice); source.onended = () => voices.delete(voice); }
   },
 
@@ -185,10 +196,10 @@ export const audio = {
   },
 
   /** État pour les tests. */
-  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: !!tape, shift, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
+  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: tapes.filter(Boolean).length === TAPES.length, shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
 };
 
-load('effets').catch(() => {});
+for (const name of TAPES) load(name).catch(() => {});
 bus.on('settings', ({ key, value }) => { if (ctx && out[key]) out[key].gain.setTargetAtTime(curve(value), ctx.currentTime, 0.05); });
 document.addEventListener('visibilitychange', () => {
   if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});

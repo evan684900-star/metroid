@@ -1,6 +1,6 @@
 import { TILE, DEPTH } from '../../data/constants.js';
 import { FOES } from '../../data/foes.js';
-import { FOE_SHEETS } from '../../art/kit.js';
+import { EON, FOE_SHEETS } from '../../art/kit.js';
 import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 
@@ -11,21 +11,27 @@ const WORN = [0xffffff, 0xe6c6cc, 0xb88c9a];      // la couleur le quitte peu à
  * regard, usure, mort. Chaque espèce décrit son comportement dans `think`, et
  * ses états par `enter(nom, animation)`.
  *
+ * Une attaque peut s'écrire d'une traite dans une fonction génératrice lancée
+ * par `begin` : `yield 0.3` attend, `yield` seul passe une image. Être sonné,
+ * ou mourir, l'interrompt.
+ *
  * Aucune barre n'indique sa vie. Elle se lit sur lui (`wear`) : 0, il est
  * intact ; 1, il saigne et change de façon de se battre ; 2, il est à bout.
  */
 export class Foe extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, kind, tx, ty) {
-    const sheet = FOE_SHEETS[kind], stats = FOES[kind], [w, h] = stats.body;
-    super(scene, tx * TILE, ty * TILE, kind, 0);
+    const stats = FOES[kind], skin = stats.skin ?? kind, sheet = FOE_SHEETS[skin] ?? EON;
+    super(scene, tx * TILE, ty * TILE, skin, 0);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.kind = kind;
+    this.skin = skin;
     this.sheet = sheet;
     this.stats = stats;
     this.home = { x: this.x, y: this.y };
     this.setDepth(DEPTH.player - 2).setOrigin(sheet.ox / sheet.width, sheet.oy / sheet.height);
-    this.body.setSize(w, h, false).setOffset(sheet.ox - w / 2, sheet.oy - h).setMaxVelocity(600, 460);
+    this.resize(...stats.body);
+    this.body.setMaxVelocity(700, 700);
     this.maxHp = Math.round(stats.hp * settings.difficulty.hp);
     this.hp = this.maxHp;
     this.wear = 0;
@@ -37,11 +43,14 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.noticed = false;
     this.dead = false;
     this.gone = false;
+    this.buried = false;          // sous terre ou sous l'eau : hors d'atteinte
+    this.act = null;
+    this.hold = 0;
     this.clock = 0;
     this.facing = Math.random() < 0.5 ? -1 : 1;
     this.face(this.facing);
     this.enter('patrol', 'idle');
-    this.anims.setProgress(Math.random());
+    if (this.anims.currentAnim) this.anims.setProgress(Math.random());
   }
 
   get combat() { return this.scene.combat; }
@@ -52,18 +61,70 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   face(dir) { this.facing = dir; this.setFlipX(dir < 0); }
   enter(state, anim) { this.state = state; this.clock = 0; if (anim) this.show(anim, true); }
   show(anim, restart = false) {
-    const key = `${this.kind}-${anim}`;
+    const key = `${this.skin}-${anim}`;
     if (restart || this.anims.currentAnim?.key !== key) this.play(key);
     this.anims.timeScale = anim === 'idle' ? 1 + this.wear * 0.4 : 1;      // blessé, il halète
   }
+
+  /** Change la place qu'il occupe, sans bouger ses pieds. */
+  resize(w, h) { this.body.setSize(w, h, false).setOffset(this.sheet.ox - w / 2, this.sheet.oy - h); }
+
+  // --- Enchaînements ------------------------------------------------------------------
+
+  begin(act) { this.act = act; this.hold = 0; }
+
+  /** Vrai tant qu'un enchaînement se joue. */
+  perform(dt) {
+    if (!this.act) return false;
+    if ((this.hold -= dt) > 0) return true;
+    const { value, done } = this.act.next();
+    if (done) { this.act = null; return false; }
+    this.hold = value ?? 0;
+    return true;
+  }
+
+  /** Appelle `tick(0→1)` à chaque image pendant `seconds`. */
+  *during(seconds, tick) { for (let t = 0; t < seconds;) { t += this.dt; tick(Math.min(1, t / seconds)); yield; } }
+
+  /** Prépare un coup : une pose, une lueur, un son, et le temps de réagir. */
+  *ready(anim, seconds, { glow = [0, -20], sound, still = true } = {}) {
+    this.enter('wind', anim);
+    if (glow) this.warn(...glow);
+    if (sound) this.sound(sound);
+    yield* this.during(seconds, () => { if (still) this.body.setVelocityX(0); });
+  }
+
+  /** Un geste d'attaque entier (voir data/foes.js). `at` : { moment de 0 à 1: action }. */
+  *strike(blow, at = {}) {
+    const { count, fps } = this.sheet.anims[blow.anim], pace = blow.pace ?? 1, length = count / fps / pace;
+    const cues = Object.entries(at).map(([t, act]) => [Number(t), act]).sort((a, b) => a[0] - b[0]), { body } = this;
+    this.enter('strike', blow.anim);
+    this.anims.timeScale = pace;
+    if (blow.lunge) body.setVelocityX(this.facing * blow.lunge);
+    if (blow.sound) this.sound(blow.sound);
+    let struck = !blow.box;
+    for (let t = 0; t < 1;) {
+      t += this.dt / length;
+      body.setVelocityX(this.stats.floats ? body.velocity.x : this.blockedAhead(this.facing) ? 0 : body.velocity.x * Math.exp(-(blow.drag ?? 4) * this.dt));
+      if (!struck && t >= blow.hit[0] && t <= blow.hit[1]) struck = this.combat.foeStrike(this, blow);
+      while (cues.length && t >= cues[0][0]) cues.shift()[1]();
+      yield;
+    }
+  }
+
+  /** Vrai si le coup est détourné : il ne lui fait rien. */
+  guards() { return false; }
+
+  // --- Chaque image -------------------------------------------------------------------
 
   /** Loin de l'écran, il attend. */
   sleep() { this.body.setVelocity(0, 0); if (this.body.allowGravity) this.body.setGravityY(0); }
 
   step(dt, player) {
+    this.dt = dt;
     this.clock += dt;
     if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(WORN[this.wear]).setTintMode(Phaser.TintModes.MULTIPLY);
-    if (this.dead) { this.#rot(dt); return; }
+    if (this.dead) { this.rot(dt); return; }
     if (this.wear || this.stunned) this.#bleed(dt);
     if (this.state !== 'stunned' && this.poise < this.stats.poise) this.poise = Math.min(this.stats.poise, this.poise + dt * this.stats.poise * 0.16);
     this.rest -= dt * settings.difficulty.pace;
@@ -107,12 +168,13 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     if (wear > this.wear) { this.wear = wear; this.#weaken(); }
     this.poise -= stagger;
     if (this.poise <= 0 && this.state !== 'stunned') {
-      this.enter('stunned', 'hurt');
+      this.act = null;
+      this.enter('stunned', this.stats.daze ?? 'hurt');
       this.stunFor = this.stats.steady;
       if (this.stats.elite) { this.scene.effects.slow(0.25, 0.4); this.scene.effects.ring(this.x, this.y - 30, 'glow-warm', 1.2); }
       this.knocked(dir, push);
     } else if (!this.stats.armor) this.knocked(dir, push);
-    else if (this.body.blocked.down) this.body.velocity.x += dir * push * 0.25;
+    else if (this.body.blocked.down && !this.stats.anchored) this.body.velocity.x += dir * push * 0.25;
     return false;
   }
 
@@ -154,6 +216,8 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
 
   #die(dir) {
     this.dead = true;
+    this.act = null;
+    this.buried = false;
     const { x, y } = this.heart, { ichor, elite } = this.stats;
     this.scene.effects.bloom(x, y, ichor, elite);
     if (elite) this.scene.effects.slow(0.6, 0.3);
@@ -162,7 +226,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.died?.();
   }
 
-  #rot(dt) {
+  rot(dt) {
     this.body.setVelocityX(this.body.velocity.x * Math.exp(-5 * dt));
     if (this.clock < 1.2) return;
     // Le corps s'en va en lumière.
@@ -174,5 +238,29 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   sound(name, near = 1) {
     const d = Math.hypot(this.scene.player.x - this.x, this.scene.player.y - this.y);
     audio.play(name, { near: near * Math.max(0.15, 1 - d / 420) });
+  }
+}
+
+/** Ennemi qui marche : pesanteur, ronde, approche. */
+export class Walker extends Foe {
+  constructor(scene, kind, x, y) { super(scene, kind, x, y); this.body.setGravityY(1000); }
+
+  sleep() { super.sleep(); this.body.setGravityY(1000); }
+
+  /** Ronde tranquille : il marche `range` pixels autour de chez lui, et s'arrête souffler. */
+  roam(range = 120) {
+    const { body } = this;
+    if (this.clock % 6 < 2.2) { body.setVelocityX(0); this.show('idle'); return; }
+    if (this.blockedAhead(this.facing) || (this.x - this.home.x) * this.facing > range) this.face(-this.facing);
+    body.setVelocityX(this.facing * this.stats.walk);
+    this.show('walk');
+  }
+
+  /** Avance dans une direction sans tomber ; renvoie faux si rien ne va plus. */
+  tread(dir, speed, anim = 'walk') {
+    const stuck = this.blockedAhead(dir);
+    this.body.setVelocityX(stuck ? 0 : dir * speed);
+    this.show(stuck ? 'idle' : anim);
+    return !stuck;
   }
 }

@@ -311,7 +311,7 @@ def trone():
     return y
 
 
-def write(name, y, rate='112k', loop=False):
+def write(name, y, rate='112k', loop=False, mono=False):
     if loop:
         y = np.concatenate([y, y[:int(PAD * SR)]])
     os.makedirs(OUT, exist_ok=True)
@@ -319,7 +319,7 @@ def write(name, y, rate='112k', loop=False):
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'x.wav')
         sf.write(wav, y, SR, subtype='PCM_16')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libmp3lame', '-b:a', rate, path], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-c:a', 'libmp3lame', '-b:a', rate, *(['-ac', '1'] if mono else []), path], check=True)
     print(f'{name:10} {len(y) / SR:6.1f} s  niveau {loudness(y):6.1f} dB  crête {np.abs(y).max():.2f}  {os.path.getsize(path) / 1024:.0f} ko', flush=True)
 
 

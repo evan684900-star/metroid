@@ -35,11 +35,11 @@ L'histoire se dévoile peu à peu.
 3. **Combat** (faite) : Épée ancienne, Lame spectrale, Lance abyssale, Faux maudite ; attaques normales
    et chargées, combos, critiques, réactions des ennemis ; énergie **Echo** (pouvoirs, mécanismes, passages cachés) ; pouvoirs : Onde spectrale, Dash abyssal, Double saut, Griffe
    dimensionnelle, Vision des souvenirs.
-4. **Monde** interconnecté : Ruines Englouties, Forêt des Murmures, Mines Oubliées, Cathédrale
+4. **Monde** interconnecté (fait) : Ruines Englouties, Forêt des Murmures, Mines Oubliées, Cathédrale
    Noire, Lac des Âmes, Royaume Déchu, Cœur de l'Abîme ; chacun avec identité, ennemis, secrets,
    trésors, raccourcis, sauvegardes et accès par pouvoirs ; carte (salles, portes verrouillées,
    sauvegardes, lieux inaccessibles) ; coffres et mécanismes.
-5. **Ennemis, boss, récit** : créatures abyssales, esprits errants, chevaliers corrompus, bêtes
+5. **Ennemis, boss, récit** (fait) : créatures abyssales, esprits errants, chevaliers corrompus, bêtes
    souterraines, gardiens anciens ; boss à phases avec introduction et récompense : Gardien Sans
    Visage, Reine des Murmures, Chevalier du Silence, Dévoreur d'Échos, Cœur de l'Abîme ;
    dialogues, inscriptions, souvenirs, objets, rencontres.
@@ -86,9 +86,62 @@ temps et le suivant d'Eon est un critique.
 |---|---|---|
 | Onde spectrale | cristaux, qui lèvent les herses | salle des gisants |
 | Dash abyssal | voiles d'ombre, longues fosses | crypte noyée |
-| Double saut | hauteurs, clocher | fin de la galerie des voiles |
-| Griffe dimensionnelle | cicatrices des murs, ronces d'un coup | clocher |
-| Vision des souvenirs | dalles et murs oubliés | derrière la cicatrice |
+| Double saut | hauteurs, clocher | Forêt des Murmures, gardé par la Reine |
+| Griffe dimensionnelle | cicatrices des murs, ronces d'un coup | Mines Oubliées, gardée par le Gardien |
+| Vision des souvenirs | dalles et murs oubliés | Cathédrale Noire, gardée par le Chevalier |
 
 L'**épreuve des serments** (Reliquaire) les demande à la suite : herse qui se referme, voile
 au-dessus des épines, dalles qui s'effondrent, cicatrice.
+
+## Le monde
+Huit salles, sept régions, seize passages. Le plan n'est pas une ligne : après le Dash, on choisit.
+
+```
+                         Cathédrale Noire
+                          /            \
+Seuil ═ Grande Porte ═ Reliquaire ──── Forêt des Murmures
+  │                       │  ╲ trône         │
+  └────────────── Mines Oubliées ─────── Lac des Âmes
+                             ╲
+                        Royaume Déchu ── Cœur de l'Abîme
+```
+
+| Étape | Ce qu'il faut |
+|---|---|
+| Mines ou Forêt, dans l'ordre qu'on veut | Dash abyssal |
+| Lac des Âmes | par les Mines ou par la Forêt |
+| Cathédrale Noire | Double saut **et** Griffe |
+| Trône du Reliquaire | Vision, puis les quatre éclats du cadran |
+| Royaume Déchu, puis le Cœur | descendre avec le trône |
+
+Le Passeur relie en barque les quais déjà vus. Chaque région a ses lanternes (points de
+sauvegarde), ses coffres, ses souvenirs, un raccourci et des recoins réservés à un pouvoir trouvé
+plus loin.
+
+`tests/world.mjs` le vérifie sans jouer : à partir des plans et de la vraie hauteur de saut d'Eon
+(`tools/monde/explorer.mjs`), il calcule que tout est accessible, qu'on ne reste jamais coincé, et
+que rien ne s'ouvre sans le pouvoir prévu. À relancer dès qu'un plan change.
+
+## Boss
+| Boss | Où | Il laisse |
+|---|---|---|
+| Le Gardien Sans Visage | Mines Oubliées | la Griffe |
+| La Reine des Murmures | Forêt des Murmures | le Double saut |
+| Le Dévoreur d'Échos | Lac des Âmes | la dernière note |
+| Le Chevalier du Silence | Cathédrale Noire | la Vision |
+| Le Cœur de l'Abîme | tout en bas | un choix |
+
+Les quatre premiers laissent aussi un éclat du cadran. Trois phases chacun. Eux seuls ont une barre :
+un nom, un trait d'or, un cran par phase, jamais de chiffre. L'Onde fait s'étrangler le Dévoreur
+quand il aspire. Tombé, on recommence depuis la dernière lanterne, sans revoir toute l'entrée en scène.
+
+## L'histoire (attention, tout est raconté ici)
+Chaque soir, Nétherion chantait vers le bas pour que l'Abîme dorme. L'Abîme ne dormait pas : il
+écoutait, il a appris, et un soir il a répondu. Le roi a pris peur, a jeté sa propre voix dans le
+noir et ordonné le Grand Silence. Il a cassé le cadran royal en quatre et l'a confié à quatre
+proches, qui ont tenu parole trop longtemps. Ce roi, c'est **Eon**. La voix qui l'appelle depuis le
+début est la sienne, et l'Enfant est l'idée que l'Abîme se fait d'un humain.
+
+Le jeu ne le dit jamais d'un bloc : souvenirs, stèles, objets, Scribe, Passeur et Enfant en donnent
+chacun un morceau, dans le désordre. Au Cœur, deux fins : **se taire**, ou **chanter**, si l'on a
+retrouvé la dernière note. On ne peut pas sauter cette question par accident.

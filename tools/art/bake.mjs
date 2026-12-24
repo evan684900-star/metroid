@@ -1,6 +1,7 @@
 // Fabrique les images du jeu dans assets/art et leur fiche src/art/manifest.js.
 //   node tools/art/bake.mjs            tout
 //   node tools/art/bake.mjs eon props  seulement ces lots (eon, armes, port, ennemis, props, fonds, salles)
+//   node tools/art/bake.mjs salles:foret,lac  seulement une partie d'un lot
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { serve } from '../serve.mjs';
@@ -10,8 +11,12 @@ const { chromium } = createRequire('/')('playwright');
 const OUT = new URL('../../assets/art/', import.meta.url);
 const MANIFEST = new URL('../../src/art/manifest.js', import.meta.url);
 const WORKERS = 4;
-const asked = process.argv.slice(2);
-const wants = (lot) => !asked.length || asked.includes(lot);
+// « lot » ou « lot:nom,nom » pour n'en refaire qu'une partie.
+const asked = new Map(process.argv.slice(2).map((a) => { const [lot, names] = a.split(':'); return [lot, names?.split(',')]; }));
+const wants = (lot) => !asked.size || asked.has(lot);
+const chosen = (lot, all) => { const names = asked.get(lot); return names ? all.filter((n) => names.includes(n)) : all; };
+/** Pas plus de quatre pages à la fois. */
+async function pool(jobs) { const queue = jobs.slice(); await Promise.all(Array.from({ length: WORKERS }, async () => { while (queue.length) await queue.shift()(); })); }
 
 await mkdir(OUT, { recursive: true });
 const manifest = { ...(await import(MANIFEST.href).then((m) => m.ART, () => ({}))) };
@@ -22,8 +27,8 @@ const browser = await chromium.launch();
 async function run(call) {
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.error(call, e.message));
-  await page.goto(`http://localhost:${port}/tools/art/bake.html`);
-  await page.waitForFunction(() => globalThis.ready);
+  await page.goto(`http://localhost:${port}/tools/art/bake.html`, { timeout: 120000 });
+  await page.waitForFunction(() => globalThis.ready, null, { timeout: 120000 });
   const result = await page.evaluate(call);
   await page.close();
   return result;
@@ -56,24 +61,24 @@ async function sheet(name) {
 }
 
 try {
-  if (wants('fonds') || wants('salles')) {
-    const calls = [];
-    if (wants('fonds')) calls.push('bake.sky()', 'bake.backdrop(0)', 'bake.backdrop(0, 1)', 'bake.backdrop(1)', 'bake.backdrop(2)');
-    if (wants('salles')) for (const layer of ['terrain', 'wall']) for (const id of await run('bake.rooms')) calls.push(`bake.room('${id}', '${layer}')`);
-    await Promise.all(calls.map(async (c) => { const { key, image } = await run(c); await save(key, Buffer.from(image.data, 'base64'), image.w, image.h); }));
-  }
+  const paint = (call) => async () => { const { key, image } = await run(call); await save(key, Buffer.from(image.data, 'base64'), image.w, image.h); };
+  if (wants('fonds')) await pool([
+    ...chosen('fonds', (await run('bake.skies')).map((id) => `${id}-sky`)).map((k) => paint(`bake.sky('${k.slice(0, -4)}')`)),
+    ...chosen('fonds', await run('bake.backdrops')).map((k) => paint(`bake.backdrop('${k}')`)),
+  ]);
   if (wants('salles')) {
-    manifest.covers = {};
-    for (const list of await Promise.all((await run('bake.rooms')).map((id) => run(`bake.covers('${id}')`)))) for (const { key, x, y, image } of list) {
-      manifest.covers[key] = { x, y };
-      await save(key, Buffer.from(image.data, 'base64'), image.w, image.h);
-    }
+    const rooms = chosen('salles', await run('bake.rooms'));
+    manifest.covers ??= {};
+    await pool([
+      ...rooms.flatMap((id) => ['terrain', 'wall'].map((layer) => paint(`bake.room('${id}', '${layer}')`))),
+      ...rooms.map((id) => async () => { for (const { key, x, y, image } of await run(`bake.covers('${id}')`)) { manifest.covers[key] = { x, y }; await save(key, Buffer.from(image.data, 'base64'), image.w, image.h); } }),
+    ]);
   }
   if (wants('eon')) manifest.eon = await sheet('eon');
   if (wants('armes')) manifest.arms = await sheet('eon-armes');
   // Eon l'arme en main : mêmes images, dans le même ordre, que la planche `eon`.
   if (wants('port')) for (const id of ['epee', 'spectrale', 'lance', 'faux']) { const { width, height, ox, oy } = await sheet(`eon-${id}`); manifest.carry = { width, height, ox, oy }; }
-  if (wants('ennemis')) { manifest.foes = {}; for (const name of ['rampant', 'errant', 'chevalier']) manifest.foes[name] = await sheet(name); }
+  if (wants('ennemis')) { manifest.foes ??= {}; for (const name of chosen('ennemis', await run('bake.foes'))) manifest.foes[name] = await sheet(name); }
   if (wants('props')) {
     const items = (await shares('props(')).sort((a, b) => b.image.h - a.image.h || a.key.localeCompare(b.key));
     const W = 1024; let x = 0, y = 0, row = 0;

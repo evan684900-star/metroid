@@ -14,3 +14,6 @@ export const DEPTH = {
   terrain: 30, propsFront: 32, fogFront: 40,
   darkness: 50, glow: 55, foreground: 60,
 };
+
+/** Élan donné par un champignon-tremplin : environ neuf tuiles de haut. */
+export const BOUNCE = 545;

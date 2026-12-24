@@ -1,0 +1,196 @@
+// Explore le monde sans l'afficher : un petit Eon simulé essaie tous ses gestes
+// depuis chaque appui, avec la vraie physique (data/player.js). On sait ainsi ce
+// qui est accessible avec tels pouvoirs, et si une salle peut piéger le joueur.
+import { PLAYER as P } from '../../src/data/player.js';
+import { RoomGrid, SOLID, PLATFORM } from '../../src/world/RoomGrid.js';
+import { BOUNCE } from '../../src/data/constants.js';
+
+const T = 16, DT = 1 / 60, HALF = P.body.width / 2, TALL = P.body.height;
+const key = (n) => `${n.kind}${n.x},${n.y}${n.side ?? ''}`;
+
+/** Salle telle qu'elle est avec ces pouvoirs : obstacles ouverts ou pleins. */
+export class Place {
+  constructor(room, caps, opened = () => false) {
+    this.room = room;
+    const grid = new RoomGrid(room);
+    this.w = grid.width; this.h = grid.height;
+    this.cells = grid.rows.map((r) => r.slice());
+    const put = (x, y, w, h, v) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (this.cells[j]?.[i] !== undefined && (v !== PLATFORM || this.cells[j][i] !== SOLID)) this.cells[j][i] = v; };
+    this.shut = [];
+    for (const b of room.barriers ?? []) if (!opened(b, caps)) { put(b.x, b.y - b.h, b.w, b.h, SOLID); this.shut.push(b); }
+    if (caps.has('vision')) for (const [x, y, w] of room.memories ?? []) put(x, y, w, 1, PLATFORM);
+    for (const [x, y, w] of room.crumbles ?? []) put(x, y, w, 1, PLATFORM);
+    // Un plateau mobile finit toujours par passer : on le pose partout sur son trajet.
+    for (const m of room.movers ?? []) { const n = Math.max(Math.abs(m.to[0] - m.x), Math.abs(m.to[1] - m.y)); for (let i = 0; i <= n; i += 2) put(Math.round(m.x + (m.to[0] - m.x) * i / n), Math.round(m.y + (m.to[1] - m.y) * i / n), m.w, 1, PLATFORM); }
+    this.deadly = new Set();
+    const kill = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.deadly.add(j * this.w + i); };
+    for (const a of room.water ?? []) if (a.deep) kill(a.x, a.y, a.w, a.h);
+    for (const [x, y, w] of room.thorns ?? []) kill(x, y - 1, w, 1);
+    this.air = new Set();
+    this.springs = new Map((room.springs ?? []).map(([x, y]) => [`${Math.floor(x)},${y}`, true]));
+  }
+
+  at(x, y) { return this.cells[y]?.[x] ?? SOLID; }
+  solid(x, y) { return this.at(x, y) === SOLID; }
+  floor(x, y) { return this.at(x, y) >= 0; }
+  stands(x, y) { return this.floor(x, y) && !this.solid(x, y - 1) && !this.solid(x, y - 2) && !this.deadly.has((y - 1) * this.w + x); }
+
+  /** Un saut passe-t-il assez près de ce point ? */
+  brushes(x, y) { for (let j = Math.floor(y - 0.8); j <= Math.floor(y + 0.8); j++) for (let i = Math.floor(x - 0.8); i <= Math.floor(x + 0.8); i++) if (this.air.has(j * this.w + i)) return true; return false; }
+
+  /** Pose Eon sur le premier appui sous (x, y). */
+  settle(x, y) { x = Math.floor(x); y = Math.round(y); while (y < this.h && !this.stands(x, y)) y++; return y < this.h ? { kind: 's', x, y } : null; }
+
+  /** Tous les appuis atteints depuis `starts`. Renvoie Map(clé → nœud), et les arêtes si demandé. */
+  flood(starts, caps, edges = null) {
+    const seen = new Map(), todo = [];
+    const visit = (n, from) => { if (!n) return; const k = key(n); if (edges && from) { if (!edges.has(k)) edges.set(k, new Set()); edges.get(k).add(key(from)); } if (!seen.has(k)) { seen.set(k, n); todo.push(n); } };
+    for (const s of starts) visit(s);
+    while (todo.length) { const n = todo.pop(); for (const m of this.moves(n, caps)) visit(m, n); }
+    return seen;
+  }
+
+  /** Tout ce qu'Eon peut faire depuis un appui. */
+  *moves(n, caps) {
+    if (n.kind === 's') {
+      for (const d of [-1, 1]) {
+        if (this.stands(n.x + d, n.y)) yield { kind: 's', x: n.x + d, y: n.y };
+        else if (!this.solid(n.x + d, n.y - 1) && !this.solid(n.x + d, n.y - 2)) for (const run of [0, 1]) for (const [dbl, dash] of this.#extras(caps, true)) yield* this.fly(n, { dir: d, run, vy: 0, step: true, dbl, dash }, caps);
+      }
+      if (this.at(n.x, n.y) === PLATFORM) for (const dir of [-1, 0, 1]) yield* this.fly(n, { dir, run: 0, vy: 60, drop: n.y }, caps);
+      const spring = this.springs.has(`${n.x},${n.y}`);
+      for (const dir of [-1, 0, 1]) for (const run of dir ? [0, 1] : [0]) for (const [dbl, dash] of this.#extras(caps)) {
+        yield* this.fly(n, { dir, run, vy: -P.jumpSpeed, dbl, dash }, caps);
+        if (spring) yield* this.fly(n, { dir, run, vy: -BOUNCE, dbl, dash }, caps);
+        if (dir && !dbl && !dash) yield* this.fly(n, { dir, run, vy: -P.jumpSpeed, late: 0.3 }, caps);
+      }
+    } else for (const back of [0, 1]) for (const run of [0, 1]) for (const [dbl, dash] of this.#extras(caps)) yield* this.fly(n, { dir: back ? n.side : -n.side, run, vy: -P.wall.jumpY, wall: n.side, dbl, dash }, caps);
+  }
+
+  *#extras(caps, brief = false) {
+    yield [0, 0];
+    if (caps.has('saut')) { yield [0.34, 0]; if (!brief) yield [0.62, 0]; }
+    if (caps.has('dash')) { yield [0, 0.36]; if (!brief) yield [0, 0.6]; }
+    if (caps.has('saut') && caps.has('dash')) { yield [0.36, 0.78]; if (!brief) { yield [0.36, 1.05]; yield [0.62, 0.36]; } }
+  }
+
+  /** Un vol, image par image, jusqu'à l'appui suivant. */
+  *fly(from, { dir, run, vy, dbl = 0, dash = 0, drop = 0, wall = 0, step = false, late = 0 }, caps) {
+    let x = (from.x + 0.5) * T, y = from.y * T, vx = 0, t = 0, dashing = 0;
+    if (from.kind === 'w') { x = from.side > 0 ? (from.x + 1) * T - HALF : from.x * T + HALF; y = from.y * T + 14; vx = -wall * P.wall.jumpX; } else if (dir && !late) vx = dir * (run ? P.runSpeed : P.walkSpeed);
+    if (step) x += dir * 9;
+    const top = run ? P.runSpeed : P.walkSpeed;
+    let hands = y - P.ledge.hands;
+    for (; t < 5; t += DT) {
+      const axis = wall && t < P.wall.lock ? -wall : late && t < late ? 0 : dir;
+      if (dbl && t >= dbl && t < dbl + DT) vy = -P.doubleJumpSpeed;
+      if (dash && t >= dash && t < dash + DT && (axis || dir)) dashing = P.dash.time;
+      if (dashing > 0) { dashing -= DT; vx = (axis || dir) * P.dash.speed; vy = 0; if (dashing <= 0) vx = (axis || dir) * P.dash.exit; }
+      else {
+        const goal = axis * top, rate = (axis ? P.airAccel * (Math.sign(vx) === -axis ? P.turnBoost : 1) : P.airDecel) * DT;
+        vx = vx < goal ? Math.min(goal, vx + rate) : Math.max(goal, vx - rate);
+        vy = Math.min(P.maxFall, vy + (Math.abs(vy) < P.apexThreshold ? P.gravityApex : vy < 0 ? P.gravityUp : P.gravityDown) * DT);
+      }
+      // Horizontal
+      let touch = 0; const nx = x + vx * DT, s = Math.sign(vx);
+      if (s) { const col = Math.floor((nx + s * HALF - (s > 0 ? 0.01 : 0)) / T); let hit = false; for (let r = Math.floor((y - TALL + 0.01) / T); r <= Math.floor((y - 0.01) / T); r++) if (this.solid(col, r)) hit = true; if (hit) { x = s > 0 ? col * T - HALF : (col + 1) * T + HALF; vx = 0; touch = s; } else x = nx; }
+      // Vertical
+      const ny = y + vy * DT, l = Math.floor((x - HALF + 0.5) / T), r = Math.floor((x + HALF - 0.5) / T);
+      if (vy < 0) { const row = Math.floor((ny - TALL) / T); if (this.solid(l, row) || this.solid(r, row)) { y = (row + 1) * T + TALL; vy = 0; } else y = ny; }
+      else {
+        const row = Math.floor(ny / T), was = Math.floor((y - 0.01) / T);
+        let land = null;
+        for (let q = was + 1; q <= row && land === null; q++) for (const c of [l, r]) if ((this.solid(c, q) || (this.at(c, q) === PLATFORM && q !== drop)) && land === null) land = { c, q };
+        if (land) {
+          const c = Math.floor(x / T), good = [c, land.c].find((i) => this.stands(i, land.q));
+          if (good !== undefined) yield { kind: 's', x: good, y: land.q };
+          return;
+        }
+        y = ny;
+      }
+      const cx = Math.floor(x / T), cy = Math.floor((y - 3) / T);
+      if (y > this.h * T + 8 || this.deadly.has(cy * this.w + cx)) return;
+      this.air.add(Math.floor((y - 11) / T) * this.w + cx);
+      // Rebord, mur
+      const now = y - P.ledge.hands;
+      if (touch && touch === axis && vy > -30) {
+        const col = Math.floor((x + touch * (HALF + 4)) / T);
+        for (let q = Math.ceil((hands - 3) / T); q <= Math.floor((now + 3) / T); q++) if (this.solid(col, q) && !this.solid(col, q - 1) && !this.solid(col, q - 2) && [-1, 0, 1, 2].every((d) => !this.solid(cx, q + d))) { if (this.stands(col, q)) yield { kind: 's', x: col, y: q }; return; }
+        const rw = Math.floor((y - 14) / T);
+        if (vy > 0 && touch !== wall && this.solid(col, rw) && this.solid(col, Math.floor((y - 3) / T))) yield { kind: 'w', x: touch > 0 ? cx : cx, y: rw, side: touch };
+      }
+      hands = now;
+    }
+  }
+}
+
+const near = (nodes, x, y, rx = 1.6, ry = 1.2) => { for (const n of nodes.values()) if (n.kind === 's' && Math.abs(n.x + 0.5 - x) <= rx && Math.abs(n.y - y) <= ry) return n; return null; };
+
+/** Obstacle ouvert avec ces pouvoirs ? Les herses attendent en plus que leur cristal soit à portée. */
+const NEEDS = { ronces: 'arme', voile: 'dash', cicatrice: 'griffe', mur: 'vision', herse: 'onde' };
+
+/**
+ * Parcourt tout le monde. `without` : pouvoirs interdits. Renvoie ce qui a été
+ * trouvé, dans l'ordre, et les appuis atteints dans chaque salle.
+ */
+export function explore(ROOMS, { without = [], start = 'seuil', caps = [], shards = 4, visited = null } = {}) {
+  const have = new Set(caps), found = new Set(), order = [], entries = new Map([[start, [ROOMS[start].spawn]]]), rung = new Set(), reached = new Map();
+  const take = (id, label = id) => { if (found.has(id)) return false; found.add(id); order.push(label); return true; };
+  let again = true;
+  const seenAs = new Map();
+  while (again) {
+    again = false;
+    for (const [id, points] of [...entries]) {
+      const room = ROOMS[id];
+      const opened = (b) => (b.type === 'herse' ? rung.has(b.id) : have.has(NEEDS[b.type]));
+      const place = new Place(room, have, opened);
+      // Rien de neuf depuis la dernière visite : inutile de la refaire.
+      const state = [[...have], points.length, place.shut.map((b) => b.id), (room.relics ?? []).filter((r) => r.after && found.has(r.after)).map((r) => r.id)].join('|');
+      if (seenAs.get(id) === state) continue;
+      seenAs.set(id, state);
+      const nodes = place.flood(points.map((p) => place.settle(p.x, p.y - 1)), have);
+      reached.set(id, { place, nodes });
+      visited?.(room, { place, nodes }, have);
+      const grant = (p, what) => { if (what && !without.includes(what) && !have.has(what)) { have.add(what); again = true; } };
+      const enter = (to, p) => { const list = entries.get(to) ?? []; if (!list.some((q) => q.x === p.x && q.y === p.y)) { entries.set(to, [...list, p]); again = true; } };
+      for (const b of room.barriers ?? []) if (b.type === 'herse' && have.has('onde') && !rung.has(b.id) && near(nodes, b.crystal.x, b.crystal.y, 9, 1.2)) {
+        // le cristal doit être du bon côté : vu depuis un appui sans traverser la herse
+        const side = Math.sign(b.crystal.x - b.x), n = [...nodes.values()].some((m) => m.kind === 's' && Math.abs(m.y - b.crystal.y) < 1.3 && Math.abs(m.x - b.crystal.x) < 9 && Math.sign(m.x - b.x) === side);
+        if (n) { rung.add(b.id); take(b.id); again = true; }
+      }
+      for (const r of room.relics ?? []) {
+        if (found.has(r.id) || (r.after && !found.has(r.after))) continue;
+        const floats = r.type === 'eclat' || r.type === 'souvenir';
+        if (floats ? !place.brushes(r.x, r.y) && !near(nodes, r.x, r.y + 1, 1.2, 1) : !near(nodes, r.x, r.y, 1.8, 0.6)) continue;
+        take(r.id); again = true;
+        grant(r, r.weapon && 'arme'); grant(r, r.power);
+      }
+      for (const b of room.bosses ?? []) if (!found.has(b.id) && near(nodes, b.x, b.y, 3, 1)) { take(b.id); again = true; }
+      for (const l of room.lanterns ?? []) if (!found.has(`lanterne ${l.id}`) && near(nodes, l.x, l.y)) { take(`lanterne ${l.id}`); again = true; }
+      for (const s of room.inscriptions ?? []) if (!found.has(`stèle ${s.id}`) && near(nodes, s.x, s.y)) take(`stèle ${s.id}`);
+      for (const p of room.people ?? []) if (!found.has(`${p.who} ${id}`) && near(nodes, p.x, p.y, 3)) take(`${p.who} ${id}`);
+      const d = room.door; if (d && near(nodes, d.x, d.y, 2)) enter(d.to, d.at);
+      for (const e of room.exits ?? []) if (exitReached(place, nodes, e)) { const [to, name] = e.to, target = ROOMS[to].exits.find((o) => o.id === name); take(`sortie ${id}.${e.id}`); enter(to, { x: target.stand[0], y: target.stand[1] }); }
+      if (room.throne && near(nodes, room.throne.x, room.throne.y, 3) && [...found].filter((f) => ['reine', 'gardien', 'silence', 'devoreur'].includes(f)).length >= shards) enter(room.throne.to, room.throne.at);
+      if (room.return && near(nodes, room.return.x, room.return.y, 3)) enter(room.return.to, room.return.at);
+    }
+  }
+  return { have, found, order, reached, entries, rung };
+}
+
+function exitReached(place, nodes, e) {
+  if (near(nodes, e.x + e.w / 2, e.y + e.h, e.w / 2 + 1.5, 1.5)) return true;
+  // Un puits : il suffit d'atteindre son bord, ou de sauter jusqu'en haut.
+  for (const n of nodes.values()) if (n.x >= e.x - 1 && n.x <= e.x + e.w && n.y >= e.y - 5 && n.y <= e.y + e.h + 5) return true;
+  return false;
+}
+
+/** Appuis d'où l'on ne peut plus rejoindre une lanterne ou une sortie. */
+export function traps(room, { place, nodes }, have) {
+  const back = new Map(); place.flood([...nodes.values()].filter((n) => n.kind === 's').slice(0, 1), have, back);
+  for (const n of nodes.values()) for (const m of place.moves(n, have)) { const k = key(m); if (!back.has(k)) back.set(k, new Set()); back.get(k).add(key(n)); }
+  const goals = [...nodes.values()].filter((n) => (room.lanterns ?? []).some((l) => Math.abs(n.x + 0.5 - l.x) < 1.6 && Math.abs(n.y - l.y) < 1) || (room.exits ?? []).some((e) => exitReached(place, new Map([[0, n]]), e)) || (room.door && Math.abs(n.x - room.door.x) < 2 && n.y === room.door.y));
+  const ok = new Set(goals.map(key)), todo = [...ok];
+  while (todo.length) for (const k of back.get(todo.pop()) ?? []) if (!ok.has(k)) { ok.add(k); todo.push(k); }
+  return [...nodes.values()].filter((n) => n.kind === 's' && !ok.has(key(n)));
+}

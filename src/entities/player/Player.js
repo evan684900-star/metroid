@@ -38,7 +38,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.casting = null;       // geste de pouvoir en cours : { pose, time }
     this.safe = 0;             // secondes d'invulnérabilité restantes
     this.guard = null;         // d'où elle vient : 'dodge', 'dash', 'hurt'
-    this.once = null;
+    this.perch = null;         // corps mobile ou fragile sous ses pieds
     this.movement = new Movement(this, grid);
     this.arsenal = new Arsenal(this);
     this.arsenal.equip(save.data.weapon);

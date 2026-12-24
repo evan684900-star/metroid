@@ -3,6 +3,9 @@
 const hex = (s) => s.split(' ').map((c) => parseInt(c, 16));
 const r = (colors, extra) => ({ colors: hex(colors), ...extra });
 
+/** Palette de rechange pour une matière : `ramp('0b1433 …')`. */
+export const ramp = r;
+
 export const RAMPS = {
   25: r('0b1433 0f1d44 162c58 20426c 2f5f80 478295 6faaa9 a4d3c3 d9f0d8'),      // cité lointaine, noyée de brume
   26: r('070b1e 0a1129 0e1937 142648 1d3a5a 2b5470 41758a'),                    // ruines à mi-distance

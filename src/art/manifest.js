@@ -13,161 +13,375 @@ export const ART = {
  "props": {
   "door-frame": { "x": 0, "y": 0, "w": 220, "h": 262, "ox": 110, "oy": 257
  },
-  "arch-0": { "x": 221, "y": 0, "w": 132, "h": 184, "ox": 66, "oy": 180
+  "arbre-0": { "x": 221, "y": 0, "w": 150, "h": 196, "ox": 75, "oy": 192
  },
-  "arch-1": { "x": 354, "y": 0, "w": 132, "h": 184, "ox": 66, "oy": 180
+  "arbre-1": { "x": 372, "y": 0, "w": 150, "h": 196, "ox": 75, "oy": 192
  },
-  "door-leaf": { "x": 487, "y": 0, "w": 84, "h": 160, "ox": 42, "oy": 159
+  "arbre-2": { "x": 523, "y": 0, "w": 150, "h": 196, "ox": 75, "oy": 192
  },
-  "door-leaf-half": { "x": 572, "y": 0, "w": 84, "h": 160, "ox": 42, "oy": 159
+  "arch-0": { "x": 674, "y": 0, "w": 132, "h": 184, "ox": 66, "oy": 180
  },
-  "door-leaf-open": { "x": 657, "y": 0, "w": 84, "h": 160, "ox": 42, "oy": 159
+  "arch-1": { "x": 807, "y": 0, "w": 132, "h": 184, "ox": 66, "oy": 180
  },
-  "trone": { "x": 742, "y": 0, "w": 100, "h": 156, "ox": 50, "oy": 151
+  "door-leaf": { "x": 940, "y": 0, "w": 84, "h": 160, "ox": 42, "oy": 159
  },
-  "statue-2": { "x": 843, "y": 0, "w": 96, "h": 136, "ox": 46, "oy": 132
+  "door-leaf-half": { "x": 0, "y": 263, "w": 84, "h": 160, "ox": 42, "oy": 159
  },
-  "banner-0": { "x": 940, "y": 0, "w": 48, "h": 128, "ox": 24, "oy": 18
+  "door-leaf-open": { "x": 85, "y": 263, "w": 84, "h": 160, "ox": 42, "oy": 159
  },
-  "bourdon": { "x": 0, "y": 263, "w": 80, "h": 118, "ox": 40, "oy": 20
+  "trone": { "x": 170, "y": 263, "w": 100, "h": 156, "ox": 50, "oy": 151
  },
-  "statue-0": { "x": 81, "y": 263, "w": 62, "h": 116, "ox": 31, "oy": 112
+  "grille-fer": { "x": 271, "y": 263, "w": 30, "h": 152, "ox": 15, "oy": 148
  },
-  "statue-1": { "x": 144, "y": 263, "w": 66, "h": 112, "ox": 33, "oy": 108
+  "grille-os": { "x": 302, "y": 263, "w": 42, "h": 152, "ox": 21, "oy": 148
  },
-  "foreground-1": { "x": 211, "y": 263, "w": 92, "h": 106, "ox": 44, "oy": 98
+  "grille-foret": { "x": 345, "y": 263, "w": 34, "h": 150, "ox": 17, "oy": 146
  },
-  "banner-1": { "x": 304, "y": 263, "w": 48, "h": 104, "ox": 24, "oy": 18
+  "orgue": { "x": 380, "y": 263, "w": 118, "h": 148, "ox": 59, "oy": 144
  },
-  "herse": { "x": 353, "y": 263, "w": 26, "h": 96, "ox": 13, "oy": 88
+  "trone-ronces": { "x": 499, "y": 263, "w": 92, "h": 140, "ox": 46, "oy": 136
  },
-  "ronces": { "x": 380, "y": 263, "w": 48, "h": 86, "ox": 24, "oy": 82
+  "statue-2": { "x": 592, "y": 263, "w": 96, "h": 136, "ox": 46, "oy": 132
  },
-  "foreground-0": { "x": 429, "y": 263, "w": 172, "h": 78, "ox": 86, "oy": 70
+  "banner-0": { "x": 689, "y": 263, "w": 48, "h": 128, "ox": 24, "oy": 18
  },
-  "foreground-2": { "x": 602, "y": 263, "w": 160, "h": 76, "ox": 74, "oy": 68
+  "bourdon": { "x": 738, "y": 263, "w": 80, "h": 118, "ox": 40, "oy": 20
  },
-  "lantern": { "x": 763, "y": 263, "w": 48, "h": 68, "ox": 20, "oy": 65
+  "statue-0": { "x": 819, "y": 263, "w": 62, "h": 116, "ox": 31, "oy": 112
  },
-  "bell": { "x": 812, "y": 263, "w": 88, "h": 66, "ox": 44, "oy": 60
+  "etai": { "x": 882, "y": 263, "w": 100, "h": 114, "ox": 50, "oy": 110
  },
-  "chain-end-1": { "x": 901, "y": 263, "w": 34, "h": 66, "ox": 16, "oy": 8
+  "garde-or": { "x": 0, "y": 424, "w": 54, "h": 112, "ox": 27, "oy": 108
  },
-  "column-shaft-0": { "x": 936, "y": 263, "w": 52, "h": 64, "ox": 26, "oy": 63.5
+  "statue-1": { "x": 55, "y": 424, "w": 66, "h": 112, "ox": 33, "oy": 108
  },
-  "column-shaft-1": { "x": 0, "y": 382, "w": 52, "h": 64, "ox": 26, "oy": 63.5
+  "foreground-1": { "x": 122, "y": 424, "w": 92, "h": 106, "ox": 44, "oy": 98
  },
-  "column-shaft-2": { "x": 53, "y": 382, "w": 52, "h": 64, "ox": 26, "oy": 63.5
+  "banner-1": { "x": 215, "y": 424, "w": 48, "h": 104, "ox": 24, "oy": 18
  },
-  "column-shaft-3": { "x": 106, "y": 382, "w": 52, "h": 64, "ox": 26, "oy": 63.5
+  "cote-0": { "x": 264, "y": 424, "w": 86, "h": 104, "ox": 36, "oy": 100
  },
-  "boat": { "x": 159, "y": 382, "w": 124, "h": 62, "ox": 54, "oy": 55
+  "herse": { "x": 351, "y": 424, "w": 26, "h": 96, "ox": 13, "oy": 88
  },
-  "foreground-3": { "x": 284, "y": 382, "w": 132, "h": 62, "ox": 66, "oy": 54
+  "roue": { "x": 378, "y": 424, "w": 92, "h": 94, "ox": 46, "oy": 90
  },
-  "sarcophagus": { "x": 417, "y": 382, "w": 112, "h": 58, "ox": 62, "oy": 51
+  "ronces": { "x": 471, "y": 424, "w": 48, "h": 86, "ox": 24, "oy": 82
  },
-  "arme-faux": { "x": 530, "y": 382, "w": 56, "h": 56, "ox": 20, "oy": 38
+  "candelabre": { "x": 520, "y": 424, "w": 56, "h": 84, "ox": 28, "oy": 80
  },
-  "arme-lance": { "x": 587, "y": 382, "w": 56, "h": 56, "ox": 24, "oy": 32
+  "cristaux-2": { "x": 577, "y": 424, "w": 124, "h": 80, "ox": 68, "oy": 76
  },
-  "column-broken-0": { "x": 644, "y": 382, "w": 52, "h": 56, "ox": 26, "oy": 55.5
+  "foreground-0": { "x": 702, "y": 424, "w": 172, "h": 78, "ox": 86, "oy": 70
  },
-  "column-broken-1": { "x": 697, "y": 382, "w": 52, "h": 56, "ox": 26, "oy": 55.5
+  "foreground-2": { "x": 0, "y": 537, "w": 160, "h": 76, "ox": 74, "oy": 68
  },
-  "column-broken-2": { "x": 750, "y": 382, "w": 52, "h": 56, "ox": 26, "oy": 55.5
+  "cote-1": { "x": 161, "y": 537, "w": 66, "h": 72, "ox": 28, "oy": 68
  },
-  "stele": { "x": 803, "y": 382, "w": 46, "h": 56, "ox": 23, "oy": 51
+  "lantern": { "x": 228, "y": 537, "w": 48, "h": 68, "ox": 20, "oy": 65
  },
-  "arme-epee": { "x": 850, "y": 382, "w": 54, "h": 54, "ox": 16, "oy": 38
+  "bell": { "x": 277, "y": 537, "w": 88, "h": 66, "ox": 44, "oy": 60
  },
-  "arme-spectrale": { "x": 905, "y": 382, "w": 54, "h": 54, "ox": 15, "oy": 40
+  "chain-end-1": { "x": 366, "y": 537, "w": 34, "h": 66, "ox": 16, "oy": 8
  },
-  "epee-plantee": { "x": 960, "y": 382, "w": 24, "h": 54, "ox": 12, "oy": 16
+  "portrait-0": { "x": 401, "y": 537, "w": 50, "h": 66, "ox": 25, "oy": 63
  },
-  "stalactite-0": { "x": 985, "y": 382, "w": 34, "h": 52, "ox": 17, "oy": 3
+  "portrait-1": { "x": 452, "y": 537, "w": 50, "h": 66, "ox": 25, "oy": 63
  },
-  "chain-end-2": { "x": 0, "y": 447, "w": 24, "h": 50, "ox": 12, "oy": 8
+  "portrait-2": { "x": 503, "y": 537, "w": 50, "h": 66, "ox": 25, "oy": 63
  },
-  "column-base": { "x": 25, "y": 447, "w": 52, "h": 48, "ox": 26, "oy": 45
+  "column-shaft-0": { "x": 554, "y": 537, "w": 52, "h": 64, "ox": 26, "oy": 63.5
  },
-  "column-cap": { "x": 78, "y": 447, "w": 56, "h": 46, "ox": 28, "oy": 43
+  "column-shaft-1": { "x": 607, "y": 537, "w": 52, "h": 64, "ox": 26, "oy": 63.5
  },
-  "cristal": { "x": 135, "y": 447, "w": 40, "h": 44, "ox": 20, "oy": 39
+  "column-shaft-2": { "x": 660, "y": 537, "w": 52, "h": 64, "ox": 26, "oy": 63.5
  },
-  "cristal-vif": { "x": 176, "y": 447, "w": 40, "h": 44, "ox": 20, "oy": 39
+  "column-shaft-3": { "x": 713, "y": 537, "w": 52, "h": 64, "ox": 26, "oy": 63.5
  },
-  "remains": { "x": 217, "y": 447, "w": 54, "h": 44, "ox": 28, "oy": 40
+  "boat": { "x": 766, "y": 537, "w": 124, "h": 62, "ox": 54, "oy": 55
  },
-  "stalactite-2": { "x": 272, "y": 447, "w": 34, "h": 44, "ox": 17, "oy": 3
+  "foreground-3": { "x": 891, "y": 537, "w": 132, "h": 62, "ox": 66, "oy": 54
  },
-  "autel": { "x": 307, "y": 447, "w": 56, "h": 40, "ox": 28, "oy": 36
+  "lustre": { "x": 0, "y": 614, "w": 56, "h": 60, "ox": 28, "oy": 4
  },
-  "coffre-ouvert": { "x": 364, "y": 447, "w": 44, "h": 40, "ox": 22, "oy": 36
+  "pendule": { "x": 57, "y": 614, "w": 76, "h": 60, "ox": 38, "oy": 8
  },
-  "chain-end-0": { "x": 409, "y": 447, "w": 20, "h": 34, "ox": 8, "oy": 8
+  "sarcophagus": { "x": 134, "y": 614, "w": 112, "h": 58, "ox": 62, "oy": 51
  },
-  "platform-3-0": { "x": 430, "y": 447, "w": 52, "h": 34, "ox": 26, "oy": 4
+  "arme-faux": { "x": 247, "y": 614, "w": 56, "h": 56, "ox": 20, "oy": 38
  },
-  "platform-3-1": { "x": 483, "y": 447, "w": 52, "h": 34, "ox": 26, "oy": 4
+  "arme-lance": { "x": 304, "y": 614, "w": 56, "h": 56, "ox": 24, "oy": 32
  },
-  "platform-4-0": { "x": 536, "y": 447, "w": 68, "h": 34, "ox": 34, "oy": 4
+  "column-broken-0": { "x": 361, "y": 614, "w": 52, "h": 56, "ox": 26, "oy": 55.5
  },
-  "platform-4-1": { "x": 605, "y": 447, "w": 68, "h": 34, "ox": 34, "oy": 4
+  "column-broken-1": { "x": 414, "y": 614, "w": 52, "h": 56, "ox": 26, "oy": 55.5
  },
-  "platform-5-0": { "x": 674, "y": 447, "w": 84, "h": 34, "ox": 42, "oy": 4
+  "column-broken-2": { "x": 467, "y": 614, "w": 52, "h": 56, "ox": 26, "oy": 55.5
  },
-  "platform-5-1": { "x": 759, "y": 447, "w": 84, "h": 34, "ox": 42, "oy": 4
+  "stele": { "x": 520, "y": 614, "w": 46, "h": 56, "ox": 23, "oy": 51
  },
-  "platform-9-0": { "x": 844, "y": 447, "w": 148, "h": 34, "ox": 74, "oy": 4
+  "arme-epee": { "x": 567, "y": 614, "w": 54, "h": 54, "ox": 16, "oy": 38
  },
-  "platform-9-1": { "x": 0, "y": 498, "w": 148, "h": 34, "ox": 74, "oy": 4
+  "arme-spectrale": { "x": 622, "y": 614, "w": 54, "h": 54, "ox": 15, "oy": 40
  },
-  "stalactite-1": { "x": 149, "y": 498, "w": 34, "h": 34, "ox": 17, "oy": 3
+  "epee-plantee": { "x": 677, "y": 614, "w": 24, "h": 54, "ox": 12, "oy": 16
  },
-  "coffre": { "x": 184, "y": 498, "w": 44, "h": 32, "ox": 22, "oy": 28
+  "lutrin": { "x": 702, "y": 614, "w": 36, "h": 52, "ox": 18, "oy": 48
  },
-  "relique-dash": { "x": 229, "y": 498, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "stalactite-0": { "x": 739, "y": 614, "w": 34, "h": 52, "ox": 17, "oy": 3
  },
-  "relique-griffe": { "x": 262, "y": 498, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "chain-end-2": { "x": 774, "y": 614, "w": 24, "h": 50, "ox": 12, "oy": 8
  },
-  "relique-onde": { "x": 295, "y": 498, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "column-base": { "x": 799, "y": 614, "w": 52, "h": 48, "ox": 26, "oy": 45
  },
-  "relique-saut": { "x": 328, "y": 498, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "roseaux-0": { "x": 852, "y": 614, "w": 48, "h": 48, "ox": 24, "oy": 45
  },
-  "relique-vision": { "x": 361, "y": 498, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "column-cap": { "x": 901, "y": 614, "w": 56, "h": 46, "ox": 28, "oy": 43
  },
-  "rubble-1": { "x": 394, "y": 498, "w": 72, "h": 32, "ox": 36, "oy": 28
+  "cristaux-0": { "x": 958, "y": 614, "w": 56, "h": 46, "ox": 28, "oy": 42
  },
-  "rubble-3": { "x": 467, "y": 498, "w": 72, "h": 32, "ox": 36, "oy": 28
+  "cristal": { "x": 0, "y": 675, "w": 40, "h": 44, "ox": 20, "oy": 39
  },
-  "urns": { "x": 540, "y": 498, "w": 56, "h": 32, "ox": 26, "oy": 29
+  "cristal-vif": { "x": 41, "y": 675, "w": 40, "h": 44, "ox": 20, "oy": 39
  },
-  "rocher": { "x": 597, "y": 498, "w": 60, "h": 30, "ox": 30, "oy": 26
+  "remains": { "x": 82, "y": 675, "w": 54, "h": 44, "ox": 28, "oy": 40
  },
-  "chain-link": { "x": 658, "y": 498, "w": 11, "h": 28, "ox": 5.5, "oy": 28
+  "stalactite-2": { "x": 137, "y": 675, "w": 34, "h": 44, "ox": 17, "oy": 3
  },
-  "stalactite-3": { "x": 670, "y": 498, "w": 34, "h": 28, "ox": 17, "oy": 3
+  "stele-noyee": { "x": 172, "y": 675, "w": 34, "h": 44, "ox": 17, "oy": 40
  },
-  "candles-0": { "x": 705, "y": 498, "w": 34, "h": 26, "ox": 17, "oy": 23
+  "champi-0": { "x": 207, "y": 675, "w": 44, "h": 42, "ox": 22, "oy": 39
  },
-  "candles-1": { "x": 740, "y": 498, "w": 30, "h": 26, "ox": 15, "oy": 23
+  "lampe": { "x": 252, "y": 675, "w": 20, "h": 42, "ox": 10, "oy": 4
  },
-  "candles-2": { "x": 771, "y": 498, "w": 44, "h": 26, "ox": 22, "oy": 23
+  "table": { "x": 273, "y": 675, "w": 76, "h": 42, "ox": 38, "oy": 38
  },
-  "rubble-0": { "x": 816, "y": 498, "w": 60, "h": 26, "ox": 30, "oy": 23
+  "autel": { "x": 350, "y": 675, "w": 56, "h": 40, "ox": 28, "oy": 36
  },
-  "glowcaps-0": { "x": 877, "y": 498, "w": 34, "h": 24, "ox": 17, "oy": 21
+  "coffre-ouvert": { "x": 407, "y": 675, "w": 44, "h": 40, "ox": 22, "oy": 36
  },
-  "eclat-echo": { "x": 912, "y": 498, "w": 18, "h": 22, "ox": 9, "oy": 11
+  "oeuf-0": { "x": 452, "y": 675, "w": 50, "h": 40, "ox": 25, "oy": 36
  },
-  "eclat-vie": { "x": 931, "y": 498, "w": 18, "h": 22, "ox": 9, "oy": 11
+  "souche": { "x": 503, "y": 675, "w": 64, "h": 40, "ox": 32, "oy": 36
  },
-  "lotus": { "x": 950, "y": 498, "w": 58, "h": 20, "ox": 29, "oy": 14
+  "wagonnet": { "x": 568, "y": 675, "w": 66, "h": 38, "ox": 33, "oy": 35
  },
-  "rubble-2": { "x": 0, "y": 533, "w": 44, "h": 20, "ox": 22, "oy": 17
+  "cadran-devoreur": { "x": 635, "y": 675, "w": 34, "h": 34, "ox": 17, "oy": 17
  },
-  "glowcaps-1": { "x": 45, "y": 533, "w": 26, "h": 18, "ox": 13, "oy": 15
+  "cadran-gardien": { "x": 670, "y": 675, "w": 34, "h": 34, "ox": 17, "oy": 17
+ },
+  "cadran-reine": { "x": 705, "y": 675, "w": 34, "h": 34, "ox": 17, "oy": 17
+ },
+  "cadran-silence": { "x": 740, "y": 675, "w": 34, "h": 34, "ox": 17, "oy": 17
+ },
+  "chain-end-0": { "x": 775, "y": 675, "w": 20, "h": 34, "ox": 8, "oy": 8
+ },
+  "cristaux-1": { "x": 796, "y": 675, "w": 44, "h": 34, "ox": 22, "oy": 30
+ },
+  "platform-3-0": { "x": 841, "y": 675, "w": 52, "h": 34, "ox": 26, "oy": 4
+ },
+  "platform-3-1": { "x": 894, "y": 675, "w": 52, "h": 34, "ox": 26, "oy": 4
+ },
+  "platform-4-0": { "x": 947, "y": 675, "w": 68, "h": 34, "ox": 34, "oy": 4
+ },
+  "platform-4-1": { "x": 0, "y": 720, "w": 68, "h": 34, "ox": 34, "oy": 4
+ },
+  "platform-5-0": { "x": 69, "y": 720, "w": 84, "h": 34, "ox": 42, "oy": 4
+ },
+  "platform-5-1": { "x": 154, "y": 720, "w": 84, "h": 34, "ox": 42, "oy": 4
+ },
+  "platform-9-0": { "x": 239, "y": 720, "w": 148, "h": 34, "ox": 74, "oy": 4
+ },
+  "platform-9-1": { "x": 388, "y": 720, "w": 148, "h": 34, "ox": 74, "oy": 4
+ },
+  "roseaux-1": { "x": 537, "y": 720, "w": 38, "h": 34, "ox": 19, "oy": 31
+ },
+  "stalactite-1": { "x": 576, "y": 720, "w": 34, "h": 34, "ox": 17, "oy": 3
+ },
+  "banc": { "x": 611, "y": 720, "w": 50, "h": 32, "ox": 25, "oy": 28
+ },
+  "coffre": { "x": 662, "y": 720, "w": 44, "h": 32, "ox": 22, "oy": 28
+ },
+  "nacelle-lac": { "x": 707, "y": 720, "w": 80, "h": 32, "ox": 40, "oy": 18
+ },
+  "platform-chair-3-0": { "x": 788, "y": 720, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-chair-3-1": { "x": 841, "y": 720, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-chair-4-0": { "x": 894, "y": 720, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-chair-4-1": { "x": 0, "y": 755, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-chair-5-0": { "x": 69, "y": 755, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-chair-5-1": { "x": 154, "y": 755, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-chair-6-0": { "x": 239, "y": 755, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-chair-6-1": { "x": 340, "y": 755, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-chair-7-0": { "x": 441, "y": 755, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-chair-7-1": { "x": 558, "y": 755, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-marbre-3-0": { "x": 675, "y": 755, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-marbre-3-1": { "x": 728, "y": 755, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-marbre-4-0": { "x": 781, "y": 755, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-marbre-4-1": { "x": 850, "y": 755, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-marbre-5-0": { "x": 919, "y": 755, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-marbre-5-1": { "x": 0, "y": 788, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-marbre-6-0": { "x": 85, "y": 788, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-marbre-6-1": { "x": 186, "y": 788, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-marbre-7-0": { "x": 287, "y": 788, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-marbre-7-1": { "x": 404, "y": 788, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-racine-3-0": { "x": 521, "y": 788, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-racine-3-1": { "x": 574, "y": 788, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-racine-4-0": { "x": 627, "y": 788, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-racine-4-1": { "x": 696, "y": 788, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-racine-5-0": { "x": 765, "y": 788, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-racine-5-1": { "x": 850, "y": 788, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-racine-6-0": { "x": 0, "y": 821, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-racine-6-1": { "x": 101, "y": 821, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-racine-7-0": { "x": 202, "y": 821, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-racine-7-1": { "x": 319, "y": 821, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-roche-3-0": { "x": 436, "y": 821, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-roche-3-1": { "x": 489, "y": 821, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-roche-4-0": { "x": 542, "y": 821, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-roche-4-1": { "x": 611, "y": 821, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-roche-5-0": { "x": 680, "y": 821, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-roche-5-1": { "x": 765, "y": 821, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-roche-6-0": { "x": 850, "y": 821, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-roche-6-1": { "x": 0, "y": 854, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-roche-7-0": { "x": 101, "y": 854, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-roche-7-1": { "x": 218, "y": 854, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-taille-3-0": { "x": 335, "y": 854, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-taille-3-1": { "x": 388, "y": 854, "w": 52, "h": 32, "ox": 26, "oy": 4
+ },
+  "platform-taille-4-0": { "x": 441, "y": 854, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-taille-4-1": { "x": 510, "y": 854, "w": 68, "h": 32, "ox": 34, "oy": 4
+ },
+  "platform-taille-5-0": { "x": 579, "y": 854, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-taille-5-1": { "x": 664, "y": 854, "w": 84, "h": 32, "ox": 42, "oy": 4
+ },
+  "platform-taille-6-0": { "x": 749, "y": 854, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-taille-6-1": { "x": 850, "y": 854, "w": 100, "h": 32, "ox": 50, "oy": 4
+ },
+  "platform-taille-7-0": { "x": 0, "y": 887, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "platform-taille-7-1": { "x": 117, "y": 887, "w": 116, "h": 32, "ox": 58, "oy": 4
+ },
+  "relique-dash": { "x": 234, "y": 887, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-griffe": { "x": 267, "y": 887, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-onde": { "x": 300, "y": 887, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-saut": { "x": 333, "y": 887, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-vision": { "x": 366, "y": 887, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "rubble-1": { "x": 399, "y": 887, "w": 72, "h": 32, "ox": 36, "oy": 28
+ },
+  "rubble-3": { "x": 472, "y": 887, "w": 72, "h": 32, "ox": 36, "oy": 28
+ },
+  "urns": { "x": 545, "y": 887, "w": 56, "h": 32, "ox": 26, "oy": 29
+ },
+  "cote-2": { "x": 602, "y": 887, "w": 30, "h": 30, "ox": 13, "oy": 26
+ },
+  "fougere-0": { "x": 633, "y": 887, "w": 52, "h": 30, "ox": 26, "oy": 27
+ },
+  "objet-couronne": { "x": 686, "y": 887, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-diapason": { "x": 715, "y": 887, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-langue": { "x": 744, "y": 887, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-liste": { "x": 773, "y": 887, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-masque": { "x": 802, "y": 887, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-peigne": { "x": 831, "y": 887, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "rocher": { "x": 860, "y": 887, "w": 60, "h": 30, "ox": 30, "oy": 26
+ },
+  "chain-link": { "x": 921, "y": 887, "w": 11, "h": 28, "ox": 5.5, "oy": 28
+ },
+  "champi-1": { "x": 933, "y": 887, "w": 34, "h": 28, "ox": 17, "oy": 25
+ },
+  "nacelle": { "x": 0, "y": 920, "w": 68, "h": 28, "ox": 34, "oy": 3
+ },
+  "stalactite-3": { "x": 69, "y": 920, "w": 34, "h": 28, "ox": 17, "oy": 3
+ },
+  "candles-0": { "x": 104, "y": 920, "w": 34, "h": 26, "ox": 17, "oy": 23
+ },
+  "candles-1": { "x": 139, "y": 920, "w": 30, "h": 26, "ox": 15, "oy": 23
+ },
+  "candles-2": { "x": 170, "y": 920, "w": 44, "h": 26, "ox": 22, "oy": 23
+ },
+  "ponton": { "x": 215, "y": 920, "w": 78, "h": 26, "ox": 39, "oy": 20
+ },
+  "rubble-0": { "x": 294, "y": 920, "w": 60, "h": 26, "ox": 30, "oy": 23
+ },
+  "glowcaps-0": { "x": 355, "y": 920, "w": 34, "h": 24, "ox": 17, "oy": 21
+ },
+  "oeuf-1": { "x": 390, "y": 920, "w": 34, "h": 24, "ox": 17, "oy": 20
+ },
+  "relique-note": { "x": 425, "y": 920, "w": 24, "h": 24, "ox": 12, "oy": 12
+ },
+  "souvenir": { "x": 450, "y": 920, "w": 24, "h": 24, "ox": 12, "oy": 12
+ },
+  "tremplin": { "x": 475, "y": 920, "w": 48, "h": 24, "ox": 24, "oy": 20
+ },
+  "tremplin-bas": { "x": 524, "y": 920, "w": 48, "h": 24, "ox": 24, "oy": 20
+ },
+  "eclat-echo": { "x": 573, "y": 920, "w": 18, "h": 22, "ox": 9, "oy": 11
+ },
+  "eclat-vie": { "x": 592, "y": 920, "w": 18, "h": 22, "ox": 9, "oy": 11
+ },
+  "fougere-1": { "x": 611, "y": 920, "w": 38, "h": 22, "ox": 19, "oy": 19
+ },
+  "cristaux-3": { "x": 650, "y": 920, "w": 26, "h": 20, "ox": 13, "oy": 16
+ },
+  "lotus": { "x": 677, "y": 920, "w": 58, "h": 20, "ox": 29, "oy": 14
+ },
+  "rubble-2": { "x": 736, "y": 920, "w": 44, "h": 20, "ox": 22, "oy": 17
+ },
+  "glowcaps-1": { "x": 781, "y": 920, "w": 26, "h": 18, "ox": 13, "oy": 15
+ },
+  "minerai": { "x": 808, "y": 920, "w": 38, "h": 16, "ox": 19, "oy": 13
  }
 },
  "covers": {
@@ -180,6 +394,28 @@ export const ART = {
   "cicatrice-clocher": { "x": 2559, "y": 194
  },
   "mur-trone": { "x": 1806, "y": 1075
+ },
+  "cicatrice-choeur": { "x": 1950, "y": 612
+ },
+  "mur-orgue": { "x": 383, "y": 730
+ },
+  "cicatrice-racines": { "x": 447, "y": 830
+ },
+  "mur-foret": { "x": 319, "y": 386
+ },
+  "cicatrice-jardin": { "x": 2575, "y": 677
+ },
+  "mur-quais": { "x": 638, "y": 960
+ },
+  "cicatrice-gosier": { "x": 517, "y": 1073
+ },
+  "mur-lac": { "x": 188, "y": 1161
+ },
+  "cicatrice-treuils": { "x": 2878, "y": 282
+ },
+  "cicatrice-lac": { "x": 3070, "y": 928
+ },
+  "mur-mines": { "x": 572, "y": 1062
  }
 },
  "foes": {
@@ -188,6 +424,38 @@ export const ART = {
   "errant": { "width": 64, "height": 70, "ox": 28, "oy": 65, "anims": { "idle": { "start": 0, "count": 8, "fps": 9, "loop": true}, "wind": { "start": 8, "count": 7, "fps": 11, "loop": false}, "cast": { "start": 15, "count": 4, "fps": 14, "loop": false}, "hurt": { "start": 19, "count": 2, "fps": 12, "loop": false}, "death": { "start": 21, "count": 9, "fps": 12, "loop": false}}
  },
   "chevalier": { "width": 140, "height": 112, "ox": 58, "oy": 100, "anims": { "idle": { "start": 0, "count": 8, "fps": 7, "loop": true}, "walk": { "start": 8, "count": 8, "fps": 10, "loop": true}, "wind": { "start": 16, "count": 6, "fps": 11, "loop": false}, "chop": { "start": 22, "count": 7, "fps": 18, "loop": false}, "draw": { "start": 29, "count": 5, "fps": 11, "loop": false}, "sweep": { "start": 34, "count": 7, "fps": 17, "loop": false}, "hurt": { "start": 41, "count": 2, "fps": 11, "loop": false}, "death": { "start": 43, "count": 10, "fps": 10, "loop": false}}
+ },
+  "phalene": { "width": 68, "height": 62, "ox": 32, "oy": 46, "anims": { "idle": { "start": 0, "count": 8, "fps": 16, "loop": true}, "wind": { "start": 8, "count": 5, "fps": 14, "loop": false}, "dive": { "start": 13, "count": 2, "fps": 14, "loop": true}, "hurt": { "start": 15, "count": 2, "fps": 12, "loop": false}, "death": { "start": 17, "count": 8, "fps": 11, "loop": false}}
+ },
+  "brame": { "width": 116, "height": 108, "ox": 52, "oy": 100, "anims": { "idle": { "start": 0, "count": 6, "fps": 7, "loop": true}, "walk": { "start": 6, "count": 8, "fps": 10, "loop": true}, "wind": { "start": 14, "count": 6, "fps": 10, "loop": false}, "charge": { "start": 20, "count": 6, "fps": 18, "loop": true}, "kick": { "start": 26, "count": 7, "fps": 13, "loop": false}, "hurt": { "start": 33, "count": 2, "fps": 10, "loop": false}, "death": { "start": 35, "count": 9, "fps": 9, "loop": false}}
+ },
+  "fouisseur": { "width": 100, "height": 98, "ox": 42, "oy": 88, "anims": { "idle": { "start": 0, "count": 4, "fps": 8, "loop": true}, "walk": { "start": 4, "count": 4, "fps": 12, "loop": true}, "wind": { "start": 8, "count": 4, "fps": 12, "loop": false}, "bite": { "start": 12, "count": 8, "fps": 18, "loop": false}, "sway": { "start": 20, "count": 6, "fps": 8, "loop": true}, "spit": { "start": 26, "count": 7, "fps": 14, "loop": false}, "dive": { "start": 33, "count": 5, "fps": 14, "loop": false}, "hurt": { "start": 38, "count": 2, "fps": 11, "loop": false}, "death": { "start": 40, "count": 8, "fps": 10, "loop": false}}
+ },
+  "veilleur": { "width": 136, "height": 118, "ox": 58, "oy": 108, "anims": { "sleep": { "start": 0, "count": 1, "fps": 1, "loop": true}, "idle": { "start": 1, "count": 6, "fps": 6, "loop": true}, "walk": { "start": 7, "count": 8, "fps": 9, "loop": true}, "wind": { "start": 15, "count": 6, "fps": 10, "loop": false}, "slam": { "start": 21, "count": 7, "fps": 16, "loop": false}, "gaze": { "start": 28, "count": 6, "fps": 10, "loop": false}, "hurt": { "start": 34, "count": 2, "fps": 10, "loop": false}, "death": { "start": 36, "count": 9, "fps": 10, "loop": false}}
+ },
+  "choriste": { "width": 68, "height": 80, "ox": 30, "oy": 72, "anims": { "idle": { "start": 0, "count": 6, "fps": 6, "loop": true}, "walk": { "start": 6, "count": 6, "fps": 9, "loop": true}, "wind": { "start": 12, "count": 6, "fps": 10, "loop": false}, "sing": { "start": 18, "count": 4, "fps": 12, "loop": true}, "hurt": { "start": 22, "count": 2, "fps": 11, "loop": false}, "death": { "start": 24, "count": 8, "fps": 9, "loop": false}}
+ },
+  "noye": { "width": 92, "height": 68, "ox": 40, "oy": 60, "anims": { "rise": { "start": 0, "count": 7, "fps": 12, "loop": false}, "idle": { "start": 7, "count": 6, "fps": 6, "loop": true}, "walk": { "start": 13, "count": 8, "fps": 9, "loop": true}, "wind": { "start": 21, "count": 5, "fps": 11, "loop": false}, "grab": { "start": 26, "count": 7, "fps": 15, "loop": false}, "hurt": { "start": 33, "count": 2, "fps": 11, "loop": false}, "death": { "start": 35, "count": 8, "fps": 10, "loop": false}}
+ },
+  "meduse": { "width": 60, "height": 72, "ox": 28, "oy": 64, "anims": { "idle": { "start": 0, "count": 8, "fps": 9, "loop": true}, "wind": { "start": 8, "count": 6, "fps": 11, "loop": false}, "shock": { "start": 14, "count": 4, "fps": 14, "loop": true}, "hurt": { "start": 18, "count": 2, "fps": 11, "loop": false}, "death": { "start": 20, "count": 8, "fps": 10, "loop": false}}
+ },
+  "duelliste": { "width": 150, "height": 92, "ox": 58, "oy": 80, "anims": { "idle": { "start": 0, "count": 8, "fps": 8, "loop": true}, "walk": { "start": 8, "count": 6, "fps": 11, "loop": true}, "salute": { "start": 14, "count": 8, "fps": 9, "loop": false}, "wind": { "start": 22, "count": 5, "fps": 13, "loop": false}, "lunge": { "start": 27, "count": 7, "fps": 18, "loop": false}, "parry": { "start": 34, "count": 4, "fps": 14, "loop": false}, "riposte": { "start": 38, "count": 8, "fps": 19, "loop": false}, "hop": { "start": 46, "count": 5, "fps": 13, "loop": false}, "hurt": { "start": 51, "count": 2, "fps": 11, "loop": false}, "death": { "start": 53, "count": 9, "fps": 10, "loop": false}}
+ },
+  "gardien": { "width": 212, "height": 176, "ox": 98, "oy": 160, "anims": { "sleep": { "start": 0, "count": 2, "fps": 3, "loop": true}, "rise": { "start": 2, "count": 7, "fps": 8, "loop": false}, "idle": { "start": 9, "count": 8, "fps": 6, "loop": true}, "walk": { "start": 17, "count": 8, "fps": 9, "loop": true}, "wind": { "start": 25, "count": 7, "fps": 10, "loop": false}, "slam": { "start": 32, "count": 7, "fps": 18, "loop": false}, "draw": { "start": 39, "count": 6, "fps": 10, "loop": false}, "sweep": { "start": 45, "count": 7, "fps": 17, "loop": false}, "charge": { "start": 52, "count": 6, "fps": 12, "loop": true}, "roar": { "start": 58, "count": 8, "fps": 9, "loop": false}, "hurt": { "start": 66, "count": 2, "fps": 10, "loop": false}, "kneel": { "start": 68, "count": 5, "fps": 9, "loop": false}, "death": { "start": 73, "count": 12, "fps": 7, "loop": false}}
+ },
+  "reine": { "width": 176, "height": 172, "ox": 82, "oy": 160, "anims": { "sleep": { "start": 0, "count": 4, "fps": 4, "loop": true}, "rise": { "start": 4, "count": 8, "fps": 9, "loop": false}, "idle": { "start": 12, "count": 8, "fps": 8, "loop": true}, "torn": { "start": 20, "count": 8, "fps": 9, "loop": true}, "wind": { "start": 28, "count": 6, "fps": 11, "loop": false}, "sweep": { "start": 34, "count": 7, "fps": 17, "loop": false}, "call": { "start": 41, "count": 7, "fps": 11, "loop": false}, "root": { "start": 48, "count": 8, "fps": 13, "loop": false}, "whisper": { "start": 56, "count": 4, "fps": 10, "loop": true}, "hurt": { "start": 60, "count": 2, "fps": 10, "loop": false}, "kneel": { "start": 62, "count": 5, "fps": 9, "loop": false}, "sink": { "start": 67, "count": 7, "fps": 13, "loop": false}, "emerge": { "start": 74, "count": 7, "fps": 14, "loop": false}, "death": { "start": 81, "count": 12, "fps": 7, "loop": false}}
+ },
+  "silence": { "width": 260, "height": 172, "ox": 112, "oy": 156, "anims": { "sleep": { "start": 0, "count": 1, "fps": 3, "loop": true}, "rise": { "start": 1, "count": 7, "fps": 8, "loop": false}, "idle": { "start": 8, "count": 8, "fps": 7, "loop": true}, "walk": { "start": 16, "count": 8, "fps": 10, "loop": true}, "dash": { "start": 24, "count": 3, "fps": 14, "loop": true}, "wind": { "start": 27, "count": 6, "fps": 11, "loop": false}, "chop": { "start": 33, "count": 7, "fps": 19, "loop": false}, "draw": { "start": 40, "count": 5, "fps": 12, "loop": false}, "sweep": { "start": 45, "count": 7, "fps": 18, "loop": false}, "coil": { "start": 52, "count": 5, "fps": 12, "loop": false}, "thrust": { "start": 57, "count": 7, "fps": 18, "loop": false}, "toll": { "start": 64, "count": 10, "fps": 11, "loop": false}, "plunge": { "start": 74, "count": 2, "fps": 12, "loop": true}, "stab": { "start": 76, "count": 6, "fps": 12, "loop": false}, "hurt": { "start": 82, "count": 2, "fps": 11, "loop": false}, "kneel": { "start": 84, "count": 5, "fps": 9, "loop": false}, "death": { "start": 89, "count": 11, "fps": 7, "loop": false}}
+ },
+  "devoreur": { "width": 156, "height": 116, "ox": 74, "oy": 104, "anims": { "sleep": { "start": 0, "count": 6, "fps": 4, "loop": true}, "rise": { "start": 6, "count": 9, "fps": 9, "loop": false}, "idle": { "start": 15, "count": 8, "fps": 8, "loop": true}, "walk": { "start": 23, "count": 8, "fps": 11, "loop": true}, "inhale": { "start": 31, "count": 4, "fps": 10, "loop": true}, "gulp": { "start": 35, "count": 6, "fps": 13, "loop": false}, "spit": { "start": 41, "count": 8, "fps": 14, "loop": false}, "crouch": { "start": 49, "count": 5, "fps": 12, "loop": false}, "leap": { "start": 54, "count": 2, "fps": 10, "loop": true}, "land": { "start": 56, "count": 6, "fps": 14, "loop": false}, "bite": { "start": 62, "count": 8, "fps": 16, "loop": false}, "hurt": { "start": 70, "count": 2, "fps": 10, "loop": false}, "kneel": { "start": 72, "count": 5, "fps": 9, "loop": false}, "death": { "start": 77, "count": 12, "fps": 7, "loop": false}}
+ },
+  "coeur": { "width": 176, "height": 182, "ox": 88, "oy": 168, "anims": { "sleep": { "start": 0, "count": 8, "fps": 5, "loop": true}, "idle": { "start": 8, "count": 10, "fps": 10, "loop": true}, "gaze": { "start": 18, "count": 8, "fps": 10, "loop": true}, "rage": { "start": 26, "count": 8, "fps": 14, "loop": true}, "wind": { "start": 34, "count": 6, "fps": 12, "loop": false}, "burst": { "start": 40, "count": 6, "fps": 14, "loop": false}, "hurt": { "start": 46, "count": 2, "fps": 11, "loop": false}, "death": { "start": 48, "count": 14, "fps": 7, "loop": false}}
+ },
+  "scribe": { "width": 60, "height": 58, "ox": 28, "oy": 52, "anims": { "idle": { "start": 0, "count": 10, "fps": 7, "loop": true}, "talk": { "start": 10, "count": 6, "fps": 7, "loop": true}}
+ },
+  "enfant": { "width": 40, "height": 58, "ox": 19, "oy": 52, "anims": { "idle": { "start": 0, "count": 8, "fps": 6, "loop": true}, "talk": { "start": 8, "count": 6, "fps": 6, "loop": true}}
+ },
+  "passeur": { "width": 116, "height": 108, "ox": 56, "oy": 98, "anims": { "idle": { "start": 0, "count": 10, "fps": 7, "loop": true}, "talk": { "start": 10, "count": 8, "fps": 7, "loop": true}}
  }
 },
  "arms": {

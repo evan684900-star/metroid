@@ -1,0 +1,113 @@
+// Les rencontres. Eon ne répond jamais : il n'a plus de voix, et tout le monde
+// finit par le remarquer. Chaque réplique a une condition ; une fois dites, les
+// scènes ne reviennent pas, et `again` prend le relais.
+import { save } from '../core/save.js';
+import { OBJECTS, shards, has, can, beaten } from './story.js';
+
+export const PEOPLE = {
+  scribe: { name: 'Le Scribe', say: 'Parler' },
+  enfant: { name: 'L’Enfant', say: 'Écouter' },
+  passeur: { name: 'Le Passeur', say: 'Parler' },
+};
+
+const TALKS = {
+  // ------------------------------------------------------------------ Le Scribe
+  'scribe-reliquaire': [
+    { id: 'scribe-1', lines: ['Ah. Un visiteur. Ne dites rien, surtout. C’est encore interdit, je crois.', 'Je suis le Scribe. J’écris tout ce que les gens ne disent pas. En ce moment, je suis débordé.', 'Vous avez une encoche, là, au-dessus de la tête. Ça me rappelle quelque chose. Je vais le noter avant que ça me revienne.'] },
+    { id: 'scribe-2', when: () => can('dash'), lines: ['Quatre personnes ont emporté un morceau du même objet. Une vers la forêt, une vers la mine, une au lac, une là-haut.', 'Le roi leur a demandé de ne jamais se revoir. Drôle d’idée, quand on les avait choisis parce qu’ils s’aimaient bien.', 'Et si vous trouvez des affaires qui traînent, montrez-les-moi. Les objets parlent mieux que les gens, et ils n’interrompent pas.'] },
+    { id: 'scribe-3', when: () => shards().length === 4, lines: ['Vous les avez tous. Je n’ose pas demander comment ils vont.', 'Il y a un mur, au fond de ce puits, qui n’a jamais été bâti. Si vous vous en souvenez assez fort, il s’excusera.'] },
+    { id: 'scribe-9', when: () => beaten('coeur'), lines: ['J’ai fini mon livre. Il me manquait la dernière page, et vous étiez dessus.', 'Je l’ai laissée blanche. Je crois que c’est la première fois que je me tais exprès.'] },
+    { again: ['Hm ? J’écris. « Le visiteur est revenu. Il a l’air fatigué. » Continuez, c’est très bien.'] },
+  ],
+  'scribe-foret': [
+    { id: 'scribe-f1', lines: ['J’essaie de recopier ce que disent les arbres. Ils parlent tous en même temps, c’est très mal élevé.', 'Celui-ci répète « il viendra quand il aura fini ». Depuis cent ans. Quelqu’un devrait le lui dire.'] },
+    { id: 'scribe-f2', when: () => beaten('reine'), lines: ['La forêt s’est tue tout à l’heure. D’un coup.', 'La reine n’était pas prisonnière, vous savez. Elle avait la clé. Elle attendait qu’on vienne la chercher, voilà tout.'] },
+    { again: ['Chut. Le grand chêne est en train de se contredire.'] },
+  ],
+  'scribe-mines': [
+    { id: 'scribe-m1', lines: ['Trois cents assiettes. Je les ai comptées deux fois. On ne met pas le couvert pour des gens qu’on compte abandonner.', 'Celui qui a fermé la mine a redescendu les plats lui-même, chaque soir, pendant un mois. Et puis il a demandé qu’on lui prenne son visage.'] },
+    { id: 'scribe-m2', when: () => beaten('gardien'), lines: ['Les coups se sont arrêtés.', 'J’ai écrit : « Relève terminée. » C’est un peu court. Mais il n’aimait pas les longues phrases.'] },
+    { again: ['Deux cent quatre-vingt-dix-huit, deux cent quatre-vingt-dix-neuf… Bon. Je recommence.'] },
+  ],
+  'scribe-cathedrale': [
+    { id: 'scribe-c1', lines: ['Je n’aime pas cet endroit. Mon crayon fait trop de bruit.', 'Là-haut, il y a un homme qui obéit. Je ne connais rien de plus dangereux, et j’ai rencontré des dragons. Enfin, un. Il était enrhumé.'] },
+    { id: 'scribe-c2', when: () => beaten('silence'), lines: ['Vous avez entendu ? Moi non plus. Mais ce n’est pas le même silence qu’avant.', 'Celui-ci, on pourrait le remplir.'] },
+    { again: ['Vous voulez bien marcher moins fort ? Non ? Ça ne fait rien. En fait, continuez.'] },
+  ],
+  'scribe-royaume': [
+    { id: 'scribe-r1', lines: ['Vous voilà. Je me doutais bien. J’avais juste espéré me tromper, par politesse.', 'Le dernier portrait est retourné. Je l’ai regardé, évidemment. C’est mon métier.', 'Je ne vous dirai pas qui c’est. Je dirai seulement que l’écharpe est très ressemblante.'] },
+    { again: ['Majesté. Pardon. Visiteur. J’ai la langue qui fourche. Elle manque d’exercice.'] },
+  ],
+  // ------------------------------------------------------------------ L'Enfant
+  'enfant-seuil': [
+    { id: 'enfant-1', lines: ['Tu es réveillé ! J’ai soufflé sur tes paupières, j’ai fait « bouh ». Ça a mis longtemps.', 'Moi, je n’ai pas de prénom. Toi tu en as un. C’est lourd ? Ça se range où ?'] },
+    { again: ['Va voir la porte. Elle fait semblant de dormir.'] },
+  ],
+  'enfant-reliquaire': [
+    { id: 'enfant-2', lines: ['Tu as deux mains. Moi aussi, regarde. J’ai mis cinq doigts. C’est bien cinq ?', 'J’ai demandé à une dame dans une tombe, mais il n’y avait personne dedans.'] },
+    { again: ['Un, deux, trois, quatre, cinq. Oui. Je crois que c’est bon.'] },
+  ],
+  'enfant-foret': [
+    { id: 'enfant-3', lines: ['Les arbres répètent. Moi aussi, je sais répéter. « Eon. Réveille-toi. » Tu vois ? Je le fais bien.', 'La reine, elle dit toujours la même phrase. J’ai essayé de lui en apprendre une autre. Elle a pleuré. C’est normal, l’eau ?'] },
+    { again: ['« Eon. Réveille-toi. » Je m’entraîne.'] },
+  ],
+  'enfant-mines': [
+    { id: 'enfant-4', lines: ['Avant, on descendait jouer avec moi. On tapait trois coups, je tapais trois coups. C’était mon jeu préféré.', 'Et puis un jour ils ont tapé un seul coup. Je n’ai pas compris la règle. Tu la connais, toi ?'] },
+    { again: ['Toc, toc, toc. Tu réponds jamais, toi.'] },
+  ],
+  'enfant-cathedrale': [
+    { id: 'enfant-5', lines: ['Tout le monde chantait ici. Vers le bas. C’était pour moi, je crois.', 'Alors j’ai chanté aussi. Pour dire merci. Ils ont arrêté tout de suite. J’ai chanté faux ?'] },
+    { again: ['J’ai chanté tout doucement, pourtant.'] },
+  ],
+  'enfant-coeur': [
+    { id: 'enfant-6', lines: ['Tu es venu. Je t’avais dit que ce n’était pas loin.', 'J’ai gardé ta voix. Je ne l’ai pas abîmée. Je m’en suis servie un peu, pour t’appeler, parce que tu ne serais pas venu pour la mienne.', 'En bas, je suis plus grande. Et je ne sais pas toujours m’arrêter. Il faudra me tenir, d’accord ?'] },
+    { again: ['Vas-y. Je suis déjà là.'] },
+  ],
+  // ------------------------------------------------------------------ Le Passeur
+  'passeur-seuil': [
+    { id: 'passeur-1', lines: ['Un client. Asseyez-vous. Non, restez debout, le banc a pourri vers la soixantième année.', 'Je relie les eaux de Nétherion. Toutes communiquent. Elles n’en parlent pas, c’est tout.', 'Le tarif ? Vous me paierez au retour. J’ai toujours dit ça. Un jour, ça marchera.'] },
+    { again: ['Alors, on va où ? Je connais tous les endroits où personne ne va.'] },
+  ],
+  'passeur-lac': [
+    { id: 'passeur-2', lines: ['C’est ici que je suis né. Enfin, dans la barque. Ma mère ne voulait pas perdre un client.', 'Ne tombez pas à l’eau. Elle ne noie pas, elle garde. J’ai un frère là-dessous. On se fait signe.'] },
+    { id: 'passeur-4', when: () => beaten('devoreur'), lines: ['L’eau a bougé ce matin. Toute seule. Une vague grande comme ça.', 'J’ai failli chavirer. J’étais tellement content que je m’en fichais.'] },
+    { again: ['On embarque ?'] },
+  ],
+  'passeur-royaume': [
+    { id: 'passeur-3', lines: ['Je vous avais dit que toutes les eaux communiquent. Celle-ci descend de vos douves.', 'Je dis « vos ». Je pourrais dire « les ». Je suis vieux, je m’embrouille. Montez.'] },
+    { again: ['Attention à la marche. Il n’y en a pas.'] },
+  ],
+};
+
+/** Le Scribe lit les objets qu'on lui montre. */
+const READINGS = {
+  peigne: ['Le peigne de la reine. Il le lui avait offert le jour où il a appris à faire rire quelqu’un.', 'Elle l’a perdu exprès, je crois. Pour avoir une raison de l’envoyer chercher.'],
+  liste: ['Les listes. Cochées à la descente. La colonne « remontée » est propre, regardez, on n’a même pas osé écrire « néant ».', 'Celui qui tenait le crayon était le frère du troisième nom.'],
+  langue: ['La langue de la douzième cloche. On l’a arrachée la nuit. Il a fallu quatre hommes, et trois se sont bouché les oreilles.', 'Le quatrième était sourd. On lui a donné une médaille.'],
+  masque: ['Un masque d’obéissance. On le portait pour ne pas être tenté d’ouvrir la bouche.', '« Pardon », c’est l’écriture du chevalier. Il faisait des fautes, d’habitude. Pas là.'],
+  diapason: ['Le diapason du petit. On lui a dit : « Avale tout, tu seras le plus grand des choristes. »', 'Il a six ans. Il a eu six ans pendant très longtemps.'],
+  couronne: ['Ah. Celle-là, je préfère que vous la gardiez.', 'Le roi l’a posée sur la table le matin du Silence. Il a dit : « Je reviens. » Il n’a pas menti, notez bien.'],
+};
+
+const SHOWN = Object.keys(OBJECTS).map((key) => ({ key, item: { peigne: 'o-peigne', liste: 'o-listes', langue: 'o-langue', masque: 'o-masque', diapason: 'o-diapason', couronne: 'o-couronne' }[key], id: `lu-${key}` }));
+
+/** Ce que `who` a à dire ici, maintenant : { id, lines, gift }. */
+export function conversation(who, place) {
+  const told = (id) => save.data.talks.includes(id);
+  const scenes = TALKS[`${who}-${place}`] ?? [];
+  const fresh = scenes.find((s) => s.id && !told(s.id) && (!s.when || s.when()));
+  if (fresh) return fresh;
+  if (who === 'scribe') {
+    const shown = SHOWN.find((o) => has(o.item) && !told(o.id));
+    if (shown) return { id: shown.id, lines: READINGS[shown.key] };
+    if (SHOWN.every((o) => told(o.id)) && !told('scribe-don')) return { id: 'scribe-don', lines: ['Six objets, six histoires. Vous m’avez rendu un chapitre entier.', 'Tenez. Ça brillait entre deux pages. Je m’en servais comme marque-page, vous en ferez meilleur usage.'], gift: { id: 'vie-9', gain: 'vie' } };
+  }
+  return { lines: scenes.find((s) => s.again)?.again ?? ['…'] };
+}
+
+/** Les quais où la barque peut accoster. */
+export const DOCKS = {
+  seuil: { name: 'Le Seuil Englouti' },
+  lac: { name: 'Le Lac des Âmes' },
+  royaume: { name: 'Le Royaume Déchu' },
+};

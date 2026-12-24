@@ -12,6 +12,7 @@ export const seuil = {
   width: 218,
   height: 48,
   spawn: { x: 7.5, y: 31 },
+  map: { x: 0, y: 100 },
 
   terrain: [
     // Chambre du réveil : Eon s'éveille sur un autel.
@@ -55,6 +56,7 @@ export const seuil = {
     ['fill', 163, 32, 4, 2],
     ['carve', 171, 34, 5, 12],
     ['carve', 160, 36, 10, 4], ['carve', 170, 37, 1, 3],        // niche scellée (Griffe)
+    ['carve', 161, 40, 3, 8], ['plat', 161, 40, 3],              // et son puits vers les Mines
     ['fill', 180, 31, 4, 3], ['fill', 184, 32, 2, 2],
     ['fill', 192, 33, 23, 1], ['fill', 195, 32, 20, 2], ['fill', 198, 31, 17, 3],
   ],
@@ -71,7 +73,7 @@ export const seuil = {
     { x: 145, y: 5, w: 52, h: 29, ruin: 5, windows: [[154, 12, 5, 17], [163, 9, 7, 21], [174, 9, 7, 21], [185, 12, 5, 17]] },
     { x: 197, y: 5, w: 18, h: 29 },
     { x: 171, y: 34, w: 5, h: 12 },
-    { x: 30, y: 13, w: 11, h: 6 }, { x: 160, y: 36, w: 11, h: 4 },
+    { x: 30, y: 13, w: 11, h: 6 }, { x: 160, y: 36, w: 11, h: 12 },
   ],
 
   // y = ligne du sol sous l'objet.
@@ -87,6 +89,11 @@ export const seuil = {
     { id: 'serments', x: 189, y: 34, text: 'Trois flammes pour trois serments. Le dernier n’a jamais été prononcé.' },
   ],
 
+  exits: [{ id: 'niche', x: 161, y: 47, w: 3, h: 1, to: ['mines', 'seuil'], stand: [165, 40], face: 1 }],
+  people: [
+    { who: 'enfant', x: 131, y: 16, talk: 'seuil' },
+    { who: 'passeur', x: 117.4, y: 39, talk: 'seuil', dock: 'seuil' },
+  ],
   door: { x: 206, y: 31, to: 'reliquaire', at: { x: 17.5, y: 40 }, side: -1 },
 
   // Une chute dans l'eau profonde ramène au dernier sol sûr ; l'eau peu
@@ -103,7 +110,8 @@ export const seuil = {
     { id: 'epee', type: 'rocher', weapon: 'epee', x: 30.4, y: 34 },
     { id: 'vie-2', type: 'coffre', gain: 'vie', x: 73, y: 19 },
     { id: 'echo-2', type: 'coffre', gain: 'echo', x: 33, y: 19 },
-    { id: 'echo-3', type: 'coffre', gain: 'echo', x: 163, y: 40 },
+    { id: 'echo-3', type: 'coffre', gain: 'echo', x: 166.4, y: 40 },
+    { id: 'm-horloger', type: 'souvenir', x: 113.8, y: 12.6 },
   ],
 
   barriers: [

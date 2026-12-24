@@ -4,7 +4,7 @@ nettoyées et replacées dans la même nef que la musique.
     python3 tools/audio/effects.py CHEMIN/VSCO-2-CE-SFZ DOSSIER_DES_PRISES
 
 Les prises sont attendues sous la forme NUMERO.mp3 (voir assets/audio/CREDITS.md).
-Écrit effets.mp3, vent.mp3, gouttes.mp3, feu.mp3 et l'index src/core/sounds.js.
+Écrit effets.mp3, betes.mp3, vent.mp3, gouttes.mp3, feu.mp3 et l'index src/core/sounds.js.
 """
 import json
 import os
@@ -15,6 +15,7 @@ import numpy as np
 
 from compose import OUT, harp, glock, violins, viola, organ, bass, n, chord, write  # noqa: E402
 from compose import ROOT, gong, roll, bell, solo, cello, horn, timpani
+from regions import bassoon, cello_pizz, cello_trem, tuba, tubular, viola_trem, violin_trem
 from sampler import SR, Mix, band, hall, hermite
 
 TAKES = sys.argv[2]
@@ -66,6 +67,7 @@ def place(parts, seconds, wet=0.3, room=ROOM):
 
 
 SOUNDS = {}
+BEASTS = set()      # ce qui va sur la deuxième bande : créatures et boss
 
 
 def sound(name, x, peak):
@@ -238,26 +240,126 @@ for semi in (-9, -11):
 sound('fracas', place([(cut(646664, 0.5, 1.05, 35, 3200, -6), 0, 1), (cut(522701, 0.34, 1.0, 100, 5000, -5), 0, 0.6), (strike(n('D2'), 1.0, 0.6), 0, 0.9), (cut(884958, 0.4, 1.4, 100, 5000, 0, 0.02, 0.6), 0.03, 0.35)], 1.8, 0.3), 0.6)
 sound('chevalier-mort', place([(cut(476947, 0.1, 1.6, 60, 2600, -10, 0.05, 0.6), 0, 0.8), (cut(522701, 0.34, 1.0, 100, 5000, -6), 0.55, 0.8), (cut(770065, 4.85, 6.6, 100, 6000, -3, 0.02, 0.4), 0.7, 0.8), (cut(646664, 0.5, 1.05, 35, 2600, -8), 0.75, 0.9), (strike(n('D2'), 1.4, 0.6), 0.75, 0.9)], 3.6, 0.4), 0.6)
 
+# --- Parties 4 et 5 : mécanismes, habitants, bêtes et boss -------------------------
+def mixed(seconds, parts, wet=0.3, room=ROOM):
+    return place(parts, seconds, wet, room)
+
+
+before = set(SOUNDS)
+GROWL, MOAN, GHOST, BONE, CRUNCH = 476947, 581090, 329519, 269025, 680329
+howl_short = band(take(852822, 30, 32), low=120, high=3000)
+sound('ressort', mixed(1.1, [(level(cello_pizz.note(n('D3'), 0.5), 0.5), 0, 1), (level(cello_pizz.note(n('A3'), 0.5), 0.4), 0.05, 0.8), (fades(pitch(level(flap, 0.5), 5), 0.01), 0.03, 0.5), (cut(377552, 0.0, 0.3, 200, 5000, 3), 0, 0.4)], 0.35), 0.36)
+for semi in (-7, -9):
+    sound('balancier', mixed(1.4, [(cut(840716, 0.05, 0.42, 60, 3600, semi, 0.08, 0.2), 0, 1), (cut(55034, 0.4, 1.3, 120, 4000, -3, 0.1, 0.5), 0, 0.4)], 0.3), 0.3)
+sound('grille', mixed(2.4, [(cut(336888, 0.0, 1.0, 60, 5000, 1, 0.01, 0.2), 0, 0.8), (cut(522701, 0.34, 1.0, 80, 5000, -8), 0.42, 0.9), (strike(n('D2'), 1.2, 0.6), 0.42, 1), (cut(55034, 0.2, 1.4, 150, 5000, 2, 0.01, 0.6), 0.46, 0.4)], 0.4), 0.55)
+
+# Les habitants parlent comme leurs instruments : basson, célesta, violoncelle.
+for a, b in (('A2', 'C3'), ('D3', 'A2'), ('F2', 'G2')):
+    sound('parle-scribe', mixed(1.0, [(level(bassoon.note(n(a), 0.16, attack=0.03, release=0.12), 0.4), 0, 1), (level(bassoon.note(n(b), 0.22, attack=0.03, release=0.2), 0.4), 0.17, 0.9)], 0.3), 0.2)
+for a, b in (('A5', 'E6'), ('D6', 'A5'), ('F5', 'C6')):
+    sound('parle-enfant', mixed(1.2, [(level(glock.note(n(a), 0.3, attack=0.004, release=0.3), 0.3), 0, 1), (level(glock.note(n(b), 0.4, attack=0.004, release=0.4), 0.3), 0.13, 0.9), (fades(pitch(level(ghost[int(1.2 * SR):int(1.6 * SR)], 0.3), 7), 0.05, 0.2), 0, 0.3)], 0.55), 0.16)
+for a, b in (('D2', 'E2'), ('A2', 'D2'), ('C2', 'D2')):
+    sound('parle-passeur', mixed(1.2, [(level(cello.note(n(a), 0.24, attack=0.05, release=0.16), 0.4), 0, 1), (level(cello.note(n(b), 0.34, attack=0.06, release=0.26), 0.4), 0.24, 0.9)], 0.35), 0.24)
+for a in (0.6, 1.5):
+    sound('parle-voix', mixed(2.0, [(fades(level(ghost[int(a * SR):int((a + 0.8) * SR)], 0.4), 0.15, 0.4), 0, 0.8), (level(solo.note(n('A5'), 0.7, attack=0.25, release=0.5), 0.25), 0, 0.5)], 0.7, NAVE), 0.2)
+
+for semi in (3, 5):
+    sound('parade', mixed(1.4, [(cut(782966, 0.05, 0.45, 400, 9000, semi), 0, 1), (cut(522701, 0.34, 0.8, 300, 8000, semi), 0, 0.5), (level(glock.note(n('D6') + semi, 0.8, attack=0.001, release=0.6), 0.25), 0, 0.6)], 0.4), 0.46)
+for semi in (0, 3):
+    sound('souffle', mixed(1.6, [(fades(pitch(level(ghost[int(0.8 * SR):int(1.6 * SR)], 0.4), semi), 0.04, 0.5), 0, 1), (fades(level(breath[:int(0.7 * SR)], 0.4), 0.05, 0.4), 0, 0.5)], 0.5, NAVE), 0.26)
+for semi in (-4, -6):
+    sound('crache', mixed(1.0, [(cut(205754, 0.05, 0.6, 100, 5000, semi, 0.01, 0.2), 0, 1), (cut(547521, 0.08, 0.5, 200, 5000, 2, 0.01, 0.2), 0.05, 0.5)], 0.25), 0.36)
+for semi in (-2, -5):
+    sound('terre', mixed(1.4, [(cut(884958, 0.4, 1.5, 60, 3200, semi, 0.02, 0.5), 0, 1), (cut(833925, 0.3, 1.2, 40, 1800, -5, 0.05, 0.4), 0, 0.7)], 0.25), 0.36)
+sound('decharge', mixed(1.3, [(cut(687010, 0.28, 0.7, 600, 9000, 7, 0.002, 0.2), 0, 0.9), (level(violin_trem.note(n('E6'), 0.5, attack=0.01, release=0.3), 0.3), 0, 0.7), (level(violin_trem.note(n('F6'), 0.5, attack=0.01, release=0.3), 0.3), 0, 0.6)], 0.4), 0.3)
+sound('rayon', mixed(1.9, [(fades(level(cello_trem.note(n('D3'), 1.0, attack=0.04, release=0.5), 0.4)), 0, 0.8), (level(violin_trem.note(n('Eb5'), 1.0, attack=0.02, release=0.5), 0.3), 0, 0.7), (cut(687010, 0.28, 1.4, 200, 7000, -3, 0.01, 0.5), 0, 0.7)], 0.4), 0.4)
+for semi in (-4, -7):
+    sound('racine', mixed(1.0, [(cut(BONE, 0.05, 0.40, 100, 5200, semi), 0, 0.8), (cut(377552, 0.0, 0.5, 120, 4500, semi, 0.01, 0.2), 0.01, 0.8), (cut(884958, 0.4, 0.9, 100, 4000, 0, 0.01, 0.3), 0.02, 0.4)], 0.25), 0.36)
+for a, semi in ((0.4, -3), (1.4, -5)):
+    sound('eboulis', mixed(1.6, [(cut(884958, a, a + 1.2, 50, 4500, semi, 0.01, 0.6), 0, 1), (cut(646664, 0.5, 0.9, 35, 2200, -6), 0, 0.8)], 0.3), 0.44)
+for semi in (0, -2):
+    sound('pierre', mixed(1.1, [(cut(646664, 0.5, 1.0, 35, 2400, -8 + semi), 0, 1), (cut(578491, 5.4, 6.0, 60, 2600, -2 + semi, 0.03, 0.3), 0, 0.5)], 0.25), 0.36)
+
+for semi in (-2, -4):
+    sound('brame', mixed(2.4, [(cut(MOAN, 3.0, 5.0, 100, 3600, 4 + semi, 0.06, 0.6), 0, 1), (level(horn.note(n('F2'), 0.9, attack=0.1, release=0.6), 0.35), 0, 0.5)], 0.45), 0.4)
+for a in (0.17, 2.96):
+    sound('galop', mixed(0.5, [(cut(861370, a, a + 0.22, 50, 2200, -5), 0, 0.6), (cut(646664, 0.5, 0.75, 40, 2200, -3), 0, 1)], 0.15), 0.26)
+sound('brame-mort', mixed(3.2, [(cut(MOAN, 3.0, 5.6, 80, 3200, 1, 0.05, 1.0), 0, 1), (cut(BONE, 0.05, 0.40, 100, 4200, -6), 0.5, 0.6), (cut(646664, 0.5, 1.05, 35, 2600, -6), 0.8, 0.8)], 0.4), 0.46)
+sound('fouisseur-mort', mixed(1.7, [(cut(205754, 0.05, 1.0, 80, 4600, -6, 0.01, 0.3), 0, 1), (cut(800277, 0.45, 1.3, 150, 5500, -9, 0.02, 0.4), 0.05, 0.7), (cut(884958, 0.4, 1.4, 100, 4000, 0, 0.02, 0.6), 0.2, 0.5)], 0.28), 0.42)
+for semi in (-1, -4):
+    sound('morsure', mixed(0.8, [(cut(CRUNCH, 0.0, 0.2, 90, 5500, semi - 3), 0.04, 1), (cut(BONE, 0.05, 0.3, 200, 7000, semi + 2), 0, 0.7)], 0.2), 0.42)
+sound('veilleur', mixed(2.2, [(fades(level(slab[int(0.4 * SR):int(1.9 * SR)], 0.6), 0.1, 0.5), 0, 1), (level(organ.note(n('D2') + 12, 1.0, attack=0.3, release=0.6), 0.35), 0.1, 0.5)], 0.35), 0.4)
+sound('veilleur-mort', mixed(3.2, [(cut(884958, 0.4, 3.0, 50, 4600, -4, 0.01, 1.0), 0.1, 1), (cut(646664, 0.5, 1.05, 35, 2600, -8), 0, 1), (strike(n('D2'), 1.4, 0.6), 0, 0.8)], 0.35), 0.52)
+sound('choriste', mixed(2.4, [(fades(level(ghost[int(0.5 * SR):int(2.0 * SR)], 0.4), 0.3, 0.7), 0, 0.8), (level(organ.note(n('C4'), 1.2, attack=0.4, release=0.8), 0.35), 0, 0.6), (level(organ.note(n('F#4'), 1.2, attack=0.5, release=0.8), 0.35), 0, 0.5)], 0.65, NAVE), 0.3)
+for a, b, c in (('C4', 'Eb4', 'G4'), ('B3', 'D4', 'F4')):
+    m = Mix(2.6, tail=0)
+    for j, x in enumerate((a, b, c)):
+        m.add(organ.note(n(x) + 12, 0.8, attack=0.05, release=0.7), j * 0.05, 0.3, 0.3 - j * 0.3, 0.7, human=0)
+        m.add(violins.note(n(x) + 12, 0.7, attack=0.1, release=0.7), j * 0.05, 0.22, -0.3 + j * 0.3, 0.7, human=0)
+    sound('chant', fades(m.render(NAVE), 0.004, 1.2), 0.32)
+sound('choriste-mort', mixed(3.4, [(level(organ.note(n('C4'), 0.6, attack=0.02, release=1.6), 0.4), 0, 0.7), (level(organ.note(n('Db4'), 0.6, attack=0.02, release=1.9), 0.4), 0.1, 0.7), (fades(level(ghost[int(1 * SR):int(3 * SR)], 0.4), 0.1, 1.0), 0, 0.7), (cut(884958, 0.4, 1.2, 200, 5000, 4, 0.01, 0.4), 0.1, 0.4)], 0.6, NAVE), 0.4)
+for semi in (12, 14):
+    sound('phalene', mixed(0.9, [(fades(pitch(level(wings[int(1.0 * SR):int(2.2 * SR)], 0.5), semi), 0.01, 0.2), 0, 1), (cut(800277, 0.45, 0.9, 600, 9000, 6, 0.02, 0.2), 0, 0.3)], 0.3), 0.22)
+sound('phalene-mort', mixed(1.4, [(fades(pitch(level(wings[int(1.0 * SR):int(2.6 * SR)], 0.5), 9), 0.01, 0.4), 0, 0.8), (cut(269025, 0.05, 0.3, 400, 8000, 5), 0, 0.5), (level(glock.note(n('E6'), 0.5, attack=0.002, release=0.6), 0.2), 0.02, 0.5)], 0.4), 0.3)
+sound('noye', mixed(2.2, [(cut(MOAN, 3.2, 4.8, 90, 2200, 0, 0.08, 0.6), 0, 1), (cut(547521, 0.08, 1.4, 150, 4000, -5, 0.02, 0.6), 0, 0.7)], 0.45), 0.36)
+sound('noye-mort', mixed(2.8, [(cut(MOAN, 3.0, 4.8, 90, 2400, -3, 0.05, 0.8), 0, 0.8), (cut(482953, 0.09, 1.6, 120, 4500, -5, 0.004, 0.8), 0.1, 1)], 0.45), 0.42)
+sound('meduse', mixed(1.8, [(level(harp.note(n('E5'), 1.0), 0.3), 0, 0.5), (fades(pitch(level(rewind, 0.4), 5), 0.1), 0, 0.4), (cut(547521, 0.1, 0.8, 300, 5000, 4, 0.05, 0.4), 0.05, 0.4)], 0.6, NAVE), 0.24)
+sound('meduse-mort', mixed(2.0, [(cut(482953, 0.09, 1.2, 200, 6000, 1, 0.004, 0.6), 0, 0.9), (level(glock.note(n('B5'), 0.6, attack=0.002, release=0.8), 0.25), 0, 0.5), (level(glock.note(n('F5'), 0.6, attack=0.002, release=0.8), 0.25), 0.1, 0.5)], 0.5), 0.36)
+for semi in (2, 4):
+    sound('lame', mixed(0.8, [(cut(263595, 0.62, 0.80, 300, 8000, semi, 0.01), 0, 1), (cut(443466, 0.70, 0.98, 900, 9000, semi + 3, 0.04), 0.02, 0.6)], 0.25), 0.34)
+sound('reflet', mixed(2.0, [(fades(level(rewind, 0.4), 0.2), 0, 0.8), (fades(level(ghost[int(0.4 * SR):int(1.6 * SR)], 0.4)[::-1], 0.3, 0.2), 0.1, 0.8)], 0.6, NAVE), 0.32)
+
+# Les boss
+for semi in (-9, -11):
+    sound('gardien', mixed(3.0, [(cut(GROWL, 0.1, 1.9, 40, 2600, semi, 0.05, 0.7), 0, 1), (cut(770065, 0.95, 1.7, 100, 4500, -7, 0.01, 0.3), 0.05, 0.4), (level(tuba.note(n('D2'), 1.1, attack=0.08, release=0.7), 0.4), 0, 0.6)], 0.4), 0.56)
+sound('gardien-coup', mixed(2.4, [(cut(646664, 0.5, 1.05, 30, 3000, -10), 0, 1), (strike(n('D2'), 1.6, 0.7), 0, 1), (cut(884958, 0.4, 2.0, 60, 4600, -4, 0.005, 0.8), 0.02, 0.6), (cut(522701, 0.34, 1.0, 80, 4000, -9), 0, 0.5)], 0.35), 0.72)
+sound('gardien-mort', mixed(5.4, [(cut(GROWL, 0.1, 1.9, 40, 2400, -13, 0.05, 0.8), 0, 0.9), (cut(770065, 4.85, 6.6, 80, 5000, -5, 0.02, 0.6), 1.3, 0.9), (cut(646664, 0.5, 1.05, 30, 2600, -10), 1.9, 1), (strike(n('D2'), 1.8, 0.7), 1.9, 1), (cut(884958, 0.4, 2.8, 60, 4000, -4, 0.01, 1.0), 2.0, 0.6)], 0.45, NAVE), 0.68)
+for a, semi in ((0.4, 3), (1.6, 1)):
+    sound('reine', mixed(3.4, [(fades(pitch(level(ghost[int(a * SR):int((a + 1.9) * SR)], 0.4), semi), 0.2, 0.8), 0, 1), (cut(GHOST, 0.2, 2.0, 200, 4500, 1, 0.2, 0.8), 0, 0.7), (level(viola_trem.note(n('E4'), 1.4, attack=0.3, release=0.9), 0.3), 0, 0.6), (level(viola_trem.note(n('F4'), 1.4, attack=0.5, release=0.9), 0.3), 0, 0.5)], 0.6, NAVE), 0.46)
+sound('reine-mort', mixed(6.0, [(fades(level(ghost[int(0.4 * SR):int(3.6 * SR)], 0.4), 0.2, 1.4), 0, 1), (cut(377552, 0.0, 0.85, 100, 4000, -7, 0.02, 0.3), 0.4, 0.8), (cut(BONE, 0.05, 0.40, 100, 4500, -7), 1.0, 0.7)] + [(level(harp.note(n(k), 2), 0.3), 1.6 + i * 0.3, 0.7) for i, k in enumerate(('B4', 'G4', 'E4', 'B3'))], 0.6, NAVE), 0.56)
+sound('silence', mixed(2.6, [(cut(770065, 2.42, 3.2, 100, 5000, -4, 0.01, 0.3), 0, 0.9), (cut(782966, 0.05, 0.45, 300, 8000, -3), 0.25, 0.7), (level(tubular.note(n('A4'), 1.4, attack=0.002, release=1.0), 0.35), 0.25, 0.4)], 0.5, NAVE), 0.44)
+sound('glas', mixed(4.6, [(level(tubular.note(n('C4'), 3.2, attack=0.001, release=1.4), 0.6), 0, 1), (level(tubular.note(n('G4'), 2.6, attack=0.001, release=1.4), 0.5), 0.002, 0.35), (strike(n('C3'), 1.0, 0.4), 0, 0.5)], 0.5, NAVE), 0.52)
+sound('silence-mort', mixed(6.0, [(cut(522701, 0.34, 1.0, 100, 5000, -5), 0, 0.9), (cut(770065, 4.85, 6.6, 100, 6000, -3, 0.02, 0.4), 0.7, 0.9), (cut(646664, 0.5, 1.05, 35, 2600, -7), 0.9, 0.9), (level(tubular.note(n('C4'), 3.4, attack=0.002, release=1.6), 0.5), 1.4, 0.9)], 0.55, NAVE), 0.6)
+for semi in (-6, -8):
+    sound('devoreur', mixed(2.6, [(cut(744793, 0.0, 0.6, 50, 4000, semi - 3, 0.02, 0.3), 0, 0.9), (cut(MOAN, 3.0, 5.0, 60, 2600, semi + 1, 0.05, 0.8), 0, 0.9), (cut(205754, 0.05, 1.0, 60, 3000, -10, 0.02, 0.4), 0.1, 0.6)], 0.4), 0.54)
+sound('aspire', mixed(2.6, [(fades(pitch(level(breath[:int(1.6 * SR)], 0.4), -5)[::-1], 0.8, 0.12), 0, 1), (fades(level(howl_short, 0.4), 0.6, 0.3), 0, 0.8), (cut(MOAN, 3.0, 4.6, 80, 2000, 6, 0.6, 0.2), 0.1, 0.4)], 0.35), 0.5)
+sound('gobe', mixed(1.0, [(cut(CRUNCH, 0.0, 0.2, 60, 3600, -8), 0, 1), (cut(205754, 0.05, 0.5, 80, 3000, -9, 0.01, 0.2), 0.05, 0.8), (strike(n('A1'), 0.5, 0.5), 0, 0.7)], 0.25), 0.52)
+sound('devoreur-mort', mixed(6.4, [(cut(MOAN, 3.0, 6.0, 60, 2600, -6, 0.05, 1.2), 0, 1), (cut(482953, 0.09, 1.6, 100, 4500, -7, 0.004, 0.8), 1.6, 0.8), (cut(646664, 0.5, 1.05, 30, 2400, -9), 1.6, 0.9)] + [(fades(pitch(level(ghost[int(a * SR):int((a + 1.6) * SR)], 0.35), s), 0.3, 0.8), t, 0.6) for a, s, t in ((0.4, 5, 1.2), (1.2, -3, 1.7), (2.0, 9, 2.2), (0.8, 0, 2.8))], 0.55, NAVE), 0.62)
+heart = band(take(787636), low=25, high=900)
+thump = onsets(heart, 0.55, 0.45)[1]
+double = heart[max(0, thump - int(0.02 * SR)):thump + int(0.62 * SR)]
+sound('battement', mixed(1.2, [(fades(level(double, 0.6), 0.01, 0.2), 0, 1), (strike(n('D2'), 0.7, 0.6), 0, 1), (strike(n('D2'), 0.6, 0.4), 0.26, 0.8), (level(bass.note(n('D1'), 0.4, attack=0.01, release=0.3), 0.4), 0, 0.6)], 0.25), 0.7)
+for semi in (-10, -12):
+    sound('coeur', mixed(3.4, [(cut(MOAN, 3.0, 5.6, 40, 2200, semi + 2, 0.1, 1.0), 0, 1), (level(cello_trem.note(n('D2'), 1.8, attack=0.3, release=0.9), 0.4), 0, 0.7), (level(cello_trem.note(n('Eb2'), 1.8, attack=0.5, release=0.9), 0.4), 0, 0.6), (fades(level(double, 0.6), 0.01, 0.2), 0, 0.7)], 0.45, NAVE), 0.6)
+sound('coeur-mort', mixed(7.0, [(cut(MOAN, 3.0, 6.0, 40, 2400, -8, 0.1, 1.2), 0, 1)] + [(fades(level(double, 0.6), 0.01, 0.2), t, g) for t, g in ((0.2, 1), (1.3, 0.85), (2.7, 0.6), (4.5, 0.35))] + [(level(k_.note(n(x), 2.6, attack=1.2, release=1.8), 0.3), 1.6, 0.6) for k_, x in ((cello, 'D3'), (viola, 'A3'), (violins, 'F#4'), (violins, 'A4'))], 0.5, NAVE), 0.66)
+
+BEASTS = set(SOUNDS) - before
+
 # --- Menus : la harpe d'Eon ----------------------------------------------------
 tick = place([(harp.note(n('A5'), 0.12, attack=0.001, release=0.25), 0, 0.6)], 0.5, 0.25)
 sound('move', tick, 0.14)
 sound('select', place([(harp.note(n('D4'), 1.8), 0, 0.6), (harp.note(n('A4'), 1.8), 0.09, 0.6), (harp.note(n('D5'), 1.8), 0.18, 0.5)], 2.6, 0.5, NAVE), 0.32)
 sound('back', place([(harp.note(n('A4'), 1.2), 0, 0.5), (harp.note(n('D4'), 1.4), 0.1, 0.6)], 2.0, 0.45, NAVE), 0.28)
 
-# --- Bande unique ---------------------------------------------------------------
+# --- Deux bandes ----------------------------------------------------------------
 # Un clic au tout début sert de repère : certains navigateurs décalent les MP3.
+# Eon et le monde en stéréo ; créatures et boss en mono, pour ménager la mémoire des téléphones.
 MARK = 0.10
-tape, index, at = [np.zeros((int(0.4 * SR), 2), 'float32')], {}, 0.4
-tape[0][int(MARK * SR)] = 0.95
-for name, versions in SOUNDS.items():
-    for x in versions:
-        index.setdefault(name, []).append([round(at, 3), round(len(x) / SR, 3)])
-        gap = np.zeros((int(0.08 * SR), 2), 'float32')
-        tape += [x, gap]
-        at += (len(x) + len(gap)) / SR
-write('effets', np.concatenate(tape), '128k')
+index = {}
+for number, (file, rate) in enumerate((('effets', '128k'), ('betes', '80k'))):
+    tape, at = [np.zeros((int(0.4 * SR), 2), 'float32')], 0.4
+    tape[0][int(MARK * SR)] = 0.95
+    for name, versions in SOUNDS.items():
+        if (name in BEASTS) != bool(number):
+            continue
+        for x in versions:
+            index.setdefault(name, []).append([round(at, 3), round(len(x) / SR, 3)] + [1] * number)
+            gap = np.zeros((int(0.08 * SR), 2), 'float32')
+            tape += [x, gap]
+            at += (len(x) + len(gap)) / SR
+    write(file, np.concatenate(tape), rate, mono=bool(number))
 with open(os.path.join(OUT, '../../src/core/sounds.js'), 'w') as f:
-    f.write("// Fichier produit par tools/audio/effects.py : [début, durée] de chaque prise dans assets/audio/effets.mp3.\n")
+    f.write("// Fichier produit par tools/audio/effects.py : [début, durée, bande] de chaque prise (bande 0 : effets.mp3, 1 : betes.mp3).\n")
     f.write(f'export const MARK = {MARK};\nexport const SOUNDS = {{\n')
     f.writelines(f"  '{k}': {json.dumps(v)},\n" for k, v in index.items())
     f.write('};\n')

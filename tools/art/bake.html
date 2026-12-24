@@ -1,7 +1,8 @@
 <!DOCTYPE html><meta charset="utf-8"><script type="module">
 import { sculpt } from './sculpt.js';
 import { PROPS } from './props-model.js';
-import { BACKDROPS } from './backdrop-model.js';
+import { WORLD_PROPS } from './props-monde.js';
+import { BACKDROPS, SKIES } from './backdrop-model.js';
 import { eonModel, EON_ANIMS, EON_W, EON_H, EON_OX, EON_OY, ARMS_ANIMS, ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, ARM_ICONS, CARRY_W, CARRY_H, CARRY_OX, CARRY_OY, carried, paintEyes } from './eon-model.js';
 import { FOES } from './foes-model.js';
 import { paintTerrain, paintWalls, paintSky, difference } from './terrain-model.js';
@@ -20,7 +21,7 @@ const SHEETS = {
   ...Object.fromEntries(['epee', 'spectrale', 'lance', 'faux'].map((id) => [`eon-${id}`, figure(CARRY_W, CARRY_H, CARRY_OX, CARRY_OY, carried(id))])),
   ...Object.fromEntries(Object.values(FOES).map((m) => [m.name, sheet(m.sheet.w, m.sheet.h, m.sheet.ox, m.sheet.oy, m.anims, (f) => { const c = sculpt(m, { ...m.sheet, params: f.params }); m.paint?.(c, f); return c; })])),
 };
-const models = [...PROPS, ARM_ICONS.model && { ...ARM_ICONS.model, bakes: ARM_ICONS.bakes }];
+const models = [...PROPS, ...WORLD_PROPS, ARM_ICONS.model && { ...ARM_ICONS.model, bakes: ARM_ICONS.bakes }];
 
 globalThis.SHEETS = SHEETS;
 globalThis.bake = {
@@ -36,18 +37,19 @@ globalThis.bake = {
     for (const [k, a] of Object.entries(anims)) { list[k] = { start, count: a.frames.length, fps: a.fps, loop: a.loop }; start += a.frames.length; }
     return { width, height, ox, oy, anims: list };
   },
-  backdrop(i, j = 0) { const m = BACKDROPS[i], [key, b] = Object.entries(m.bakes)[j]; return { key, image: raw(sculpt(m, b)) }; },
-  sky() { return { key: 'bg-sky', image: raw(paintSky()) }; },
+  backdrop(key) { const m = BACKDROPS.find((b) => b.bakes[key]); return { key, image: raw(sculpt(m, m.bakes[key])) }; },
+  sky(id) { return { key: `${id}-sky`, image: raw(paintSky(SKIES[id])) }; },
   room(id, layer) { const r = ROOMS[id], g = new RoomGrid(r); return { key: `${layer}-${id}`, image: raw(layer === 'terrain' ? paintTerrain(g, r) : paintWalls(g, r.walls, r)) }; },
   /** Murs de mémoire et murs blessés : le terrain tel qu'il serait sans passage. */
   covers(id) {
     const r = ROOMS[id], open = paintTerrain(new RoomGrid(r), r);
-    return r.barriers.filter((b) => b.type === 'mur' || b.type === 'cicatrice').map((b) => {
+    return (r.barriers ?? []).filter((b) => b.type === 'mur' || b.type === 'cicatrice').map((b) => {
       const { canvas, x, y } = difference(open, paintTerrain(new RoomGrid({ ...r, terrain: [...r.terrain, ['fill', b.x, b.y - b.h, b.w, b.h]] }), r));
       return { key: b.id, x, y, image: raw(canvas) };
     });
   },
-  rooms: Object.keys(ROOMS), backdrops: BACKDROPS.length,
+  rooms: Object.keys(ROOMS), skies: Object.keys(SKIES), backdrops: BACKDROPS.flatMap((m) => Object.keys(m.bakes)),
+  foes: Object.keys(FOES),
 };
 globalThis.ready = true;
 </script>

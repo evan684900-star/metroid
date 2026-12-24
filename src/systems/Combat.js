@@ -20,6 +20,7 @@ export class Combat {
     Object.assign(this, { scene, player, effects, barriers });
     this.foes = [];
     this.shots = [];
+    this.threats = [];             // ondes, chutes, racines, rayons : voir threats.js
     this.motes = [];
     this.sure = false;             // prochain coup critique garanti (esquive parfaite)
 
@@ -49,13 +50,13 @@ export class Combat {
   strike(area, blow, struck = new Set()) {
     let any = false;
     for (const foe of this.foes) {
-      if (foe.dead || struck.has(foe) || !overlap(area, bounds(foe.body))) continue;
+      if (foe.dead || foe.buried || struck.has(foe) || !overlap(area, bounds(foe.body))) continue;
       struck.add(foe);
       any = true;
       this.#wound(foe, blow);
     }
     for (const shot of this.shots) {
-      if (shot.owner === 'eon' || struck.has(shot) || !overlap(area, shot.area)) continue;
+      if (shot.owner === 'eon' || shot.solid || struck.has(shot) || !overlap(area, shot.area)) continue;
       struck.add(shot);
       any = true;
       shot.reflect(this.player.facing);
@@ -71,11 +72,12 @@ export class Combat {
   #wound(foe, blow) {
     const { effects, player } = this;
     const dir = Math.sign(foe.x - player.x) || player.facing;
+    if (foe.guards(blow, dir)) { this.#deflect(foe, dir); return; }
     const crit = this.sure || foe.stunned || Math.random() < (blow.crit ?? 0);
     if (blow.kind === 'arme') this.sure = false;
     const amount = Math.max(1, Math.round(blow.damage * (crit ? blow.critPower ?? 1.8 : 1) * (0.92 + Math.random() * 0.16)));
     const x = Phaser.Math.Clamp(player.x + dir * 30, foe.body.x, foe.body.right), y = Phaser.Math.Clamp(player.y - 20, foe.body.y + 4, foe.body.bottom - 4);
-    const died = foe.wound(amount, { dir, push: blow.push, stagger: (blow.stagger ?? 1) * (crit ? 1.5 : 1) });
+    const died = foe.wound(amount, { dir, push: blow.push, kind: blow.kind, stagger: (blow.stagger ?? 1) * (crit ? 1.5 : 1) });
 
     effects.hit(x, y, dir, foe.stats.ichor, { crit, heavy: blow.heavy });
     effects.hold(died ? (foe.stats.elite ? 0.14 : 0.09) : crit ? 0.085 : blow.heavy ? 0.065 : 0.04);
@@ -88,6 +90,16 @@ export class Combat {
     if (blow.leech) this.mend(blow.leech);
     save.data.kills++;
     this.#spill(foe);
+  }
+
+  /** Le coup sonne creux : une étincelle, et Eon recule d'un pas. */
+  #deflect(foe, dir) {
+    const { player, effects } = this, x = Phaser.Math.Clamp(player.x + dir * 24, foe.body.x, foe.body.right);
+    effects.impact(x, player.y - 22, 0.6);
+    effects.burst(x, player.y - 22, [0xffffff, 0xfff0c8, 0xf4b45c], 7, -dir);
+    effects.hold(0.05);
+    audio.play('parade');
+    if (player.grounded) player.body.velocity.x = -dir * 150;
   }
 
   mend(amount) { this.player.vitals.heal(amount); this.effects.mend(this.player, amount > 10); }
@@ -139,7 +151,14 @@ export class Combat {
     return true;
   }
 
-  shoot(x, y, vx, vy, damage) { this.shots.push(new Projectile(this.scene, x, y, vx, vy, damage)); audio.play('orbe'); }
+  /** `look` : apparence et conduite du projectile, voir Projectile.js. */
+  shoot(x, y, vx, vy, damage, look) { this.shots.push(new Projectile(this.scene, x, y, vx, vy, damage, look)); audio.play(look?.sound ?? 'orbe'); }
+
+  /** Lâche une menace : onde de choc, chute, racine, rayon… */
+  unleash(threat) { this.threats.push(threat); return threat; }
+
+  /** Tout ce qui volait retombe : le combat est fini. */
+  hush() { for (const o of [...this.shots, ...this.threats]) o.destroy(); this.shots = []; this.threats = []; }
 
   /** Un ennemi demande la permission d'attaquer : jamais toute la meute à la fois. */
   mayAttack() { return this.foes.filter((f) => !f.dead && f.attacking).length < this.difficulty.pack; }
@@ -152,21 +171,26 @@ export class Combat {
     const body = bounds(player.body);
     this.foes = this.foes.filter((foe) => {
       if (foe.gone) { foe.destroy(); return false; }
-      if (!near(foe, 160)) { foe.sleep(); return true; }
+      if (!foe.stats.boss && !near(foe, 160)) {
+        if (foe.dead) { foe.destroy(); return false; }      // tombé hors de vue : rien à attendre
+        foe.sleep();
+        return true;
+      }
       foe.step(dt, player);
-      if (!foe.dead && foe.touch && overlap(swell(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking });
+      if (!foe.dead && !foe.buried && foe.touch && overlap(swell(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking });
       return true;
     });
     this.shots = this.shots.filter((shot) => {
       if (!shot.update(dt, player, this.scene.terrain.grid)) return false;
       if (shot.owner === 'eon') {
-        const foe = this.foes.find((f) => !f.dead && overlap(shot.area, bounds(f.body)));
+        const foe = this.foes.find((f) => !f.dead && !f.buried && overlap(shot.area, bounds(f.body)));
         if (foe) { this.#wound(foe, { damage: 22, critPower: 1.5, push: 90, stagger: 2 }); shot.burst(this.effects); return false; }
       } else if (overlap(shot.area, body)) {
         if (this.harm(shot.damage, shot.x)) { shot.burst(this.effects); return false; }
       }
       return true;
     });
+    this.threats = this.threats.filter((t) => t.update(dt, player, this) || (t.destroy(), false));
     this.motes = this.motes.filter((m) => {
       if (!m.update(dt, time, player)) return true;
       if (m.kind === 'vie') this.mend(10); else player.vitals.gain(5);

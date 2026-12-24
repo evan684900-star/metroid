@@ -2,14 +2,15 @@
 //
 // Un puits central distribue tout le reste. Chaque pouvoir ouvre un nouveau
 // chemin, et le dernier ramène au fond du puits :
-//   Onde → la herse · Dash → les voiles d'ombre · Double saut → le clocher
-//   Griffe → la cicatrice · Vision → le mur qui n'existe pas
+//   Onde → la herse · Dash → les voiles d'ombre, puis la Forêt et les Mines
+//   Double saut → le clocher · Griffe → la Cathédrale · Vision → le trône
 // L'épreuve des serments (x 40-88, y 45-56) demande de les enchaîner :
 //   herse qui retombe · voile au-dessus des épines · dalles qui s'effondrent
 // Repères : étage principal y=40 · clocher y=19 · crypte et trône y=74.
 export const reliquaire = {
   id: 'reliquaire',
-  zone: 'reliquaire',
+  zone: 'ruines',
+  map: { x: 210, y: 91 },
   title: 'Le Reliquaire', subtitle: 'Des serments que personne n’a tenus',
   music: 'reliquaire',
   width: 202,
@@ -73,6 +74,9 @@ export const reliquaire = {
     ['carve', 163, 7, 36, 12], ['fill', 172, 17, 5, 2], ['fill', 186, 18, 8, 1],
     ['carve', 196, 19, 3, 7], ['plat', 196, 19, 3],
 
+    // Vers le reste du monde : la Forêt, la Cathédrale, les Mines.
+    ['carve', 198, 34, 4, 6], ['carve', 198, 13, 4, 6], ['carve', 36, 74, 3, 10], ['plat', 36, 74, 3],
+
     // Salle du trône vide, derrière le mur de mémoire.
     ['carve', 113, 69, 4, 5], ['carve', 117, 57, 78, 17],
     ['fill', 117, 57, 5, 5], ['carve', 130, 74, 24, 7],
@@ -85,17 +89,17 @@ export const reliquaire = {
     { x: 42, y: 24, w: 43, h: 16, ruin: 2, windows: [[46, 27, 5, 11], [61, 27, 6, 11], [76, 27, 5, 9]] },
     { x: 85, y: 34, w: 4, h: 6 },
     { x: 89, y: 8, w: 24, h: 66, windows: [[96, 11, 7, 15], [92, 30, 4, 9], [106, 30, 4, 9], [97, 46, 6, 12], [97, 60, 6, 10]] },
-    { x: 84, y: 68, w: 5, h: 6 }, { x: 35, y: 40, w: 7, h: 34 },
+    { x: 84, y: 68, w: 5, h: 6 }, { x: 35, y: 40, w: 7, h: 44 },
     { x: 42, y: 60, w: 42, h: 16, windows: [[50, 63, 4, 9], [66, 62, 5, 10], [79, 63, 3, 8]] },
     { x: 84, y: 48, w: 5, h: 5 }, { x: 40, y: 45, w: 8, h: 3 },
     { x: 48, y: 45, w: 36, h: 11, windows: [[51, 46, 4, 9], [63, 46, 5, 9], [76, 46, 4, 9]] },
     { x: 113, y: 34, w: 5, h: 6 },
-    { x: 118, y: 26, w: 81, h: 14, windows: [[121, 30, 4, 8], [130, 28, 7, 24], [145, 31, 4, 7], [153, 28, 6, 24], [163, 28, 5, 10], [180, 28, 5, 9], [192, 29, 4, 9]] },
+    { x: 118, y: 26, w: 84, h: 14, windows: [[121, 30, 4, 8], [130, 28, 7, 24], [145, 31, 4, 7], [153, 28, 6, 24], [163, 28, 5, 10], [180, 28, 5, 9], [192, 29, 4, 9]] },
     { x: 128, y: 40, w: 11, h: 13, windows: [[130, 28, 7, 24]] }, { x: 152, y: 40, w: 8, h: 13, windows: [[153, 28, 6, 24]] },
     { x: 113, y: 13, w: 4, h: 6 },
     { x: 117, y: 5, w: 42, h: 14, ruin: 1, windows: [[122, 9, 4, 9], [131, 7, 11, 11], [148, 8, 5, 8]] },
     { x: 159, y: 14, w: 4, h: 5 }, { x: 196, y: 19, w: 3, h: 7 },
-    { x: 163, y: 7, w: 36, h: 12, windows: [[166, 9, 4, 8], [179, 9, 4, 8], [187, 8, 6, 9]] },
+    { x: 163, y: 7, w: 39, h: 12, windows: [[166, 9, 4, 8], [179, 9, 4, 8], [187, 8, 6, 9]] },
     { x: 113, y: 69, w: 4, h: 5 },
     { x: 117, y: 57, w: 78, h: 24, ruin: 2, windows: [[124, 63, 4, 9], [131, 60, 6, 19], [139, 60, 6, 19], [147, 60, 6, 19], [161, 61, 5, 11], [171, 61, 4, 10], [182, 59, 9, 12]] },
   ],
@@ -132,10 +136,10 @@ export const reliquaire = {
     { id: 'spectrale', type: 'coffre', weapon: 'spectrale', x: 62.5, y: 66 },
     { id: 'dash', type: 'autel', power: 'dash', x: 48.5, y: 73 },
     { id: 'echo-1', type: 'eclat', gain: 'echo', x: 80.5, y: 72.6 },
-    { id: 'saut', type: 'autel', power: 'saut', x: 187.5, y: 39 },
-    { id: 'lance', type: 'coffre', weapon: 'lance', x: 175, y: 32 },
-    { id: 'griffe', type: 'autel', power: 'griffe', x: 151, y: 18 },
-    { id: 'vision', type: 'autel', power: 'vision', x: 190, y: 18 },
+    { id: 'm-voiles', type: 'souvenir', x: 187.5, y: 37.4 },
+    { id: 'm-serment', type: 'souvenir', x: 175, y: 30.4 },
+    { id: 'm-cloche', type: 'souvenir', x: 151, y: 16.4 },
+    { id: 'o-masque', type: 'coffre', object: 'masque', x: 189, y: 18 },
     { id: 'vie-3', type: 'eclat', gain: 'vie', x: 101, y: 13 },
     { id: 'faux', type: 'coffre', weapon: 'faux', x: 159, y: 74 },
     { id: 'vie-4', type: 'eclat', gain: 'vie', x: 46.4, y: 46.8 },
@@ -163,7 +167,17 @@ export const reliquaire = {
   thorns: [[75, 56, 6], [60, 56, 11], [48, 56, 10]],
   crumbles: [[54, 51, 3], [50, 49, 3]],
 
-  throne: { x: 187, y: 72 },
+  throne: { x: 187, y: 72, to: 'royaume', at: { x: 24, y: 43 } },
+
+  exits: [
+    { id: 'est', x: 201, y: 34, w: 1, h: 6, to: ['foret', 'ouest'], stand: [198, 40], face: -1 },
+    { id: 'clocher', x: 201, y: 13, w: 1, h: 6, to: ['cathedrale', 'ouest'], stand: [194.6, 18], face: -1 },
+    { id: 'puits', x: 36, y: 83, w: 3, h: 1, to: ['mines', 'puits'], stand: [39.4, 74], face: 1 },
+  ],
+  people: [
+    { who: 'scribe', x: 107, y: 40, talk: 'reliquaire' },
+    { who: 'enfant', x: 135, y: 19, talk: 'reliquaire' },
+  ],
 
   foes: [
     ['rampant', 54, 40], ['chevalier', 67, 40],

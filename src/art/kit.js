@@ -16,7 +16,20 @@ export const SPRITES = {
   ...Object.fromEntries(Object.entries(FOE_SHEETS).map(([name, sheet]) => [name, { file: `assets/art/${name}.png`, sheet }])),
 };
 export const PROPS_FILE = 'assets/art/props.png';
-export const BACKDROPS = ['bg-sky', 'bg-city', 'bg-far', 'bg-mid', 'bg-near'];
+
+/** Paysages : ciel, plan lointain, plan moyen, silhouettes proches, et la couleur sous chaque plan. */
+export const SCENERY = {
+  ruines: { sky: 'bg-sky', far: 'bg-far', mid: 'bg-mid', near: 'bg-near', floors: [0x20426c, 0x0a1129] },
+  foret: { sky: 'foret-sky', far: 'foret-far', mid: 'foret-mid', near: 'foret-near', floors: [0x1a5150, 0x0a2226] },
+  mines: { sky: 'mines-sky', far: 'mines-far', mid: 'mines-mid', near: 'mines-near', floors: [0x4d2f22, 0x0a0606] },
+  cathedrale: { sky: 'cathedrale-sky', far: 'cathedrale-far', mid: 'cathedrale-mid', near: null, floors: [0x363f5c, 0x07080f] },
+  lac: { sky: 'lac-sky', far: 'lac-far', mid: 'lac-mid', near: null, floors: [0x0e1638, 0x050818] },
+  royaume: { sky: 'royaume-sky', far: 'royaume-far', mid: 'royaume-mid', near: null, floors: [0x7a5d4c, 0x140e12] },
+  coeur: { sky: 'coeur-sky', far: 'coeur-far', mid: 'coeur-mid', near: 'coeur-near', floors: [0x120308, 0x0a0206] },
+};
+export const sceneryFiles = ({ sky, far, mid, near }) => [sky, far, mid, near].filter(Boolean);
+/** Toujours en mémoire : l'écran-titre et la cinématique d'ouverture s'en servent. */
+export const HOME_BACKDROPS = [...sceneryFiles(SCENERY.ruines), 'bg-city'];
 
 /** Découpe la planche du décor : chaque objet devient une texture à son nom. */
 export function* sliceProps(sheet) {
@@ -26,6 +39,9 @@ export function* sliceProps(sheet) {
     yield [key, c];
   }
 }
+
+/** Nom de la dalle de `w` tuiles dans le style de la région. */
+export const slab = (style, w, v = 0) => { const key = `platform-${style}-${w}-${v}`; return ART.props[key] ? key : `platform-${w}-${v}`; };
 
 /** Pose un objet par son point d'appui (pied, clou ou crochet). */
 export function place(scene, key, x, y, depth) {

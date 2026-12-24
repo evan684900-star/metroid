@@ -1,5 +1,5 @@
 // Lumières et particules.
-import { canvas, css, paint, wave } from './pixels.js';
+import { canvas, css, hash, paint, wave } from './pixels.js';
 
 export function radial(size, color, stops) {
   const c = canvas(size, size);
@@ -198,15 +198,16 @@ export function riftSheet() {
   return c;
 }
 
-/** Orbe que crachent les esprits. */
+/** Orbe que crachent les esprits ; quatre couleurs, du cœur au bord. */
 export const ORB = { size: 18, frames: 4 };
-export function orbSheet() {
+export const ORB_COLORS = { orb: [0xffffff, 0xffd0c0, 0xe04a5a, 0x7a1840], 'orb-souffle': [0xffffff, 0xe6ffc4, 0x86c878, 0x24604a], 'orb-note': [0xffffff, 0xe6ccff, 0x9a62e0, 0x3d1c74], 'orb-eclair': [0xffffff, 0xc4f6ff, 0x52b4f0, 0x1c4a94] };
+export function orbSheet([core, inner, body, edge]) {
   const { size: S, frames } = ORB, c = canvas(S * frames, S), ctx = c.getContext('2d');
   for (let f = 0; f < frames; f++) {
     ctx.drawImage(paint(S, S, (x, y) => {
       const dx = x - 8.5, dy = y - 8.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rim = 6 + Math.sin(a * 3 + f * 1.57) * 1.4;
       if (r > rim) return -1;
-      return r < 2 ? 0xffffff : r < 3.6 ? 0xffd0c0 : r < rim - 1.2 ? 0xe04a5a : 0x7a1840;
+      return r < 2 ? core : r < 3.6 ? inner : r < rim - 1.2 ? body : edge;
     }), f * S, 0);
   }
   return c;
@@ -238,4 +239,75 @@ export function scar(w, h) {
 export const mote = (colors) => paint(7, 7, (x, y) => {
   const d = Math.abs(x - 3) + Math.abs(y - 3);
   return d > 3 ? -1 : colors[d];
+});
+
+// --- Menaces des ennemis et des boss ---------------------------------------------------
+
+/** Vague de poussière et de pierres qui court au sol. */
+export const TREMOR = { width: 38, height: 34, frames: 4 };
+export function tremorSheet() {
+  const { width: W, height: H, frames } = TREMOR, c = canvas(W * frames, H), ctx = c.getContext('2d');
+  for (let f = 0; f < frames; f++) {
+    ctx.drawImage(paint(W, H, (x, y) => {
+      const u = x / W, up = H - 1 - y, crest = (4 + 24 * u ** 1.7 * (1 - Math.max(0, u - 0.8) * 4.6)) * (0.78 + 0.34 * hash(Math.floor(x / 3), f, 5));
+      if (up > crest) return hash(x >> 1, (y >> 1) + f * 9, 7) > 0.965 && up < crest + 9 && u > 0.35 ? 0xc9b7a0 : -1;
+      const d = crest - up;
+      return d < 2 ? 0xfff2d6 : d < 5 ? 0xd9b98e : d < 10 ? 0x9b7560 : hash(x >> 1, y >> 1, f) > 0.4 ? 0x5d4450 : 0x3b2c3d;
+    }), f * W, 0);
+  }
+  return c;
+}
+
+/** Cercle de son, dessiné à plusieurs tailles pour garder un trait net en grandissant. */
+export const HALO = { size: 300, radii: [10, 18, 28, 40, 52, 64, 78, 92, 106, 120, 133, 146] };
+export function haloSheet() {
+  const { size: S, radii } = HALO, c = canvas(S * radii.length, S), ctx = c.getContext('2d');
+  radii.forEach((R, f) => {
+    const side = Math.min(S, 2 * R + 10);
+    ctx.drawImage(paint(side, side, (x, y) => {
+      const dx = x - side / 2 + 0.5, dy = y - side / 2 + 0.5, r = Math.hypot(dx, dy);
+      if (r > R + 3 || r < R - 9) return -1;
+      const a = Math.atan2(dy, dx), front = R + Math.sin(a * 9 + f) * 1.1, d = front - r;
+      if (d < -0.6) return -1;
+      if (d < 1.1) return 0xffffff;
+      if (d < 2.6) return 0x9a9a9a;
+      return d > 5 && d < 6.2 && Math.sin(a * 13 + f * 2) > -0.2 ? 0x5e5e5e : -1;
+    }), f * S + Math.floor((S - side) / 2), Math.floor((S - side) / 2));
+  });
+  return c;
+}
+
+/** Racine tordue ou côte brisée qui sort du sol. */
+export const ROOT = { width: 34, height: 66, frames: 5 };
+export function rootSheet([light, mid, dark, line], thorns) {
+  const { width: W, height: H, frames } = ROOT, c = canvas(W * frames, H), ctx = c.getContext('2d');
+  for (let f = 0; f < frames; f++) {
+    const tall = [14, 40, 62, 60, 60][f];
+    ctx.drawImage(paint(W, H, (x, y) => {
+      let best = -1;
+      for (const [off, size, seed] of [[0, 1, 0], [-8, 0.55, 3], [8, 0.42, 6]]) {
+        const h = tall * size, v = (H - 1 - y) / h;
+        if (v > 1 || v < 0) continue;
+        const cx = W / 2 + off * (1 - v * 0.3) + Math.sin(v * (thorns ? 6.5 : 2.4) + seed) * (thorns ? 3.4 : 5) * v, half = (thorns ? 5.4 : 4.6) * size ** 0.6 * (1 - v) ** 0.6 + 0.6, d = (x - cx) / half;
+        if (Math.abs(d) < 1) { best = Math.abs(d) > 0.82 ? line : d < -0.25 ? light : d < 0.3 ? mid : dark; if (thorns && (y + seed) % 9 < 2 && d > -0.1) best = dark; continue; }
+        // Épines, une à gauche, une à droite.
+        const k = Math.floor((y + seed) / 8), side = k % 2 ? 1 : -1, tip = 3.6 * (1 - v) * (1 - Math.abs(((y + seed) % 8) - 3) / 4);
+        if (thorns && v > 0.12 && Math.sign(d) === side && (Math.abs(d) - 1) * half < tip) best = side < 0 ? mid : line;
+      }
+      return best;
+    }), f * W, 0);
+  }
+  return c;
+}
+
+/** Tranche de rayon, étirée sur toute sa longueur. */
+export const ray = () => paint(32, 14, (x, y) => {
+  const d = Math.abs(y - 6.5) + (hash(x, 1) - 0.5) * 1.2;
+  return d < 2.4 ? 0xffffff : d < 4 ? 0xffd9c4 : d < 5.4 ? 0xe8505a : d < 6.6 ? 0x6e1434 : -1;
+});
+
+/** Caillou craché. */
+export const pebble = () => paint(14, 13, (x, y) => {
+  const dx = x - 6.5, dy = y - 6, r = Math.hypot(dx, dy) + Math.sin(Math.atan2(dy, dx) * 5) * 0.9;
+  return r > 6 ? -1 : r > 5 ? 0x2a1c22 : dx + dy < -4 ? 0xd2ae8a : dx + dy < 2 ? 0x8f6d58 : 0x57413a;
 });

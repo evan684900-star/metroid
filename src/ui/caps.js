@@ -38,6 +38,7 @@ function thumb(action) {
   if (action === 'attack') return mini('Frapper', badge(weapon));
   if (action === 'swap') return h('span', {}, 'touche l’arme, en haut à gauche');
   if (action === 'pause') return mini('Pause', null, { class: 'mini rest' });
+  if (action === 'map') return mini('Carte', badge('carte'));
   return action in POWERS ? mini(POWERS[action].name, badge(action)) : mini(DRAWN[action][1], badge(DRAWN[action][0]));
 }
 

@@ -15,6 +15,8 @@ export class CameraRig {
     this.lifted = 0;
     this.shakeTime = 0;
     this.shakeForce = 0;
+    this.duel = null;       // adversaire à garder dans le cadre avec Eon
+    this.pull = 0;
     this.cine = { x: 0, y: 0, mix: 0 };   // point visé par une cinématique (mix : 0 = Eon, 1 = le point)
     this.snap();
   }
@@ -42,7 +44,10 @@ export class CameraRig {
     else if (Math.abs(gap) > slack) this.anchorY = approach(this.anchorY, target.y - Math.sign(gap) * slack, 11, dt);
 
     // Eon et le décor avancent du même pas : on cale d'abord sa position, puis le reste.
-    let x = snap(target.x) + snap(this.lookX) - Math.round(w / 2);
+    // Face à un boss, le regard se porte entre les deux, sans jamais perdre Eon.
+    const duel = this.duel ? Phaser.Math.Clamp((this.duel.x - target.x) * 0.5, -w * 0.3, w * 0.3) - this.lookX * 0.6 : 0;
+    this.pull = approach(this.pull, duel, 2.2, dt);
+    let x = snap(target.x) + snap(this.lookX + this.pull) - Math.round(w / 2);
     let y = this.anchorY - this.lifted - h * (h > w ? 0.52 : 0.6);      // en portrait, les pouces couvrent le bas
     const { cine } = this;
     if (cine.mix > 0) { x += (cine.x - w / 2 - x) * cine.mix; y += (cine.y - h / 2 - y) * cine.mix; }

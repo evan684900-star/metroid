@@ -7,6 +7,7 @@ import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { settings } from '../core/settings.js';
 import { lens } from '../core/viewport.js';
+import { loadRoom, settleRoom, foresee } from '../art/roomset.js';
 import { pace } from '../core/pace.js';
 import { RoomGrid } from '../world/RoomGrid.js';
 import { Terrain } from '../world/Terrain.js';
@@ -16,6 +17,8 @@ import { Water } from '../world/Water.js';
 import { Decor } from '../world/Decor.js';
 import { Barriers } from '../world/Barriers.js';
 import { Traps } from '../world/Traps.js';
+import { Movers } from '../world/Movers.js';
+import { Pendulums } from '../world/Pendulums.js';
 import { Vision } from '../world/Vision.js';
 import { CameraRig } from '../world/CameraRig.js';
 import { Player } from '../entities/player/Player.js';
@@ -26,6 +29,8 @@ import { Combat } from '../systems/Combat.js';
 import { Hazards } from '../systems/Hazards.js';
 import { Guide } from '../systems/Guide.js';
 import { Score } from '../systems/Score.js';
+import { Explorer } from '../systems/Explorer.js';
+import { Arena } from '../systems/Arena.js';
 import { Story } from '../systems/Story.js';
 import { Progress } from '../systems/Progress.js';
 import { Director } from '../cinema/Director.js';
@@ -41,30 +46,38 @@ const WEAPON_KEYS = ['weapon1', 'weapon2', 'weapon3', 'weapon4'];
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
-  /** `waking` : tout début ; `arriving` : on passe une porte ; `reborn` : on revient d'une chute. */
-  create({ waking = false, arriving = false, first = false, vitals = null, reborn: back = false } = {}) {
-    const room = ROOMS[save.data.room] ?? ROOMS.seuil;
-    this.room = room;
+  init() { this.room = ROOMS[save.data.room] ?? ROOMS.seuil; }
+
+  /** Les images d'une salle se chargent quand on y entre. */
+  preload() { bus.emit('travelling'); loadRoom(this, this.room); }
+
+  /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute. */
+  create({ waking = false, arriving = null, vitals = null, reborn: back = false } = {}) {
+    const { room } = this, { theme } = room;
+    settleRoom(this, room);
+    this.arena = null;
     this.busy = false;           // vrai quand une cinématique ou une chute a la main
     const size = { width: room.width * TILE, height: room.height * TILE };
     this.physics.world.setBounds(0, 0, size.width, size.height);
 
     // Le monde
-    this.backdrop = new Backdrop(this, size.height, { tint: room.theme?.backdrop });
-    this.lighting = new Lighting(this, { color: room.theme?.veil });
+    this.backdrop = new Backdrop(this, size.height, { tint: theme?.backdrop, scenery: room.scenery, fog: theme?.fog });
+    this.lighting = new Lighting(this, { color: theme?.veil, alpha: theme?.dark });
     this.terrain = new Terrain(this, room, new RoomGrid(room));
     this.water = new Water(this, room.water);
     this.decor = new Decor(this, room, this.terrain);
-    this.vision = new Vision(this, room.memories);
+    this.vision = new Vision(this, room.memories, theme?.style);
     this.barriers = new Barriers(this, room.barriers);
     this.traps = new Traps(this, room);
+    this.movers = new Movers(this, room);
+    this.pendulums = new Pendulums(this, room.pendulums);
 
     // Eon
     const start = save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE };
     this.player = new Player(this, start.x, start.y, this.terrain.grid);
     this.player.inVeil = () => this.barriers.inVeil(this.player);
     if (vitals) { Object.assign(this.player.vitals, vitals); this.player.vitals.tell(); }
-    for (const part of [this.terrain, this.barriers, this.traps, this.vision]) part.collideWith(this.player);
+    for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers]) part.collideWith(this.player);
     this.eonLight = this.lighting.add({ radius: 112, power: 0.95 });
     this.eonGlow = this.add.image(0, 0, 'glow-eon').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
     this.rig = new CameraRig(this, this.player, size);
@@ -79,6 +92,8 @@ export class GameScene extends Phaser.Scene {
     this.story = new Story(this, room);
     this.story.offerTo(this.guide);
     this.score = new Score(this, room.music);
+    this.explorer = new Explorer(room);
+    this.arena = room.bosses?.length ? new Arena(this, room.bosses[0]) : null;
     this.populate();
     this.#listen();
     this.#applyQuality();
@@ -87,9 +102,11 @@ export class GameScene extends Phaser.Scene {
     this.rig.snap();
     this.#syncCamera(this.time.now);
     if (waking) this.story.film(wake).then(() => this.story.announce());
-    else if (arriving) this.story.film(arrive, first).then(() => this.story.announce());
+    else if (arriving) (arriving.first ? this.story.film(arrive, arriving) : this.story.pass(arrive, arriving)).then(() => this.story.announce());
     else if (back) this.story.film(reborn);
     else this.time.delayedCall(900, () => this.story.announce());
+    this.events.once('create', () => bus.emit('entered'));
+    this.time.delayedCall(2500, () => foresee(room));
   }
 
   /** Remet les ennemis de la salle à leur place : entrée, repos, renaissance. */
@@ -99,9 +116,10 @@ export class GameScene extends Phaser.Scene {
     if (this.registry.get('peace')) return;      // essais automatiques sans ennemis
     this.combat.foes = this.room.foes.map((spec) => {
       const foe = spawnFoe(this, spec);
-      if (foe.kind !== 'errant') { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
+      if (!foe.floats) { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
       return foe;
     });
+    this.arena?.enlist();
   }
 
   update(time, delta) {
@@ -109,12 +127,11 @@ export class GameScene extends Phaser.Scene {
     const dt = this.effects.time(Math.min(delta / 1000, MAX_STEP));
     if (!dt) return;                             // arrêt sur image
     input.poll();
-    if (input.justPressed('pause') && !this.busy) { bus.emit('pause-request'); return; }
+    if (!this.busy && (input.justPressed('pause') || input.justPressed('map'))) { bus.emit('pause-request', input.justPressed('map') ? 'map' : 'pause'); return; }
     save.data.playTime += dt;
     this.director.update(dt);
 
     const { player } = this;
-    player.onMemory = false;
     this.hazards.update(dt);
     const facing = this.guide.update(player);
     if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); }
@@ -122,15 +139,19 @@ export class GameScene extends Phaser.Scene {
     player.dress(time, dt);
     this.combat.update(dt, time);
     this.story.update(time);
+    this.movers.update(dt, player, this.effects);
+    this.pendulums.update(dt, time, this);
+    this.arena?.update(dt, time);
     this.barriers.update(dt, time);
     this.traps.update(dt, this.effects);
     this.vision.update(dt, time, this.effects);
     this.effects.update(dt);
     this.score.update(dt);
+    this.explorer.update(player);
     this.decor.update(time, dt, player);
 
     // Devant la Grande Porte, la caméra lève les yeux.
-    this.rig.lift = this.story.door.isNear(player, 170) ? 70 : 0;
+    this.rig.lift = this.story.door?.isNear(player, 170) ? 70 : 0;
     this.rig.update(dt);
     this.#ambience();
     this.#syncCamera(time);
@@ -157,7 +178,8 @@ export class GameScene extends Phaser.Scene {
     const deep = Phaser.Math.Clamp((player.y / (room.height * TILE) - 0.45) * 3, 0, 1);
     let fire = 0;
     for (const l of story.lanterns) if (l.lit) fire = Math.max(fire, 1 - Math.hypot(l.x - player.x, l.y - player.y) / 190);
-    audio.ambience({ wind: 1 - deep * 0.45, drips: 0.25 + deep * 0.75, fire });
+    const { wind = 1, drips = 1 } = room.air ?? {};
+    audio.ambience({ wind: (1 - deep * 0.45) * wind, drips: (0.25 + deep * 0.75) * drips, fire });
   }
 
   #syncCamera(time) {
