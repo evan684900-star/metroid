@@ -11,14 +11,17 @@ try { playwright = require('playwright'); } catch { playwright = createRequire('
 const PORT = Number(process.env.PORT ?? 8137);
 const SHOTS = process.env.SHOTS;
 const server = await serve(PORT);
-const browser = await playwright.chromium.launch();
+const browsers = [];
 const errors = [];
 let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures++; console.log(`${ok ? '  ok ' : 'ÉCHEC'}  ${name}${ok ? '' : `  ${detail}`}`); };
 const WANTED = process.argv.slice(2);   // npm test -- debut nef galerie porte mobile
 
 async function openGame(options, store) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
+  // Un navigateur par scénario : ils ne se volent pas les images par seconde.
+  const browser = await playwright.chromium.launch();
+  browsers.push(browser);
+  const context = await browser.newContext({ viewport: { width: 960, height: 540 }, ...options });
   if (store) await context.addInitScript((d) => localStorage.getItem('netherion:save') ?? localStorage.setItem('netherion:save', JSON.stringify(d)), store);
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.stack));
@@ -112,9 +115,9 @@ async debut() {
   await page.locator('[data-action=newGame]').click();
   await page.waitForTimeout(900);
   await waitState(page, 'intro');
-  await page.waitForTimeout(2200);
+  const spoken = await page.waitForFunction(() => document.querySelector('.subtitle.show')?.textContent.length > 5, null, { timeout: 8000 }).catch(() => null);
+  check('la cinématique d’ouverture parle', !!spoken);
   await shot(page, '03-ouverture');
-  check('la cinématique d’ouverture parle', (await page.locator('.subtitle').textContent()).length > 5);
   await page.keyboard.press('KeyK');
   check('une touche propose de passer', (await page.locator('.skip').getAttribute('class')).includes('show') && await page.evaluate(() => netherion.flow.state === 'intro'));
   await page.keyboard.press('KeyK');
@@ -280,7 +283,7 @@ await Promise.all(Object.entries(scenarios).filter(([n]) => !WANTED.length || WA
   try { await play(); } catch (error) { failures++; console.log(`ÉCHEC  scénario « ${name} »`, error.stack); }
 }));
 check('aucune erreur JavaScript', errors.length === 0, errors.join('\n'));
-await browser.close();
+await Promise.all(browsers.map((b) => b.close()));
 server.close();
 console.log(failures ? `\n${failures} problème(s).` : '\nTout fonctionne.');
 process.exit(failures ? 1 : 0);

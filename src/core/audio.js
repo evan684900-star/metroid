@@ -10,9 +10,10 @@ const TRACKS = {
   intro: {},
   porte: { then: 'ruines' },     // une fois finie, l'exploration reprend
 };
-const BEDS = { wind: ['vent', 0.55], drips: ['gouttes', 0.6], fire: ['feu', 0.5] };
+const BEDS = { wind: ['vent', 0.8], drips: ['gouttes', 0.8], fire: ['feu', 0.7] };
 const LOOP_MARGIN = 0.25;        // les boucles contiennent 0,6 s de reprise : on y cache le raccord
 const LOOP_REPEAT = 0.6;
+const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
 let out;                         // nœuds de volume : music, score, sfx
@@ -117,7 +118,7 @@ export const audio = {
       limiter.connect(ctx.destination);
       const volume = (value, to) => { const g = ctx.createGain(); g.gain.value = value; g.connect(to); return g; };
       out = { music: volume(curve(settings.get('music')), limiter), sfx: volume(curve(settings.get('sfx')), limiter) };
-      out.score = volume(1, out.music);
+      out.score = volume(SCORE, out.music);
       ctx.resume?.().catch(() => {});
       openTape();
       for (const name of Object.keys(BEDS)) openBed(name);
@@ -156,8 +157,8 @@ export const audio = {
     if (!ctx) return;
     const t = ctx.currentTime, g = out.score.gain;
     g.cancelScheduledValues(t);
-    g.setTargetAtTime(level, t, 0.35);
-    g.setTargetAtTime(1, t + seconds, 1.2);
+    g.setTargetAtTime(SCORE * level, t, 0.35);
+    g.setTargetAtTime(SCORE, t + seconds, 1.2);
   },
 
   /** Volumes de l'ambiance : vent, gouttes, feu, de 0 à 1. */
