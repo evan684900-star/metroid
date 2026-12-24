@@ -9,6 +9,9 @@ const TRACKS = {
   ruines: { loop: true },
   intro: {},
   porte: { then: 'ruines' },     // une fois finie, l'exploration reprend
+  reliquaire: { loop: true },
+  combat: { loop: true, fresh: true },   // repart toujours du début
+  trone: {},
 };
 const BEDS = { wind: ['vent', 0.8], drips: ['gouttes', 0.8], fire: ['feu', 0.7] };
 const LOOP_MARGIN = 0.25;        // les boucles contiennent 0,6 s de reprise : on y cache le raccord
@@ -23,6 +26,7 @@ let wanted = null;               // morceau demandé : { name, since, fade }
 let current = null;              // morceau qui joue : { name, source, gain }
 const beds = {};
 const voices = new Set();         // longs bruitages en cours
+const places = new Map();         // où chaque boucle s'est arrêtée, pour la reprendre
 const files = new Map();
 
 const curve = (percent) => (percent / 100) ** 2;
@@ -56,6 +60,15 @@ function startLoop(buffer, gain, offset = 0) {
   return source;
 }
 
+/** Éteint le morceau en cours et retient l'endroit où il en était. */
+function leave(fade) {
+  const { name, source, gain, from, at, span } = current;
+  places.set(name, LOOP_MARGIN + ((from + ctx.currentTime - at) % span));
+  glide(gain.gain, 0, fade);
+  source.stop(ctx.currentTime + fade + 0.1);
+  current = null;
+}
+
 async function playWanted() {
   const ask = wanted;
   if (!ctx || !ask || current?.name === ask.name) return;
@@ -64,14 +77,14 @@ async function playWanted() {
   if (wanted !== ask) return;                 // un autre morceau a été demandé entre-temps
   const track = TRACKS[ask.name];
   const late = track.loop ? 0 : (performance.now() - ask.since) / 1000;
-  if (current) { const old = current; glide(old.gain.gain, 0, ask.fade); old.source.stop(ctx.currentTime + ask.fade + 0.1); }
-  current = null;
+  if (current) leave(ask.fade);
   if (late >= buffer.duration) return;
   const gain = ctx.createGain();
   gain.gain.value = 0;
   gain.connect(out.score);
   let source;
-  if (track.loop) source = startLoop(buffer, gain);
+  const from = track.loop && !track.fresh ? places.get(ask.name) ?? 0 : 0;
+  if (track.loop) source = startLoop(buffer, gain, from);
   else {
     source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -80,7 +93,7 @@ async function playWanted() {
     source.onended = () => { if (current?.source === source) { current = null; if (track.then) audio.music(track.then, { fade: 5 }); } };
   }
   glide(gain.gain, 1, ask.fade);
-  current = { name: ask.name, source, gain };
+  current = { name: ask.name, source, gain, from, at: ctx.currentTime, span: buffer.duration - LOOP_REPEAT };
 }
 
 async function openTape() {
@@ -130,12 +143,12 @@ export const audio = {
   },
 
   /** Joue un bruitage, avec une prise et une hauteur légèrement différentes à chaque fois. */
-  play(name, { near = 1 } = {}) {
+  play(name, { near = 1, rate = 1 } = {}) {
     if (ctx?.state !== 'running' || !tape || !SOUNDS[name]) return;
     const takes = SOUNDS[name], [at, length] = takes[Math.floor(Math.random() * takes.length)];
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = tape;
-    if (length < 1.5) source.playbackRate.value = 0.94 + Math.random() * 0.12;
+    if (length < 1.5) source.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
     gain.gain.value = near * (length < 1.5 ? 0.85 + Math.random() * 0.15 : 1);
     source.connect(gain).connect(out.sfx);
     source.start(0, Math.max(0, at + shift), length);
@@ -149,7 +162,7 @@ export const audio = {
   music(name, { fade = 2 } = {}) {
     if (wanted?.name === name) { if (!name || TRACKS[name].loop || current) return; }
     wanted = { name, since: performance.now(), fade };
-    if (name) { load(name).catch(() => {}); playWanted(); } else if (current) { glide(current.gain.gain, 0, fade); current.source.stop(ctx.currentTime + fade + 0.1); current = null; }
+    if (name) { load(name).catch(() => {}); playWanted(); } else if (current) leave(fade);
   },
 
   /** Baisse la musique le temps d'un souvenir. */

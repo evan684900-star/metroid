@@ -31,4 +31,7 @@ export const RAMPS = {
   21: r('1a1238 3a2468 6b46a0 b07fd0 f4c8ec', { glow: true }),                   // champignons
   22: r('3a1a20 7d3b22 cf7b2c ffc45a', {}),                                      // vitrail ambre
   23: r('2a0f2c 5c1f48 a63f63 e87f86', {}),                                      // vitrail rose
+  28: r('0a0614 1a1030 341d4a 5c3360 93536f d18e86'),                           // chair des abysses
+  29: r('c1283a ff6a4d ffd9a0', { weight: 1.9, glow: true }),                    // regard hostile
+  30: r('16243a 2c4a63 4f7f92 86b7b8 c9ebd9', { weight: 0.9 }),                  // voile d'esprit
 };

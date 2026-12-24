@@ -8,7 +8,8 @@ note, les bruitages et le vent sont des prises de son réelles. Tout est en **CC
 Composée pour le jeu (`tools/audio/compose.py`) et jouée avec
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios
 (CC0) : violons, violon seul, altos, violoncelles, contrebasse, harpe, flûte, hautbois,
-cor, orgue, piano droit, glockenspiel, timbales et gong.
+cor, trombone, orgue, piano droit, glockenspiel, timbales et gong. Dans les combats, les cordes
+jouent en *spiccato* : une note, un coup d'archet sec.
 
 | Fichier | Moment |
 |---|---|
@@ -16,6 +17,9 @@ cor, orgue, piano droit, glockenspiel, timbales et gong.
 | `intro.mp3` | cinématique d'ouverture ; tout se brise à 16 secondes |
 | `ruines.mp3` | exploration |
 | `porte.mp3` | ouverture de la Grande Porte |
+| `reliquaire.mp3` | exploration du Reliquaire |
+| `combat.mp3` | dès qu'un ennemi attaque |
+| `trone.mp3` | dernière scène |
 
 ## Bruitages et ambiance
 Prises de [freesound.org](https://freesound.org), découpées et mixées par
@@ -40,3 +44,26 @@ Prises de [freesound.org](https://freesound.org), découpées et mixées par
 | vent | [wind howl window, slow 08.mp3](https://freesound.org/people/TRP/sounds/575243/) | TRP |
 | gouttes dans la grotte | [Many drops of water in a big cave (Karstic system Ojo Guareña, Burgos, Spain)](https://freesound.org/people/nomadas/sounds/609161/) | nomadas |
 | feu | [Hearthfire (Louder)](https://freesound.org/people/SilverIllusionist/sounds/836535/) | SilverIllusionist |
+| lames et esquives | [Sword Swing 1](https://freesound.org/people/Nomagician/sounds/840716/) | Nomagician |
+| lames et esquives | [swoosh.wav](https://freesound.org/people/PorkMuncher/sounds/263595/) | PorkMuncher |
+| coup dans la chair | [Bloody Blade 2.wav](https://freesound.org/people/Kreastricon62/sounds/323526/) | Kreastricon62 |
+| coups reçus et donnés | [Violent Crunch.mp3](https://freesound.org/people/Pancakebees/sounds/680329/) | Pancakebees |
+| coup sur une armure | [Sword Swing Connect](https://freesound.org/people/GrayEpic/sounds/782966/) | GrayEpic |
+| coup sur une armure | [Weapon, Sword, Metal sword, Swing, fast, impact](https://freesound.org/people/julianmateo_/sounds/522701/) | julianmateo_ |
+| coup critique, Griffe | [Sword stab 1](https://freesound.org/people/ihitokage/sounds/395370/) | ihitokage |
+| critique, ronces, rampants | [Bone Crack (1)](https://freesound.org/people/johnfolker/sounds/269025/) | johnfolker |
+| herse | [Gate-Heavy-OpenClose-WAV.wav](https://freesound.org/people/Omnisis/sounds/336888/) | Omnisis |
+| chaîne de la herse | [Boat_Chain_Creaking.wav](https://freesound.org/people/suonidigenova/sounds/55034/) | suonidigenova |
+| ronces, coffre | [Wooden Creak](https://freesound.org/people/Mafon2/sounds/377552/) | Mafon2 |
+| coffre | [Wood Chest Slid.3.wav](https://freesound.org/people/kforetek/sounds/146805/) | kforetek |
+| mur qui s’ouvre | [Hidden Wall Opening](https://freesound.org/people/ertfelda/sounds/243699/) | ertfelda |
+| éboulement | [rubble falling sound](https://freesound.org/people/jsabcyan/sounds/884958/) | jsabcyan |
+| rampant | [Insect Animal Growl Chitter](https://freesound.org/people/SecureSubset/sounds/800277/) | SecureSubset |
+| rampant | [insectoid monster clicking](https://freesound.org/people/LucasDuff/sounds/467700/) | LucasDuff |
+| mort du rampant | [Surge Leech 2](https://freesound.org/people/scorpion67890/sounds/205754/) | scorpion67890 |
+| rampant qui bondit | [Small Evil Creature Attack Shout 1](https://freesound.org/people/qubodup/sounds/744792/) | qubodup |
+| rampant qui bondit | [Small Evil Creature Attack Shout 2](https://freesound.org/people/qubodup/sounds/744793/) | qubodup |
+| esprit errant | [Ghost Moan 1.wav](https://freesound.org/people/SirBedlam/sounds/329519/) | SirBedlam |
+| mort de l’esprit | [Cavernous Moan](https://freesound.org/people/magnuswaker/sounds/581090/) | magnuswaker |
+| armure du chevalier | [Footstep Armor - Knight](https://freesound.org/people/Vrymaa/sounds/770065/) | Vrymaa |
+| voix du chevalier | [Monster Growl](https://freesound.org/people/Kurlyjoe/sounds/476947/) | Kurlyjoe |

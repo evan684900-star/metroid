@@ -1,4 +1,4 @@
-import { DEPTH } from '../config/constants.js';
+import { DEPTH } from '../data/constants.js';
 
 /**
  * Voile d'obscurité percé par les sources de lumière.

@@ -3,7 +3,7 @@ import { input } from './core/input.js';
 import { bus } from './core/bus.js';
 import { audio } from './core/audio.js';
 import { UI } from './ui/UI.js';
-import { Flow } from './Flow.js';
+import { Flow } from './app/Flow.js';
 import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { IntroScene } from './scenes/IntroScene.js';

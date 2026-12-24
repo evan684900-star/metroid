@@ -1,12 +1,13 @@
 {
   "name": "netherion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Nétherion — metroidvania 2D en pixel art, jouable dans le navigateur.",
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node tests/run.mjs",
-    "art": "node tools/art/bake.mjs"
+    "art": "node tools/art/bake.mjs",
+    "font": "python3 tools/font/build.py"
   }
 }

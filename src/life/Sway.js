@@ -4,7 +4,7 @@
  * Eon les fait bouger en passant.
  */
 export class Sway {
-  constructor(scene, key, x, y, { depth, amp = 3, speed = 0.9, mode = 'hang', originX = 0.5, strip = 4, alpha = 1 }) {
+  constructor(scene, key, x, y, { depth, amp = 3, speed = 0.9, mode = 'hang', originX = 0.5, strip = 4, alpha = 1, tint = null }) {
     this.x = x; this.y = y; this.amp = amp; this.speed = speed; this.mode = mode;
     this.push = 0; this.swing = 0; this.phase = (x * 0.37 + y) % 6.28;
     const texture = scene.textures.get(key), { width, height } = texture.getSourceImage();
@@ -14,7 +14,8 @@ export class Sway {
     for (let top = 0; top < height; top += strip) {
       const name = `s${strip}-${top}`;
       if (!texture.has(name)) texture.add(name, 0, 0, top, width, Math.min(strip, height - top));
-      this.strips.push(scene.add.image(x, y + top, key, name).setOrigin(originX, 0).setDepth(depth).setAlpha(alpha));
+      const part = scene.add.image(x, y + top, key, name).setOrigin(originX, 0).setDepth(depth).setAlpha(alpha);
+      this.strips.push(tint ? part.setTint(tint) : part);
     }
   }
 

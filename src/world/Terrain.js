@@ -1,4 +1,4 @@
-import { TILE, DEPTH } from '../config/constants.js';
+import { TILE, DEPTH } from '../data/constants.js';
 import { hash } from '../art/pixels.js';
 import { place } from '../art/kit.js';
 import { Sway } from '../life/Sway.js';
@@ -9,6 +9,7 @@ export class Terrain {
   constructor(scene, room, grid) {
     this.scene = scene;
     this.grid = grid;
+    this.id = room.id;
     this.soft = [];           // lierres qui se balancent
     scene.add.image(0, 0, `wall-${room.id}`).setOrigin(0).setDepth(DEPTH.wall);
     scene.add.image(0, 0, `terrain-${room.id}`).setOrigin(0).setDepth(DEPTH.terrain);
@@ -29,6 +30,7 @@ export class Terrain {
   collideWith(sprite) {
     return this.scene.physics.add.collider(sprite, this.layer, null, (obj, tile) => {
       if (tile.index !== PLATFORM) return true;
+      if (obj.dropping) return false;                 // bas : Eon se laisse tomber au travers
       // Une plateforme ne porte que ce qui arrive vraiment par le dessus.
       const body = obj.body;
       return body.velocity.y >= 0 && body.prev.y + body.height <= tile.pixelY + 1;
@@ -43,7 +45,7 @@ export class Terrain {
         if (!grid.solid(x, y) || grid.at(x, y + 1) >= 0 || grid.at(x, y + 2) >= 0 || grid.at(x, y + 3) >= 0) continue;
         const r = hash(x, y, 50), px = x * TILE + 8, py = (y + 1) * TILE;
         if (r < 0.17) place(scene, `stalactite-${Math.floor(hash(x, y, 51) * 4)}`, px, py - 7, DEPTH.terrain - 1);
-        else if (r < 0.36) this.soft.push(new Sway(scene, `ivy-${Math.floor(hash(x, y, 52) * 5)}`, px, py - 7, { depth: r < 0.27 ? DEPTH.propsFront : DEPTH.propsBack - 1, amp: 1.6, speed: 0.8 }));
+        else if (r < 0.36) this.soft.push(new Sway(scene, `ivy-${this.id}-${Math.floor(hash(x, y, 52) * 5)}`, px, py - 7, { depth: r < 0.27 ? DEPTH.propsFront : DEPTH.propsBack - 1, amp: 1.6, speed: 0.8 }));
       }
     }
   }

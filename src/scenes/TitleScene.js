@@ -1,4 +1,4 @@
-import { DEPTH } from '../config/constants.js';
+import { DEPTH } from '../data/constants.js';
 import { EON, place, columnTexture, chainTexture } from '../art/kit.js';
 import { Backdrop } from '../world/Backdrop.js';
 import { Lighting } from '../world/Lighting.js';
@@ -46,7 +46,7 @@ export class TitleScene extends Phaser.Scene {
     this.eon = this.add.sprite(x - 18, y + 1, 'eon').setOrigin(EON.ox / EON.width, EON.oy / EON.height).setDepth(DEPTH.player).play('eon-idle');
     this.scarf = new Scarf(this, x - 18, y - 26, DEPTH.player - 1);
     this.bird = new Bird(this, x - 58, y);
-    for (const [i, dx] of [[0, -46], [3, 8], [1, 52]]) this.soft.push(new Sway(this, `ivy-${i}`, x + dx, y + 7, { depth: DEPTH.terrain - 1, amp: 2 }));
+    for (const [i, dx] of [[0, -46], [3, 8], [1, 52]]) this.soft.push(new Sway(this, `ivy-seuil-${i}`, x + dx, y + 7, { depth: DEPTH.terrain - 1, amp: 2 }));
     if (!portrait) {
       this.soft.push(new Sway(this, chainTexture(this, 74, 1), Math.round(w * 0.94), -8, { depth: DEPTH.props, amp: 5, speed: 0.6, strip: 6 }));
     }

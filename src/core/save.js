@@ -3,8 +3,8 @@ import { storage } from './storage.js';
 const KEY = 'save';
 const VERSION = 1;
 
-// Le format prévoit déjà les parties suivantes du projet : ajouter une capacité
-// ou un boss ne cassera pas les sauvegardes existantes.
+// `position` est toujours le dernier point sûr : lanterne ou entrée de salle.
+// Le format prévoit déjà les parties suivantes du projet (boss, quêtes).
 function blank() {
   return {
     version: VERSION,
@@ -12,11 +12,15 @@ function blank() {
     room: 'seuil',
     position: null,        // null = point de départ de la salle
     lanterns: [],
-    flags: {},
+    flags: {},             // passages ouverts, scènes déjà vues
     inscriptions: [],
-    abilities: [],
-    weapons: [],
-    items: [],
+    abilities: [],         // pouvoirs, voir data/powers.js
+    weapons: [],           // armes trouvées, voir data/weapons.js
+    weapon: '',            // arme en main
+    items: [],             // trésors ramassés, par identifiant de relique
+    vessels: { vie: 0, echo: 0 },
+    kills: 0,
+    deaths: 0,
     bosses: [],
     zones: [],
     quests: {},
@@ -35,6 +39,14 @@ function normalize(raw) {
   }
   const p = clean.position;
   if (p && !(Number.isFinite(p.x) && Number.isFinite(p.y))) clean.position = null;
+  for (const k of ['vie', 'echo']) if (!Number.isInteger(clean.vessels[k])) clean.vessels[k] = 0;
+  // Parties commencées avant les armes : l'épée est déjà en main et la voie ouverte.
+  if (!clean.weapons.length && clean.lanterns.length) {
+    clean.weapons = ['epee'];
+    clean.items = [...clean.items, 'epee'];
+    clean.flags = { ...clean.flags, 'ronces-seuil': true };
+  }
+  if (!clean.weapons.includes(clean.weapon)) clean.weapon = clean.weapons[0] ?? '';
   return clean;
 }
 

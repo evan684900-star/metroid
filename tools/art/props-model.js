@@ -423,7 +423,7 @@ vec2 map(vec3 p){float W=uP[0]*.5;vec3 q=p;float w=wear(p,1.4);vec2 r=vec2(1e3,0
  return vec2(r.x*.85,r.y);}
 void surface(vec3 p,vec3 n,inout float m,inout float L){if(m==STONE){L+=.06+(noise(p*.4)-.5)*.14;L-=smoothstep(.05,.0,crack(p*.1+uSeed))*.24;
  float top=smoothstep(-5.,0.,p.y);if(fbm(vec3(p.x*.12,p.y*.3,uSeed))+top*.17>.67)m=MOSS;}}`,
-  Object.fromEntries([[3, 48], [4, 64], [9, 144]].flatMap(([t, W]) => [0, 1].map((v) => [`platform-${t}-${v}`, { w: W + 4, h: 34, oy: 4, params: [W], seed: t * 3 + v * 11, pitch: 0.1 }])))),
+  Object.fromEntries([[3, 48], [4, 64], [5, 80], [9, 144]].flatMap(([t, W]) => [0, 1].map((v) => [`platform-${t}-${v}`, { w: W + 4, h: 34, oy: 4, params: [W], seed: t * 3 + v * 11, pitch: 0.1 }])))),
 
   M('champignons', /* glsl */`
 vec2 map(vec3 p){vec2 r=vec2(1e3,0);for(float i=0.;i<6.;i++){float x=(hash(i+1.)-.5)*uP[0],h=4.+hash(i+5.)*uP[1],z=(hash(i+9.)-.5)*8.;vec3 a=vec3(x,-1,z),b=vec3(x+(hash(i+2.)-.5)*5.,h,z);
@@ -439,7 +439,102 @@ vec2 map(vec3 p){vec2 r=vec2(1e3,0);for(float i=0.;i<5.;i++){vec3 c=p-vec3(-20.+
 void surface(vec3 p,vec3 n,inout float m,inout float L){if(m==GLASS)L=L*.7+.45;if(m==GOLD)L=.95;}`,
   { lotus: { w: 58, h: 20, ox: 29, oy: 14, pitch: 0.3 } }),
 
+  // ------------------------------------------------------------- parties 2 et 3 : reliques, coffres, mécanismes
+  M('autel', /* glsl */`
+vec2 map(vec3 p){float w=wear(p,1.2)*.4;vec2 r=vec2(rbox(p-vec3(0,2.5,0),vec3(21.,2.6,13.),.8)+w,STONE);
+ r=U(r,vec2(rbox(p-vec3(0,6.5,0),vec3(17.,2.,10.5),.6)+w,STONE));float a=atan(p.z,p.x);
+ float t=clamp((p.y-8.)/16.,0.,1.);float col=length(p.xz)-(7.4-4.*sin(t*PI)*.6)-abs(sin(a*5.))*.8;col=max(col,abs(p.y-16.)-8.6);r=U(r,vec2(col*.8,STONE));
+ float bowl=max(abs(length((p-vec3(0,31.5,0))*vec3(1.,1.35,1.))-11.)-1.1,p.y-27.6);r=U(r,vec2(bowl*.7,STONE));r=U(r,vec2(torus((p-vec3(0,27.2,0)).xzy,10.6,1.1),GOLD));
+ for(float i=0.;i<4.;i++){float b=i*PI*.5+.6;vec3 h=vec3(cos(b)*8.6,20.,sin(b)*8.6);r=U(r,vec2(cone2(p,h,vec3(cos(b)*9.6,28.,sin(b)*9.6),1.3,1.),STONE));}
+ return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){weather(p,n,m,L);if(m==STONE&&p.y>3.6&&p.y<8.&&n.z>.5&&abs(mod(p.x+2.,5.)-2.5)<.7&&hash(floor((p.x+2.)/5.))>.3){m=RUNE;L=.3;}}`,
+  { autel: { w: 56, h: 40, ox: 28, oy: 36, seed: 4, pitch: 0.2 } }),
+
+  M('relique', /* glsl */`
+vec2 map(vec3 p){float k=uP[0];vec2 r=vec2(1e3,0);
+ if(k<.5){ // diapason : l'Onde spectrale
+  r=vec2(caps(p,vec3(0,-10,0),vec3(0,-3,0),1.2),BRONZE);vec3 q=p-vec3(0,0,0);float u=max(abs(length(vec2(q.x,min(q.y,0.)))-3.6)-1.,abs(q.z)-1.1);u=max(u,q.y-10.);r=U(r,vec2(u*.8,GOLD));r=U(r,vec2(length(p-vec3(0,-11,0))-1.8,GOLD));
+  for(float i=0.;i<2.;i++)r=U(r,vec2(max(abs(length(p.xy-vec2(0,6.))-(8.+i*3.4))-.45,max(abs(p.z)-.5,abs(p.y-6.)-2.6-i)),RUNE));}
+ else if(k<1.5){ // plume noire : le Dash abyssal
+  vec3 q=p;q.xy=rot(.55)*q.xy;float t=clamp((q.y+11.)/23.,0.,1.);q.x+=sin(t*2.6)*2.6-1.;float w=4.6*pow(sin(PI*clamp(t*.92+.06,0.,1.)),.7);float d=max(abs(q.x)-w,abs(q.z)-.6-w*.08);d=max(d,abs(q.y-.5)-11.5);d=max(d,-(abs(fract((q.y+abs(q.x)*.9)*.19)-.5)-.40)*4.*step(1.4,abs(q.x))*-1.-9.);
+  r=vec2(d*.6,FUNGUS);r=U(r,vec2(cone2(q,vec3(0,-14,0),vec3(0,11,0),.8,.25),BONE));}
+ else if(k<2.5){ // ailes d'os : le Double saut
+  for(float s=-1.;s<2.;s+=2.)for(float i=0.;i<5.;i++){float a=.35+i*.33;vec3 o=vec3(s*2.,-2.+i*.3,0),e=o+vec3(s*sin(a)*(13.-i*1.3),cos(a)*(13.-i*1.3),-i*.4);vec3 m=mix(o,e,.55)+vec3(0,1.4,0);r=U(r,vec2(cone2(p,o,m,1.2,1.5),BONE));r=U(r,vec2(cone2(p,m,e,1.5,.25),BONE));}
+  r=U(r,vec2(ell(p-vec3(0,-3,0),vec3(2.6,4.,2.4)),GOLD));r=U(r,vec2(length(p-vec3(0,-2.4,2.))-1.2,RUNE));}
+ else if(k<3.5){ // trois griffes d'obsidienne : la Griffe dimensionnelle
+  for(float i=-1.;i<2.;i++){vec3 a=vec3(i*4.6-1.,8.-abs(i)*1.6,0),b=vec3(i*5.6-2.,-1.,2.6),c=vec3(i*4.-4.4,-11.+abs(i)*2.,-.6);r=U(r,vec2(cone2(p,a,b,2.1,1.7),IRON));r=U(r,vec2(cone2(p,b,c,1.7,.2),FUNGUS));}
+  r=U(r,vec2(rbox(p-vec3(-1,8.6,0),vec3(7.6,1.7,2.4),.8),GOLD));}
+ else{ // œil-médaillon : la Vision des souvenirs
+  float d=max(length(p.xy-vec2(0,-6.))-13.,length(p.xy-vec2(0,6.))-13.);r=vec2(max(abs(d)-1.1,abs(p.z)-1.8),GOLD);r=U(r,vec2(max(d,abs(p.z)-.8),BONE));r=U(r,vec2(ell(p-vec3(0,0,.6),vec3(4.4,4.4,2.2)),RUNE));r=U(r,vec2(ell(p-vec3(0,0,2.),vec3(1.2,3.2,1.6)),VOID));
+  for(float i=-2.;i<3.;i++){float a=i*.42;r=U(r,vec2(cone2(p,vec3(sin(a)*9.,cos(a)*9.-1.,0),vec3(sin(a)*13.4,cos(a)*13.4-1.,0),.9,.2),GOLD));r=U(r,vec2(cone2(p,vec3(sin(a)*7.,-cos(a)*7.8,0),vec3(sin(a)*7.6,-cos(a)*10.6,0),.6,.2),GOLD));}}
+ return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){if(m==GOLD)L=L*.7+.28;if(m==FUNGUS)L=L*.6+(uP[0]<1.5?.10:.42)+noise(p*.7)*.14;if(m==RUNE)L=.65;if(m==IRON)L=L*.9+.16;if(m==BONE)L=L*.8+.2;}`,
+  Object.fromEntries(['onde', 'dash', 'saut', 'griffe', 'vision'].map((k, i) => [`relique-${k}`, { w: 32, h: 32, ox: 16, oy: 16, params: [i], yaw: 0.25, pitch: 0.05 }]))),
+
+  M('eclat', /* glsl */`
+vec2 map(vec3 p){vec3 q=p;q.y*=.72;vec3 a=abs(q);float d=(a.x+a.y+a.z*1.2-5.4)*.52;d=max(d,length(q.xz)-3.8);vec2 r=vec2(d,uP[0]<.5?ROSE:GLASS);for(float i=0.;i<3.;i++){vec3 c=p-vec3((hash(i+2.)-.5)*8.,-4.+hash(i)*5.,(hash(i+5.)-.5)*4.);r=U(r,vec2((abs(c.x)+abs(c.y)*.6+abs(c.z)-1.7)*.5,uP[0]<.5?ROSE:GLASS));}return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){L=L*.7+.36;}`,
+  { 'eclat-vie': { w: 18, h: 22, ox: 9, oy: 11, params: [0], yaw: 0.5 }, 'eclat-echo': { w: 18, h: 22, ox: 9, oy: 11, params: [1], yaw: 0.5 } }),
+
+  M('coffre', /* glsl */`
+vec2 map(vec3 p){float o=uP[0];float w=wear(p,.8)*.3;vec2 r=vec2(max(rbox(p-vec3(0,7.5,0),vec3(15.,7.4,9.),1.),-rbox(p-vec3(0,11.,0),vec3(13.2,7.,7.4),.4))+w,WOOD);
+ vec3 q=p-vec3(0,14.6,-9.);q.yz=rot(o*1.75)*q.yz;q-=vec3(0,0,9.);float lid=max(length(q.yz*vec2(1.25,1.))-9.4,abs(q.x)-15.4);lid=max(lid,-q.y);lid=max(lid,-max(length(q.yz*vec2(1.25,1.))-7.8,abs(q.x)-13.8));r=U(r,vec2(lid*.8,WOOD));
+ for(float s=-1.;s<2.;s++){r=U(r,vec2(max(rbox(p-vec3(s*11.5,7.5,0),vec3(1.7,8.,9.7),.4),-rbox(p-vec3(0,11.,0),vec3(13.4,7.4,7.6),.4)),BRONZE));r=U(r,vec2(max(max(abs(length(q.yz*vec2(1.25,1.))-9.6)-.6,abs(q.x-s*11.5)-1.7),-q.y),BRONZE));}
+ r=U(r,vec2(rbox(q-vec3(0,1.,9.4),vec3(2.6,2.8,1.),.5),GOLD));if(o>.5)r=U(r,vec2(ell(p-vec3(0,9.,0),vec3(12.,3.6,6.6)),RUNE));return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){if(m==WOOD){L+=(noise(p*vec3(.12,.9,.9))-.5)*.3;if(abs(fract(p.y*.26)-.5)>.44)L-=.2;if(fbm(p*.16)>.64)m=MOSS;}if(m==BRONZE&&fbm(p*.25+2.)>.55)m=VERDI;if(m==RUNE)L=.3+.6*noise(p*.5);}`,
+  { coffre: { w: 44, h: 32, ox: 22, oy: 28, params: [0], yaw: 0.32, pitch: 0.2, seed: 3 }, 'coffre-ouvert': { w: 44, h: 40, ox: 22, oy: 36, params: [1], yaw: 0.32, pitch: 0.2, seed: 3 } }),
+
+  M('cristal', /* glsl */`
+float shard(vec3 p,vec3 a,vec3 b,float r){vec3 ba=b-a;float h=dot(p-a,ba)/dot(ba,ba);vec3 q=p-a-ba*h;vec3 u=normalize(cross(ba,vec3(.3,.1,1))),v=normalize(cross(ba,u));float an=atan(dot(q,v),dot(q,u)),s=PI/3.;an=mod(an+s*.5,s)-s*.5;float d=length(q)*cos(an);float w=r*(h>.7?(1.-(h-.7)/.3):1.);return max(d-w,max(-h,h-1.)*length(ba))*.7;}
+vec2 map(vec3 p){vec2 r=vec2(ell(p-vec3(0,-.5,0),vec3(13.,5.,9.))+wear(p,3.)*.7,STONE);r=U(r,vec2(shard(p,vec3(0,0,0),vec3(1.5,34,0),5.),GLASS));r=U(r,vec2(shard(p,vec3(-4,0,2),vec3(-12,20,3),3.4),GLASS));r=U(r,vec2(shard(p,vec3(5,0,1),vec3(13,16,2),3.),GLASS));r=U(r,vec2(shard(p,vec3(2,0,5),vec3(5,11,9),2.4),GLASS));r=U(r,vec2(shard(p,vec3(-3,0,-3),vec3(-6,25,-5),2.8),GLASS));
+ r=U(r,vec2(max(torus((p-vec3(.6,14,0)).xzy,5.6,.8),-1.),BRONZE));return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){if(m==GLASS){L=L*.62+.10+uP[0]*.46+smoothstep(.72,.9,noise(p*vec3(.5,.18,.5)))*.2;if(uP[0]>.5&&noise(p*vec3(.4,.12,.4)+3.)>.52)m=RUNE;}}`,
+  { cristal: { w: 40, h: 44, ox: 20, oy: 39, params: [0], yaw: 0.3, seed: 2 }, 'cristal-vif': { w: 40, h: 44, ox: 20, oy: 39, params: [1], yaw: 0.3, seed: 2 } }),
+
+  M('herse', /* glsl */`
+vec2 map(vec3 p){float d=1e3;for(float i=-1.;i<2.;i++){vec3 q=p-vec3(i*6.4,0,0);d=min(d,rbox(q-vec3(0,42,0),vec3(1.4,42.,1.4),.4));d=min(d,cone2(q,vec3(0,1,0),vec3(0,-6,0),2.,.1));}
+ for(float i=0.;i<6.;i++){d=min(d,rbox(p-vec3(0,8.+i*14.,1.2),vec3(9.2,1.5,1.),.4));}vec2 r=vec2(d+(noise(p*.5)-.5)*.4,IRON);for(float i=0.;i<6.;i++)for(float j=-1.;j<2.;j++)r=U(r,vec2(length(p-vec3(j*6.4,8.+i*14.,2.4))-1.2,BRONZE));
+ r=U(r,vec2(max(abs(length(p.xy-vec2(0,43.))-5.4)-1.1,abs(p.z-2.)-1.2),GOLD));r=U(r,vec2(ell(p-vec3(0,43,2),vec3(3.4,3.4,1.6)),GLASS));return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){if(m==IRON){L+=(noise(p*.8)-.5)*.2;if(noise(p*.21+4.)>.7){m=BRONZE;L*=.6;}}if(m==GLASS)L=L*.6+.4;}`,
+  { herse: { w: 26, h: 96, ox: 13, oy: 88, yaw: 0.3, pitch: 0.04 } }),
+
+  M('ronces', /* glsl */`
+vec2 map(vec3 p){vec2 r=vec2(1e3,0);for(float i=0.;i<7.;i++){vec3 A=vec3((hash(i+uSeed)-.5)*26.,-3,(hash(i+9.)-.5)*9.);float an=hash(i+3.)*6.;for(float k=0.;k<6.;k++){vec3 B=A+vec3(sin(an+k*1.5+i)*8.5,12.6+sin(k*2.+i)*3.,cos(an+k)*3.);B.x=clamp(B.x,-14.,14.);float w=2.5-k*.24;r=U(r,vec2(cone2(p,A,B,w,w-.22),uP[0]<.5?BOOT:FUNGUS));
+   vec3 M1=mix(A,B,.5),n=normalize(vec3(-(B-A).y,(B-A).x,3.*sin(k+i)));r=U(r,vec2(cone2(p,M1,M1+n*6.,1.3,.1),BONE));r=U(r,vec2(cone2(p,mix(A,B,.15),mix(A,B,.15)-n*5.,1.2,.1),BONE));A=B;}}
+ return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){if(m==BOOT){L=L*.9+.08;if(noise(p*.35)>.66)m=ROSE;}}`,
+  { ronces: { w: 48, h: 86, ox: 24, oy: 82, params: [0], seed: 5, yaw: 0.2 } }),
+
+  M('rocher', /* glsl */`
+vec2 map(vec3 p){vec2 r=vec2(1e3,0);
+ for(float i=0.;i<9.;i++){float a=i*2.4;vec3 c=vec3(cos(a)*(i<4.?5.:15.)*(.7+.5*hash(i)),(i<4.?8.:3.5)*(1.-.1*hash(i+3.)),sin(a)*6.);vec3 q=p-c;q.xy=rot((hash(i+7.)-.5)*1.3)*q.xy;q.xz=rot(hash(i+9.)*3.)*q.xz;float s=(i<4.?7.6:4.8)*(.8+.4*hash(i+5.));r=U(r,vec2(rbox(q,vec3(s,s*.72,s*.8),1.2)+wear(p,i)*.4,STONE));}
+ r.x=max(r.x,-p.y);
+ for(float i=0.;i<4.;i++){vec3 c=p-vec3(-20.+i*13.+hash(i)*3.,0.,9.+hash(i+2.)*2.);float h=6.+hash(i+4.)*7.;r=U(r,vec2(cone2(c,vec3(0),vec3(0,h,0),1.8,1.5),WAX));r=U(r,vec2(ell(c-vec3(0,h+2.4,0),vec3(1.1,2.4,1.1)),FLAMEM));}return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){weather(p,n,m,L);if(m==FLAMEM)L=.7;}`,
+  { rocher: { w: 60, h: 30, ox: 30, oy: 26, seed: 6, pitch: 0.12 } }),
+
+  M('bourdon', /* glsl */`
+vec2 map(vec3 p){vec3 q=p;float t=clamp(-q.y/74.,0.,1.);float w=mix(17.,34.,pow(t,2.4))+10.*sin(t*PI*.5)*(1.-t)+sin(t*3.)*2.;float R=length(q.xz);float d=max(abs(R-w)-1.8,abs(q.y+38.)-37.);d=max(d,-(crack(vec3(atan(q.z,q.x)*1.6,q.y*.045,2.))-.0)*9.+.25-step(-34.,q.y)*9.);vec2 r=vec2(d*.6,BRONZE);
+ r=U(r,vec2(max(ell(q-vec3(0,-2,0),vec3(18.,11.,18.)),-q.y-3.),BRONZE));for(float i=0.;i<4.;i++){float y=-10.-i*19.+i*i*.6;float tt=clamp(-y/74.,0.,1.);float ww=mix(17.,34.,pow(tt,2.4))+10.*sin(tt*PI*.5)*(1.-tt)+sin(tt*3.)*2.;r=U(r,vec2(torus((q-vec3(0,y,0)).xzy,ww+1.2,1.1),GOLD));}
+ r=U(r,vec2(torus(q-vec3(0,12,0),6.,2.3),IRON));r=U(r,vec2(caps(q,vec3(0,-6,0),vec3(5,-80,0),2.),IRON));r=U(r,vec2(ell(q-vec3(5.4,-86,0),vec3(6.4,8.,6.4)),IRON));return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){float a=atan(p.z,p.x);if(m==BRONZE){if(fbm(p*.07+2.)+noise(vec3(a*6.,p.y*.03,1.))*.18>.66)m=VERDI;L+=(noise(p*.3)-.5)*.12;
+  float y=p.y+43.;float g=abs(fract(a*2.6)-.5);if(abs(y)<6.&&g<.32&&abs(length(vec2(g*14.,y*.7))-3.)<.9){m=GOLD;L*=.9;}}if(m==GOLD)L*=.85;}`,
+  { bourdon: { w: 80, h: 118, ox: 40, oy: 20, yaw: 0.2, pitch: -0.05, seed: 2 } }),
+
   // ------------------------------------------------------------- premier plan : silhouettes
+  M('trone', /* glsl */`
+vec2 map(vec3 p){float w=wear(p,2.)*.5;vec2 r=vec2(rbox(p-vec3(0,4,2),vec3(34.,4.,18.),1.)+w,STONE);r=U(r,vec2(rbox(p-vec3(0,10,1),vec3(27.,3.,15.),1.)+w,STONE));
+ r=U(r,vec2(rbox(p-vec3(0,22,0),vec3(19.,10.,12.),1.4)+w,STONE));r=U(r,vec2(rbox(p-vec3(0,33,1.),vec3(17.,2.,11.5),1.),RED));
+ for(float s=-1.;s<2.;s+=2.){r=U(r,vec2(rbox(p-vec3(s*21.,28.,1.),vec3(4.4,15.,12.),1.)+w,STONE));r=U(r,vec2(ell(p-vec3(s*21.,46.,10.),vec3(5.4,5.,6.4)),STONE));r=U(r,vec2(ell(p-vec3(s*21.,48.,15.),vec3(3.6,3.4,4.)),STONE));
+  vec3 q=p-vec3(s*19.,0,-9.);float col=max(length(q.xz)-4.6-sin(atan(q.z,q.x)*8.)*.4,abs(q.y-58.)-40.);r=U(r,vec2(col,STONE));r=U(r,vec2(cone2(p,vec3(s*19.,97.,-9.),vec3(s*19.,116.,-9.),5.2,.4),GOLD));r=U(r,vec2(torus((p-vec3(s*19.,96.,-9.)).xzy,5.,1.3),GOLD));}
+ float back=rbox(p-vec3(0,66,-10.),vec3(16.5,34.,3.),1.);back=max(back,-(max(abs(p.x)-9.5,abs(p.y-58.)-20.)+.0)*step(-9.,p.z)-(p.z+9.)*0.);r=U(r,vec2(back+w,STONE));r=U(r,vec2(rbox(p-vec3(0,60,-7.4),vec3(10.,22.,1.2),1.),RED));
+ // cadran solaire brisé : le même que celui d'Eon, avec le même morceau en moins
+ vec3 q=p-vec3(0,112,-9.);float a=atan(q.y,q.x);float ring=max(abs(length(q.xy)-20.)-2.2,abs(q.z)-1.8);float gap=step(.35,a)*step(a,1.35);r=U(r,vec2(ring+gap*9.,GOLD));r=U(r,vec2(max(abs(length(q.xy)-13.)-.9,abs(q.z)-1.2)+gap*9.,GOLD));
+ for(float i=0.;i<12.;i++){float b=i*PI/6.+.26;if(b>.35&&b<1.35)continue;vec3 o=vec3(cos(b),sin(b),0);r=U(r,vec2(cone2(q,o*21.,o*(mod(i,3.)<1.?33.:27.),1.8,.3),GOLD));}
+ r=U(r,vec2(cone2(q,vec3(0,0,0),vec3(-8.,-9.,1.),1.2,.5),GOLD));r=U(r,vec2(length(q)-3.2,GOLD));return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){float m0=m;weather(p,n,m,L);if(m0==RED){m=RED;L=L*.7+(noise(p*vec3(.5,.1,.5))-.5)*.24;if(noise(p*.2+3.)>.72)m=STONE;}if(m0==GOLD){m=GOLD;L=L*.8+.12+(noise(p*.4)-.5)*.2;if(fbm(p*.14)>.63)m=VERDI;}}`,
+  { trone: { w: 100, h: 156, ox: 50, oy: 151, seed: 9, yaw: 0.14, pitch: 0.06 } }),
+
   M('avant-plan', /* glsl */`
 vec2 map(vec3 p){float k=uP[0];float d=1e3;
  if(k<.5){ // balustrade effondrée

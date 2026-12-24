@@ -1,4 +1,4 @@
-import { DEPTH } from '../config/constants.js';
+import { DEPTH } from '../data/constants.js';
 
 const HEIGHT = 300;
 const LAYERS = [
@@ -8,7 +8,7 @@ const LAYERS = [
 
 /** Ciel de caverne et plans en parallaxe, collés à la caméra. */
 export class Backdrop {
-  constructor(scene, roomHeight, { near = true, drift = 0, city = false } = {}) {
+  constructor(scene, roomHeight, { near = true, drift = 0, city = false, tint = null } = {}) {
     this.scene = scene;
     this.roomHeight = roomHeight;
     this.drift = drift;       // la cité glisse toute seule (écran-titre)
@@ -26,6 +26,7 @@ export class Backdrop {
       { sprite: add('fog', DEPTH.fogBack).setAlpha(0.6), speed: -7, fx: 0.4, y: 0.84 },
       { sprite: add('fog', DEPTH.fogFront).setAlpha(0.32), speed: 12, fx: 1.15, y: 0.9 },
     ];
+    if (tint) for (const part of [this.sky, this.near, ...this.layers.map((l) => l.strip), ...this.fogs.map((f) => f.sprite)]) part.setTint(tint);
     this.resize();
   }
 

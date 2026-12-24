@@ -1,4 +1,4 @@
-import { TILE, DEPTH } from '../config/constants.js';
+import { TILE, DEPTH } from '../data/constants.js';
 
 export class Water {
   constructor(scene, areas) {

@@ -119,3 +119,119 @@ export function ghostSheet(source, height) {
   ctx.putImageData(image, 0, 0);
   return c;
 }
+
+// --- Combat et pouvoirs ------------------------------------------------------
+
+/** Éclat d'impact : une étoile irrégulière qui s'ouvre puis se vide. */
+export const IMPACT = { size: 44, frames: 4 };
+export function impactSheet() {
+  const { size: S, frames } = IMPACT, c = canvas(S * frames, S), ctx = c.getContext('2d');
+  for (let f = 0; f < frames; f++) {
+    ctx.drawImage(paint(S, S, (x, y) => {
+      const dx = x - S / 2 + 0.5, dy = y - S / 2 + 0.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+      let ray = 0;
+      for (let i = 0; i < 7; i++) {
+        const at = i * 0.898 + 0.35, long = [16, 21, 12, 19, 14, 22, 11][i] * [0.55, 0.95, 1, 1][f];
+        const off = Math.abs(Math.atan2(Math.sin(a - at), Math.cos(a - at))) * r;
+        if (r < long && r > [0, 0, long * 0.4, long * 0.72][f] && off < 2.3 * (1 - r / long) + 0.35) ray = Math.max(ray, 1 - r / long);
+      }
+      const core = r < [7, 5, 0, 0][f];
+      if (!ray && !core) return -1;
+      return core || ray > 0.55 ? 0xffffff : ray > 0.25 ? 0xfff0c8 : 0xf4b45c;
+    }), f * S, 0);
+  }
+  return c;
+}
+
+/** Croissant sonore de l'Onde spectrale. */
+export const WAVE = { width: 44, height: 64, frames: 4 };
+export function waveSheet() {
+  const { width: W, height: H, frames } = WAVE, c = canvas(W * frames, H), ctx = c.getContext('2d');
+  for (let f = 0; f < frames; f++) {
+    ctx.drawImage(paint(W, H, (x, y) => {
+      const v = (y - H / 2 + 0.5) / (H / 2);
+      if (Math.abs(v) > 0.98) return -1;
+      const front = W - 5 - 22 * v * v;
+      for (let ring = 0; ring < 3; ring++) {
+        const off = front - ring * 9 - Math.sin(v * 9 + f * 1.57 + ring) * 1.3 - x, wide = (3.4 - ring) * (1 - v * v * 0.8);
+        if (Math.abs(v) < 0.98 - ring * 0.2 && off > -0.5 && off < wide) return [0xffffff, 0xaef5e6, 0x4fd0c8, 0x1f7d92][Math.min(3, ring + (off > wide * 0.5 ? 1 : 0))];
+      }
+      return -1;
+    }), f * W, 0);
+  }
+  return c;
+}
+
+/** Trois entailles dans l'air. */
+export const RIFT = { width: 76, height: 72, frames: 6 };
+export function riftSheet() {
+  const { width: W, height: H, frames } = RIFT, c = canvas(W * frames, H), ctx = c.getContext('2d');
+  for (let f = 0; f < frames; f++) {
+    ctx.drawImage(paint(W, H, (x, y) => {
+      for (let i = 0; i < 3; i++) {
+        const start = i * 0.9, open = Math.max(0, Math.min(1, (f + 0.6 - start) / 1.4)), close = Math.max(0, (f - 2.6 - i * 0.5) / 3);
+        const t = (y - 4 - i * 3) / (H - 14);
+        if (t < close || t > open) continue;
+        const cx = 16 + i * 18 + (0.5 - t) * 22 + Math.sin(t * 11 + i * 2) * 1.6, half = 4.6 * Math.sin(Math.PI * Math.min(1, t * 1.02)) * (1 - close) + 0.5;
+        const d = Math.abs(x - cx) / half;
+        if (d < 1) return d < 0.35 ? 0x0b0418 : d < 0.62 ? 0x5a2a9a : d < 0.85 ? 0xb07cf0 : 0xf2e4ff;
+      }
+      return -1;
+    }), f * W, 0);
+  }
+  return c;
+}
+
+/** Orbe que crachent les esprits. */
+export const ORB = { size: 18, frames: 4 };
+export function orbSheet() {
+  const { size: S, frames } = ORB, c = canvas(S * frames, S), ctx = c.getContext('2d');
+  for (let f = 0; f < frames; f++) {
+    ctx.drawImage(paint(S, S, (x, y) => {
+      const dx = x - 8.5, dy = y - 8.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rim = 6 + Math.sin(a * 3 + f * 1.57) * 1.4;
+      if (r > rim) return -1;
+      return r < 2 ? 0xffffff : r < 3.6 ? 0xffd0c0 : r < rim - 1.2 ? 0xe04a5a : 0x7a1840;
+    }), f * S, 0);
+  }
+  return c;
+}
+
+/** Fumée des voiles d'ombre : une nappe qui boucle dans les deux sens. */
+export function veil() {
+  const S = 96, k = (Math.PI * 2) / S;
+  return paint(S, S, (x, y) => {
+    const n = Math.sin(x * k * 2 + Math.sin(y * k) * 2) * 0.4 + Math.sin(y * k * 3 + Math.sin(x * k * 2) * 1.6) * 0.35 + Math.sin((x + y) * k * 5) * 0.16 + Math.sin((x * 2 - y) * k * 4 + 2) * 0.14;
+    return n > 0.62 ? 0x8f5fd0 : n > 0.4 ? 0x53308e : n > 0.05 ? 0x2a1656 : n > -0.4 ? 0x160b34 : 0x0a0520;
+  });
+}
+
+/** Cicatrice lumineuse posée sur un mur blessé. */
+export function scar(w, h) {
+  return paint(w, h, (x, y) => {
+    for (let i = 0; i < 3; i++) {
+      const t = (y - 3 - i * 4) / (h - 14);
+      if (t < 0 || t > 1) continue;
+      const cx = w * (0.26 + i * 0.24) + (0.5 - t) * w * 0.34 + Math.sin(t * 9 + i * 2.1) * 1.3, half = 2.5 * Math.sin(Math.PI * t) + 0.3, d = Math.abs(x - cx);
+      if (d < half) return d < half * 0.45 ? 0xf2e4ff : d < half * 0.75 ? 0xb07cf0 : 0x5a2a9a;
+    }
+    return -1;
+  });
+}
+
+/** Petite braise d'Echo, ou de vie, lâchée par un ennemi. */
+export const mote = (colors) => paint(7, 7, (x, y) => {
+  const d = Math.abs(x - 3) + Math.abs(y - 3);
+  return d > 3 ? -1 : colors[d];
+});
+
+// Chiffres de dégâts, une lettre par pixel allumé.
+const SHAPES = { 0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71122', 8: '75757', 9: '75717', '!': '22202' };
+export function number(text, color) {
+  const W = text.length * 4 + 1, H = 7;
+  const on = (x, y) => { const i = Math.floor((x - 1) / 4), cx = (x - 1) % 4; const row = SHAPES[text[i]]?.[y - 1]; return x > 0 && cx < 3 && row !== undefined && (Number(row) >> (2 - cx)) & 1; };
+  return paint(W, H, (x, y) => {
+    if (on(x, y)) return color;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (on(x + i, y + j)) return 0x0a0614;
+    return -1;
+  });
+}

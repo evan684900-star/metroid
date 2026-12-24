@@ -1,4 +1,4 @@
-import { DEPTH } from '../config/constants.js';
+import { DEPTH } from '../data/constants.js';
 import { audio } from '../core/audio.js';
 
 /** Oiseau pâle, posé, qui s'envole quand on approche. */

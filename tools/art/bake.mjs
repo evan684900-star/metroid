@@ -1,6 +1,6 @@
 // Fabrique les images du jeu dans assets/art et leur fiche src/art/manifest.js.
 //   node tools/art/bake.mjs            tout
-//   node tools/art/bake.mjs eon props  seulement ces lots (eon, props, fonds, salles)
+//   node tools/art/bake.mjs eon props  seulement ces lots (eon, armes, ennemis, props, fonds, salles)
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { serve } from '../serve.mjs';
@@ -45,24 +45,35 @@ function compose(W, H, items) {
   return sheet;
 }
 
-const shares = (call) => Promise.all(Array.from({ length: WORKERS }, (_, k) => run(`bake.${call}(${k}, ${WORKERS})`))).then((r) => r.flat());
+const shares = (call) => Promise.all(Array.from({ length: WORKERS }, (_, k) => run(`bake.${call}${k}, ${WORKERS})`))).then((r) => r.flat());
+
+/** Fabrique une planche d'images de même taille et renvoie sa fiche. */
+async function sheet(name) {
+  const info = await run(`bake.info('${name}')`), frames = (await shares(`frames('${name}', `)).sort((a, b) => a.i - b.i);
+  const cols = Math.min(12, Math.floor(2040 / info.width)), W = cols * info.width, H = Math.ceil(frames.length / cols) * info.height;
+  await save(name, compose(W, H, frames.map((f) => ({ image: f.image, x: (f.i % cols) * info.width, y: Math.floor(f.i / cols) * info.height }))), W, H);
+  return frames[0].neck ? { ...info, necks: frames.map((f) => f.neck) } : info;
+}
 
 try {
   if (wants('fonds') || wants('salles')) {
     const calls = [];
     if (wants('fonds')) calls.push('bake.sky()', 'bake.backdrop(0)', 'bake.backdrop(0, 1)', 'bake.backdrop(1)', 'bake.backdrop(2)');
-    if (wants('salles')) for (const layer of ['terrain', 'wall']) calls.push(`bake.room('seuil', '${layer}')`);
+    if (wants('salles')) for (const layer of ['terrain', 'wall']) for (const id of await run('bake.rooms')) calls.push(`bake.room('${id}', '${layer}')`);
     await Promise.all(calls.map(async (c) => { const { key, image } = await run(c); await save(key, Buffer.from(image.data, 'base64'), image.w, image.h); }));
   }
-  if (wants('eon')) {
-    const [info, frames] = [await run('bake.eonInfo()'), await shares('eon')];
-    frames.sort((a, b) => a.i - b.i);
-    const cols = 12, W = cols * info.width, H = Math.ceil(frames.length / cols) * info.height;
-    await save('eon', compose(W, H, frames.map((f) => ({ image: f.image, x: (f.i % cols) * info.width, y: Math.floor(f.i / cols) * info.height }))), W, H);
-    manifest.eon = { ...info, necks: frames.map((f) => f.neck) };
+  if (wants('salles')) {
+    manifest.covers = {};
+    for (const list of await Promise.all((await run('bake.rooms')).map((id) => run(`bake.covers('${id}')`)))) for (const { key, x, y, image } of list) {
+      manifest.covers[key] = { x, y };
+      await save(key, Buffer.from(image.data, 'base64'), image.w, image.h);
+    }
   }
+  if (wants('eon')) manifest.eon = await sheet('eon');
+  if (wants('armes')) manifest.arms = await sheet('eon-armes');
+  if (wants('ennemis')) { manifest.foes = {}; for (const name of ['rampant', 'errant', 'chevalier']) manifest.foes[name] = await sheet(name); }
   if (wants('props')) {
-    const items = (await shares('props')).sort((a, b) => b.image.h - a.image.h || a.key.localeCompare(b.key));
+    const items = (await shares('props(')).sort((a, b) => b.image.h - a.image.h || a.key.localeCompare(b.key));
     const W = 1024; let x = 0, y = 0, row = 0;
     manifest.props = {};
     for (const it of items) {

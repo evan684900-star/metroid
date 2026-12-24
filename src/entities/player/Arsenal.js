@@ -1,0 +1,116 @@
+import { WEAPONS } from '../../data/weapons.js';
+import { ARMS } from '../../art/kit.js';
+import { audio } from '../../core/audio.js';
+
+const BUFFER = 0.24;        // un clic un peu en avance compte quand même
+const CHAIN = 0.34;         // temps laissé pour continuer un combo
+const HOLD = 0.2;           // garder le bouton appuyé au-delà prépare un coup chargé
+
+/**
+ * L'arme en main : enchaînements, coups chargés, moment où la lame touche.
+ * L'image affichée suit le geste, donc un arrêt sur image fige aussi la lame.
+ */
+export class Arsenal {
+  constructor(player, sprite) {
+    this.player = player;
+    this.sprite = sprite;
+    this.id = '';
+    this.reset();
+  }
+
+  reset() { this.move = null; this.charging = false; this.ask = 0; this.held = 0; this.index = 0; this.window = 0; this.ready = false; }
+
+  get weapon() { return WEAPONS[this.id] ?? null; }
+  get active() { return !!this.move || this.charging; }
+  /** Part de la vitesse gardée pendant un geste. */
+  get mobility() {
+    if (!this.active || !this.player.grounded) return 1;
+    return this.charging ? 0.35 : this.weapon.mobility;
+  }
+
+  equip(id) { this.cancel(); this.id = id; }
+
+  /** Interrompt le geste : esquive, blessure, rebord. */
+  cancel() { this.move = null; this.charging = false; this.ready = false; this.ask = 0; this.held = 0; }
+
+  step(c, dt) {
+    if (!this.weapon) return;
+    this.ask = c.attack ? BUFFER : this.ask - dt;
+    this.held = c.attackHeld ? this.held + dt : 0;
+    this.window -= dt;
+    if (this.move) this.#swing(c, dt);
+    else if (this.charging) this.#charge(c, dt);
+    else if (this.ask > 0) this.#begin(this.#choose(c));
+    if (this.active) this.#frame();
+  }
+
+  /** Pendant une esquive ou une glissade, on retient seulement l'intention. */
+  wait(c, dt) { this.ask = c.attack ? BUFFER : this.ask - dt; this.held = 0; }
+
+  #choose(c) {
+    const { weapon, player } = this;
+    if (c.up) return weapon.up;
+    if (!player.grounded) return c.down ? weapon.down : weapon.air;
+    if (this.window <= 0 || this.index >= weapon.chain.length) this.index = 0;
+    return weapon.chain[this.index++];
+  }
+
+  #begin(move, axis = 0) {
+    const { player, weapon } = this;
+    this.move = move;
+    this.charging = false;
+    this.ready = false;
+    this.ask = 0;
+    this.clock = 0;
+    this.last = 0;
+    this.struck = new Set();
+    this.sheet = ARMS.anims[move.anim];
+    this.span = this.sheet.count / this.sheet.fps;
+    this.window = this.span + CHAIN;             // cliquer vite pendant le coup continue aussi le combo
+    this.drawn = false;
+    if (axis) player.face(axis);
+    audio.play(weapon.sound);
+  }
+
+  #swing(c, dt) {
+    const { move, player } = this;
+    this.clock += dt;
+    const t = this.clock / this.span, [from, to] = move.hit;
+    if (t >= from && !this.drawn) {
+      this.drawn = true;
+      if (move.lunge && player.grounded) player.movement.lunge(move.lunge);
+      player.emit('slash', move, this.weapon, this.id);
+    }
+    // Fenêtre de contact, même si l'image a sauté par-dessus.
+    if (t >= from && this.last <= to) player.emit('strike', move, this.weapon, this.struck);
+    this.last = t;
+    if (move === this.weapon.down && player.grounded && t > 0.2) { this.#end(); return; }
+    if (t >= move.next && this.ask > 0) { this.#begin(this.#choose(c), c.axis); return; }
+    if (t < 1) return;
+    if (!this.held || move === this.weapon.heavy) { this.#end(); return; }
+    if (this.held < HOLD) return;                // bouton encore appuyé : on attend de savoir
+    this.move = null;
+    this.charging = true;
+    this.clock = 0;
+    this.sheet = ARMS.anims[`${this.id}-tenir`];
+  }
+
+  #charge(c, dt) {
+    this.clock += dt;
+    if (!this.ready && this.clock >= this.weapon.charge) {
+      this.ready = true;
+      audio.play('charge');
+      this.player.emit('charged', this.weapon);
+    }
+    if (c.axis) this.player.face(c.axis);
+    if (c.attackHeld) return;
+    if (this.ready) this.#begin(this.weapon.heavy, c.axis); else this.#end();
+  }
+
+  #end() { this.move = null; this.charging = false; this.ready = false; this.window = CHAIN; }
+
+  #frame() {
+    const { sheet, sprite } = this, at = Math.floor(this.clock * sheet.fps);
+    sprite.setFrame(sheet.start + (sheet.loop ? at % sheet.count : Math.min(sheet.count - 1, at)));
+  }
+}

@@ -1,4 +1,4 @@
-import { TILE, DEPTH } from '../config/constants.js';
+import { TILE, DEPTH } from '../data/constants.js';
 import { EON } from '../art/kit.js';
 
 /** Souvenir : les chanteurs d'autrefois, le temps d'une flamme. */

@@ -1,4 +1,4 @@
-import { DEPTH } from '../config/constants.js';
+import { DEPTH } from '../data/constants.js';
 import { EON, place } from '../art/kit.js';
 import { canvas } from '../art/pixels.js';
 import { audio } from '../core/audio.js';

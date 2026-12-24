@@ -1,0 +1,368 @@
+import { PLAYER as P } from '../../data/player.js';
+import { TILE } from '../../data/constants.js';
+import { PLATFORM } from '../../world/RoomGrid.js';
+import { audio } from '../../core/audio.js';
+
+export const approach = (value, target, step) => (value < target ? Math.min(value + step, target) : Math.max(value - step, target));
+const HALF = P.body.width / 2;
+
+/**
+ * Tout ce qui fait bouger Eon, en petits états : libre, esquive, dash,
+ * accroché, escalade, sonné, mort. `step` fait avancer l'état en cours.
+ */
+export class Movement {
+  constructor(player, grid) {
+    this.player = player;
+    this.grid = grid;
+    this.reset();
+  }
+
+  reset() {
+    this.state = 'free';
+    this.clock = 0;
+    this.grounded = false;
+    this.wading = false;
+    this.jumping = false;
+    this.coyote = 0;
+    this.jumpAsk = 0;
+    this.dodgeAsk = 0;
+    this.dodgeWait = 0;
+    this.airJumps = 0;
+    this.airDash = true;
+    this.lock = 0;            // après un saut mural, la direction est imposée un instant
+    this.lockDir = 0;
+    this.wall = 0;            // mur contre lequel on glisse : -1, 0 ou 1
+    this.wallGrace = 0;
+    this.lastWall = 0;        // dernier mur utilisé pour sauter
+    this.dropping = 0;
+    this.grabWait = 0;
+    this.pushing = 0;
+    this.hands = null;
+    this.fallSpeed = 0;
+    this.landTimer = 0;
+    this.stride = 0;
+    this.show = null;         // animation ponctuelle (double saut)
+  }
+
+  get body() { return this.player.body; }
+  get busy() { return this.state !== 'free'; }
+  /** Vrai pendant le dash : les voiles d'ombre laissent passer. */
+  get phasing() { return this.state === 'dash'; }
+
+  enter(state) { this.state = state; this.clock = 0; }
+
+  step(c, dt) {
+    const { body } = this;
+    const before = this.grounded;
+    this.clock += dt;
+    this.grounded = !['hang', 'climb'].includes(this.state) && body.blocked.down && body.velocity.y >= 0;
+    if (this.grounded) {
+      if (!before) this.#land();
+      this.coyote = P.coyoteTime;
+      this.refreshAir();
+      this.lastWall = 0;
+    } else {
+      this.coyote -= dt;
+      this.fallSpeed = Math.max(0, body.velocity.y);
+    }
+    this.jumpAsk = c.jump ? P.jumpBuffer : this.jumpAsk - dt;
+    this.dodgeAsk = c.dodge ? P.dodge.buffer : this.dodgeAsk - dt;
+    for (const k of ['dodgeWait', 'lock', 'dropping', 'grabWait', 'landTimer', 'wallGrace']) this[k] -= dt;
+    // Une fois sous la plateforme, la suivante doit pouvoir le rattraper.
+    if (this.dropping > 0 && this.player.y > this.dropFrom + 10) this.dropping = 0;
+    this[`_${this.state}`](c, dt);
+  }
+
+  /** Rend le saut en l'air et le dash : sol, mur, rebord ou coup plongeant réussi. */
+  refreshAir() {
+    this.airDash = true;
+    this.airJumps = this.player.can('saut') ? 1 : 0;
+  }
+
+  // --- États -----------------------------------------------------------------
+
+  _free(c, dt) {
+    if (this.#wantsDodge(c)) return;
+    if (c.downPress && this.grounded && this.#onPlatform()) this.#drop();
+    this.#walk(c, dt);
+    if (this.#catchLedge(c)) return;
+    this.#slide(c);
+    this.#jump(c);
+    this.#gravity();
+    this.#footsteps(dt);
+  }
+
+  _dodge(c) {
+    const { body, player } = this, { speed, time } = P.dodge, t = this.clock / time;
+    body.setVelocityX(player.facing * speed * (t < 0.65 ? 1 : 1 - (t - 0.65) * 1.6));
+    this.#gravity();
+    if (this.jumpAsk > 0 && this.coyote > 0 && t > 0.3) { this.enter('free'); this.#leap(P.jumpSpeed, 'jump'); return; }
+    if (t >= 1) { this.enter('free'); this.dodgeWait = P.dodge.wait; }
+  }
+
+  _dash() {
+    const { body, player } = this, { speed, time, exit } = P.dash;
+    body.setGravityY(0).setVelocity(player.facing * speed, 0);
+    player.emit('dashing');
+    // On ne s'arrête jamais au milieu d'un voile.
+    if (this.clock < time || (player.inVeil?.() && this.clock < time + 0.25)) return;
+    this.enter('free');
+    this.dodgeWait = P.dash.wait;
+    body.setVelocityX(player.facing * exit);
+  }
+
+  _hang(c, dt) {
+    const { ledge, player, body } = this;
+    body.setVelocity(0, 0).setGravityY(0);
+    player.setPosition(ledge.x, ledge.y);
+    this.pushing = c.axis === ledge.side ? this.pushing + dt : 0;
+    if (c.downPress || (c.axis === -ledge.side && !c.jump && this.clock > 0.12)) { this.#release(); return; }
+    if (this.jumpAsk > 0 && c.axis === -ledge.side) { this.#release(); this.#wallJump(ledge.side); return; }
+    if (this.jumpAsk > 0 || c.up || this.pushing > P.ledge.push) {
+      this.jumpAsk = 0;
+      this.enter('climb');
+      player.arsenal.cancel();
+      player.playOnce('climb');
+    }
+  }
+
+  _climb() {
+    const { ledge, player } = this, t = Math.min(1, this.clock / P.ledge.climb);
+    const up = Math.min(1, t / 0.6), over = Math.max(0, (t - 0.45) / 0.55);
+    this.body.checkCollision.none = true;
+    player.setPosition(ledge.x + ledge.side * (HALF + 5) * over, ledge.y - P.ledge.hands * up);
+    if (t < 1) return;
+    this.#release();
+    this.body.reset(ledge.x + ledge.side * (HALF + 5), ledge.y - P.ledge.hands);
+    this.body.setVelocityY(30);
+    this.grabWait = 0;
+    this.grounded = true;
+    this.coyote = P.coyoteTime;
+    this.landTimer = 0.06;
+  }
+
+  _hurt() {
+    this.#gravity();
+    if (this.clock > P.hurt.time) this.enter('free');
+  }
+
+  _dead() {
+    this.body.setVelocityX(approach(this.body.velocity.x, 0, 6));
+    this.#gravity();
+  }
+
+  // --- Actions venues d'ailleurs ------------------------------------------------
+
+  knock(dir) {
+    this.#release();
+    this.enter('hurt');
+    this.jumping = false;
+    this.body.setVelocity(dir * P.hurt.pushX, -P.hurt.pushY);
+  }
+
+  die(dir) { this.knock(dir); this.enter('dead'); }
+
+  bounce(speed) {
+    this.refreshAir();
+    this.jumping = false;
+    this.body.setVelocityY(-speed);
+  }
+
+  /** Élan d'un coup d'arme ; jamais plus lent que la course en cours. */
+  lunge(speed) {
+    const vx = this.body.velocity.x, dir = this.player.facing;
+    if (vx * dir < speed) this.body.setVelocityX(dir * speed);
+  }
+
+  // --- Marche, saut, chute --------------------------------------------------------
+
+  #walk({ axis, run }, dt) {
+    const { body, player } = this;
+    if (this.lock > 0) axis = this.lockDir;
+    const top = (run ? P.runSpeed : P.walkSpeed) * (this.wading ? P.shallowWaterFactor : 1) * player.mobility;
+    let rate;
+    if (axis === 0) rate = this.grounded ? P.groundDecel : P.airDecel;
+    else rate = this.grounded ? P.groundAccel : P.airAccel;
+    if (axis !== 0 && Math.sign(body.velocity.x) === -axis) rate *= P.turnBoost;
+    // Un élan plus rapide que la marche s'éteint doucement au lieu d'être coupé net.
+    if (axis !== 0 && Math.abs(body.velocity.x) > top && Math.sign(body.velocity.x) === axis) rate *= 0.55;
+    body.setVelocityX(approach(body.velocity.x, axis * top, rate * dt));
+    if (axis !== 0 && !player.committed) player.face(axis);
+  }
+
+  #jump({ jumpHeld }) {
+    const { body, player } = this;
+    if (this.jumpAsk > 0 && !player.rooted) {
+      if (this.coyote > 0) this.#leap(P.jumpSpeed, 'jump');
+      else if (this.wallGrace > 0 && this.wallSide !== this.lastWall) this.#wallJump(this.wallSide);
+      else if (this.airJumps > 0) {
+        this.airJumps--;
+        this.#leap(P.doubleJumpSpeed, 'double');
+        this.show = { key: 'double', time: 0.34 };
+      }
+    }
+    if (this.jumping && !jumpHeld && body.velocity.y < 0) {
+      body.setVelocityY(body.velocity.y * P.jumpCutFactor);
+      this.jumping = false;
+    }
+    if (body.velocity.y >= 0) this.jumping = false;
+  }
+
+  #leap(speed, sound) {
+    this.body.setVelocityY(-speed);
+    this.jumpAsk = 0;
+    this.coyote = 0;
+    this.jumping = true;
+    this.grounded = false;
+    this.show = null;
+    this.player.emit(sound === 'double' ? 'doubled' : 'jumped');
+    audio.play(sound);
+  }
+
+  #wallJump(side) {
+    this.#leap(P.wall.jumpY, 'jump');
+    this.body.setVelocityX(-side * P.wall.jumpX);
+    this.lock = P.wall.lock;
+    this.lockDir = -side;
+    this.lastWall = side;
+    this.wallGrace = 0;
+    this.airDash = true;
+    this.player.face(-side);
+  }
+
+  #gravity() {
+    const vy = this.body.velocity.y;
+    let g = vy < 0 ? P.gravityUp : P.gravityDown;
+    if (!this.grounded && Math.abs(vy) < P.apexThreshold) g = P.gravityApex;
+    this.body.setGravityY(g);
+  }
+
+  #slide({ axis }) {
+    const { body, player, grid } = this;
+    const side = body.blocked.left ? -1 : body.blocked.right ? 1 : 0;
+    const row = Math.floor((player.y - 14) / TILE), col = Math.floor((player.x + side * (HALF + 4)) / TILE);
+    const stone = side && grid.solid(col, row) && grid.solid(col, Math.floor((player.y - 3) / TILE));
+    this.wall = !this.grounded && stone && axis === side && body.velocity.y > 0 && !player.committed ? side : 0;
+    if (!this.wall) return;
+    this.wallSide = side;
+    this.wallGrace = P.wall.grace;
+    if (body.velocity.y > P.wall.slide) body.setVelocityY(P.wall.slide);
+    player.emit('sliding', side);
+  }
+
+  // --- Esquive et dash ---------------------------------------------------------------
+
+  #wantsDodge(c) {
+    const { player } = this;
+    const dash = player.can('dash');
+    if (this.dodgeWait > 0 || player.casting) return false;
+    if (!this.grounded && dash && this.airDash && (c.dash || c.dodge)) { this.airDash = false; this.#start('dash', c.axis); return true; }
+    if (this.grounded && this.dodgeAsk > 0) { this.#start(dash ? 'dash' : 'dodge', c.axis); return true; }
+    return false;
+  }
+
+  #start(kind, axis) {
+    const { player } = this;
+    this.dodgeAsk = 0;
+    this.lock = 0;
+    this.jumping = false;
+    player.arsenal.cancel();
+    if (axis) player.face(axis);
+    this.enter(kind);
+    player.shield(P[kind].safe, kind);
+    player.playOnce(kind);
+    player.emit(kind);
+    audio.play(kind);
+  }
+
+  // --- Rebords et plateformes -----------------------------------------------------------
+
+  /** S'accroche quand les mains passent devant un coin de pierre. */
+  #catchLedge({ axis }) {
+    const { player, body, grid } = this;
+    const hands = player.y - P.ledge.hands, before = this.hands ?? hands;
+    this.hands = hands;
+    if (this.grounded || !axis || body.velocity.y < -30 || this.grabWait > 0 || player.committed || player.casting) return false;
+    if (!(axis > 0 ? body.blocked.right : body.blocked.left)) return false;
+    const wall = Math.floor((player.x + axis * (HALF + 4)) / TILE), here = Math.floor(player.x / TILE);
+    // Tous les rebords franchis depuis la dernière image, même en chute rapide.
+    let row = Math.ceil((before - 3) / TILE);
+    const last = Math.floor((hands + 3) / TILE);
+    while (row <= last && !(grid.solid(wall, row) && !grid.solid(wall, row - 1) && !grid.solid(wall, row - 2))) row++;
+    if (row > last) return false;
+    for (const dy of [-1, 0, 1, 2]) if (grid.solid(here, row + dy)) return false;
+    const top = row * TILE;
+    this.ledge = { side: axis, x: axis > 0 ? wall * TILE - HALF : (wall + 1) * TILE + HALF, y: top + P.ledge.hands };
+    this.enter('hang');
+    this.pushing = 0;
+    this.jumping = false;
+    this.refreshAir();
+    this.lastWall = 0;
+    this.wall = 0;
+    body.setVelocity(0, 0);
+    body.moves = false;
+    player.face(axis);
+    player.setPosition(this.ledge.x, this.ledge.y);
+    audio.play('agrippe');
+    return true;
+  }
+
+  #release() {
+    if (!['hang', 'climb'].includes(this.state)) return;
+    const { body } = this;
+    body.checkCollision.none = false;
+    body.moves = true;
+    body.reset(this.player.x, this.player.y);
+    this.grabWait = P.ledge.wait;
+    this.hands = null;
+    this.enter('free');
+  }
+
+  #onPlatform() {
+    const { player, grid } = this, row = Math.floor((player.y + 2) / TILE);
+    const tiles = [-HALF + 1, HALF - 1].map((dx) => grid.at(Math.floor((player.x + dx) / TILE), row));
+    return player.onMemory || (tiles.includes(PLATFORM) && !tiles.includes(0));
+  }
+
+  #drop() {
+    this.dropping = P.dropTime;
+    this.dropFrom = this.player.y;
+    this.grounded = false;
+    this.coyote = 0;
+    this.body.setVelocityY(60);
+  }
+
+  #land() {
+    if (this.fallSpeed > 90) {
+      this.landTimer = this.fallSpeed > 260 ? 0.14 : 0.07;
+      audio.play(this.wading ? 'wade' : 'land');
+      this.player.emit('landed', this.fallSpeed);
+    }
+    this.fallSpeed = 0;
+    this.show = null;
+    this.hands = null;
+  }
+
+  #footsteps(dt) {
+    const speed = Math.abs(this.body.velocity.x);
+    if (!this.grounded || speed < 20) { this.stride = 12; return; }
+    this.stride += speed * dt;
+    if (this.stride > (speed > P.walkSpeed + 10 ? 36 : 24)) {
+      this.stride = 0;
+      audio.play(this.wading ? 'wade' : 'step');
+      this.player.emit('stepped', speed);
+    }
+  }
+
+  // --- Quelle animation montrer --------------------------------------------------------
+
+  animation({ axis }, dt) {
+    const { body } = this, vx = Math.abs(body.velocity.x), vy = body.velocity.y;
+    if (this.show && (this.show.time -= dt) <= 0) this.show = null;
+    if (this.state !== 'free') return { hang: 'hang', climb: 'climb', dodge: 'dodge', dash: 'dash', hurt: 'hurt', dead: 'death' }[this.state];
+    if (!this.grounded) return this.wall ? 'wall' : this.show?.key ?? (vy < -70 ? 'jump' : vy < 90 ? 'apex' : 'fall');
+    if (vx > P.walkSpeed + 12) return 'run';
+    if (vx > 12 && !(axis !== 0 && body.blocked[axis > 0 ? 'right' : 'left'])) return 'walk';
+    return this.landTimer > 0 ? 'land' : 'idle';
+  }
+}

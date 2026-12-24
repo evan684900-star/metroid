@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Nétherion</title>
-  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge et à l'auréole brisée, dans les ruines englouties d'un royaume souterrain : cinématiques, musique d'orchestre, sauts, lanternes à rallumer, inscriptions à lire. Ambiance sombre, bleu nuit et or.">
+  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge et à l'auréole brisée, dans les ruines englouties d'un royaume souterrain : cinématiques, musique d'orchestre, combats rapides, quatre armes, cinq pouvoirs, passages secrets et lanternes à rallumer. Ambiance sombre, bleu nuit et or.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#04050f">
   <meta name="description" content="Nétherion, un metroidvania en pixel art jouable dans le navigateur.">
@@ -13,18 +13,42 @@
 <body>
   <div id="game" aria-hidden="true"></div>
   <div id="ui">
-    <!-- HUD -->
+    <!-- Pendant le jeu -->
     <div class="hud" hidden>
+      <div class="hurt" aria-hidden="true"></div>
+      <div class="vitals">
+        <div class="dial" aria-hidden="true"></div>
+        <div class="life" role="meter" aria-label="Vie" aria-valuemin="0"><i></i><b></b></div>
+        <div class="echo" role="meter" aria-label="Echo" aria-valuemin="0"><b></b></div>
+        <div class="casts"></div>
+      </div>
       <div class="zone" role="status"><strong></strong><span></span></div>
       <p class="toast" role="status"></p>
       <p class="inscription" role="status"></p>
       <p class="hint"></p>
+      <p class="prompt" role="status"></p>
+      <p class="fallen" role="status">Le Silence te rend à la lumière</p>
       <button class="pause-button" type="button" data-touch-only aria-label="Pause"></button>
       <div class="touch" data-touch-only>
-        <button type="button" data-hold="left" aria-label="Gauche"></button>
-        <button type="button" data-hold="right" aria-label="Droite"></button>
-        <button type="button" data-toggle="run">Courir</button>
-        <button type="button" data-hold="jump">Sauter</button>
+        <div class="cross">
+          <button type="button" data-hold="up" aria-label="Haut"></button>
+          <button type="button" data-hold="left" aria-label="Gauche"></button>
+          <button type="button" data-hold="right" aria-label="Droite"></button>
+          <button type="button" data-hold="down" aria-label="Bas"></button>
+        </div>
+        <div class="magic">
+          <button type="button" data-hold="onde" data-needs="onde" aria-label="Onde spectrale"></button>
+          <button type="button" data-hold="griffe" data-needs="griffe" aria-label="Griffe dimensionnelle"></button>
+          <button type="button" data-hold="vision" data-needs="vision" aria-label="Vision des souvenirs"></button>
+        </div>
+        <div class="acts">
+          <button type="button" data-hold="interact" data-needs="onde" class="act">Agir</button>
+          <button type="button" data-hold="swap" data-needs="weapons">Arme</button>
+          <button type="button" data-toggle="run">Courir</button>
+          <button type="button" data-hold="dodge">Esquiver</button>
+          <button type="button" data-hold="attack" data-needs="weapon">Frapper</button>
+          <button type="button" data-hold="jump">Sauter</button>
+        </div>
       </div>
     </div>
 
@@ -56,14 +80,23 @@
     </section>
 
     <section class="screen panel" data-screen="pause" aria-label="Pause" hidden>
-      <div class="box">
-        <h2>Pause</h2>
-        <nav>
-          <button type="button" data-action="resume" data-back>Reprendre</button>
-          <button type="button" data-open="options">Options</button>
-          <button type="button" data-action="quit">Revenir au menu</button>
-        </nav>
-        <p class="note">Au retour, tu repartiras de la dernière lanterne allumée.</p>
+      <div class="box pause">
+        <div>
+          <h2>Pause</h2>
+          <nav>
+            <button type="button" data-action="resume" data-back>Reprendre</button>
+            <button type="button" data-open="options">Options</button>
+            <button type="button" data-action="quit">Revenir au menu</button>
+          </nav>
+          <p class="note">En quittant, tu repartiras de la dernière lanterne.</p>
+        </div>
+        <div class="gear">
+          <h3>Armes</h3>
+          <div class="slots weapons"></div>
+          <h3>Pouvoirs</h3>
+          <div class="slots powers"></div>
+          <div class="about" role="status"></div>
+        </div>
       </div>
     </section>
 
@@ -73,6 +106,7 @@
         <div class="rows">
           <label>Musique et ambiance <span><input id="opt-music" type="range" min="0" max="100" step="5" data-setting="music"><output></output></span></label>
           <label>Effets sonores <span><input id="opt-sfx" type="range" min="0" max="100" step="5" data-setting="sfx"><output></output></span></label>
+          <button type="button" data-difficulty>Difficulté <span></span></button>
           <button type="button" data-effects>Effets visuels <span></span></button>
           <button type="button" data-fullscreen>Plein écran <span></span></button>
         </div>
@@ -82,9 +116,10 @@
       </div>
     </section>
 
-    <section class="screen panel ending" data-screen="ending" aria-label="Fin du prologue" hidden>
+    <section class="screen panel ending" data-screen="ending" aria-label="Fin du chapitre" hidden>
       <div class="box">
-        <h2>Fin du prologue</h2>
+        <h2>Un trône vide</h2>
+        <p>La suite de Nétherion se cache plus bas. En attendant, il reste des coffres que tu n’as pas ouverts.</p>
         <p class="stats"></p>
         <nav>
           <button type="button" data-action="keepExploring">Continuer à explorer</button>
@@ -95,6 +130,7 @@
 
     <div class="bars" aria-hidden="true"></div>
     <p class="subtitle" role="status"></p>
+    <div class="card" role="status"></div>
     <p class="skip">Appuie encore pour passer</p>
     <div class="veil"></div>
     <div class="loading"><p>Nétherion s’éveille</p><i></i></div>

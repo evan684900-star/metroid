@@ -1,0 +1,38 @@
+import { PLAYER as P } from '../../data/player.js';
+import { save } from '../../core/save.js';
+import { bus } from '../../core/bus.js';
+
+/** Vie et énergie Echo d'Eon. L'interface est prévenue à chaque changement. */
+export class Vitals {
+  constructor() { this.fill(); }
+
+  get maxHp() { return P.health + P.healthStep * save.data.vessels.vie; }
+  get maxEcho() { return P.echo + P.echoStep * save.data.vessels.echo; }
+
+  fill() {
+    this.hp = this.maxHp;
+    this.echo = Math.max(this.echo ?? 0, 60);
+    this.tell();
+  }
+
+  tell() { bus.emit('vitals', { hp: this.hp, maxHp: this.maxHp, echo: this.echo, maxEcho: this.maxEcho }); }
+
+  damage(amount) { this.hp = Math.max(0, this.hp - Math.round(amount)); this.tell(); return this.hp; }
+  heal(amount) { this.hp = Math.min(this.maxHp, this.hp + amount); this.tell(); }
+  gain(amount) { this.echo = Math.min(this.maxEcho, this.echo + amount); this.tell(); }
+
+  /** Dépense de l'Echo ; renvoie faux s'il en manque. */
+  spend(amount) {
+    if (this.echo < amount) return false;
+    this.echo -= amount;
+    this.tell();
+    return true;
+  }
+
+  step(dt) {
+    if (this.echo >= P.echoTrickleCap) return;
+    const before = Math.floor(this.echo);
+    this.echo = Math.min(P.echoTrickleCap, this.echo + P.echoTrickle * dt);
+    if (Math.floor(this.echo) !== before) this.tell();
+  }
+}

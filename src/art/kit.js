@@ -3,10 +3,18 @@ import { ART } from './manifest.js';
 import { canvas, hash } from './pixels.js';
 
 export const EON = ART.eon;
+export const ARMS = ART.arms;            // Eon arme en main : autre planche, mêmes pieds
+export const FOE_SHEETS = ART.foes;
+export const COVERS = ART.covers;        // pans de mur posés par-dessus un passage
 
-/** Images à charger pour une salle ou un écran. */
-export const SHEETS = { props: 'assets/art/props.png', eon: 'assets/art/eon.png' };
-export const IMAGES = ['bg-sky', 'bg-city', 'bg-far', 'bg-mid', 'bg-near', 'terrain-seuil', 'wall-seuil'];
+/** Planches d'images de même taille : clé de texture → fichier et fiche. */
+export const SPRITES = {
+  eon: { file: 'assets/art/eon.png', sheet: EON },
+  'eon-armes': { file: 'assets/art/eon-armes.png', sheet: ARMS },
+  ...Object.fromEntries(Object.entries(FOE_SHEETS).map(([name, sheet]) => [name, { file: `assets/art/${name}.png`, sheet }])),
+};
+export const PROPS_FILE = 'assets/art/props.png';
+export const BACKDROPS = ['bg-sky', 'bg-city', 'bg-far', 'bg-mid', 'bg-near'];
 
 /** Découpe la planche du décor : chaque objet devient une texture à son nom. */
 export function* sliceProps(sheet) {
@@ -59,11 +67,11 @@ export function chainTexture(scene, height, end) {
 
 const LEAF = ['#0c1a20', '#13302f', '#1f4c3a', '#3b7044', '#709a4e', '#b5c667'];
 
-/** Rideau de lierre peint brin par brin. */
-export function ivy(seed) {
+/** Rideau de lierre peint brin par brin, aux couleurs de la salle. */
+export function ivy(seed, colors = LEAF) {
   const W = 40, H = 34 + Math.floor(hash(seed, 1) * 56);
   const c = canvas(W, H), ctx = c.getContext('2d');
-  const dot = (x, y, w, h, t) => { ctx.fillStyle = LEAF[t]; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+  const dot = (x, y, w, h, t) => { ctx.fillStyle = colors[t]; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
   for (let i = 0; i < 7; i++) {
     const front = i > 3 ? 1 : 0, length = H * (0.35 + 0.62 * hash(i, 2, seed));
     let x = 6 + hash(i, 3, seed) * (W - 12);

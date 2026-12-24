@@ -13,7 +13,38 @@ vec3 J(int i){return vec3(uP[i*3],uP[i*3+1],uP[i*3+2]);}
 #define PHASE uP[43]
 #define BLINK uP[44]
 #define NOD uP[45]
+#define WEAPON uP[46]
+#define WANG uP[47]
+#define WTILT uP[48]
+#define ROLL uP[49]
+#define CHARGE uP[50]
+// Armes : x le long de la lame depuis la main, y le tranchant, z l'épaisseur.
+vec2 arm(vec3 p){
+ vec3 q=p-J(8);q.xy=rot(WANG)*q.xy;q.xz=rot(WTILT)*q.xz;vec2 r=vec2(1e3,0);
+ if(WEAPON<1.5){ // Épée ancienne : lame large, ébréchée, gouttière et garde de bronze
+  float t=clamp((q.x-3.)/30.,0.,1.);float w=mix(3.3,2.4,t)*(1.-smoothstep(.82,1.,t)*.95);w-=max(0.,noise(vec3(q.x*.45,sign(q.y)*9.,2.))-.6)*3.6;
+  float d=max(max(abs(q.y)-w,abs(q.z)-1.1+abs(q.y)*.2),max(3.-q.x,q.x-33.));r=vec2(d*.8,IRON);
+  r=U(r,vec2(caps(q,vec3(-4,0,0),vec3(3,0,0),.95),BOOT));r=U(r,vec2(length(q-vec3(-5,0,0))-1.5,GOLD));
+  vec3 g=q-vec3(3.4-abs(q.y)*.18,0,0);r=U(r,vec2(rbox(g,vec3(1.,5.2,1.3),.4),GOLD));}
+ else if(WEAPON<2.5){ // Lame spectrale : un trait de lumière courbe
+  float t=clamp((q.x-3.)/28.,0.,1.);vec3 b=q;b.y+=t*t*4.6;float w=mix(1.9,.3,t*t)+.3;
+  r=vec2(max(max(abs(b.y)-w,abs(b.z)-.8),max(2.6-q.x,q.x-31.))*.75,RUNE);
+  r=U(r,vec2(caps(q,vec3(-5,.4,0),vec3(2,0,0),.85),IRON));r=U(r,vec2(torus(q.zyx-vec3(0,0,2.6),1.9,.55),GOLD));}
+ else if(WEAPON<3.5){ // Lance abyssale : hampe de fer, fer barbelé au cœur violet
+  r=vec2(caps(q,vec3(-20,0,0),vec3(25,0,0),.85),IRON);
+  float t=clamp((q.x-24.)/16.,0.,1.);float w=3.3*sin(PI*pow(t,.62))+.3;float d=max(max(abs(q.y)-w,abs(q.z)-.9),max(24.-q.x,q.x-40.));r=U(r,vec2(d*.7,BONE));
+  r=U(r,vec2(max(max(abs(q.y)-w*.42,abs(q.z)-1.3),max(26.-q.x,q.x-37.))*.7,FUNGUS));
+  for(float k=-1.;k<2.;k+=2.)r=U(r,vec2(cone2(q,vec3(26,k*1.5,0),vec3(20.5,k*6.2,0),1.15,.25),BONE));
+  r=U(r,vec2(torus(q.zyx-vec3(0,0,23.),1.5,.7),GOLD));r=U(r,vec2(cone2(q,vec3(-20,0,0),vec3(-25,0,0),1.3,.2),BRONZE));}
+ else{ // Faux maudite : manche noueux, croissant d'os au fil rouge
+  vec3 h=q;h.y+=sin(q.x*.12)*1.1;r=vec2(caps(h,vec3(-17,0,0),vec3(24,0,0),1.05)+(noise(q*.7)-.5)*.5,WOOD);
+  vec2 c=q.xy-vec2(8.,-1.);float a=atan(c.y,c.x),u=clamp((.30-a)/2.05,0.,1.);float w=mix(3.1,.3,pow(u,1.3))+.2;float R=length(c)-18.+w*.4;
+  float d=max(max(abs(R)-w,abs(q.z)-.9),max(a-.30,-1.75-a)*12.);d=max(d,-q.x*0.-100.);r=U(r,vec2(d*.7,BONE));
+  r=U(r,vec2(max(max(abs(R-w*.62)-w*.42,abs(q.z)-1.05),max(a-.22,-1.72-a)*12.)*.7,RED));
+  r=U(r,vec2(ell(q-vec3(24,.4,0),vec3(3.2,2.6,2.2)),IRON));r=U(r,vec2(length(q-vec3(24.5,.6,1.8))-1.1,GOLD));}
+ return r;}
 vec2 map(vec3 p){
+ if(ROLL!=0.){p.xy-=vec2(0,13);p.xy=rot(ROLL)*p.xy;p.xy+=vec2(0,13);}
  vec3 pel=J(0),che=J(1),hea=J(2);
  vec2 r=vec2(1e3,0);
  // Jambes et bottes
@@ -63,10 +94,16 @@ vec2 map(vec3 p){
   float ka=mod(a+PI/12.,PI/6.)-PI/12.;vec2 tick=length(c.xy)*vec2(cos(ka),sin(ka));
   float tk=box(vec3(tick-vec2(10.3,0),c.z),vec3(1.1,.42,.4));tk=max(tk,-(abs(a+2.05)-.5)*8.);
   r=U(r,vec2(min(ring,tk),GOLD));}
+ if(WEAPON>.5)r=U(r,arm(p));
  return r;}
 void surface(vec3 p,vec3 n,inout float m,inout float L){
  if(m==CLOAK||m==CLOAK2)L+=(noise(p*.9)-.5)*.10;
  if(m==GOLD)L=L*.75+.32;
+ if(WEAPON>.5){vec3 q=p-J(8);q.xy=rot(WANG)*q.xy;
+  if(m==IRON){if(WEAPON<1.5){L=L*.3+.70;if(abs(q.y)<.8&&q.x<22.)L-=.30;L-=max(0.,noise(p*.8)-.6)*.7;}else L=L*.7+.16;}
+  if(m==RUNE)L=.35+.6*noise(vec3(q.x*.25,PHASE,0))+CHARGE*.4;
+  if(m==FUNGUS)L=.45+.5*noise(vec3(q.x*.3,PHASE,1.))+CHARGE*.4;
+  if(m==BONE&&length(q)>9.)L=L*.7+.24;if(m==RED&&length(q)>9.)L=L*.5+.42+CHARGE*.3;}
  if(m==CLOAK&&p.y<11.)L-=.05*(11.-p.y)*.35;}
 `,
 };
@@ -75,7 +112,7 @@ const TAU = Math.PI * 2;
 const mix = (a, b, t) => a + (b - a) * t;
 
 /** Genou ou coude placé par géométrie : deux segments de longueurs données. */
-function bend(a, b, l1, l2, dir) {
+export function bend(a, b, l1, l2, dir) {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const d = Math.min(l1 + l2 - 0.05, Math.hypot(dx, dy) || 0.01);
   const h = Math.sqrt(Math.max(0, l1 * l1 - ((l1 * l1 - l2 * l2 + d * d) / (2 * d)) ** 2));
@@ -85,16 +122,17 @@ function bend(a, b, l1, l2, dir) {
 }
 
 /** Point du modèle → pixel de l'image. */
-export function project([x, y, z]) {
-  const { yaw, pitch } = eonModel;
+export function project([x, y, z], yaw = eonModel.yaw) {
+  const { pitch } = eonModel;
   return [EON_OX + x * Math.cos(yaw) - z * Math.sin(yaw), EON_OY - (y * Math.cos(pitch) - x * Math.sin(pitch) * Math.sin(yaw) - z * Math.sin(pitch) * Math.cos(yaw))];
 }
 
 /** Les yeux sont posés à la main, toujours nets : deux traits clairs au fond de la capuche. */
-export function paintEyes(canvas, { head, nod, blink }) {
-  if (blink >= 1) return;
-  const c = Math.cos(-nod), s = Math.sin(-nod);
-  const [x, y] = project([head[0] + 4.2 * c + 0.4 * s, head[1] + 4.2 * s - 0.4 * c, head[2] + 1.6]).map(Math.round);
+export function paintEyes(canvas, { head, nod, blink, roll = 0, yaw = eonModel.yaw }, dx0 = 0, dy0 = 0) {
+  // Vu de dos, le visage disparaît.
+  if (blink >= 1 || Math.cos(yaw - eonModel.yaw) < 0.35) return;
+  const c = Math.cos(roll - nod), s = Math.sin(roll - nod);
+  const [x, y] = project([head[0] + 4.2 * c + 0.4 * s, head[1] + 4.2 * s - 0.4 * c, head[2] + 1.6], yaw).map((v, i) => Math.round(v + (i ? dy0 : dx0)));
   const ctx = canvas.getContext('2d');
   for (const dx of [0, 2]) {
     ctx.fillStyle = '#fff6d8'; ctx.fillRect(x + dx, y - (blink ? 0 : 1), 1, 1);
@@ -103,7 +141,7 @@ export function paintEyes(canvas, { head, nod, blink }) {
 }
 
 function pose(o) {
-  const { x = 0, y = 0, lean = 0, headX = 0, headY = 0, feet, hands, sway = 0, flare = 0, lift = 0, phase = 0, blink = 0, nod = 0 } = o;
+  const { x = 0, y = 0, lean = 0, headX = 0, headY = 0, feet, hands, sway = 0, flare = 0, lift = 0, phase = 0, blink = 0, nod = 0, weapon = 0, ang = 0, tilt = 0, grip = null, roll = 0, charge = 0, yaw } = o;
   const pel = [x, 15.2 + y, 0];
   const che = [x + lean * 0.62, 23 + y, 0];
   const head = [che[0] + 1 + lean * 0.45 + headX, 31.2 + y + headY, 0];
@@ -115,12 +153,17 @@ function pose(o) {
   });
   hands.forEach(([hx, hy, hz = 0], i) => {
     const z = (i ? -1 : 1) * 4;
-    const sh = [che[0], che[1] + 1.2, z], hand = [che[0] + hx, che[1] + hy, z + (i ? -1 : 1) * hz];
+    const sh = [che[0], che[1] + 1.2, z];
+    let hand = [che[0] + hx, che[1] + hy, z + (i ? -1 : 1) * hz];
+    // Deuxième main sur la hampe, à `grip` pixels de la première.
+    if (i && grip !== null) { const a = J.at(-1); hand = [a[0] + Math.cos(ang) * Math.cos(tilt) * grip, a[1] + Math.sin(ang) * grip, a[2] - 1.5 + Math.sin(tilt) * grip]; }
     J.push(bend(sh, hand, 5.4, 5.2, -1), hand);
   });
   const params = J.flat();
   params[40] = sway; params[41] = flare; params[42] = lift; params[43] = phase; params[44] = blink; params[45] = nod;
-  return { params, blink, nod, head, neck: project([che[0] - 0.4, che[1] + 3.2, 0]) };
+  params[46] = weapon; params[47] = ang; params[48] = tilt; params[49] = roll; params[50] = charge;
+  const at = (v) => { const c = Math.cos(roll), s = Math.sin(roll), y0 = v[1] - 13; return [v[0] * c - y0 * s, v[0] * s + y0 * c + 13, v[2]]; };
+  return { params, blink, nod, head: at(head), roll, yaw, neck: project(at([che[0] - 0.4, che[1] + 3.2, 0]), yaw) };
 }
 
 const mixPose = (a, b, t) => {
@@ -171,3 +214,143 @@ export const EON_ANIMS = {
   gaze: { fps: 10, loop: false, frames: Array.from({ length: 6 }, (_, i) => ({ ...mixPose(pose(STAND), pose({ ...STAND, lean: -0.8, headX: -0.8, nod: -0.42, sway: -1.2 }), i / 5), blink: 0 })) },
   reach: { fps: 10, loop: false, frames: Array.from({ length: 7 }, (_, i) => ({ ...mixPose(pose(STAND), pose({ ...STAND, lean: 1.4, nod: -0.16, hands: [[10.4, 4.2, -2.4], [-1.2, -8.6]], sway: -1.6, flare: 0.4 }), i / 6), blink: 0 })) },
 };
+
+// ---------------------------------------------------------------- partie 2 : se battre et grimper
+const deg = Math.PI / 180;
+/** Interpole deux descriptions de pose, nombres et listes compris. */
+export function blend(a, b, t) {
+  if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * t;
+  if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => blend(v, b[i] ?? v, t));
+  if (a && b && typeof a === 'object' && typeof b === 'object') return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in a && k in b ? blend(a[k], b[k], t) : a[k] ?? b[k]]));
+  return t < 0.5 ? a : b;
+}
+/** Suite d'images à partir de poses clés : [[instant, pose], ...], une image par instant de `times`. */
+function keyed(keys, times, extra = {}) {
+  return times.map((t) => {
+    let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+    const [t0, a] = keys[i], [t1, b] = keys[i + 1] ?? keys[i];
+    const u = t1 === t0 ? 0 : Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+    return pose({ phase: t * 2.4, ...extra, ...blend(a, b, u) });
+  });
+}
+const even = (n) => Array.from({ length: n }, (_, i) => i / (n - 1));
+const FEET = [[2.6, 0], [-3, 0]];
+const GUARD = { y: -1.2, lean: 1.4, feet: [[4.4, 0], [-4.4, 0]], hands: [[4.2, -5, 1], [-2.4, -6.5]], sway: -1 };
+const HANG = { y: 2.6, lean: 1.2, headX: 0.4, headY: 0.2, nod: -0.2, feet: [[4.2, 3.2], [2.2, 0.4]], hands: [[7.2, 11.2, -1.6], [6.6, 11.4, -1.4]], sway: -1.4, flare: 0.4 };
+const TUCK = { y: -4.5, lean: 3.2, headX: 0.4, headY: -4.6, nod: 0.5, feet: [[4.8, 4.2], [1.2, 3]], hands: [[5.2, -7], [4.6, -7.4]], sway: -2.4, flare: -0.6, lift: 6 };
+const KNEEL = { y: -6.4, lean: 2.2, headX: 0.6, headY: -1.8, nod: 0.42, feet: [[5, 0], [-6.4, 0.6]], hands: [[4.6, -6.6, -1], [4.2, -7, -1.4]], sway: -1, flare: 2.6, lift: 0.6 };
+
+Object.assign(EON_ANIMS, {
+  dodge: { fps: 24, loop: false, frames: [
+    pose({ y: -4, lean: 5.4, headX: 1.4, headY: -2.6, nod: 0.3, feet: [[4, 0], [-5.4, 0.4]], hands: [[5.4, -6], [-3, -5, 1]], sway: -4, lift: 3 }),
+    ...Array.from({ length: 6 }, (_, i) => pose({ ...TUCK, roll: -(0.5 + i) / 6.2 * TAU, phase: i })),
+    pose({ y: -5, lean: 3.6, headX: 1, headY: -2.4, nod: 0.26, feet: [[5.4, 0], [-3.4, 0]], hands: [[4.6, -7, 1], [-3, -5.4, 1.4]], sway: -3.4, flare: 1.6, lift: 2 }),
+  ] },
+  double: { fps: 20, loop: false, frames: Array.from({ length: 8 }, (_, i) => pose({
+    y: 2, lean: 0.6, nod: -0.1, feet: [[2.6, 5 - i * 0.2], [-2.4, 2.4 + i * 0.2]], hands: [[5.2, 0.6 - i * 0.3, 3], [-5.2, 0.6 - i * 0.3, 3]],
+    flare: 4.2 - i * 0.3, lift: 5.4, phase: i * 0.8, yaw: eonModel.yaw - ((i + 0.5) / 8) * TAU })) },
+  dash: { fps: 16, loop: true, frames: cycle(4, (a) => ({
+    y: 0.6, lean: 5.6, headX: 1.6, headY: -0.6, nod: -0.5, feet: [[-3.4, 2.6], [-5.6, 4.4]], hands: [[-4.6, -3.6, 2], [-5.4, -2.6, 2]],
+    sway: -9, flare: -0.6, lift: 4 + Math.sin(a) * 0.6, phase: a * 2, roll: -0.62 })) },
+  wall: { fps: 10, loop: true, frames: cycle(6, (a) => ({
+    y: 0.4, lean: -1.6, headX: -0.6, nod: 0.24, feet: [[6.2, 7.4], [5.4, 1.4]], hands: [[7.4, 6.2, -1], [6.4, 0.6, -0.6]],
+    sway: -2.6 + Math.sin(a) * 0.4, flare: 2 + Math.sin(a) * 0.4, lift: 8.4, phase: a * 2 })) },
+  hang: { fps: 7, loop: true, frames: cycle(6, (a) => ({ ...HANG, sway: -1.6 + Math.sin(a) * 1.1, feet: [[4.2 + Math.sin(a) * 0.3, 3.2], [2.2 + Math.sin(a) * 0.7, 0.4]], phase: a })) },
+  climb: { fps: 18, loop: false, frames: keyed([[0, HANG],
+    [0.4, { ...HANG, y: 4, lean: 4, feet: [[4.8, 6.4], [1.6, 3]], hands: [[6.6, 1.8, -1.4], [6, 2, -1.2]] }],
+    [0.72, { y: -5.6, lean: 5, headX: 1, headY: -2, nod: 0.24, feet: [[5, 0], [-4.6, 0.8]], hands: [[4.6, -8.4, 0], [2.4, -8.6, 0]], sway: -2, flare: 1.4, lift: 2 }],
+    [1, { ...STAND, headX: 0, headY: 0, nod: 0, lean: 0, flare: 0, lift: 0 }]], even(6)) },
+  hurt: { fps: 14, loop: false, frames: keyed([[0, { y: 0.6, lean: -4.6, headX: -1.4, headY: -0.4, nod: -0.5, feet: [[4.6, 2.4], [-1.6, 0.6]], hands: [[4.8, 1.6, 3], [2.6, 3, 3]], sway: 3.4, flare: 2, lift: 3 }],
+    [1, { y: -2, lean: -1.6, headX: -0.6, headY: -0.6, nod: 0.2, feet: [[3.6, 0], [-3.6, 0]], hands: [[3, -5, 1.4], [-1, -6, 1]], sway: 1, flare: 1, lift: 1 }]], even(4)).map((f, i) => ({ ...f, blink: i < 2 ? 0.5 : 0 })) },
+  death: { fps: 11, loop: false, frames: keyed([[0, { y: 0, lean: -4, headX: -1.2, headY: 0, nod: -0.6, feet: FEET, hands: [[4.4, 0, 3], [-3, 0, 3]], sway: 3, flare: 1.4, lift: 1.4, roll: 0 }],
+    [0.3, { y: -5.8, lean: 0.6, headX: 0, headY: -1, nod: -0.1, feet: [[4.4, 0], [-6, 0]], hands: [[3.4, -7.6], [-2.4, -8]], sway: 0.4, flare: 2.8, lift: 0.8, roll: 0 }],
+    [0.55, { ...KNEEL, nod: 0.6, roll: 0 }],
+    [0.85, { ...KNEEL, y: -8.6, lean: 5.6, headX: 2, headY: -5.2, nod: 0.9, flare: 3.6, lift: 1.6, hands: [[7, -8.6, 1], [5, -9, 1]], roll: 0 }],
+    [1, { ...KNEEL, y: -9.6, lean: 6.6, headX: 3, headY: -6.6, nod: 1.1, flare: 4, lift: 1.8, hands: [[8.4, -9.2, 1], [6, -9.4, 1]], roll: 0 }]], even(13)).map((f, i) => ({ ...f, blink: i > 6 ? 1 : i > 3 ? 0.5 : 0 })) },
+  kneel: { fps: 9, loop: false, frames: keyed([[0, STAND], [1, KNEEL]], even(6), { phase: 1 }).map((f, i) => ({ ...f, blink: i > 3 ? 1 : 0 })) },
+  receive: { fps: 10, loop: false, frames: keyed([[0, { ...STAND, headX: 0, nod: 0, flare: 0, lift: 0, lean: 0 }], [0.4, { y: -2.6, lean: 1.4, headX: 0, nod: 0.3, feet: FEET, hands: [[4, -2, -1.4], [4, -2, -1.4]], sway: 0, flare: 0, lift: 0 }],
+    [1, { y: 0.4, lean: -1.4, headX: -0.8, nod: -0.44, feet: FEET, hands: [[3.4, 10.6, -1.6], [2.6, 10.8, -1.6]], sway: -1.4, flare: 1.8, lift: 1.4 }]], even(8)) },
+  cast: { fps: 20, loop: false, frames: keyed([[0, { y: -1.4, lean: -2.6, headX: -0.4, nod: 0.1, feet: [[4, 0], [-4, 0]], hands: [[-4, -1.4, 1], [2, -5, 0]], sway: 1, flare: 0.6, lift: 0.6 }],
+    [0.35, { y: -1.8, lean: 4.6, headX: 0.8, nod: -0.06, feet: [[6.4, 0], [-5.6, 0]], hands: [[10.2, 1, -1], [-4, -5, 1.6]], sway: -6, flare: 2.6, lift: 3.4 }],
+    [1, { y: -0.8, lean: 1.8, headX: 0.2, nod: 0, feet: [[4.4, 0], [-4, 0]], hands: [[7, -2.6, 0], [-2.6, -7, 0]], sway: -2, flare: 0.6, lift: 0.8 }]], [0, 0.2, 0.35, 0.5, 0.75, 1]) },
+  claw: { fps: 20, loop: false, frames: keyed([[0, { y: -2, lean: -2.4, headX: -0.4, nod: -0.1, feet: [[3.4, 0], [-4.6, 0]], hands: [[-5, 7.6, 2.6], [4.6, -2, 1]], sway: 0.4, flare: 1, lift: 1 }],
+    [0.4, { y: -3.4, lean: 6, headX: 1, headY: -1, nod: 0.18, feet: [[7.6, 0], [-6, 0]], hands: [[9.6, -4, 3], [-5, -3, 2]], sway: -7, flare: 2.8, lift: 4 }],
+    [1, { y: -2, lean: 3, headX: 0.6, headY: -0.6, nod: 0.1, feet: [[6, 0], [-4.6, 0]], hands: [[3, -8.6, 1], [-3, -6, 1]], sway: -2, flare: 0.8, lift: 1 }]], [0, 0.16, 0.3, 0.42, 0.6, 0.8, 1]) },
+  focus: { fps: 9, loop: true, frames: cycle(6, (a) => ({ y: -1 + Math.sin(a) * 0.4, lean: 0.4, nod: 0.34, feet: FEET, hands: [[4.2, -3.4, -2.6], [4, -3.4, -2.6]], sway: Math.sin(a) * 1.4, flare: 2 + Math.sin(a) * 0.6, lift: 3 + Math.sin(a), phase: a, blink: 1 })) },
+});
+
+// ---------------------------------------------------------------- partie 3 : une planche par arme
+export const ARMS_W = 144, ARMS_H = 118, ARMS_OX = 60, ARMS_OY = 90;
+const AIR = [[4.4, 5.4], [-3.6, 2.2]];
+// Coups : poses clés [instant, pose]. `ang` en degrés, 0 devant, 90 en l'air.
+const P0 = (o) => ({ y: 0, lean: 0, headX: 0, headY: 0, nod: 0, sway: 0, flare: 0, lift: 0, tilt: 0, charge: 0, feet: FEET, ...o, ang: (o.ang ?? 0) * deg });
+const fall = (o) => ({ ...o, y: 1.4, feet: AIR, lift: (o.lift ?? 0) + 2.4, flare: (o.flare ?? 0) + 1 });
+const airborne = (keys) => keys.map(([t, o]) => [t, fall(o)]);
+
+const SWORD1 = [[0, P0({ y: -0.6, lean: -2, nod: -0.06, feet: [[3.4, 0], [-4, 0]], hands: [[-4.4, 6.4, 1], [2.4, -5]], ang: 142, sway: 0.6 })],
+  [0.28, P0({ y: -0.4, lean: -2.6, nod: -0.1, feet: [[3.6, 0], [-4.2, 0]], hands: [[-5, 7.6, 1.4], [3, -5]], ang: 158, sway: 0.8 })],
+  [0.42, P0({ y: -2.4, lean: 4.4, headX: 0.8, nod: 0.1, feet: [[7, 0], [-5, 0]], hands: [[9, 0.6, 0], [-4, -4, 1]], ang: 6, sway: -5, flare: 1.6, lift: 2 })],
+  [0.58, P0({ y: -2.8, lean: 4.8, headX: 0.8, nod: 0.14, feet: [[7, 0], [-5, 0]], hands: [[6.6, -6, 0], [-4, -4.6, 1]], ang: -58, sway: -4, flare: 1.4, lift: 1.4 })],
+  [1, P0({ y: -1.6, lean: 2.4, nod: 0.06, feet: [[5.4, 0], [-4.4, 0]], hands: [[4, -7.4, 0.6], [-2.6, -6.4]], ang: -74, sway: -1.2, flare: 0.4 })]];
+const SWORD2 = [[0, P0({ y: -2.2, lean: 3, nod: 0.14, feet: [[5.4, 0], [-4.4, 0]], hands: [[2.4, -8, 0], [-3, -6]], ang: -112, sway: -1.6 })],
+  [0.26, P0({ y: -2.8, lean: 3.6, nod: 0.2, feet: [[5.6, 0], [-4.6, 0]], hands: [[0.6, -8, 0.6], [-3, -6]], ang: -132, sway: -1 })],
+  [0.42, P0({ y: -1.2, lean: 3.4, headX: 0.6, nod: -0.1, feet: [[7.4, 0], [-4.4, 0]], hands: [[9.6, -1.4, 0], [-4.4, -5, 1]], ang: 4, sway: -5, flare: 1.6, lift: 2 })],
+  [0.58, P0({ y: -0.2, lean: 1, nod: -0.26, feet: [[7, 0], [-4.4, 0]], hands: [[6.6, 7.4, 0.6], [-4.6, -5, 1]], ang: 82, sway: -3, flare: 1.6, lift: 1.6 })],
+  [1, P0({ y: -0.6, lean: 0, nod: -0.1, feet: [[5, 0], [-4, 0]], hands: [[2.4, 7.6, 1], [-2.6, -6.4]], ang: 118, sway: -0.6, flare: 0.4 })]];
+const SWORD3 = [[0, P0({ y: 0.4, lean: -2.4, nod: -0.2, feet: [[4, 1], [-4, 0]], hands: [[-2, 10, 0], [0, 9]], ang: 108, sway: 0.6 })],
+  [0.34, P0({ y: 1.6, lean: -3.6, nod: -0.3, feet: [[5.4, 4], [-3.4, 0]], hands: [[-4, 10.4, 0], [-1, 9.4]], ang: 146, sway: 1.4, lift: 1 })],
+  [0.46, P0({ y: -3.4, lean: 6, headX: 1.2, nod: 0.16, feet: [[9.4, 0], [-6, 0]], hands: [[10.4, 1, 0], [8.4, 0.4]], ang: 12, sway: -8, flare: 2.6, lift: 4 })],
+  [0.6, P0({ y: -5.2, lean: 6.6, headX: 1.4, headY: -1.6, nod: 0.36, feet: [[9.4, 0], [-6.4, 0]], hands: [[8.6, -7.6, 0], [6.6, -7]], ang: -46, sway: -6, flare: 3, lift: 2 })],
+  [1, P0({ y: -4, lean: 4.6, headX: 0.8, headY: -1, nod: 0.24, feet: [[7.6, 0], [-5.4, 0]], hands: [[6.6, -8, 0], [4.4, -7.6]], ang: -52, sway: -1.6, flare: 1.4 })]];
+const SPIN = (w, o = {}) => (n) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1), k = Math.min(1, u * 1.25); return pose({ ...P0({ y: -2.6 + Math.sin(u * Math.PI) * 1.4, lean: 1.4, nod: 0.06, feet: [[4.4, 0], [-4.4, 0]], hands: [[9, -1.4, 0], [-5, -2, 2]], flare: 3.6 * Math.sin(u * Math.PI) + 0.4, lift: 4 * Math.sin(u * Math.PI), charge: 1 - u, ang: 4 - u * 8, ...o }), phase: u * 6, weapon: w, yaw: eonModel.yaw - k * TAU }); });
+
+const DOWN = [[0, P0({ y: 2.4, lean: 1, nod: 0.3, feet: [[4.6, 7], [-1.4, 5.4]], hands: [[4, 6, 0], [1, 5]], ang: -30, flare: 1.4, lift: 4 })],
+  [0.4, P0({ y: 1.6, lean: 2.6, nod: 0.5, feet: [[3.6, 8.4], [-2.8, 7]], hands: [[3.4, -7.6, 0.4], [1.6, -5]], ang: -88, flare: 2.6, lift: 7 })],
+  [1, P0({ y: 1.6, lean: 2, nod: 0.4, feet: [[3.6, 7.6], [-3, 5.6]], hands: [[3, -7, 0.4], [1.4, -5]], ang: -92, flare: 2.6, lift: 6 })]];
+const UP = [[0, P0({ y: -3, lean: 2, nod: -0.1, feet: [[4, 0], [-4.4, 0]], hands: [[5.6, -5.6, 0], [-3, -5]], ang: -18, sway: -1 })],
+  [0.38, P0({ y: 0.4, lean: 0.6, headX: -0.4, nod: -0.46, feet: [[3.6, 0], [-3.6, 0]], hands: [[4.4, 9.6, 0], [-4.4, -4, 1]], ang: 78, sway: -2, flare: 1.6, lift: 2 })],
+  [0.6, P0({ y: 0.4, lean: -1, headX: -0.8, nod: -0.4, feet: [[3.6, 0], [-3.6, 0]], hands: [[-1.4, 10, 0.6], [-3.4, -4, 1]], ang: 128, sway: 0, flare: 1.4, lift: 1.4 })],
+  [1, P0({ y: -0.6, lean: -0.6, nod: -0.1, feet: [[3, 0], [-3.4, 0]], hands: [[-3.4, 7, 1], [-2, -6]], ang: 150, sway: 0.4 })]];
+const HOLD = (o) => cycle(4, (a) => P0({ y: -3 + Math.sin(a) * 0.3, lean: -2.4, headX: 0.6, nod: 0.04, feet: [[5.4, 0], [-5.4, 0]], hands: [[-5.4, 1.6, 1.6], [3.4, -3.4, 0]], sway: Math.sin(a) * 0.8, flare: 0.8, lift: 1.4, phase: a, charge: 0.5 + Math.sin(a) * 0.5, ang: 176, ...o }));
+const LANCE1 = [[0, P0({ y: -2, lean: -2.4, nod: 0, feet: [[4.4, 0], [-5, 0]], hands: [[-6.4, -1.6, 0.6], [0, 0]], grip: 12, ang: 2, sway: 0.6 })],
+  [0.3, P0({ y: -2.6, lean: -3.4, nod: 0, feet: [[4.4, 0], [-5.4, 0]], hands: [[-7.6, -1.4, 0.6], [0, 0]], grip: 12, ang: 3, sway: 1 })],
+  [0.42, P0({ y: -3.2, lean: 6.4, headX: 1, nod: 0.06, feet: [[9.6, 0], [-6.4, 0]], hands: [[9.8, -1.8, 0], [0, 0]], grip: -10, ang: -1, sway: -7, flare: 1.6, lift: 3 })],
+  [0.62, P0({ y: -3, lean: 6, headX: 0.8, nod: 0.06, feet: [[9.4, 0], [-6.2, 0]], hands: [[9.2, -2, 0], [0, 0]], grip: -10, ang: -1, sway: -4, flare: 1, lift: 1.6 })],
+  [1, P0({ y: -2, lean: 1.6, nod: 0, feet: [[5.4, 0], [-4.6, 0]], hands: [[1, -3.4, 0], [0, 0]], grip: 10, ang: 2, sway: -1 })]];
+const tiltKeys = (keys, a) => keys.map(([t, o]) => [t, { ...o, ang: o.ang + a * deg }]);
+const LANCE3 = [[0, P0({ y: -1.4, lean: -1.6, nod: -0.1, feet: [[4, 0], [-4.4, 0]], hands: [[-1.6, 7, 0], [0, 0]], grip: -9, ang: 128, sway: 0.6 })],
+  [0.32, P0({ y: -1.4, lean: -3, nod: -0.16, feet: [[4, 0], [-4.6, 0]], hands: [[-3, 7.4, 0], [0, 0]], grip: -9, ang: 152, sway: 1 })],
+  [0.46, P0({ y: -3, lean: 4.6, headX: 0.8, nod: 0.1, feet: [[8, 0], [-5.4, 0]], hands: [[7.6, 0.4, 0], [0, 0]], grip: -9, ang: 14, sway: -6, flare: 2.4, lift: 3 })],
+  [0.62, P0({ y: -3.6, lean: 5, headX: 0.8, nod: 0.2, feet: [[8, 0], [-5.4, 0]], hands: [[6, -5, 0], [0, 0]], grip: -9, ang: -40, sway: -4, flare: 2, lift: 2 })],
+  [1, P0({ y: -2.4, lean: 2.6, nod: 0.1, feet: [[6, 0], [-4.6, 0]], hands: [[4, -5.4, 0], [0, 0]], grip: -9, ang: -34, sway: -1 })]];
+const REAP1 = [[0, P0({ y: -0.4, lean: -2, nod: -0.1, feet: [[4, 0], [-4.4, 0]], hands: [[-3.4, 6.4, 0], [0, 0]], grip: -10, ang: 118, sway: 0.6 })],
+  [0.38, P0({ y: 0, lean: -3.8, headX: -0.4, nod: -0.24, feet: [[4.6, 1], [-4.6, 0]], hands: [[-5.4, 7, 0], [0, 0]], grip: -10, ang: 158, sway: 1.4 })],
+  [0.5, P0({ y: -3.2, lean: 5.4, headX: 1, nod: 0.12, feet: [[8.6, 0], [-5.6, 0]], hands: [[7.8, 1.6, 0], [0, 0]], grip: -10, ang: 30, sway: -8, flare: 3, lift: 4 })],
+  [0.64, P0({ y: -4.4, lean: 6, headX: 1.2, headY: -1, nod: 0.3, feet: [[8.6, 0], [-5.8, 0]], hands: [[6.8, -5, 0], [0, 0]], grip: -10, ang: -26, sway: -5, flare: 2.6, lift: 2.4 })],
+  [1, P0({ y: -3, lean: 3.6, headX: 0.6, nod: 0.16, feet: [[6.6, 0], [-5, 0]], hands: [[3.4, -6, 0], [0, 0]], grip: -10, ang: -36, sway: -1.2, flare: 1 })]];
+const REAP2 = [[0, P0({ y: -3, lean: 2.6, nod: 0.2, feet: [[6, 0], [-5, 0]], hands: [[-1.4, -6.4, 0.6], [0, 0]], grip: 10, ang: 206, sway: -0.6 })],
+  [0.36, P0({ y: -3.6, lean: 1, nod: 0.24, feet: [[6, 0], [-5, 0]], hands: [[-4.4, -5.4, 1], [0, 0]], grip: 10, ang: 190, sway: 0.8 })],
+  [0.5, P0({ y: -1.4, lean: 4.4, headX: 0.8, nod: -0.06, feet: [[8.6, 0], [-5, 0]], hands: [[7.4, -1, 0], [0, 0]], grip: -10, ang: 340, sway: -8, flare: 3, lift: 4 })],
+  [0.66, P0({ y: 0, lean: 1.4, nod: -0.3, feet: [[8, 0], [-5, 0]], hands: [[5.4, 7.4, 0], [0, 0]], grip: -10, ang: 428, sway: -4, flare: 2.4, lift: 2.4 })],
+  [1, P0({ y: -0.6, lean: -0.6, nod: -0.16, feet: [[5.4, 0], [-4.6, 0]], hands: [[0.4, 7.4, 0], [0, 0]], grip: -10, ang: 472, sway: -0.6, flare: 0.6 })]];
+const T6 = [0, 0.28, 0.42, 0.52, 0.72, 1], T5 = [0, 0.28, 0.42, 0.6, 1], T8 = [0, 0.2, 0.36, 0.47, 0.56, 0.68, 0.84, 1];
+const quick = (keys) => keys.map(([t, o]) => [t, { ...o, y: o.y - 0.6, lean: o.lean * 1.15 }]);
+const both = (keys) => keys.map(([t, o]) => [t, { ...o, grip: -9 }]);
+const lunge = (keys, dx) => keys.map(([t, o]) => [t, t > 0.4 && t < 0.7 ? { ...o, lean: o.lean + dx, y: o.y - 1 } : o]);
+const kit = (w, moves) => Object.fromEntries(Object.entries(moves).map(([k, [keys, times, fps, loop]]) => [k, { fps, loop: !!loop, frames: typeof keys === 'function' ? keys(times) : Array.isArray(keys[0]) ? keyed(keys, times, { weapon: w }) : keys }]));
+const held = (w, o) => HOLD({ weapon: w, ...o });
+
+export const ARMS_ANIMS = Object.fromEntries(Object.entries({
+  epee: kit(1, { 1: [SWORD1, T6, 22], 2: [SWORD2, T6, 22], 3: [SWORD3, T8, 20], haut: [UP, T5, 22], air: [airborne(SWORD1), T6, 24], bas: [DOWN, [0, 0.4, 0.7, 1], 20], tenir: [held(1, {}), 0, 9, true], charge: [SPIN(1), 9, 24] }),
+  spectrale: kit(2, { 1: [quick(SWORD1), T5, 30], 2: [quick(SWORD2), T5, 30], 3: [quick(tiltKeys(LANCE1.map(([t, o]) => [t, { ...o, grip: undefined, hands: [o.hands[0], [-4, -4, 1]] }]), 4)), T5, 30], 4: [quick(SWORD3), T6, 26],
+    haut: [quick(UP), T5, 28], air: [airborne(quick(SWORD2)), T5, 30], bas: [DOWN, [0, 0.4, 0.7, 1], 24], tenir: [held(2, { y: -5, lean: 4, ang: 192, hands: [[-6, -5.6, 1], [2, -6, -1]] }), 0, 10, true], charge: [lunge(LANCE1.map(([t, o]) => [t, { ...o, grip: undefined, hands: [o.hands[0], [-6, -2, 2]], lift: (o.lift ?? 0) + 2 }]), 1.4), T6, 22] }),
+  lance: kit(3, { 1: [LANCE1, T6, 20], 2: [tiltKeys(LANCE1, 16), T6, 20], 3: [LANCE3, T8, 20], haut: [both(UP).map(([t, o]) => [t, { ...o, ang: Math.min(o.ang, 96 * deg) }]), T5, 20], air: [airborne(LANCE1), T6, 22], bas: [both(DOWN), [0, 0.4, 0.7, 1], 20], tenir: [held(3, { grip: 13, ang: 0, hands: [[-8, -1, 0.6], [0, 0]] }), 0, 9, true], charge: [lunge(LANCE1, 2), T8, 20] }),
+  faux: kit(4, { 1: [REAP1, T8, 17], 2: [REAP2, T8, 17], haut: [both(UP), T6, 18], air: [airborne(REAP1), T8, 19], bas: [both(DOWN), [0, 0.4, 0.7, 1], 17], tenir: [held(4, { grip: -10, ang: 150, hands: [[-5, 6.4, 0], [0, 0]] }), 0, 8, true], charge: [SPIN(4, { grip: -9 }), 11, 22] }),
+}).flatMap(([w, moves]) => Object.entries(moves).map(([k, a]) => [`${w}-${k}`, a])));
+
+/** Les armes seules, en diagonale : HUD, équipement, autels. */
+export const ARM_ICONS = { model: { name: 'armes', yaw: 0, pitch: 0, glsl: `${eonModel.glsl.replace('vec2 map(vec3 p){', 'vec2 body(vec3 p){')}`.replace('void surface(', 'vec2 map(vec3 p){return arm(p);}\nvoid surface(') },
+  bakes: Object.fromEntries([['epee', 1, 16, 38, 54], ['spectrale', 2, 15, 40, 54], ['lance', 3, 24, 32, 56], ['faux', 4, 20, 38, 56]].map(([k, w, ox, oy, size]) => {
+    const params = new Array(51).fill(0); params[46] = w; params[47] = (k === 'faux' ? 62 : 45) * deg; params[43] = 1; return [`arme-${k}`, { w: size, h: size, ox, oy, params }];
+  })) };
+{ const params = new Array(51).fill(0); params[46] = 1; params[47] = -84 * deg; params[43] = 1; ARM_ICONS.bakes['epee-plantee'] = { w: 24, h: 54, ox: 12, oy: 16, params }; }

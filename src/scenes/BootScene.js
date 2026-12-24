@@ -1,7 +1,10 @@
-import { EON, SHEETS, IMAGES, sliceProps, ivy } from '../art/kit.js';
+import { EON, SPRITES, PROPS_FILE, BACKDROPS, COVERS, sliceProps, ivy } from '../art/kit.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
 import * as fx from '../art/fx.js';
+import { slashSheet, SLASH_FRAMES } from '../art/slash.js';
 import { canvas } from '../art/pixels.js';
+import { ROOMS } from '../data/rooms/index.js';
+import { WEAPONS } from '../data/weapons.js';
 import { bus } from '../core/bus.js';
 
 /** Charge les images, prépare textures et animations, puis prévient l'interface. */
@@ -15,9 +18,12 @@ export class BootScene extends Phaser.Scene {
       if (frame) this.load.spritesheet(key, file, { frameWidth: frame[0], frameHeight: frame[1] });
       else this.load.image(key, file);
     }
-    this.load.image('sheet-props', SHEETS.props);
-    if (!SPRITE_OVERRIDES.eon) this.load.spritesheet('eon', SHEETS.eon, { frameWidth: EON.width, frameHeight: EON.height });
-    for (const key of IMAGES) if (!SPRITE_OVERRIDES[key]) this.load.image(key, `assets/art/${key}.png`);
+    this.load.image('sheet-props', PROPS_FILE);
+    for (const [key, { file, sheet }] of Object.entries(SPRITES)) {
+      if (!SPRITE_OVERRIDES[key]) this.load.spritesheet(key, file, { frameWidth: sheet.width, frameHeight: sheet.height });
+    }
+    const rooms = Object.keys(ROOMS).flatMap((id) => [`terrain-${id}`, `wall-${id}`]);
+    for (const key of [...BACKDROPS, ...rooms, ...Object.keys(COVERS)]) if (!SPRITE_OVERRIDES[key]) this.load.image(key, `assets/art/${key}.png`);
   }
 
   create() {
@@ -27,7 +33,7 @@ export class BootScene extends Phaser.Scene {
       else this.textures.addCanvas(key, source);
     };
     for (const [key, source] of sliceProps(this.textures.get('sheet-props').getSourceImage())) add(key, source);
-    for (let i = 0; i < 5; i++) add(`ivy-${i}`, ivy(i + 1));
+    for (const room of Object.values(ROOMS)) for (let i = 0; i < 5; i++) add(`ivy-${room.id}-${i}`, ivy(i + 1, room.theme?.leaf));
     add('ghost', fx.ghostSheet(this.textures.get('eon').getSourceImage(), EON.height), [EON.width, EON.height]);
     add('collision-tiles', canvas(32, 16));
     add('flame', fx.flameSheet(), [fx.FLAME.width, fx.FLAME.height]);
@@ -41,22 +47,51 @@ export class BootScene extends Phaser.Scene {
     add('glow-warm', fx.radial(220, 0xff9a3d, [[0, 0.62], [0.1, 0.36], [0.4, 0.12], [1, 0]]));
     add('glow-eon', fx.radial(110, 0xffd9a0, [[0, 0.2], [0.4, 0.07], [1, 0]]));
     add('glow-cold', fx.radial(120, 0x7fe3d8, [[0, 0.4], [0.3, 0.13], [1, 0]]));
+    add('glow-rift', fx.radial(120, 0xa070f0, [[0, 0.5], [0.3, 0.16], [1, 0]]));
     add('glow-rune', fx.radial(38, 0xffc45a, [[0, 1], [0.2, 0.9], [0.36, 0.4], [1, 0]]));
+    add('glow-menace', fx.radial(46, 0xff4a4a, [[0, 1], [0.16, 0.8], [0.34, 0.3], [1, 0]]));
     add('glow-gate', fx.radial(240, 0xffe2b0, [[0, 0.95], [0.3, 0.6], [0.7, 0.14], [1, 0]]));
     add('dot', fx.dot(1));
     add('dot2', fx.dot(2));
+    add('impact', fx.impactSheet(), [fx.IMPACT.size, fx.IMPACT.size]);
+    add('wave', fx.waveSheet(), [fx.WAVE.width, fx.WAVE.height]);
+    add('rift', fx.riftSheet(), [fx.RIFT.width, fx.RIFT.height]);
+    add('orb', fx.orbSheet(), [fx.ORB.size, fx.ORB.size]);
+    add('veil', fx.veil());
+    add('mote-echo', fx.mote([0xffffff, 0xaef5e6, 0x4fd0c8, 0x1f7d92]));
+    add('mote-vie', fx.mote([0xffffff, 0xffc9b0, 0xec5a50, 0x851d35]));
+    this.#slashes(add);
     this.#animations();
     bus.emit('loading', 1);
     bus.emit('ready');
   }
 
+  /** Un tracé par forme, par taille et par arme. */
+  #slashes(add) {
+    for (const [id, w] of Object.entries(WEAPONS)) {
+      for (const move of [...w.chain, w.up, w.air, w.down, w.heavy]) {
+        const [shape, , , size] = move.slash, key = `slash-${id}-${shape}-${size}`;
+        if (this.textures.exists(key)) continue;
+        add(key, slashSheet(shape, size, w.colors), [size * 2 + 4, size * 2 + 4]);
+        this.anims.create({ key, frameRate: 24, frames: this.anims.generateFrameNumbers(key, { start: 0, end: SLASH_FRAMES - 1 }) });
+      }
+    }
+  }
+
   #animations() {
     const make = (key, sheet, start, end, frameRate, repeat = -1) =>
       this.anims.create({ key, frameRate, repeat, frames: this.anims.generateFrameNumbers(sheet, { start, end }) });
-    for (const [name, a] of Object.entries(EON.anims)) make(`eon-${name}`, 'eon', a.start, a.start + a.count - 1, a.fps, a.loop ? -1 : 0);
+    for (const [key, { sheet }] of Object.entries(SPRITES)) {
+      if (key === 'eon-armes') continue;             // ces images suivent le geste, voir Arsenal.js
+      for (const [name, a] of Object.entries(sheet.anims)) make(`${key}-${name}`, key, a.start, a.start + a.count - 1, a.fps, a.loop ? -1 : 0);
+    }
     for (const name of ['idle', 'gaze']) { const a = EON.anims[name]; make(`ghost-${name}`, 'ghost', a.start, a.start + a.count - 1, a.fps); }
     make('flame-burn', 'flame', 0, fx.FLAME.frames - 1, 14);
     make('bird-fly', 'bird', 2, 3, 11);
     make('moth-fly', 'moth', 0, 1, 16);
+    make('impact', 'impact', 0, fx.IMPACT.frames - 1, 26, 0);
+    make('wave', 'wave', 0, fx.WAVE.frames - 1, 16);
+    make('rift', 'rift', 0, fx.RIFT.frames - 1, 17, 0);
+    make('orb', 'orb', 0, fx.ORB.frames - 1, 12);
   }
 }

@@ -1,6 +1,6 @@
 // Calcule une résolution de jeu qui remplit l'écran avec un zoom ENTIER en
 // pixels physiques : les pixels restent carrés et nets, sans bandes noires.
-import { BASE_WIDTH, BASE_HEIGHT } from '../config/constants.js';
+import { BASE_WIDTH, BASE_HEIGHT } from '../data/constants.js';
 
 const MIN_VISIBLE_WIDTH = 280;
 

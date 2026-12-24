@@ -2,32 +2,47 @@
 import { sculpt } from './sculpt.js';
 import { PROPS } from './props-model.js';
 import { BACKDROPS } from './backdrop-model.js';
-import { eonModel, EON_ANIMS, EON_W, EON_H, EON_OX, EON_OY, paintEyes } from './eon-model.js';
-import { paintTerrain, paintWalls, paintSky } from './terrain-model.js';
+import { eonModel, EON_ANIMS, EON_W, EON_H, EON_OX, EON_OY, ARMS_ANIMS, ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, ARM_ICONS, paintEyes } from './eon-model.js';
+import { FOES } from './foes-model.js';
+import { paintTerrain, paintWalls, paintSky, difference } from './terrain-model.js';
 import { RoomGrid } from '../../src/world/RoomGrid.js';
-import { seuil } from '../../src/world/rooms/seuil.js';
+import { ROOMS } from '../../src/data/rooms/index.js';
 
-const ROOMS = { seuil };
 const raw = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = ''; for (let i = 0; i < d.length; i += 32768) s += String.fromCharCode.apply(null, d.subarray(i, i + 32768)); return { w: c.width, h: c.height, data: btoa(s) }; };
+
+/** Une planche : ses images, leur ordre, et le point d'appui commun. */
+const sheet = (width, height, ox, oy, anims, draw) => ({ width, height, ox, oy, anims, draw });
+const SHEETS = {
+  eon: sheet(EON_W, EON_H, EON_OX, EON_OY, EON_ANIMS, (f) => { const c = sculpt(eonModel, { w: EON_W, h: EON_H, ox: EON_OX, oy: EON_OY, params: f.params, yaw: f.yaw ?? eonModel.yaw }); paintEyes(c, f); return c; }),
+  'eon-armes': sheet(ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, ARMS_ANIMS, (f) => { const c = sculpt(eonModel, { w: ARMS_W, h: ARMS_H, ox: ARMS_OX, oy: ARMS_OY, params: f.params, yaw: f.yaw ?? eonModel.yaw }); paintEyes(c, f, ARMS_OX - EON_OX, ARMS_OY - EON_OY); return c; }),
+  ...Object.fromEntries(Object.values(FOES).map((m) => [m.name, sheet(m.sheet.w, m.sheet.h, m.sheet.ox, m.sheet.oy, m.anims, (f) => { const c = sculpt(m, { ...m.sheet, params: f.params }); m.paint?.(c, f); return c; })])),
+};
+const models = [...PROPS, ARM_ICONS.model && { ...ARM_ICONS.model, bakes: ARM_ICONS.bakes }];
 
 globalThis.bake = {
   // Les lots lourds sont partagés entre plusieurs pages : part `k` sur `n`.
-  props(k, n) { return PROPS.flatMap((m) => Object.entries(m.bakes).map(([key, b]) => [m, key, b])).filter((_, i) => i % n === k).map(([m, key, b]) => ({ key, ox: b.ox ?? b.w / 2, oy: b.oy ?? b.h - 1, image: raw(sculpt(m, b)) })); },
-  eon(k, n) {
-    return Object.values(EON_ANIMS).flatMap((a) => a.frames).map((f, i) => [f, i]).filter(([, i]) => i % n === k).map(([f, i]) => {
-      const c = sculpt(eonModel, { w: EON_W, h: EON_H, ox: EON_OX, oy: EON_OY, params: f.params });
-      paintEyes(c, f);
-      return { i, neck: f.neck.map(Math.round), image: raw(c) };
-    });
+  props(k, n) { return models.flatMap((m) => Object.entries(m.bakes).map(([key, b]) => [m, key, b])).filter((_, i) => i % n === k).map(([m, key, b]) => ({ key, ox: b.ox ?? b.w / 2, oy: b.oy ?? b.h - 1, image: raw(sculpt(m, b)) })); },
+  frames(name, k, n) {
+    const { ox, oy, anims, draw } = SHEETS[name];
+    return Object.values(anims).flatMap((a) => a.frames).map((f, i) => [f, i]).filter(([, i]) => i % n === k)
+      .map(([f, i]) => ({ i, neck: f.neck && [Math.round(f.neck[0] - EON_OX + ox), Math.round(f.neck[1] - EON_OY + oy)], image: raw(draw(f)) }));
   },
-  eonInfo() {
-    let start = 0; const anims = {};
-    for (const [k, a] of Object.entries(EON_ANIMS)) { anims[k] = { start, count: a.frames.length, fps: a.fps, loop: a.loop }; start += a.frames.length; }
-    return { width: EON_W, height: EON_H, ox: EON_OX, oy: EON_OY, anims };
+  info(name) {
+    const { width, height, ox, oy, anims } = SHEETS[name]; let start = 0; const list = {};
+    for (const [k, a] of Object.entries(anims)) { list[k] = { start, count: a.frames.length, fps: a.fps, loop: a.loop }; start += a.frames.length; }
+    return { width, height, ox, oy, anims: list };
   },
   backdrop(i, j = 0) { const m = BACKDROPS[i], [key, b] = Object.entries(m.bakes)[j]; return { key, image: raw(sculpt(m, b)) }; },
   sky() { return { key: 'bg-sky', image: raw(paintSky()) }; },
-  room(id, layer) { const g = new RoomGrid(ROOMS[id]); return { key: `${layer}-${id}`, image: raw(layer === 'terrain' ? paintTerrain(g) : paintWalls(g, ROOMS[id].walls)) }; },
+  room(id, layer) { const r = ROOMS[id], g = new RoomGrid(r); return { key: `${layer}-${id}`, image: raw(layer === 'terrain' ? paintTerrain(g, r) : paintWalls(g, r.walls, r)) }; },
+  /** Murs de mémoire et murs blessés : le terrain tel qu'il serait sans passage. */
+  covers(id) {
+    const r = ROOMS[id], open = paintTerrain(new RoomGrid(r), r);
+    return r.barriers.filter((b) => b.type === 'mur' || b.type === 'cicatrice').map((b) => {
+      const { canvas, x, y } = difference(open, paintTerrain(new RoomGrid({ ...r, terrain: [...r.terrain, ['fill', b.x, b.y - b.h, b.w, b.h]] }), r));
+      return { key: b.id, x, y, image: raw(canvas) };
+    });
+  },
   rooms: Object.keys(ROOMS), backdrops: BACKDROPS.length,
 };
 globalThis.ready = true;

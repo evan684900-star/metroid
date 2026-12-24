@@ -73,6 +73,14 @@ export class Director {
   /** Bruitage, muet si l'on passe la cinématique. */
   sound(name) { if (!this.skipping) audio.play(name); }
 
+  /** Montre la carte d'un trésor : { icon, title, text, keys }. */
+  async card(card, seconds) {
+    if (this.skipping) return;
+    bus.emit('card', card);
+    try { await this.wait(seconds); } finally { bus.emit('card', null); }
+    await this.wait(0.3);
+  }
+
   /** Affiche un sous-titre, puis l'efface. */
   async say(text, seconds) {
     if (this.skipping) return;

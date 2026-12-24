@@ -84,7 +84,10 @@ function toCanvas(px, W, H) {
 }
 
 /** `grid` : { width, height, solid(x, y) }, en tuiles. */
-export function paintTerrain(grid, seed = 1) {
+const palette = (tones) => tones && Object.fromEntries(Object.entries(tones).map(([k, v]) => [k, v.split(' ').map((c) => parseInt(c, 16))]));
+
+export function paintTerrain(grid, { seed = 1, theme } = {}) {
+  const tones = palette(theme?.terrain);
   const W = grid.width * T, H = grid.height * T;
   const solidT = (x, y) => grid.solid(clamp(x, 0, grid.width - 1), clamp(y, 0, grid.height - 1));
   const base = new Uint8Array(W * H);
@@ -170,11 +173,11 @@ export function paintTerrain(grid, seed = 1) {
     height[i] = h; lum[i] = L; mat[i] = m;
   }
   const px = shade(height, W, H, {
-    seed, matAt: (i) => mat[i],
+    seed, tones, matAt: (i) => mat[i],
     lightAt: (i, x, y, dif) => { const near = 1 - step(0, 70, dist[i]) * 0.45; return clamp((0.10 + dif * 0.86) * lum[i] * near * (mat[i] === 3 ? 0.92 : 0.86)); },
   });
   // Brins d'herbe : dépassent du sol sans gêner les pieds.
-  const put = (x, y, m, t) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const c = RAMPS[m].colors[clamp(t, 0, RAMPS[m].colors.length - 1)]; px[y * W + x] = (0xff000000 | ((c & 255) << 16) | (c & 0xff00) | (c >> 16)) >>> 0; };
+  const put = (x, y, m, t) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const c = (tones?.[m] ?? RAMPS[m].colors)[clamp(t, 0, RAMPS[m].colors.length - 1)]; px[y * W + x] = (0xff000000 | ((c & 255) << 16) | (c & 0xff00) | (c >> 16)) >>> 0; };
   for (let x = 1; x < W - 1; x++) for (let y = 1; y < H; y++) {
     const i = y * W + x; if (!base[i] || base[i - W]) continue;
     const damp = fbm(x / 62, y / 90, seed + 30); if (damp < 0.44) continue;
@@ -185,7 +188,7 @@ export function paintTerrain(grid, seed = 1) {
 }
 
 /** Murs du fond. `walls` : [{ x, y, w, h, windows: [[x, y, largeur, hauteur]], ruin }], en tuiles. */
-export function paintWalls(grid, walls, seed = 5) {
+export function paintWalls(grid, walls, { seed = 5, theme } = {}) {
   const W = grid.width * T, H = grid.height * T;
   const mask = new Uint8Array(W * H), frame = new Float32Array(W * H).fill(99), rect = new Uint8Array(W * H);
   walls.forEach((w, n) => {
@@ -225,7 +228,7 @@ export function paintWalls(grid, walls, seed = 5) {
     if (fbm(x / 30, y / 40, seed + 30) + (f < 11 ? 0.05 : 0) > 0.63 && vnoise(x / 2.8, y / 2.2, seed + 33) > 0.45) { m = 3; L = 0.40; h += 2; }
     height[i] = h; lum[i] = L; mat[i] = m;
   }
-  const dark = { 3: [0x070d18, 0x0b1a22, 0x10282a, 0x163630, 0x1e4636, 0x28563c], 2: [0x060814, 0x0a0d20, 0x0f1530, 0x15203f, 0x1d2f50, 0x284262, 0x3a5a76] };
+  const dark = palette(theme?.wall) ?? { 3: [0x070d18, 0x0b1a22, 0x10282a, 0x163630, 0x1e4636, 0x28563c], 2: [0x060814, 0x0a0d20, 0x0f1530, 0x15203f, 0x1d2f50, 0x284262, 0x3a5a76] };
   return toCanvas(shade(height, W, H, { seed, tones: dark, matAt: (i) => mat[i], lightAt: (i, x, y, dif) => clamp((0.12 + dif * 0.9) * lum[i]) }), W, H);
 }
 
@@ -245,4 +248,14 @@ export function paintSky(W = 640, H = 360) {
     px[i] = (0xff000000 | ((c & 255) << 16) | (c & 0xff00) | (c >> 16)) >>> 0;
   }
   return toCanvas(px, W, H);
+}
+
+/** Ce qu'il faut poser sur `open` pour obtenir `closed` : le mur de mémoire, au pixel près. */
+export function difference(open, closed) {
+  const W = open.width, H = open.height, read = (c) => new Uint32Array(c.getContext('2d').getImageData(0, 0, W, H).data.buffer);
+  const a = read(open), b = read(closed); let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] === b[i]) b[i] = 0; else { const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const full = toCanvas(b, W, H), c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+  c.getContext('2d').drawImage(full, -x0, -y0);
+  return { canvas: c, x: x0, y: y0 };
 }
