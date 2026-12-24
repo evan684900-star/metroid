@@ -5,7 +5,7 @@ import { DEPTH } from '../config/constants.js';
  * Chaque lumière : { x, y, radius, power, flicker }. Modifiable à tout moment.
  */
 export class Lighting {
-  constructor(scene, { color = 0x03070f, alpha = 0.54 } = {}) {
+  constructor(scene, { color = 0x04051a, alpha = 0.5 } = {}) {
     this.scene = scene;
     this.color = color;
     this.alpha = alpha;

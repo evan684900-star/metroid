@@ -54,6 +54,20 @@ export const seuil = {
     ['fill', 192, 33, 23, 1], ['fill', 195, 32, 20, 2], ['fill', 198, 31, 17, 3],
   ],
 
+  // Murs du fond : fenêtres [x, y, largeur, hauteur], `ruin` = hauteur rongée.
+  walls: [
+    { x: 3, y: 20, w: 38, h: 14, windows: [[17, 22, 3, 8], [22, 22, 3, 8]] },
+    { x: 41, y: 14, w: 40, h: 20, ruin: 3, windows: [[44, 17, 5, 13], [54, 17, 5, 13], [64, 17, 5, 13], [74, 17, 5, 13]] },
+    { x: 47, y: 34, w: 3, h: 12 }, { x: 62, y: 34, w: 5, h: 12 },
+    { x: 81, y: 5, w: 12, h: 29, windows: [[85, 8, 4, 8], [85, 20, 4, 9]] },
+    { x: 93, y: 6, w: 52, h: 10, windows: [[95, 8, 3, 6], [105, 8, 3, 6], [115, 8, 3, 6], [125, 8, 3, 6]] },
+    { x: 110, y: 16, w: 4, h: 8 }, { x: 126, y: 16, w: 5, h: 8 },
+    { x: 93, y: 24, w: 52, h: 15, ruin: 1, windows: [[96, 26, 7, 12], [106, 26, 7, 12], [116, 26, 7, 12], [126, 26, 7, 12], [136, 26, 6, 12]] },
+    { x: 145, y: 5, w: 52, h: 29, ruin: 5, windows: [[154, 12, 5, 17], [163, 9, 7, 21], [174, 9, 7, 21], [185, 12, 5, 17]] },
+    { x: 197, y: 5, w: 18, h: 29 },
+    { x: 171, y: 34, w: 5, h: 12 },
+  ],
+
   // y = ligne du sol sous l'objet.
   lanterns: [
     { id: 'nef', x: 76, y: 34 },
@@ -84,25 +98,40 @@ export const seuil = {
     { id: 'run', x: 56, y: 27, w: 7, h: 7 },
   ],
 
+  // [type, x, y du sol (ou du plafond pour ce qui pend), options]
   props: [
-    // [type, x, y du sol (ou du plafond), options]
-    ['statue', 4.6, 31], ['column', 19, 34, { h: 200 }], ['column', 26, 34, { h: 88, broken: true }],
-    ['arch', 38, 34], ['rubble', 24, 34], ['rubble', 33, 34],
-    ['column', 44, 34, { h: 210 }], ['arch', 55, 32], ['column', 69, 34, { h: 130, broken: true }],
-    ['column', 78, 34, { h: 310 }], ['statue', 72, 31], ['rubble', 60, 34], ['rubble', 51, 34],
-    ['column', 57, 32, { h: 60, broken: true }],
-    ['chain', 50, 14, { h: 90 }], ['chain', 65, 14, { h: 150 }], ['chain', 86, 5, { h: 120 }],
-    ['column', 96, 16, { h: 160 }], ['column', 116, 16, { h: 160 }], ['column', 124, 16, { h: 70, broken: true }],
-    ['column', 132, 16, { h: 160 }], ['statue', 102, 16], ['arch', 137, 16],
-    ['arch', 107, 37], ['column', 101, 39, { h: 90, broken: true }], ['column', 113, 39, { h: 236 }],
-    ['statue', 126, 36], ['statue', 119, 36], ['column', 130, 39, { h: 236 }], ['arch', 134, 37],
-    ['chain', 105, 24, { h: 70 }], ['chain', 121, 24, { h: 50 }], ['chain', 124.5, 24, { h: 60 }], ['chain', 138, 24, { h: 96 }],
-    ['column', 158, 34, { h: 420 }], ['column', 169, 34, { h: 420 }], ['column', 178, 34, { h: 420 }],
-    ['column', 188, 34, { h: 420 }], ['arch', 165, 32], ['statue', 182, 31], ['statue', 197, 32],
-    ['column', 161, 34, { h: 70, broken: true }], ['rubble', 168, 34], ['rubble', 177, 34], ['rubble', 155, 34],
-    ['chain', 174, 5, { h: 200 }], ['chain', 192, 5, { h: 240 }], ['chain', 162, 5, { h: 150 }],
+    // Chambre du réveil
+    ['chain', 9.6, 20, { h: 34, end: 2 }], ['sarcophagus', 7.6, 31], ['candles-1', 3.9, 31], ['candles-0', 11.4, 31],
+    ['rubble-2', 16.4, 34], ['statue-0', 20.9, 34], ['column', 26.6, 34, { h: 224 }], ['banner', 30.6, 23, { v: 1 }],
+    ['urns', 28.8, 34], ['statue-1', 33.4, 34], ['remains', 37.6, 34],
+
+    // Grande nef
+    ['bell', 44.2, 34], ['column', 51.3, 34, { h: 320 }], ['rubble-2', 51.8, 34, { front: true }], ['chain', 48.6, 21, { h: 70, end: 0 }],
+    ['banner', 55.6, 14, { v: 0 }], ['column', 60.6, 34, { h: 150, broken: true }], ['remains', 59.2, 34, { flip: true }],
+    ['chain', 64.5, 14, { h: 160, end: 1 }], ['column', 68.4, 34, { h: 320 }], ['glowcaps-0', 68.2, 34], ['statue-2', 72, 31],
+    ['chain', 72.6, 14, { h: 60, end: 2 }], ['arch-0', 78.4, 34], ['rubble-1', 82.6, 34], ['candles-2', 80.4, 34],
+
+    // Puits
+    ['chain', 86.4, 5, { h: 150, end: 0 }], ['chain', 89.6, 5, { h: 60 }], ['glowcaps-1', 90.6, 34], ['rubble-0', 88.4, 34],
+
+    // Galerie haute
+    ['column', 94.2, 16, { h: 160 }], ['statue-0', 101.4, 16], ['column', 103.6, 16, { h: 96, broken: true }], ['banner', 108.6, 6, { v: 1 }],
+    ['statue-1', 107.6, 16, { flip: true }], ['column', 114.8, 16, { h: 160 }], ['remains', 123, 16], ['column', 124.8, 16, { h: 70, broken: true }],
+    ['chain', 128.4, 6, { h: 90, end: 1 }], ['column', 132.8, 16, { h: 160 }], ['urns', 135.6, 16], ['candles-2', 138.6, 16], ['column', 143.8, 16, { h: 160 }],
+
+    // Lac inférieur
+    ['column', 98.6, 38, { h: 224 }], ['statue-0', 106.4, 37], ['glowcaps-0', 108.6, 37], ['chain', 103, 24, { h: 60, end: 2 }],
+    ['boat', 113.8, 38.7], ['column', 111.6, 39, { h: 240 }], ['statue-1', 119.4, 36], ['statue-2', 125.4, 36, { flip: true }], ['candles-0', 121, 36],
+    ['column', 129.8, 39, { h: 240 }], ['rubble-3', 134, 37], ['chain', 133.4, 24, { h: 80, end: 1 }], ['column', 138.6, 38, { h: 112, broken: true }],
+    ['lotus', 101.4, 38.4, { front: true }], ['lotus', 129.6, 38.4, { front: true }], ['lotus', 137.4, 38.4, { front: true, flip: true }], ['chain', 120.4, 24, { h: 44 }],
+
+    // Salle de la Grande Porte
+    ['rubble-1', 151, 34], ['bell', 157.6, 34, { flip: true }], ['column', 161.4, 34, { h: 464 }], ['glowcaps-1', 160.4, 34], ['statue-0', 168.4, 34],
+    ['column', 170, 34, { h: 464 }], ['chain', 173.4, 5, { h: 210, end: 1 }], ['remains', 177, 34], ['statue-1', 182, 31], ['column', 180.6, 31, { h: 416 }],
+    ['column', 191.2, 34, { h: 464 }], ['candles-2', 187, 34], ['banner', 171.8, 5, { v: 0, drop: 96 }], ['banner', 181.9, 5, { v: 0, drop: 120 }],
+    ['banner', 197.4, 5, { v: 0, drop: 150 }], ['banner', 214, 5, { v: 1, drop: 150 }], ['candles-1', 194, 33], ['candles-2', 200, 31], ['candles-0', 212, 31], ['rubble-3', 196.6, 32],
   ],
 
-  // Rayons de lumière tombant du plafond.
-  beams: [{ x: 9, y: 19 }, { x: 45, y: 13 }, { x: 66, y: 13 }, { x: 87, y: 4 }, { x: 108, y: 23 }, { x: 122, y: 15 }, { x: 174, y: 5 }, { x: 204, y: 9, strong: true }],
+  // Oiseaux pâles, en tuiles.
+  birds: [[24, 34], [55, 32], [56.6, 32], [73.4, 31], [91, 34], [105.4, 37], [117.6, 16], [133.4, 37], [165, 32], [166.2, 32], [183, 31], [193, 33]],
 };

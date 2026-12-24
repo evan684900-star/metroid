@@ -1,6 +1,7 @@
 import { PLAYER as P } from '../config/player.js';
 import { DEPTH } from '../config/constants.js';
-import { EON_FRAME } from '../art/eon.js';
+import { EON } from '../art/kit.js';
+import { Scarf } from '../life/Scarf.js';
 import { input } from '../core/input.js';
 import { audio } from '../core/audio.js';
 
@@ -15,14 +16,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, 'eon', 0);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setDepth(DEPTH.player).setOrigin(0.5, 38 / EON_FRAME);
+    this.setDepth(DEPTH.player).setOrigin(EON.ox / EON.width, EON.oy / EON.height);
     this.body.setSize(P.body.width, P.body.height, false);
-    this.body.setOffset((EON_FRAME - P.body.width) / 2, 38 - P.body.height);
+    this.body.setOffset(EON.ox - P.body.width / 2, EON.oy - P.body.height);
     this.body.setMaxVelocity(1000, P.maxFall);
     this.facing = 1;
     this.grounded = false;
     this.wading = false;
     this.script = null;       // contrôles imposés par une cinématique
+    this.pose = null;         // animation imposée par une cinématique
+    this.scarf = new Scarf(scene, x, y - 26, DEPTH.player - 1);
     this.coyote = 0;
     this.buffer = 0;
     this.jumping = false;
@@ -40,6 +43,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.fallSpeed = 0;
     this.coyote = 0;
     this.buffer = 0;
+    this.scarf.reset(x, y - 26);
+  }
+
+  setVisible(on) { this.scarf?.setVisible(on); return super.setVisible(on); }
+  setAlpha(a) { this.scarf?.setAlpha(a); return super.setAlpha(a); }
+
+  /** Attache l'écharpe au cou de l'image affichée. */
+  dress(time, dt) {
+    const [nx, ny] = EON.necks[Number(this.frame.name)] ?? [EON.ox, EON.oy - 26];
+    this.scarf.update(time, dt, { x: this.x + (nx - EON.ox) * (this.flipX ? -1 : 1), y: this.y + ny - EON.oy }, this.facing);
   }
 
   readControls() {
@@ -134,8 +147,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   #animate({ axis }, dt) {
     this.landTimer -= dt;
     const vx = Math.abs(this.body.velocity.x);
+    if (this.pose) { this.play(`eon-${this.pose}`, true); return; }
     let key = 'idle';
-    if (!this.grounded) key = this.body.velocity.y < 30 ? 'jump' : 'fall';
+    if (!this.grounded) key = this.body.velocity.y < -70 ? 'jump' : this.body.velocity.y < 90 ? 'apex' : 'fall';
     else if (vx > P.walkSpeed + 12) key = 'run';
     else if (vx > 12 && !(axis !== 0 && this.body.blocked[axis > 0 ? 'right' : 'left'])) key = 'walk';
     else if (this.landTimer > 0) key = 'land';

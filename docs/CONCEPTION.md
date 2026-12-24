@@ -8,7 +8,10 @@ car un jeu de ce nom existe déjà sur Steam) et des décisions prises depuis.
 - D'abord une version navigateur ; une **version PC** viendra ensuite. Le stockage
   (`core/storage.js`) et les entrées (`core/input.js`) sont isolés pour cela.
 - **Maj maintenu = courir**. L'esquive (partie 2) sera sur la même touche, en appui bref.
-- Les modèles seront **revus à la fin avec Animotion** ; voir `assets/sprites/README.md`.
+- Les modèles seront **revus à la fin avec Animotion** ; la fiche prête à l'emploi est `docs/ANIMOTION.md`.
+- Le rendu ne doit **pas faire « généré par IA »** : volumes, palettes et détails choisis, rien de simplet.
+- Musique jouée par de **vrais instruments, mêlée au vent** ; bruitages enregistrés.
+- Des **cinématiques** jalonnent le jeu, toujours possibles à passer.
 - Une partie à la fois, sans jamais retirer ce qui marche déjà.
 
 ## Univers
@@ -18,7 +21,8 @@ L'histoire se dévoile peu à peu.
 
 ## Les six parties
 1. **Fondations** (faite) : écran-titre, menu (Nouvelle partie, Continuer, Options), zone de
-   jeu, personnage contrôlable, caméra.
+   jeu, personnage contrôlable, caméra. Plus : cinématiques (ouverture, réveil, lanternes, Grande
+   Porte), musique et bruitages.
 2. **Eon** : double saut (à débloquer), accroche aux rebords, descente des plateformes, glissade
    murale, esquive ; E pour interagir, clic gauche pour attaquer ; animations d'attaque,
    d'esquive, de dégâts et de mort.

@@ -1,4 +1,5 @@
-// Images externes qui remplacent un modèle dessiné par le code.
-// Clé = nom de la texture. `frame` : largeur et hauteur d'une image de la planche.
-// Exemple :  eon: { file: 'assets/sprites/eon.png', frame: [40, 40] },
+// Images externes qui remplacent un modèle du jeu.
+// Clé = nom de la texture (voir src/art/manifest.js). `frame` : largeur et hauteur d'une image de la planche.
+// Exemple :  'statue-0': { file: 'assets/sprites/statue-0.png' },
+//            eon: { file: 'assets/sprites/eon.png', frame: [60, 60] },
 export const SPRITE_OVERRIDES = {};

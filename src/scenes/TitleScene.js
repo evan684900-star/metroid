@@ -1,17 +1,23 @@
 import { DEPTH } from '../config/constants.js';
-import { RUINES } from '../art/palette.js';
-import { platform } from '../art/props.js';
+import { EON, place, columnTexture, chainTexture } from '../art/kit.js';
 import { Backdrop } from '../world/Backdrop.js';
 import { Lighting } from '../world/Lighting.js';
+import { Sway } from '../life/Sway.js';
+import { Bird, Moths } from '../life/Critters.js';
+import { Scarf } from '../life/Scarf.js';
 import { settings } from '../core/settings.js';
+import { audio } from '../core/audio.js';
+
+const AFAR = { x: -9999, y: 0 };
 
 /** Décor vivant de l'écran-titre : Eon veille au-dessus de la cité noyée. */
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create() {
-    if (!this.textures.exists('title-ledge')) this.textures.addCanvas('title-ledge', platform(RUINES, 9));
     this.#compose();
+    audio.music('titre', { fade: 2 });
+    audio.ambience({ wind: 0.8, drips: 0, fire: 0.5 });
     const onResize = () => this.scene.restart();
     this.scale.on('resize', onResize);
     this.events.once('shutdown', () => this.scale.off('resize', onResize));
@@ -20,60 +26,56 @@ export class TitleScene extends Phaser.Scene {
   #compose() {
     const { width: w, height: h } = this.scale;
     const portrait = w < h;
-    const x = Math.round(w * (portrait ? 0.5 : 0.71));
-    const y = Math.round(h * (portrait ? 0.56 : 0.71));
-    this.backdrop = new Backdrop(this, RUINES, h);
-    this.lighting = new Lighting(this, { alpha: 0.5 });
+    const x = Math.round(w * (portrait ? 0.5 : 0.74));
+    const y = Math.round(h * (portrait ? 0.62 : 0.76));
+    this.backdrop = new Backdrop(this, h, { near: false, drift: 0.05 });
+    this.lighting = new Lighting(this, { alpha: 0.42 });
     this.lighting.setEnabled(settings.get('effects') === 'full');
+    this.soft = [];
 
-    // Corniche : une dalle sur une colonne qui plonge dans la brume.
-    this.add.image(x + 6, y + 10, this.#pillar(h - y + 20)).setOrigin(0.5, 0).setDepth(DEPTH.props);
-    this.add.image(x, y, 'title-ledge').setOrigin(0.5, 0).setDepth(DEPTH.terrain);
-    this.add.image(x + 44, y + 1, 'tuft-1').setOrigin(0.5, 1).setDepth(DEPTH.propsFront);
-    this.add.image(x - 58, y + 1, 'tuft-2').setOrigin(0.5, 1).setDepth(DEPTH.propsFront);
-    this.add.image(x - 34, y + 8, 'vines-1').setOrigin(0.5, 0).setDepth(DEPTH.propsFront);
-    this.add.image(x + 52, y + 8, 'vines-3').setOrigin(0.5, 0).setDepth(DEPTH.propsFront);
+    // Une corniche en surplomb du vide, portée par une colonne.
+    const pillar = Math.max(120, h - y + 40);
+    this.add.image(x + 14, y + 4 + pillar, columnTexture(this, pillar, { seed: 2 })).setOrigin(0.5, 1).setDepth(DEPTH.propsBack);
+    place(this, 'platform-9-1', x, y, DEPTH.terrain);
+    this.lantern = { x: x + 45, y: y - 40 };
+    place(this, 'lantern', x + 34, y + 1, DEPTH.props);
+    this.add.sprite(this.lantern.x, this.lantern.y + 9, 'flame').setOrigin(0.5, 1).setScale(0.75).setDepth(DEPTH.props + 1).play('flame-burn');
+    this.halo = this.add.image(this.lantern.x, this.lantern.y, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
+    this.moths = new Moths(this, this.lantern.x, this.lantern.y - 4, 4);
+    place(this, 'candles-1', x + 62, y + 1, DEPTH.props);
+    this.eon = this.add.sprite(x - 18, y + 1, 'eon').setOrigin(EON.ox / EON.width, EON.oy / EON.height).setDepth(DEPTH.player).play('eon-idle');
+    this.scarf = new Scarf(this, x - 18, y - 26, DEPTH.player - 1);
+    this.bird = new Bird(this, x - 58, y);
+    for (const [i, dx] of [[0, -46], [3, 8], [1, 52]]) this.soft.push(new Sway(this, `ivy-${i}`, x + dx, y + 7, { depth: DEPTH.terrain - 1, amp: 2 }));
+    if (!portrait) {
+      this.soft.push(new Sway(this, chainTexture(this, 74, 1), Math.round(w * 0.94), -8, { depth: DEPTH.props, amp: 5, speed: 0.6, strip: 6 }));
+    }
 
-    this.add.image(x + 30, y + 1, 'lantern').setOrigin(0.5, 1).setDepth(DEPTH.props);
-    this.add.sprite(x + 30, y - 21, 'flame').setOrigin(0.5, 1).setDepth(DEPTH.props + 1).play('flame-burn');
-    this.add.image(x + 30, y - 30, 'glow-cyan').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.7);
-    this.add.sprite(x - 14, y + 2, 'eon').setOrigin(0.5, 1).setDepth(DEPTH.player).setFlipX(!portrait).play('eon-idle');
-    this.lighting.add({ x: x + 30, y: y - 30, radius: 170, flicker: 0.05 });
-    this.lighting.add({ x: w * 0.6, y: h * 0.3, radius: Math.max(w, h) * 0.55, power: 0.75 });
+    this.lighting.add({ x: this.lantern.x, y: this.lantern.y, radius: 170, flicker: 0.05 });
+    this.lighting.add({ x: w * 0.62, y: h * 0.4, radius: Math.max(w, h) * 0.6, power: 0.85 });
 
-    const beam = this.add.image(x - 30, -20, 'beam').setOrigin(0.5, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.beams);
-    beam.setDisplaySize(beam.width * 1.2, h * 1.05).setAlpha(0.9);
-    this.tweens.add({ targets: beam, alpha: 0.5, duration: 4200, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-
-    this.add.image(portrait ? 10 : w * 0.12, h + 8, 'foreground-1').setOrigin(0.5, 1).setScale(2).setDepth(DEPTH.foreground);
-    this.add.image(w - 10, h + 14, 'foreground-2').setOrigin(0.5, 1).setScale(2).setDepth(DEPTH.foreground);
+    place(this, 'foreground-2', portrait ? 40 : w * 0.16, h + 6, DEPTH.foreground);
+    place(this, 'foreground-3', w - 50, h + 4, DEPTH.foreground);
 
     this.add.particles(0, 0, 'dot', {
-      x: { min: 0, max: w }, y: { min: 0, max: h }, lifespan: 7000, frequency: 110,
-      speedY: { min: -9, max: -2 }, speedX: { min: -4, max: 7 },
-      alpha: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.75 }, tint: [0x8fd8d0, 0xd9fff6, 0x5fa6b0], advance: 6000,
+      x: { min: 0, max: w }, y: { min: 0, max: h }, lifespan: 7000, frequency: 100,
+      speedY: { min: -9, max: -2 }, speedX: { min: -4, max: 9 },
+      alpha: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.75 }, tint: [0x8fb8c8, 0xf4e6c4, 0xffffff], advance: 6000,
     }).setDepth(DEPTH.glow);
-    this.add.particles(x + 30, y - 30, 'dot', {
-      lifespan: 1600, frequency: 260, speedY: { min: -26, max: -12 }, speedX: { min: -7, max: 7 }, alpha: { start: 1, end: 0 }, tint: 0xb6f5ee,
+    this.add.particles(this.lantern.x, this.lantern.y, 'dot', {
+      lifespan: 1700, frequency: 200, speedY: { min: -30, max: -12 }, speedX: { min: -8, max: 8 }, alpha: { start: 1, end: 0 }, tint: [0xffc45a, 0xef7d31],
     }).setDepth(DEPTH.glow);
   }
 
-  #pillar(height) {
-    const key = `title-pillar-${height}`;
-    if (!this.textures.exists(key)) {
-      const g = this.make.graphics({ add: false });
-      const tones = [0x0f1c2a, 0x192c3d, 0x274456, 0x274456, 0x192c3d, 0x0f1c2a, 0x08101a];
-      tones.forEach((c, i) => g.fillStyle(c).fillRect(i * 6, 0, 6, height));
-      g.fillStyle(0x08101a);
-      for (let y = 22; y < height; y += 34) g.fillRect(0, y, 42, 2);
-      g.generateTexture(key, 42, height);
-      g.destroy();
-    }
-    return key;
-  }
-
-  update(time) {
-    this.backdrop.update(time, time * 0.006, 0);
+  update(time, delta) {
+    const dt = Math.min(delta / 1000, 0.05);
+    this.backdrop.update(time, 300, 0);
     this.lighting.update(time, 0, 0);
+    this.moths.update(time);
+    this.bird.update(time, dt, AFAR);
+    this.halo.setScale(1 + Math.sin(time * 0.011) * 0.03 + Math.sin(time * 0.027) * 0.02);
+    for (const s of this.soft) s.update(time, dt);
+    const [nx, ny] = EON.necks[Number(this.eon.frame.name)];
+    this.scarf.update(time, dt, { x: this.eon.x + nx - EON.ox, y: this.eon.y + ny - EON.oy }, 1);
   }
 }

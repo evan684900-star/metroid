@@ -8,14 +8,14 @@ const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = createRequire('/')('playwright'); }
 
-const PORT = 8137;
+const PORT = Number(process.env.PORT ?? 8137);
 const SHOTS = process.env.SHOTS;
 const server = await serve(PORT);
 const browser = await playwright.chromium.launch();
 const errors = [];
 let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures++; console.log(`${ok ? '  ok ' : 'ÉCHEC'}  ${name}${ok ? '' : `  ${detail}`}`); };
-const WANTED = process.argv.slice(2);   // npm test -- debut nef fin mobile
+const WANTED = process.argv.slice(2);   // npm test -- debut nef galerie porte mobile
 
 async function openGame(options, store) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
@@ -50,9 +50,18 @@ function installBot() {
   const scene = () => netherion.game.scene.getScene('Game');
   const release = () => [...held].forEach((c) => key(c, false));
   const steer = (dx, dead) => { key('KeyD', dx > dead); key('KeyA', dx < -dead); };
+  // Pendant une cinématique le robot lâche tout, et la passe si on le lui demande.
+  const watch = () => {
+    release();
+    if (!bot.skip || !netherion.ui.cinema || performance.now() < (bot.nextSkip ?? 0)) return;
+    bot.nextSkip = performance.now() + 350;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
+  };
   const loop = (step, limit) => new Promise((done) => {
-    const start = performance.now();
+    let start = performance.now();
     const tick = () => {
+      if (bot.halt) { release(); done(true); return; }
+      if (scene().busy) { start = performance.now(); watch(); requestAnimationFrame(tick); return; }
       const result = step(performance.now() - start);
       if (result !== undefined || performance.now() - start > limit) { release(); done(result ?? false); } else requestAnimationFrame(tick);
     };
@@ -102,9 +111,23 @@ async debut() {
   await page.keyboard.press('Escape');
   await page.locator('[data-action=newGame]').click();
   await page.waitForTimeout(900);
-  await shot(page, '03-prologue');
-  for (let i = 0; i < 3; i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(620); }
+  await waitState(page, 'intro');
+  await page.waitForTimeout(2200);
+  await shot(page, '03-ouverture');
+  check('la cinématique d’ouverture parle', (await page.locator('.subtitle').textContent()).length > 5);
+  await page.keyboard.press('KeyK');
+  check('une touche propose de passer', (await page.locator('.skip').getAttribute('class')).includes('show') && await page.evaluate(() => netherion.flow.state === 'intro'));
+  await page.keyboard.press('KeyK');
   await waitState(page, 'playing');
+  await page.waitForFunction(() => netherion.ui.cinema);
+  check('réveil : Eon ne répond pas encore', await page.evaluate(() => netherion.game.scene.getScene('Game').busy && netherion.game.scene.getScene('Game').player.pose === 'sleep'));
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !netherion.game.scene.getScene('Game').busy);
+  check('réveil passé : le jeu reprend la main', await page.evaluate(() => { const { player, rig } = netherion.game.scene.getScene('Game'); return !player.pose && !player.script && player.body.moves && rig.cine.mix === 0 && !netherion.ui.cinema; }));
+  await page.waitForFunction(() => { const a = netherion.audio.state; return a.sounds && a.music === 'ruines'; }, null, { timeout: 15000 }).catch(() => {});
+  const sound = await page.evaluate(() => netherion.audio.state);
+  check(`musique, vent et bruitages chargés (décalage MP3 ${(sound.shift * 1000).toFixed(0)} ms)`, sound.music === 'ruines' && sound.sounds && sound.beds.wind > 0.3 && Math.abs(sound.shift) < 0.08, JSON.stringify(sound));
 
   await route(page, [['go', 17]]);
   await page.waitForTimeout(300);
@@ -152,10 +175,13 @@ async nef() {
   check('l’inscription s’affiche', (await page.locator('.inscription').getAttribute('class')).includes('show'));
   await shot(page, '04-stele');
   check('première lanterne', await route(page, [['go', 50], ['go', 52], ['hop', 54.5, 32], ['go', 60.5], ['hop', 68.5, 34, true, 61.2], ['go', 69], ['hop', 71.5, 31], ['go', 76]]));
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(150);
+  await page.waitForFunction(() => !netherion.game.scene.getScene('Game').busy, null, { timeout: 20000 });
+  await page.waitForTimeout(500);
+  check('après la lanterne, tout est rendu au joueur', await page.evaluate(() => { const { player, fading, rig } = netherion.game.scene.getScene('Game'); return !player.pose && !player.script && !fading.ghosts.length && rig.cine.mix === 0; }));
   await shot(page, '05-lanterne');
   let data = await saved(page);
-  check('la lanterne est sauvegardée', data.lanterns.join() === 'nef' && data.position.x === 76 * 16, JSON.stringify(data));
+  check('la lanterne est sauvegardée', data.lanterns.join() === 'nef' && data.position.x === 76 * 16 - 21, JSON.stringify(data));
 
   await page.keyboard.press('Escape');
   check('la pause s’ouvre', await page.locator('[data-screen=pause]').isVisible());
@@ -176,41 +202,51 @@ async nef() {
   await waitState(page, 'playing');
   await page.waitForTimeout(500);
   const resumed = await info(page);
-  check('« Continuer » reprend à la lanterne après rechargement', Math.abs(resumed.x - 76) < 0.3, JSON.stringify(resumed));
+  check('« Continuer » reprend à la lanterne après rechargement', Math.abs(resumed.x - 74.7) < 0.3, JSON.stringify(resumed));
 },
 
-// Galerie, lac, Grande Porte et fin du prologue.
-async fin() {
+// Puits, galerie et lac, en passant les cinématiques.
+async galerie() {
   const page = await openGame({}, { version: 1, playTime: 60, room: 'seuil', position: { x: 76 * 16, y: 34 * 16 }, lanterns: ['nef'] });
   await page.keyboard.press('Enter');
   await page.locator('[data-continue]').click();
   await waitState(page, 'playing');
-  let data;
+  await page.evaluate(() => { bot.skip = true; });
   check('montée du puits', await route(page, [['go', 80], ['hop', 83.5, 31], ['hop', 88.5, 28, false, 84.8], ['hop', 84.5, 25, false, 87.8], ['hop', 88.5, 22, false, 84.8], ['hop', 84.5, 19, false, 87.8], ['hop', 89, 17, false, 85], ['hop', 94, 16, false, 90]]));
   check('deuxième lanterne', await route(page, [['go', 108], ['hop', 115, 16, true, 109], ['go', 118], ['hop', 120, 14], ['go', 124], ['hop', 132, 16, true, 125], ['go', 141]]));
   await page.waitForTimeout(900);
   await shot(page, '08-galerie');
-  check('chute vers le lac et troisième lanterne', await route(page, [['go', 129]]));
+  check('chute vers le lac', await route(page, [['go', 129]]));
   await page.waitForFunction(() => netherion.game.scene.getScene('Game').player.grounded && netherion.game.scene.getScene('Game').player.y > 560);
-  check('remontée sur l’îlot', await route(page, [['go', 128.5], ['hop', 125.5, 36], ['go', 122.5]]));
-  await page.waitForTimeout(1200);
+  check('remontée sur l’îlot et troisième lanterne', await route(page, [['go', 128.5], ['hop', 125.5, 36], ['go', 122.5], ['go', 124]]));
+  await page.waitForTimeout(700);
   await shot(page, '09-lac');
-  data = await saved(page);
+  const data = await saved(page);
   check('trois lanternes allumées', data.lanterns.length === 3, JSON.stringify(data.lanterns));
+  const after = await page.evaluate(() => { const s = netherion.game.scene.getScene('Game'); return { mix: s.rig.cine.mix, runes: s.door.runes.map((r) => +r.alpha.toFixed(1)), eye: s.door.leaf.texture.key, fade: s.cameras.main.fadeEffect.isRunning || s.cameras.main.fadeEffect.isComplete && s.cameras.main.fadeEffect.direction }; });
+  check('passer la cinématique laisse la porte prête', after.mix === 0 && after.runes.every((v) => v === 1) && after.eye === 'door-leaf-half' && !after.fade, JSON.stringify(after));
+},
+
+// Du lac à la Grande Porte, avec les cinématiques en entier.
+async porte() {
+  const page = await openGame({}, { version: 1, playTime: 60, room: 'seuil', position: { x: 125 * 16, y: 36 * 16 }, lanterns: ['nef', 'galerie', 'lac'] });
+  await page.keyboard.press('Enter');
+  await page.locator('[data-continue]').click();
+  await waitState(page, 'playing');
   check('sortie du lac', await route(page, [['go', 131], ['hop', 133, 37], ['go', 138], ['hop', 139.8, 38], ['hop', 142, 37], ['hop', 144, 36], ['hop', 146.5, 34]]));
   check('retour possible vers la galerie', await route(page, [['hop', 148.5, 31], ['hop', 153.5, 28, false, 149.8], ['hop', 149.5, 25, false, 152.8], ['hop', 153.5, 22, false, 149.8], ['hop', 149.5, 19, false, 152.8], ['hop', 143.5, 16, false, 147.8]]));
-  check('chemin de la porte', await route(page, [['go', 162, true], ['hop', 164.5, 32], ['go', 169.5], ['hop', 177.5, 34, true, 170.2], ['go', 179], ['hop', 181.5, 31], ['go', 190.5], ['hop', 193.5, 33], ['hop', 196.5, 32], ['go', 196.8]]));
-  await page.waitForTimeout(1500);
+  check('chemin de la porte, qui s’ouvre', await route(page, [['go', 162, true], ['hop', 164.5, 32], ['go', 169.5], ['hop', 177.5, 34, true, 170.2], ['go', 179], ['hop', 181.5, 31], ['go', 190.5], ['hop', 193.5, 33], ['hop', 196.5, 32], ['go', 197]]));
+  check('la porte est ouverte', (await page.evaluate(() => netherion.game.scene.getScene('Game').door.state)) === 'open');
   await shot(page, '10-porte');
-  await page.waitForTimeout(2200);
-  check('la porte s’ouvre', (await page.evaluate(() => netherion.game.scene.getScene('Game').door.state)) === 'open');
-  await route(page, [['hop', 199.5, 31], ['go', 205.4]]);
+  await page.evaluate(() => { bot.hop(199.5, 31).then(() => bot.go(205.8)); });
   await waitState(page, 'ending');
   await page.waitForTimeout(700);
   await shot(page, '11-fin');
+  await page.evaluate(() => { bot.halt = true; });
   await page.locator('[data-action=keepExploring]').click();
   await waitState(page, 'playing');
-  check('l’exploration continue après la fin', Math.abs((await info(page)).x - 200) < 0.5);
+  const free = await page.evaluate(() => { const { player, busy } = netherion.game.scene.getScene('Game'); return { x: player.x / 16, alpha: player.alpha, script: player.script, busy }; });
+  check('l’exploration continue après la fin', Math.abs(free.x - 200) < 0.5 && free.alpha === 1 && !free.script && !free.busy, JSON.stringify(free));
 
   await page.setViewportSize({ width: 900, height: 900 });
   await page.waitForTimeout(500);
@@ -223,8 +259,15 @@ async mobile() {
   await shot(phone, '12-mobile-titre');
   await phone.touchscreen.tap(200, 200);
   await phone.locator('[data-action=newGame]').tap();
-  for (let i = 0; i < 3; i++) { await phone.waitForTimeout(900); await phone.touchscreen.tap(300, 200); }
+  await waitState(phone, 'intro');
+  await phone.waitForTimeout(1500);
+  await shot(phone, '14-mobile-ouverture');
+  await phone.touchscreen.tap(300, 200); await phone.touchscreen.tap(300, 200);
   await waitState(phone, 'playing');
+  await phone.waitForFunction(() => netherion.ui.cinema);
+  await phone.waitForTimeout(400);
+  await phone.touchscreen.tap(300, 200); await phone.touchscreen.tap(300, 200);
+  await phone.waitForFunction(() => !netherion.game.scene.getScene('Game').busy);
   const before = await info(phone);
   await phone.locator('[data-hold=right]').dispatchEvent('pointerdown', { pointerId: 1 }).catch(() => {});
   await phone.waitForTimeout(700);

@@ -3,7 +3,7 @@ import { audio } from './core/audio.js';
 import { input } from './core/input.js';
 import { save } from './core/save.js';
 
-/** Enchaînement des écrans : titre → menu → jeu → pause → fin du prologue. */
+/** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du prologue. */
 export class Flow {
   constructor(game, ui) {
     this.scenes = game.scene;
@@ -22,6 +22,8 @@ export class Flow {
     };
     bus.on('pause-request', () => this.pause());
     bus.on('prologue-end', (info) => this.ending(info));
+    bus.on('intro-end', () => this.#afterIntro());
+    bus.on('cinema', (on) => { if (this.state === 'playing') { input.clear(); input.enabled = !on; } });
     window.addEventListener('blur', () => this.pause());
     document.addEventListener('visibilitychange', () => document.hidden && this.pause());
   }
@@ -51,16 +53,14 @@ export class Flow {
     this.ui.open('menu');
   }
 
+  /** Nouvelle partie : la cinématique d'ouverture, puis le réveil d'Eon. */
   newGame() {
-    return this.#transition(async () => {
+    return this.#transition(() => {
       save.reset();
       this.ui.close();
-      await this.ui.prologue([
-        'En une seule nuit, un royaume entier s’est tu.',
-        'On a appelé cela le Grand Silence. On n’a appelé personne d’autre.',
-        'Et pourtant, tout en haut des ruines, quelqu’un ouvre les yeux.',
-      ]);
-      this.#enterWorld();
+      this.scenes.stop('Title');
+      this.scenes.start('Intro');
+      this.state = 'intro';
     });
   }
 
@@ -68,17 +68,21 @@ export class Flow {
     return this.#transition(() => { this.ui.close(); this.#enterWorld(); });
   }
 
-  #enterWorld() {
+  #afterIntro() {
+    if (this.state !== 'intro') return undefined;
+    return this.#transition(() => { this.scenes.stop('Intro'); this.#enterWorld({ waking: true }); });
+  }
+
+  #enterWorld(data) {
     this.scenes.stop('Title');
-    this.scenes.start('Game');
+    this.scenes.start('Game', data);
     this.state = 'playing';
     this.ui.showHud(true);
     input.enabled = true;
-    setTimeout(() => this.state === 'playing' && this.ui.zoneCard('Les Ruines Englouties', 'Le Seuil'), 900);
   }
 
   pause() {
-    if (this.state !== 'playing' || this.moving) return;
+    if (this.state !== 'playing' || this.moving || this.ui.cinema) return;
     this.state = 'paused';
     this.scenes.pause('Game');
     input.enabled = false;
@@ -112,6 +116,7 @@ export class Flow {
     this.state = 'ending';
     input.enabled = false;
     input.clear();
+    audio.music('titre', { fade: 4 });
     this.ui.ending(playTime);
   }
 

@@ -1,6 +1,5 @@
 import { TILE, DEPTH } from '../config/constants.js';
-import { RUINES } from '../art/palette.js';
-import { column, chain } from '../art/props.js';
+import { place, columnTexture, chainTexture } from '../art/kit.js';
 import { hash } from '../art/pixels.js';
 import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
@@ -16,6 +15,10 @@ import { CameraRig } from '../world/CameraRig.js';
 import { Player } from '../entities/Player.js';
 import { Lantern } from '../entities/Lantern.js';
 import { GreatDoor } from '../entities/GreatDoor.js';
+import { Sway } from '../life/Sway.js';
+import { Bird } from '../life/Critters.js';
+import { Director } from '../cinema/Director.js';
+import { wake, kindle, openDoor, crossDoor } from '../cinema/cutscenes.js';
 import { seuil } from '../world/rooms/seuil.js';
 
 const ROOMS = { seuil };
@@ -24,23 +27,23 @@ const MAX_STEP = 0.05;
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
-  create() {
+  create({ waking = false } = {}) {
     const room = ROOMS[save.data.room] ?? seuil;
     this.room = room;
     const bounds = { width: room.width * TILE, height: room.height * TILE };
     this.physics.world.setBounds(0, 0, bounds.width, bounds.height);
 
-    this.backdrop = new Backdrop(this, RUINES, bounds.height);
+    this.backdrop = new Backdrop(this, bounds.height);
     this.lighting = new Lighting(this);
-    this.terrain = new Terrain(this, room, new RoomGrid(room), RUINES);
-    this.water = new Water(this, room.water, RUINES);
+    this.terrain = new Terrain(this, room, new RoomGrid(room));
+    this.water = new Water(this, room.water);
     this.#decorate(room);
 
     this.lanterns = room.lanterns.map((l) => new Lantern(this, this.lighting, l, save.data.lanterns.includes(l.id)));
     this.steles = room.inscriptions.map((s) => {
       const x = s.x * TILE, y = s.y * TILE;
-      this.add.image(x, y + 1, 'stele').setOrigin(0.5, 1).setDepth(DEPTH.props);
-      this.lighting.add({ x, y: y - 18, radius: 44, power: 0.7 });
+      place(this, 'stele', x, y + 1, DEPTH.props);
+      this.#ember(x, y - 14, 62);
       return { ...s, px: x, py: y };
     });
     this.door = new GreatDoor(this, this.lighting, room.door, { litCount: this.litCount, open: !!save.data.flags.greatDoorOpen });
@@ -50,10 +53,13 @@ export class GameScene extends Phaser.Scene {
     this.terrain.collideWith(this.player);
     this.safe = { x: start.x, y: start.y, time: 0 };
     this.rig = new CameraRig(this, this.player, bounds);
-    this.eonLight = this.lighting.add({ radius: 104, power: 0.95 });
+    this.eonLight = this.lighting.add({ radius: 112, power: 0.95 });
     this.eonGlow = this.add.image(0, 0, 'glow-eon').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
 
+    this.birds = room.birds.map(([x, y]) => new Bird(this, x * TILE, y * TILE + 1));
+    this.director = new Director(this);
     this.busy = false;          // vrai pendant une réapparition ou une cinématique
+    this.clock = 0;
     this.reading = null;
     this.#particles();
     this.#applyQuality();
@@ -61,7 +67,17 @@ export class GameScene extends Phaser.Scene {
 
     if (!save.data.zones.includes(room.zone)) save.data.zones.push(room.zone);
     this.rig.snap();
-    this.#syncCamera(this.time.now);
+    this.#syncCamera(this.time.now, 0);
+    audio.music('ruines', { fade: 3 });
+    const title = () => bus.emit('zone', { title: 'Les Ruines Englouties', subtitle: 'Le Seuil' });
+    if (waking) this.#film(wake).then(title); else this.time.delayedCall(900, title);
+  }
+
+  /** Joue une cinématique : le monde continue de vivre, mais Eon obéit au script. */
+  async #film(scene, ...args) {
+    this.busy = true;
+    await this.director.play(scene(this, ...args));
+    this.busy = false;
   }
 
   get litCount() { return this.room.lanterns.filter((l) => save.data.lanterns.includes(l.id)).length; }
@@ -71,10 +87,12 @@ export class GameScene extends Phaser.Scene {
     input.poll();
     if (input.justPressed('pause') && !this.busy) { bus.emit('pause-request'); return; }
     save.data.playTime += dt;
+    this.director.update(dt);
 
     const { player } = this;
     this.#checkWater();
     player.step(dt);
+    player.dress(time, dt);
     if (!this.busy) {
       this.#rememberSafeGround(dt);
       this.#checkLanterns();
@@ -84,17 +102,31 @@ export class GameScene extends Phaser.Scene {
     this.#checkHints();
 
     // Devant la Grande Porte, la caméra lève les yeux.
-    this.rig.lift = this.door.isNear(player, 170) ? 58 : 0;
+    this.rig.lift = this.door.isNear(player, 170) ? 70 : 0;
     this.rig.update(dt);
+    this.#live(time, dt);
     this.#syncCamera(time);
+  }
+
+  /** Tout ce qui bouge sans qu'on lui demande, seulement près de l'écran. */
+  #live(time, dt) {
+    const { scrollX, width } = this.cameras.main, { player } = this;
+    for (const s of this.soft) if (s.x > scrollX - 60 && s.x < scrollX + width + 60) s.update(time, dt, player);
+    this.birds = this.birds.filter((b) => b.update(time, dt, player));
+    for (const l of this.lanterns) l.update(time);
+    // L'ambiance suit l'endroit : gouttes près de l'eau, vent plus fort en hauteur.
+    const deep = Phaser.Math.Clamp((player.y - 380) / 160, 0, 1);
+    let fire = 0;
+    for (const l of this.lanterns) if (l.lit) fire = Math.max(fire, 1 - Math.hypot(l.x - player.x, l.y - player.y) / 190);
+    audio.ambience({ wind: 1 - deep * 0.45, drips: 0.25 + deep * 0.75, fire });
   }
 
   #syncCamera(time) {
     const { scrollX, scrollY } = this.cameras.main;
     const { player } = this;
     this.eonLight.x = player.x;
-    this.eonLight.y = player.y - 16;
-    this.eonGlow.setPosition(Math.round(player.x), Math.round(player.y) - 18);
+    this.eonLight.y = player.y - 20;
+    this.eonGlow.setPosition(Math.round(player.x), Math.round(player.y) - 26);
     this.dust.setPosition(scrollX, scrollY);
     this.backdrop.update(time, scrollX, scrollY);
     this.lighting.update(time, scrollX, scrollY);
@@ -104,36 +136,50 @@ export class GameScene extends Phaser.Scene {
   // --- Décor -------------------------------------------------------------
 
   #decorate(room) {
-    for (const [type, x, y, options = {}] of room.props) {
-      let key = type;
-      if (type === 'column' || type === 'chain') {
-        const { h, broken = false } = options;
-        const seed = Math.floor(x * 3);
-        key = type === 'column' ? `column-${h}-${broken ? seed : 'x'}` : `chain-${h}`;
-        if (!this.textures.exists(key)) {
-          this.textures.addCanvas(key, type === 'column' ? column(RUINES, h, { broken, seed }) : chain(RUINES, h));
+    this.soft = [...this.terrain.soft];
+    this.beams = [];
+    const hang = (key, x, y, options) => this.soft.push(new Sway(this, key, x, y, { depth: DEPTH.propsBack, ...options }));
+    for (const [type, x, y, o = {}] of room.props) {
+      const px = Math.round(x * TILE), py = y * TILE, seed = Math.floor(x * 3);
+      if (type === 'chain') {
+        hang(chainTexture(this, o.h, o.end), px, py - 3, { amp: o.end === undefined ? 1.5 : 3, speed: 0.8, strip: 6 });
+        if (o.end === 2) this.#ember(px, py + o.h + 22, 50);
+      } else if (type === 'banner') {
+        if (o.drop) hang(chainTexture(this, o.drop), px, py - 3, { amp: 0, strip: 32 });
+        hang(`banner-${o.v}`, px, py + (o.drop ?? 0) - 4, { mode: 'cloth', amp: 2.2, speed: 0.7, depth: DEPTH.propsBack - 1 });
+      } else if (type === 'column') {
+        this.add.image(px, py + 1, columnTexture(this, o.h, { broken: o.broken, seed })).setOrigin(0.5, o.h / (o.h + 4)).setDepth(DEPTH.propsBack - 2);
+      } else {
+        place(this, type, px, py + 1, o.front ? DEPTH.propsFront : /^(rubble|remains|urns|candles)/.test(type) ? DEPTH.props : DEPTH.propsBack).setFlipX(!!o.flip);
+        if (type.startsWith('candles')) this.#ember(px, py - 12, 58);
+        if (type.startsWith('glowcaps') || type === 'lotus') {
+          this.lighting.add({ x: px, y: py - 8, radius: 46, power: 0.8 });
+          this.add.image(px, py - 8, 'glow-cold').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.55).setScale(0.7);
         }
       }
-      const hanging = type === 'chain';
-      this.add.image(Math.round(x * TILE), y * TILE + (hanging ? -2 : 1), key)
-        .setOrigin(0.5, hanging ? 0 : 1)
-        .setDepth(type === 'rubble' ? DEPTH.props : DEPTH.propsBack)
-        .setFlipX(type !== 'column' && hash(Math.floor(x), y, 60) > 0.5);
     }
 
-    this.beams = room.beams.map(({ x, y, strong }, i) => {
-      const image = this.add.image(x * TILE - 20, y * TILE, 'beam').setOrigin(0.66, 0)
-        .setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow - 1).setScale(strong ? 1.5 : 1, strong ? 1.4 : 1.05);
-      this.tweens.add({ targets: image, alpha: { from: 1, to: 0.55 }, duration: 3200 + i * 420, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      this.lighting.add({ x: x * TILE - 24, y: y * TILE + 60, radius: strong ? 170 : 105, power: 0.7 });
-      return image;
-    });
-
-    // Quelques silhouettes noires au tout premier plan.
-    for (let i = 0; i < 12; i++) {
-      this.add.image(260 + i * 380 + hash(i, 0, 61) * 160, room.height * TILE * (i % 2 ? 0.86 : 0.8) + 40, `foreground-${i % 4}`)
-        .setOrigin(0.5, 1).setScrollFactor(1.25, 1.1).setDepth(DEPTH.foreground).setAlpha(0.92).setScale(1.5);
+    // La lumière du dehors entre par chaque fenêtre.
+    for (const wall of room.walls) for (const [wx, wy, ww, wh] of wall.windows ?? []) {
+      const x = (wx + ww / 2) * TILE, y = wy * TILE, scale = ww / 4;
+      const beam = this.add.image(x + 6, y + 10, 'beam').setOrigin(0.66, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.beams).setScale(scale, Math.max(0.7, wh / 13));
+      this.tweens.add({ targets: beam, alpha: { from: 0.8, to: 0.4 }, duration: 3600 + (wx % 7) * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      this.beams.push(beam);
+      this.lighting.add({ x: x - 10, y: y + wh * 8, radius: 60 + wh * 7, power: 0.55 });
     }
+
+    // Silhouettes au tout premier plan.
+    for (let i = 0; i < 14; i++) {
+      const x = 330 + i * 330 + hash(i, 0, 61) * 150;
+      place(this, `foreground-${[3, 0, 2, 3, 1, 0, 3, 2][i % 8]}`, x, room.height * TILE * (i % 2 ? 0.93 : 0.88) + 40, DEPTH.foreground)
+        .setScrollFactor(1.25, 1.1).setFlipX(hash(i, 1, 61) > 0.5);
+    }
+  }
+
+  /** Petite source chaude : bougies, encensoirs. */
+  #ember(x, y, radius) {
+    this.lighting.add({ x, y, radius, power: 0.85, flicker: 0.08 });
+    this.add.image(x, y, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.5).setScale(radius / 110);
   }
 
   #particles() {
@@ -141,12 +187,12 @@ export class GameScene extends Phaser.Scene {
     const fade = { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.7 };
     this.dust = this.add.particles(0, 0, 'dot', {
       x: { min: -40, max: w + 40 }, y: { min: 0, max: h }, lifespan: 6000, frequency: 90, advance: 5000,
-      speedX: { min: -6, max: 6 }, speedY: { min: -8, max: 3 }, alpha: fade, tint: [0x8fd8d0, 0xd9fff6, 0xffffff],
+      speedX: { min: -6, max: 6 }, speedY: { min: -8, max: 3 }, alpha: fade, tint: [0x8fb8c8, 0xf4e6c4, 0xffffff],
     }).setDepth(DEPTH.terrain - 1);
     const manual = (key, config, depth = DEPTH.fx) => this.add.particles(0, 0, key, { emitting: false, ...config }).setDepth(depth);
-    this.puffs = manual('dot2', { lifespan: { min: 220, max: 480 }, speedX: { min: -34, max: 34 }, speedY: { min: -24, max: -3 }, alpha: { start: 0.55, end: 0 }, tint: [0x64919a, 0x3d6472] });
-    this.drops = manual('dot2', { lifespan: { min: 350, max: 800 }, speedX: { min: -60, max: 60 }, speedY: { min: -170, max: -50 }, gravityY: 460, alpha: { start: 0.95, end: 0.1 }, tint: [0xa5dcd2, 0x4b9c9c] }, DEPTH.propsFront);
-    this.sparks = manual('dot2', { lifespan: { min: 700, max: 1900 }, speed: { min: 15, max: 95 }, gravityY: -34, alpha: { start: 1, end: 0 }, tint: [0xb6f5ee, 0x4fc3d9, 0xffffff], blendMode: 'ADD' }, DEPTH.glow);
+    this.puffs = manual('dot2', { lifespan: { min: 220, max: 480 }, speedX: { min: -34, max: 34 }, speedY: { min: -24, max: -3 }, alpha: { start: 0.55, end: 0 }, tint: [0x8c93a8, 0x57617e] });
+    this.drops = manual('dot2', { lifespan: { min: 350, max: 800 }, speedX: { min: -60, max: 60 }, speedY: { min: -170, max: -50 }, gravityY: 460, alpha: { start: 0.95, end: 0.1 }, tint: [0xbfe6da, 0x5fa3b0] }, DEPTH.propsFront);
+    this.sparks = manual('dot2', { lifespan: { min: 700, max: 1900 }, speed: { min: 15, max: 95 }, gravityY: -34, alpha: { start: 1, end: 0 }, tint: [0xffc45a, 0xef7d31, 0xfff4c8], blendMode: 'ADD' }, DEPTH.glow);
   }
 
   #applyQuality() {
@@ -188,7 +234,7 @@ export class GameScene extends Phaser.Scene {
     const { player } = this;
     const area = this.water.at(player.x, player.y - 3);
     const shallow = !!area && !area.deep;
-    if (shallow && !player.wading && player.body.velocity.y > 120) { this.drops.emitParticleAt(player.x, area.top, 16); audio.play('splash'); }
+    if (shallow && !player.wading && player.body.velocity.y > 120 && !this.busy) { this.drops.emitParticleAt(player.x, area.top, 16); audio.play('splash'); }
     player.wading = shallow;
     if (area?.deep && !this.busy) this.#drown(area);
   }
@@ -230,51 +276,33 @@ export class GameScene extends Phaser.Scene {
 
   #checkLanterns() {
     const { player } = this;
-    const lantern = this.lanterns.find((l) => l.touches(player));
+    const lantern = player.grounded && this.lanterns.find((l) => l.touches(player));
     if (!lantern) return;
-    lantern.ignite();
     save.data.lanterns.push(lantern.id);
-    save.data.position = { x: lantern.x, y: lantern.y };
+    save.data.position = { x: lantern.x - 21, y: lantern.y };
     save.commit();
-    this.sparks.emitParticleAt(lantern.x, lantern.y - 28, 40);
-    audio.play('ignite');
-    this.rig.shake(1.5, 0.35);
-    this.door.setLit(this.litCount);
-    bus.emit('lantern', { count: this.litCount, total: this.room.lanterns.length, persistent: save.persistent });
-    if (this.litCount === this.room.lanterns.length) {
-      this.time.delayedCall(2600, () => {
-        audio.play('rumble');
-        this.rig.shake(2, 1.8);
-        bus.emit('message', { text: 'À l’est, quelque chose de très lourd vient d’ouvrir un œil.', seconds: 5 });
-      });
-    }
+    const count = this.litCount, total = this.room.lanterns.length;
+    this.#film(kindle, lantern, count, total).then(() => bus.emit('lantern', { count, total, persistent: save.persistent }));
   }
 
   #checkDoor() {
     const { door, player } = this;
     if (door.state === 'closed' && this.litCount === this.room.lanterns.length && door.isNear(player, 190) && player.grounded) {
-      this.rig.shake(3, 3);
-      audio.play('rumble');
-      this.puffs.emitParticleAt(door.x - 30, door.y - 2, 14);
-      this.puffs.emitParticleAt(door.x + 30, door.y - 2, 14);
+      door.state = 'opening';
       save.data.flags.greatDoorOpen = true;
       save.commit();
-      door.open();
+      this.#film(openDoor);
     }
     if (door.state === 'open' && door.isNear(player, 14) && player.grounded) this.#enterDoor();
   }
 
-  #enterDoor() {
-    const { player } = this;
-    this.busy = true;
-    player.script = {};
-    player.body.setVelocityX(0);
+  async #enterDoor() {
     save.data.flags.prologueDone = true;
     save.data.position = { x: (this.room.door.x - 6) * TILE, y: this.room.door.y * TILE };
     save.commit();
-    this.tweens.add({ targets: [player, this.eonGlow], alpha: 0, duration: 1500 });
-    this.time.delayedCall(700, () => audio.play('ignite'));
-    this.time.delayedCall(1300, () => bus.emit('prologue-end', { playTime: save.data.playTime }));
+    await this.#film(crossDoor);
+    this.busy = true;
+    bus.emit('prologue-end', { playTime: save.data.playTime });
   }
 
   /** Reprend l'exploration devant la porte après l'écran de fin. */
@@ -284,6 +312,8 @@ export class GameScene extends Phaser.Scene {
     player.setAlpha(1);
     this.eonGlow.setAlpha(1);
     player.script = null;
+    this.rig.cine.mix = 0;
+    audio.music('ruines', { fade: 3 });
     this.rig.snap();
     this.busy = false;
   }

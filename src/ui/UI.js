@@ -33,6 +33,7 @@ export class UI {
     this.#options();
     this.#touchControls();
     this.#hudEvents();
+    this.#cinema();
   }
 
   $(selector) { return this.root.querySelector(selector); }
@@ -140,6 +141,7 @@ export class UI {
           active.dispatchEvent(new Event('input', { bubbles: true }));
         }
       }
+      if (hit('ok')) this.askSkip();
       before = now;
     };
     loop();
@@ -233,6 +235,7 @@ export class UI {
       hint.replaceChildren(...this.#hintContent(id));
       this.#flash(hint);
     });
+    bus.on('zone', ({ title, subtitle }) => this.zoneCard(title, subtitle));
     bus.on('loading', (ratio) => this.$('.loading').style.setProperty('--done', ratio));
     bus.on('ready', () => this.$('.loading').classList.add('done'));
   }
@@ -276,32 +279,30 @@ export class UI {
   async cover() { this.locked = true; this.veil.classList.add('on'); await wait(520); }
   async uncover() { this.veil.classList.remove('on'); await wait(520); this.locked = false; }
 
-  /** Textes d'ouverture sur fond noir ; une touche ou un clic passe au suivant. */
-  async prologue(lines) {
-    const p = this.veil.firstElementChild;
-    for (const line of lines) {
-      p.textContent = line;
-      p.classList.add('show');
-      await this.#pauseOrSkip(4600);
-      p.classList.remove('show');
-      await wait(450);
-    }
-    p.textContent = '';
-  }
+  // --- Cinématiques ---------------------------------------------------------
 
-  #pauseOrSkip(ms) {
-    return new Promise((done) => {
-      const finish = () => {
-        clearTimeout(timer);
-        window.removeEventListener('keydown', onKey);
-        window.removeEventListener('pointerdown', finish);
-        done();
-      };
-      const onKey = (e) => { if (!e.repeat) finish(); };
-      const timer = setTimeout(finish, ms);
-      window.addEventListener('keydown', onKey);
-      window.addEventListener('pointerdown', finish);
+  /** Bandes noires et sous-titres. Une touche propose de passer, une deuxième passe. */
+  #cinema() {
+    this.cinema = false;
+    const subtitle = this.$('.subtitle'), prompt = this.$('.skip');
+    let armed = 0;
+    this.askSkip = () => {
+      if (!this.cinema || this.locked || this.current) return;
+      if (armed) { clearTimeout(armed); armed = 0; prompt.classList.remove('show'); bus.emit('cinema-skip'); return; }
+      prompt.classList.add('show');
+      armed = setTimeout(() => { armed = 0; prompt.classList.remove('show'); }, 2600);
+    };
+    bus.on('cinema', (on) => {
+      this.cinema = on;
+      this.root.classList.toggle('cinema', on);
+      if (!on) { clearTimeout(armed); armed = 0; prompt.classList.remove('show'); }
     });
+    bus.on('subtitle', (text) => {
+      if (text) subtitle.textContent = text;
+      subtitle.classList.toggle('show', !!text);
+    });
+    window.addEventListener('keydown', (e) => { if (this.cinema && !e.repeat && !['Tab', 'F11', 'F5'].includes(e.key) && !e.ctrlKey && !e.metaKey) this.askSkip(); });
+    this.root.parentElement.addEventListener('pointerdown', () => this.askSkip());
   }
 
   ending(playTime) {

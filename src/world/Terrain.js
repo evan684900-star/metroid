@@ -1,14 +1,17 @@
 import { TILE, DEPTH } from '../config/constants.js';
-import { paintTerrain } from '../art/terrain.js';
 import { hash } from '../art/pixels.js';
+import { place } from '../art/kit.js';
+import { Sway } from '../life/Sway.js';
 import { SOLID, PLATFORM } from './RoomGrid.js';
 
-/** Affiche le terrain peint et crée les collisions correspondantes. */
+/** Affiche le terrain et les murs du fond, et crée les collisions correspondantes. */
 export class Terrain {
-  constructor(scene, room, grid, palette) {
+  constructor(scene, room, grid) {
     this.scene = scene;
     this.grid = grid;
-    this.#paint(room, palette);
+    this.soft = [];           // lierres qui se balancent
+    scene.add.image(0, 0, `wall-${room.id}`).setOrigin(0).setDepth(DEPTH.wall);
+    scene.add.image(0, 0, `terrain-${room.id}`).setOrigin(0).setDepth(DEPTH.terrain);
 
     const map = scene.make.tilemap({ data: grid.rows, tileWidth: TILE, tileHeight: TILE });
     this.layer = map.createLayer(0, map.addTilesetImage('collision', 'collision-tiles', TILE, TILE), 0, 0);
@@ -18,7 +21,7 @@ export class Terrain {
     });
 
     for (const { x, y, w } of grid.platforms) {
-      scene.add.image(x * TILE, y * TILE, `platform-${w}`).setOrigin(0).setDepth(DEPTH.propsFront);
+      place(scene, `platform-${w}-${(x + y) % 2}`, (x + w / 2) * TILE, y * TILE, DEPTH.propsFront);
     }
     this.#dress();
   }
@@ -32,36 +35,16 @@ export class Terrain {
     });
   }
 
-  #paint(room, palette) {
-    const { textures } = this.scene;
-    const first = `terrain-${room.id}-0`;
-    if (!textures.exists(first)) {
-      const chunks = paintTerrain(this.grid, palette);
-      chunks.forEach((chunk, i) => textures.addCanvas(`terrain-${room.id}-${i}`, chunk.canvas));
-      Terrain.layouts.set(room.id, chunks.map(({ x, y }) => ({ x, y })));
-    }
-    Terrain.layouts.get(room.id).forEach(({ x, y }, i) => {
-      this.scene.add.image(x, y, `terrain-${room.id}-${i}`).setOrigin(0).setDepth(DEPTH.terrain);
-    });
-  }
-
-  /** Sème herbes, lianes et stalactites sur les surfaces libres. */
+  /** Accroche lierres et stalactites aux plafonds libres. */
   #dress() {
     const { grid, scene } = this;
     for (let y = 1; y < grid.height - 1; y++) {
       for (let x = 1; x < grid.width - 1; x++) {
-        if (!grid.solid(x, y)) continue;
-        const r = hash(x, y, 50);
-        const v = Math.floor(hash(x, y, 51) * 4);
-        if (grid.at(x, y - 1) < 0 && r < 0.3) {
-          scene.add.image(x * TILE + 8, y * TILE + 1, `tuft-${v}`).setOrigin(0.5, 1).setDepth(DEPTH.propsFront).setFlipX(r < 0.15);
-        }
-        if (grid.at(x, y + 1) < 0 && grid.at(x, y + 2) < 0) {
-          const kind = r < 0.2 ? 'stalactite' : r < 0.42 ? 'vines' : null;
-          if (kind) scene.add.image(x * TILE + 8, (y + 1) * TILE - 2, `${kind}-${v}`).setOrigin(0.5, 0).setDepth(kind === 'vines' ? DEPTH.propsFront : DEPTH.terrain - 1);
-        }
+        if (!grid.solid(x, y) || grid.at(x, y + 1) >= 0 || grid.at(x, y + 2) >= 0 || grid.at(x, y + 3) >= 0) continue;
+        const r = hash(x, y, 50), px = x * TILE + 8, py = (y + 1) * TILE;
+        if (r < 0.17) place(scene, `stalactite-${Math.floor(hash(x, y, 51) * 4)}`, px, py - 7, DEPTH.terrain - 1);
+        else if (r < 0.36) this.soft.push(new Sway(scene, `ivy-${Math.floor(hash(x, y, 52) * 5)}`, px, py - 7, { depth: r < 0.27 ? DEPTH.propsFront : DEPTH.propsBack - 1, amp: 1.6, speed: 0.8 }));
       }
     }
   }
 }
-Terrain.layouts = new Map();

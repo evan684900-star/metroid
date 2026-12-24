@@ -1,0 +1,82 @@
+// Accès aux images fabriquées par tools/art : tailles, points d'appui, colonnes à la hauteur voulue.
+import { ART } from './manifest.js';
+import { canvas, hash } from './pixels.js';
+
+export const EON = ART.eon;
+
+/** Images à charger pour une salle ou un écran. */
+export const SHEETS = { props: 'assets/art/props.png', eon: 'assets/art/eon.png' };
+export const IMAGES = ['bg-sky', 'bg-city', 'bg-far', 'bg-mid', 'bg-near', 'terrain-seuil', 'wall-seuil'];
+
+/** Découpe la planche du décor : chaque objet devient une texture à son nom. */
+export function* sliceProps(sheet) {
+  for (const [key, f] of Object.entries(ART.props)) {
+    const c = canvas(f.w, f.h);
+    c.getContext('2d').drawImage(sheet, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+    yield [key, c];
+  }
+}
+
+/** Pose un objet par son point d'appui (pied, clou ou crochet). */
+export function place(scene, key, x, y, depth) {
+  const f = ART.props[key];
+  const image = scene.add.image(Math.round(x), Math.round(y), key).setDepth(depth);
+  if (f) image.setOrigin(f.ox / f.w, f.oy / f.h);
+  return image;
+}
+
+/** Colonne de n'importe quelle hauteur : base, fûts empilés, chapiteau ou cassure. */
+export function columnTexture(scene, height, { broken = false, seed = 0 } = {}) {
+  const key = `column-${height}-${broken ? `b${seed % 3}` : 'x'}-${seed % 4}`;
+  if (scene.textures.exists(key)) return key;
+  const src = (k) => scene.textures.get(k).getSourceImage();
+  const P = ART.props, base = P['column-base'], top = P[broken ? `column-broken-${seed % 3}` : 'column-cap'];
+  const c = canvas(56, height + 4), ctx = c.getContext('2d');
+  const ground = height;
+  const shaftTop = broken ? top.oy : 38;
+  for (let y = ground - 20, i = 0; y > shaftTop; y -= 64, i++) {
+    const s = P[`column-shaft-${(seed + i) % 4}`], h = Math.min(64, y - shaftTop);
+    ctx.drawImage(src(`column-shaft-${(seed + i) % 4}`), 0, 64 - h, s.w, h, 2, y - h, s.w, h);
+  }
+  ctx.drawImage(src(broken ? `column-broken-${seed % 3}` : 'column-cap'), 28 - top.ox, broken ? 0 : -3);
+  ctx.drawImage(src('column-base'), 28 - base.ox, ground - base.oy);
+  scene.textures.addCanvas(key, c);
+  return key;
+}
+
+/** Chaîne de la longueur voulue, terminée ou non par un objet. */
+export function chainTexture(scene, height, end) {
+  const key = `chain-${height}-${end ?? 'x'}`;
+  if (scene.textures.exists(key)) return key;
+  const link = scene.textures.get('chain-link').getSourceImage();
+  const tail = end === undefined ? null : ART.props[`chain-end-${end}`];
+  const c = canvas(40, height + (tail ? tail.h : 0)), ctx = c.getContext('2d');
+  for (let y = height - 28; y > -28; y -= 28) ctx.drawImage(link, 14, y);
+  if (tail) ctx.drawImage(scene.textures.get(`chain-end-${end}`).getSourceImage(), 20 - tail.ox, height - tail.oy + 1);
+  scene.textures.addCanvas(key, c);
+  return key;
+}
+
+const LEAF = ['#0c1a20', '#13302f', '#1f4c3a', '#3b7044', '#709a4e', '#b5c667'];
+
+/** Rideau de lierre peint brin par brin. */
+export function ivy(seed) {
+  const W = 40, H = 34 + Math.floor(hash(seed, 1) * 56);
+  const c = canvas(W, H), ctx = c.getContext('2d');
+  const dot = (x, y, w, h, t) => { ctx.fillStyle = LEAF[t]; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+  for (let i = 0; i < 7; i++) {
+    const front = i > 3 ? 1 : 0, length = H * (0.35 + 0.62 * hash(i, 2, seed));
+    let x = 6 + hash(i, 3, seed) * (W - 12);
+    for (let y = 0; y < length; y++) {
+      x += Math.sin(y * 0.16 + i * 2) * 0.22;
+      dot(x, y, 1, 1, 1 + front);
+      if (y % 4 === i % 4) {
+        const side = (y >> 2) % 2 ? 1 : -3, fresh = y > length - 12 ? 1 : 0, big = hash(i, y, seed) > 0.4;
+        dot(x + side, y + 1, 3, 1, 1 + front + fresh); dot(x + side + (side > 0 ? 0 : 1), y, 2, 1, 2 + front + fresh);
+        if (big) dot(x + side, y + 2, 2, 1, 1 + front);
+        if (front && big) dot(x + side + 1, y, 1, 1, 3 + fresh);
+      }
+    }
+  }
+  return c;
+}

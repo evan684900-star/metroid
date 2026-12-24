@@ -13,6 +13,7 @@ export class CameraRig {
     this.lifted = 0;
     this.shakeTime = 0;
     this.shakeForce = 0;
+    this.cine = { x: 0, y: 0, mix: 0 };   // point visé par une cinématique (mix : 0 = Eon, 1 = le point)
     this.camera.setBounds(0, 0, bounds.width, bounds.height);
     this.snap();
   }
@@ -42,6 +43,8 @@ export class CameraRig {
 
     let x = Math.round(target.x) + Math.round(this.lookX) - Math.round(w / 2);
     let y = Math.round(this.anchorY - this.lifted - h * 0.6);
+    const { cine } = this;
+    if (cine.mix > 0) { x += Math.round((cine.x - w / 2 - x) * cine.mix); y += Math.round((cine.y - h / 2 - y) * cine.mix); }
     x = Phaser.Math.Clamp(x, 0, Math.max(0, bounds.width - w));
     y = Phaser.Math.Clamp(y, 0, Math.max(0, bounds.height - h));
     if (this.shakeTime > 0) {

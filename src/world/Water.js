@@ -1,23 +1,23 @@
 import { TILE, DEPTH } from '../config/constants.js';
 
 export class Water {
-  constructor(scene, areas, palette) {
+  constructor(scene, areas) {
     this.scene = scene;
     this.areas = areas.map((a) => {
       const x = a.x * TILE, y = a.y * TILE, w = a.w * TILE, h = a.h * TILE;
-      const top = y + (a.deep ? 0 : 5);
-      scene.add.rectangle(x, top, w, y + h - top, a.deep ? palette.waterDeep : palette.water, a.deep ? 0.9 : 0.55)
-        .setOrigin(0).setDepth(DEPTH.water);
-      const surface = [0, 1].map((i) => scene.add.tileSprite(x, top - 1 + i, w, 3, `ripple-${i}`)
-        .setOrigin(0).setDepth(DEPTH.water).setAlpha(i ? 0.5 : 0.9));
-      return { deep: a.deep, top, rect: new Phaser.Geom.Rectangle(x, top, w, y + h - top), surface };
+      const top = y + (a.deep ? 0 : 5), height = y + h - top;
+      const strip = (key, alpha, tall) => scene.add.tileSprite(x, top, w, Math.min(tall, height), key).setOrigin(0).setDepth(DEPTH.water).setAlpha(alpha);
+      const body = strip('water', a.deep ? 0.94 : 0.72, 48);
+      if (height > 48) scene.add.rectangle(x, top + 48, w, height - 48, 0x0b1c38, 0.94).setOrigin(0).setDepth(DEPTH.water);
+      return { deep: a.deep, top, rect: new Phaser.Geom.Rectangle(x, top, w, height), body, glint: strip('glint', 0.75, 24) };
     });
   }
 
   update(time) {
-    for (const { surface } of this.areas) {
-      surface[0].tilePositionX = time * 0.008;
-      surface[1].tilePositionX = -time * 0.013;
+    for (const { body, glint } of this.areas) {
+      body.tilePositionX = Math.round(time * 0.006);
+      glint.tilePositionX = Math.round(-time * 0.011);
+      glint.setAlpha(0.6 + Math.sin(time * 0.0017) * 0.2);
     }
   }
 

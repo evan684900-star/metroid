@@ -1,149 +1,106 @@
-// Tout le son est synthétisé en direct : aucune ressource externe à charger.
+// Musique, ambiance et bruitages : des enregistrements d'instruments et de lieux
+// réels (voir assets/audio/CREDITS.md), fabriqués par tools/audio.
 import { settings } from './settings.js';
 import { bus } from './bus.js';
+import { SOUNDS, MARK } from './sounds.js';
+
+const TRACKS = {
+  titre: { loop: true },
+  ruines: { loop: true },
+  intro: {},
+  porte: { then: 'ruines' },     // une fois finie, l'exploration reprend
+};
+const BEDS = { wind: ['vent', 0.55], drips: ['gouttes', 0.6], fire: ['feu', 0.5] };
+const LOOP_MARGIN = 0.25;        // les boucles contiennent 0,6 s de reprise : on y cache le raccord
+const LOOP_REPEAT = 0.6;
 
 let ctx = null;
-let music, sfx, noise;
-let bellTimer = 0;
+let out;                         // nœuds de volume : music, score, sfx
+let tape = null;                 // bande des bruitages décodée
+let shift = 0;                   // décalage ajouté par le décodeur MP3 du navigateur
+let wanted = null;               // morceau demandé : { name, since, fade }
+let current = null;              // morceau qui joue : { name, source, gain }
+const beds = {};
+const voices = new Set();         // longs bruitages en cours
+const files = new Map();
 
 const curve = (percent) => (percent / 100) ** 2;
 
-function makeNoise(seconds) {
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  return buffer;
-}
-
-function makeReverb(seconds) {
-  const length = ctx.sampleRate * seconds;
-  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const data = impulse.getChannelData(c);
-    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3.2;
+function load(name) {
+  if (!files.has(name)) {
+    const request = fetch(`assets/audio/${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
+    request.catch((error) => { files.delete(name); console.warn(`Son ${name} introuvable :`, error.message); });
+    files.set(name, request);
   }
-  const node = ctx.createConvolver();
-  node.buffer = impulse;
-  return node;
+  return files.get(name);
 }
 
-/** Note avec attaque et extinction ; `wet` = part envoyée dans l'écho. */
-function tone({ freq, to = freq, type = 'sine', gain = 0.2, attack = 0.005, decay = 0.3, out = sfx, wet = 0, delay = 0 }) {
-  const t = ctx.currentTime + delay;
-  const osc = ctx.createOscillator();
-  const env = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(1, to), t + attack + decay);
-  env.gain.setValueAtTime(0.0001, t);
-  env.gain.exponentialRampToValueAtTime(gain, t + attack);
-  env.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-  osc.connect(env).connect(out);
-  if (wet) { const send = ctx.createGain(); send.gain.value = wet; env.connect(send).connect(out.reverb); }
-  osc.start(t);
-  osc.stop(t + attack + decay + 0.05);
+const decode = async (name) => ctx.decodeAudioData((await load(name)).slice(0));
+
+function glide(param, value, seconds) {
+  const t = ctx.currentTime;
+  param.cancelScheduledValues(t);
+  param.setValueAtTime(param.value, t);
+  param.linearRampToValueAtTime(value, t + Math.max(0.02, seconds));
 }
 
-/** Souffle filtré : pas, poussière, eau... */
-function puff({ freq, to = freq, q = 0.8, gain = 0.2, decay = 0.12, type = 'bandpass', delay = 0, wet = 0 }) {
-  const t = ctx.currentTime + delay;
-  const src = ctx.createBufferSource();
-  const filter = ctx.createBiquadFilter();
-  const env = ctx.createGain();
-  src.buffer = noise;
-  filter.type = type;
-  filter.Q.value = q;
-  filter.frequency.setValueAtTime(freq, t);
-  filter.frequency.exponentialRampToValueAtTime(to, t + decay);
-  env.gain.setValueAtTime(gain, t);
-  env.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-  src.connect(filter).connect(env).connect(sfx);
-  if (wet) { const send = ctx.createGain(); send.gain.value = wet; env.connect(send).connect(sfx.reverb); }
-  src.start(t, Math.random());
-  src.stop(t + decay + 0.05);
+function startLoop(buffer, gain, offset = 0) {
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = LOOP_MARGIN;
+  source.loopEnd = buffer.duration - (LOOP_REPEAT - LOOP_MARGIN);
+  source.connect(gain);
+  source.start(0, offset);
+  return source;
 }
 
-const SOUNDS = {
-  move: () => tone({ freq: 520, to: 480, type: 'triangle', gain: 0.07, decay: 0.07 }),
-  select: () => { tone({ freq: 392, gain: 0.14, decay: 0.5, wet: 0.5 }); tone({ freq: 587, gain: 0.1, decay: 0.7, delay: 0.07, wet: 0.6 }); },
-  back: () => tone({ freq: 392, to: 294, gain: 0.12, decay: 0.25, wet: 0.3 }),
-  step: () => puff({ freq: 380 + Math.random() * 260, gain: 0.11, decay: 0.06 }),
-  wade: () => puff({ freq: 900, to: 400, q: 1.6, gain: 0.1, decay: 0.16 }),
-  jump: () => { puff({ freq: 500, to: 1300, gain: 0.09, decay: 0.16 }); tone({ freq: 180, to: 290, type: 'triangle', gain: 0.08, decay: 0.12 }); },
-  land: () => { puff({ freq: 240, to: 120, gain: 0.26, decay: 0.12 }); tone({ freq: 95, to: 52, gain: 0.2, decay: 0.12 }); },
-  splash: () => { puff({ freq: 1400, to: 260, gain: 0.35, decay: 0.55, wet: 0.4 }); tone({ freq: 130, to: 45, gain: 0.25, decay: 0.4 }); },
-  respawn: () => { tone({ freq: 220, to: 440, gain: 0.1, attack: 0.25, decay: 0.6, wet: 0.8 }); },
-  whisper: () => { puff({ freq: 2600, to: 1500, q: 5, gain: 0.05, decay: 0.7, wet: 0.7 }); tone({ freq: 311, gain: 0.04, attack: 0.1, decay: 0.8, wet: 0.7 }); },
-  ignite: () => {
-    puff({ freq: 300, to: 2400, gain: 0.22, decay: 0.5, wet: 0.5 });
-    [293.7, 440, 587.3, 880].forEach((freq, i) => tone({ freq, gain: 0.13, attack: 0.02, decay: 1.8, delay: 0.08 + i * 0.09, wet: 0.8 }));
-  },
-  rumble: () => {
-    puff({ freq: 90, to: 50, type: 'lowpass', gain: 1.1, decay: 2.6, wet: 0.5 });
-    tone({ freq: 48, to: 34, type: 'sawtooth', gain: 0.18, attack: 0.3, decay: 2.4 });
-  },
-};
-
-function startAmbience() {
-  // Bourdon grave : trois voix légèrement désaccordées dans un filtre qui respire.
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.value = 230;
-  const bed = ctx.createGain();
-  bed.gain.value = 0.11;
-  for (const [freq, detune] of [[73.4, -5], [73.4, 6], [110, 3], [174.6, -4]]) {
-    const osc = ctx.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.value = freq;
-    osc.detune.value = detune;
-    osc.connect(filter);
-    osc.start();
+async function playWanted() {
+  const ask = wanted;
+  if (!ctx || !ask || current?.name === ask.name) return;
+  let buffer;
+  try { buffer = await decode(ask.name); } catch { return; }
+  if (wanted !== ask) return;                 // un autre morceau a été demandé entre-temps
+  const track = TRACKS[ask.name];
+  const late = track.loop ? 0 : (performance.now() - ask.since) / 1000;
+  if (current) { const old = current; glide(old.gain.gain, 0, ask.fade); old.source.stop(ctx.currentTime + ask.fade + 0.1); }
+  current = null;
+  if (late >= buffer.duration) return;
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  gain.connect(out.score);
+  let source;
+  if (track.loop) source = startLoop(buffer, gain);
+  else {
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain);
+    source.start(0, late);
+    source.onended = () => { if (current?.source === source) { current = null; if (track.then) audio.music(track.then, { fade: 5 }); } };
   }
-  const breath = ctx.createOscillator();
-  const depth = ctx.createGain();
-  breath.frequency.value = 0.06;
-  depth.gain.value = 95;
-  breath.connect(depth).connect(filter.frequency);
-  breath.start();
-  filter.connect(bed).connect(music);
-
-  // Vent lointain.
-  const wind = ctx.createBufferSource();
-  const band = ctx.createBiquadFilter();
-  const windGain = ctx.createGain();
-  const gust = ctx.createOscillator();
-  const gustDepth = ctx.createGain();
-  wind.buffer = noise;
-  wind.loop = true;
-  band.type = 'bandpass';
-  band.frequency.value = 420;
-  band.Q.value = 1.4;
-  windGain.gain.value = 0.045;
-  gust.frequency.value = 0.09;
-  gustDepth.gain.value = 0.03;
-  gust.connect(gustDepth).connect(windGain.gain);
-  gust.start();
-  wind.connect(band).connect(windGain).connect(music);
-  wind.start();
-
-  scheduleBell();
+  glide(gain.gain, 1, ask.fade);
+  current = { name: ask.name, source, gain };
 }
 
-// Cloches éparses en ré mineur : une mélodie qui ne se souvient pas de la suite.
-const SCALE = [293.7, 349.2, 440, 523.3, 587.3, 659.3, 880];
-let degree = 2;
-function scheduleBell() {
-  clearTimeout(bellTimer);
-  bellTimer = setTimeout(() => {
-    if (ctx.state === 'running' && !document.hidden) {
-      degree = Math.min(SCALE.length - 1, Math.max(0, degree + Math.floor(Math.random() * 5) - 2));
-      const freq = SCALE[degree];
-      tone({ freq, gain: 0.1, attack: 0.01, decay: 3.4, out: music, wet: 0.9 });
-      tone({ freq: freq * 2.76, gain: 0.018, attack: 0.005, decay: 1.1, out: music, wet: 0.6 });
-      if (Math.random() < 0.35) tone({ freq: freq / 2, gain: 0.07, attack: 0.02, decay: 4, delay: 0.9, out: music, wet: 0.8 });
-    }
-    scheduleBell();
-  }, 1600 + Math.random() * 3600);
+async function openTape() {
+  try {
+    const buffer = await decode('effets');
+    // Le clic placé au début de la bande dit de combien le décodeur a décalé le son.
+    const data = buffer.getChannelData(0), end = Math.floor(buffer.sampleRate * 0.3);
+    let best = 0;
+    for (let i = 1; i < end; i++) if (Math.abs(data[i]) > Math.abs(data[best])) best = i;
+    shift = best / buffer.sampleRate - MARK;
+    tape = buffer;
+  } catch { /* déjà signalé par load() */ }
+}
+
+async function openBed(name) {
+  const [file, level] = BEDS[name];
+  const gain = ctx.createGain();
+  gain.gain.value = (beds[name]?.value ?? 0) * level;
+  gain.connect(out.music);
+  beds[name] = { value: beds[name]?.value ?? 0, gain, level };
+  try { const buffer = await decode(file); startLoop(buffer, gain, Math.random() * buffer.duration * 0.8); } catch { /* signalé */ }
 }
 
 export const audio = {
@@ -155,32 +112,70 @@ export const audio = {
     try {
       ctx = new AudioCtx();
       const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -10;
+      limiter.ratio.value = 6;
       limiter.connect(ctx.destination);
-      music = ctx.createGain();
-      sfx = ctx.createGain();
-      music.gain.value = curve(settings.get('music'));
-      sfx.gain.value = curve(settings.get('sfx'));
-      music.connect(limiter);
-      sfx.connect(limiter);
-      noise = makeNoise(2);
-      // Un écho par canal, pour que chaque curseur de volume règle aussi le sien.
-      music.reverb = makeReverb(3.5); music.reverb.connect(music);
-      sfx.reverb = makeReverb(2.2); sfx.reverb.connect(sfx);
-      startAmbience();
+      const volume = (value, to) => { const g = ctx.createGain(); g.gain.value = value; g.connect(to); return g; };
+      out = { music: volume(curve(settings.get('music')), limiter), sfx: volume(curve(settings.get('sfx')), limiter) };
+      out.score = volume(1, out.music);
       ctx.resume?.().catch(() => {});
+      openTape();
+      for (const name of Object.keys(BEDS)) openBed(name);
+      playWanted();
     } catch (error) {
       console.warn('Son indisponible :', error);
       ctx = null;
     }
   },
-  play(name) { if (ctx?.state === 'running') SOUNDS[name]?.(); },
+
+  /** Joue un bruitage, avec une prise et une hauteur légèrement différentes à chaque fois. */
+  play(name, { near = 1 } = {}) {
+    if (ctx?.state !== 'running' || !tape || !SOUNDS[name]) return;
+    const takes = SOUNDS[name], [at, length] = takes[Math.floor(Math.random() * takes.length)];
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = tape;
+    if (length < 1.5) source.playbackRate.value = 0.94 + Math.random() * 0.12;
+    gain.gain.value = near * (length < 1.5 ? 0.85 + Math.random() * 0.15 : 1);
+    source.connect(gain).connect(out.sfx);
+    source.start(0, Math.max(0, at + shift), length);
+    if (length > 2) { const voice = { source, gain }; voices.add(voice); source.onended = () => voices.delete(voice); }
+  },
+
+  /** Éteint les longs bruitages en cours (cinématique passée). */
+  hush() { for (const { source, gain } of voices) { glide(gain.gain, 0, 0.3); source.stop(ctx.currentTime + 0.35); } },
+
+  /** Change de musique en fondu ; `null` fait le silence. */
+  music(name, { fade = 2 } = {}) {
+    if (wanted?.name === name) { if (!name || TRACKS[name].loop || current) return; }
+    wanted = { name, since: performance.now(), fade };
+    if (name) { load(name).catch(() => {}); playWanted(); } else if (current) { glide(current.gain.gain, 0, fade); current.source.stop(ctx.currentTime + fade + 0.1); current = null; }
+  },
+
+  /** Baisse la musique le temps d'un souvenir. */
+  duck(seconds, level = 0.3) {
+    if (!ctx) return;
+    const t = ctx.currentTime, g = out.score.gain;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(level, t, 0.35);
+    g.setTargetAtTime(1, t + seconds, 1.2);
+  },
+
+  /** Volumes de l'ambiance : vent, gouttes, feu, de 0 à 1. */
+  ambience(values) {
+    for (const [name, value] of Object.entries(values)) {
+      const bed = beds[name] ??= { value: 0 };
+      if (Math.abs(bed.value - value) < 0.02) continue;
+      bed.value = value;
+      bed.gain?.gain.setTargetAtTime(value * bed.level, ctx.currentTime, 0.6);
+    }
+  },
+
+  /** État pour les tests. */
+  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: !!tape, shift, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
 };
 
-bus.on('settings', ({ key, value }) => {
-  if (!ctx) return;
-  const node = key === 'music' ? music : key === 'sfx' ? sfx : null;
-  node?.gain.setTargetAtTime(curve(value), ctx.currentTime, 0.05);
-});
+load('effets').catch(() => {});
+bus.on('settings', ({ key, value }) => { if (ctx && out[key]) out[key].gain.setTargetAtTime(curve(value), ctx.currentTime, 0.05); });
 document.addEventListener('visibilitychange', () => {
   if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});
 });

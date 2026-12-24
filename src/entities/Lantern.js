@@ -1,8 +1,11 @@
 import { TILE, DEPTH } from '../config/constants.js';
+import { place } from '../art/kit.js';
+import { Moths } from '../life/Critters.js';
 
-const REACH = 24;
+const REACH = 26;
+const CAGE = { x: 11, y: -40 };     // centre de la cage de bronze
 
-/** Lanterne d'écho : s'allume au passage d'Eon et sert de point de reprise. */
+/** Lanterne : une orante de pierre tend une cage vide. Eon rallume la flamme. */
 export class Lantern {
   constructor(scene, lighting, { id, x, y }, lit) {
     this.scene = scene;
@@ -10,10 +13,11 @@ export class Lantern {
     this.x = x * TILE;
     this.y = y * TILE;
     this.lit = false;
-    scene.add.image(this.x, this.y + 1, 'lantern').setOrigin(0.5, 1).setDepth(DEPTH.props);
-    this.light = lighting.add({ x: this.x, y: this.y - 30, radius: 46, power: 0.5, flicker: 0.05 });
-    this.halo = scene.add.image(this.x, this.y - 30, 'glow-cyan').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0);
-    this.flame = scene.add.sprite(this.x, this.y - 21, 'flame').setOrigin(0.5, 1).setDepth(DEPTH.props + 1).setVisible(false);
+    this.fire = { x: this.x + CAGE.x, y: this.y + CAGE.y };
+    place(scene, 'lantern', this.x, this.y + 1, DEPTH.props);
+    this.light = lighting.add({ x: this.fire.x, y: this.fire.y, radius: 52, power: 0.6, flicker: 0.05 });
+    this.halo = scene.add.image(this.fire.x, this.fire.y, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0);
+    this.flame = scene.add.sprite(this.fire.x, this.fire.y + 9, 'flame').setOrigin(0.5, 1).setDepth(DEPTH.props + 1).setScale(0.75).setVisible(false);
     if (lit) this.#light(true);
   }
 
@@ -23,18 +27,25 @@ export class Lantern {
 
   ignite() { this.#light(false); }
 
+  update(time) {
+    if (!this.lit) return;
+    this.moths.update(time);
+    this.halo.setScale(1 + Math.sin(time * 0.011 + this.x) * 0.03 + Math.sin(time * 0.027) * 0.02);
+  }
+
   #light(instant) {
     this.lit = true;
+    this.moths = new Moths(this.scene, this.fire.x, this.fire.y - 4, 3);
     this.flame.setVisible(true).play('flame-burn');
-    const goal = { radius: 150, power: 1 };
+    const goal = { radius: 170, power: 1 };
     if (instant) {
       Object.assign(this.light, goal);
-      this.halo.setAlpha(0.5);
+      this.halo.setAlpha(0.85);
       return;
     }
-    this.flame.setScale(0.2);
-    this.scene.tweens.add({ targets: this.flame, scale: 1, duration: 500, ease: 'Back.Out' });
-    this.scene.tweens.add({ targets: this.light, ...goal, duration: 1400, ease: 'Cubic.Out' });
-    this.scene.tweens.add({ targets: this.halo, alpha: { from: 1, to: 0.5 }, scale: { from: 2.2, to: 1 }, duration: 1300, ease: 'Cubic.Out' });
+    this.flame.setScale(0.1);
+    this.scene.tweens.add({ targets: this.flame, scale: 0.75, duration: 700, ease: 'Back.Out' });
+    this.scene.tweens.add({ targets: this.light, ...goal, duration: 1700, ease: 'Cubic.Out' });
+    this.scene.tweens.add({ targets: this.halo, alpha: { from: 1, to: 0.85 }, duration: 1300, ease: 'Cubic.Out' });
   }
 }

@@ -1,0 +1,34 @@
+<!DOCTYPE html><meta charset="utf-8"><script type="module">
+import { sculpt } from './sculpt.js';
+import { PROPS } from './props-model.js';
+import { BACKDROPS } from './backdrop-model.js';
+import { eonModel, EON_ANIMS, EON_W, EON_H, EON_OX, EON_OY, paintEyes } from './eon-model.js';
+import { paintTerrain, paintWalls, paintSky } from './terrain-model.js';
+import { RoomGrid } from '../../src/world/RoomGrid.js';
+import { seuil } from '../../src/world/rooms/seuil.js';
+
+const ROOMS = { seuil };
+const raw = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = ''; for (let i = 0; i < d.length; i += 32768) s += String.fromCharCode.apply(null, d.subarray(i, i + 32768)); return { w: c.width, h: c.height, data: btoa(s) }; };
+
+globalThis.bake = {
+  // Les lots lourds sont partagés entre plusieurs pages : part `k` sur `n`.
+  props(k, n) { return PROPS.flatMap((m) => Object.entries(m.bakes).map(([key, b]) => [m, key, b])).filter((_, i) => i % n === k).map(([m, key, b]) => ({ key, ox: b.ox ?? b.w / 2, oy: b.oy ?? b.h - 1, image: raw(sculpt(m, b)) })); },
+  eon(k, n) {
+    return Object.values(EON_ANIMS).flatMap((a) => a.frames).map((f, i) => [f, i]).filter(([, i]) => i % n === k).map(([f, i]) => {
+      const c = sculpt(eonModel, { w: EON_W, h: EON_H, ox: EON_OX, oy: EON_OY, params: f.params });
+      paintEyes(c, f);
+      return { i, neck: f.neck.map(Math.round), image: raw(c) };
+    });
+  },
+  eonInfo() {
+    let start = 0; const anims = {};
+    for (const [k, a] of Object.entries(EON_ANIMS)) { anims[k] = { start, count: a.frames.length, fps: a.fps, loop: a.loop }; start += a.frames.length; }
+    return { width: EON_W, height: EON_H, ox: EON_OX, oy: EON_OY, anims };
+  },
+  backdrop(i, j = 0) { const m = BACKDROPS[i], [key, b] = Object.entries(m.bakes)[j]; return { key, image: raw(sculpt(m, b)) }; },
+  sky() { return { key: 'bg-sky', image: raw(paintSky()) }; },
+  room(id, layer) { const g = new RoomGrid(ROOMS[id]); return { key: `${layer}-${id}`, image: raw(layer === 'terrain' ? paintTerrain(g) : paintWalls(g, ROOMS[id].walls)) }; },
+  rooms: Object.keys(ROOMS), backdrops: BACKDROPS.length,
+};
+globalThis.ready = true;
+</script>

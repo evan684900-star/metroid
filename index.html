@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <title>Nétherion</title>
-  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge, dans les ruines englouties d'un royaume souterrain : marcher, courir, sauter, rallumer des lanternes, lire des inscriptions. Ambiance sombre, bleu nuit et turquoise.">
+  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge et à l'auréole brisée, dans les ruines englouties d'un royaume souterrain : cinématiques, musique d'orchestre, sauts, lanternes à rallumer, inscriptions à lire. Ambiance sombre, bleu nuit et or.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#04070d">
+  <meta name="theme-color" content="#04050f">
   <meta name="description" content="Nétherion, un metroidvania en pixel art jouable dans le navigateur.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
@@ -84,7 +84,6 @@
 
     <section class="screen panel ending" data-screen="ending" aria-label="Fin du prologue" hidden>
       <div class="box">
-        <p class="voice">Derrière la porte, une voix très douce&nbsp;: «&nbsp;Eon. Tu es en retard.&nbsp;»</p>
         <h2>Fin du prologue</h2>
         <p class="stats"></p>
         <nav>
@@ -94,7 +93,10 @@
       </div>
     </section>
 
-    <div class="veil" aria-live="polite"><p></p></div>
+    <div class="bars" aria-hidden="true"></div>
+    <p class="subtitle" role="status"></p>
+    <p class="skip">Appuie encore pour passer</p>
+    <div class="veil"></div>
     <div class="loading"><p>Nétherion s’éveille</p><i></i></div>
   </div>
 
