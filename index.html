@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Nétherion</title>
+  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge, dans les ruines englouties d'un royaume souterrain : marcher, courir, sauter, rallumer des lanternes, lire des inscriptions. Ambiance sombre, bleu nuit et turquoise.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04070d">
+  <meta name="description" content="Nétherion, un metroidvania en pixel art jouable dans le navigateur.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game" aria-hidden="true"></div>
+  <div id="ui">
+    <!-- HUD -->
+    <div class="hud" hidden>
+      <div class="zone" role="status"><strong></strong><span></span></div>
+      <p class="toast" role="status"></p>
+      <p class="inscription" role="status"></p>
+      <p class="hint"></p>
+      <button class="pause-button" type="button" data-touch-only aria-label="Pause"></button>
+      <div class="touch" data-touch-only>
+        <button type="button" data-hold="left" aria-label="Gauche"></button>
+        <button type="button" data-hold="right" aria-label="Droite"></button>
+        <button type="button" data-toggle="run">Courir</button>
+        <button type="button" data-hold="jump">Sauter</button>
+      </div>
+    </div>
+
+    <!-- Écran-titre -->
+    <section class="screen title" data-screen="title" hidden>
+      <h1>Nétherion</h1>
+      <button type="button" data-action="start" class="press">Appuie sur une touche</button>
+    </section>
+
+    <!-- Menu principal -->
+    <section class="screen menu" data-screen="menu" aria-label="Menu principal" hidden>
+      <h1>Nétherion</h1>
+      <nav>
+        <button type="button" data-action="continueGame" data-continue>Continuer<small></small></button>
+        <button type="button" data-action="newGame">Nouvelle partie</button>
+        <button type="button" data-open="options">Options</button>
+      </nav>
+    </section>
+
+    <section class="screen panel" data-screen="confirm" aria-label="Nouvelle partie" hidden>
+      <div class="box">
+        <h2>Tout recommencer&nbsp;?</h2>
+        <p>Une partie est déjà en cours. En commencer une nouvelle éteindra tes lanternes pour de bon.</p>
+        <nav>
+          <button type="button" data-back>Garder ma partie</button>
+          <button type="button" data-action="confirmNewGame">Effacer et recommencer</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="pause" aria-label="Pause" hidden>
+      <div class="box">
+        <h2>Pause</h2>
+        <nav>
+          <button type="button" data-action="resume" data-back>Reprendre</button>
+          <button type="button" data-open="options">Options</button>
+          <button type="button" data-action="quit">Revenir au menu</button>
+        </nav>
+        <p class="note">Au retour, tu repartiras de la dernière lanterne allumée.</p>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="options" aria-label="Options" hidden>
+      <div class="box wide">
+        <h2>Options</h2>
+        <div class="rows">
+          <label>Musique et ambiance <span><input id="opt-music" type="range" min="0" max="100" step="5" data-setting="music"><output></output></span></label>
+          <label>Effets sonores <span><input id="opt-sfx" type="range" min="0" max="100" step="5" data-setting="sfx"><output></output></span></label>
+          <button type="button" data-effects>Effets visuels <span></span></button>
+          <button type="button" data-fullscreen>Plein écran <span></span></button>
+        </div>
+        <h3>Commandes</h3>
+        <dl class="keys"></dl>
+        <nav><button type="button" data-back>Retour</button></nav>
+      </div>
+    </section>
+
+    <section class="screen panel ending" data-screen="ending" aria-label="Fin du prologue" hidden>
+      <div class="box">
+        <p class="voice">Derrière la porte, une voix très douce&nbsp;: «&nbsp;Eon. Tu es en retard.&nbsp;»</p>
+        <h2>Fin du prologue</h2>
+        <p class="stats"></p>
+        <nav>
+          <button type="button" data-action="keepExploring">Continuer à explorer</button>
+          <button type="button" data-action="quit">Revenir au menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <div class="veil" aria-live="polite"><p></p></div>
+    <div class="loading"><p>Nétherion s’éveille</p><i></i></div>
+  </div>
+
+  <script src="vendor/phaser.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

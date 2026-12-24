@@ -1,0 +1,33 @@
+import { computeViewport, keepViewportFitted } from './core/viewport.js';
+import { input } from './core/input.js';
+import { bus } from './core/bus.js';
+import { UI } from './ui/UI.js';
+import { Flow } from './Flow.js';
+import { BootScene } from './scenes/BootScene.js';
+import { TitleScene } from './scenes/TitleScene.js';
+import { GameScene } from './scenes/GameScene.js';
+
+const view = computeViewport();
+
+const ui = new UI(document.getElementById('ui'));
+input.init();
+
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#04070d',
+  pixelArt: true,
+  banner: false,
+  audio: { noAudio: true },          // le son passe par core/audio.js
+  input: { keyboard: false, mouse: false, touch: false, gamepad: false }, // voir core/input.js
+  scale: { mode: Phaser.Scale.NONE, width: view.width, height: view.height, zoom: view.zoom },
+  physics: { default: 'arcade', arcade: { fps: 120, gravity: { x: 0, y: 0 } } },
+  scene: [BootScene, TitleScene, GameScene],
+});
+
+keepViewportFitted(game);
+const flow = new Flow(game, ui);
+bus.on('ready', () => flow.showTitle());
+
+// Poignée de débogage, utilisée aussi par les tests automatiques.
+if (location.hash === '#debug') globalThis.netherion = { game, flow, ui };
