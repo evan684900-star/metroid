@@ -12,6 +12,7 @@ export const RELEASES = [
     news: [
       'Les régions trop sombres se lisent enfin : les Mines, la Ville sans Fenêtres, le Quartier Muré et une dizaine d’autres ont été repeintes.',
       'Chaque région a sa lanterne et sa stèle : un bonhomme de neige aux Corons, une main dans l’Envers, un chat sous le réverbère de la Ville.',
+      'La Plongée marche enfin : on nage aussi longtemps qu’on veut dans la Mer Noire, au lieu d’être repêché aussitôt.',
       'Plus aucun ennemi ne campe au pied d’une lanterne.',
       'Le nom des régions se lit sur n’importe quel décor.',
       'Les murs du Clocher et des Corons n’ont plus de trous.',

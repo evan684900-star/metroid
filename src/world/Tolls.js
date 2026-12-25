@@ -33,8 +33,9 @@ export class Tolls {
 
   collideWith(player) {
     if (!this.steps.length) return;
-    this.scene.physics.add.collider(player, this.steps, (a, b) => { player.perch = (a.step ?? b.step).zone.body; }, (a, b) => {
-      const { step } = a.step ? a : b, { body } = player;
+    const tread = (a, b) => (a === player ? b : a);      // Eon a lui aussi un `step`, sa fonction : ne pas les confondre
+    this.scene.physics.add.collider(player, this.steps, (a, b) => { player.perch = tread(a, b).body; }, (a, b) => {
+      const { step } = tread(a, b), { body } = player;
       return step.on && !player.dropping && body.velocity.y >= 0 && body.prev.y + body.height <= step.top + 2;
     });
   }

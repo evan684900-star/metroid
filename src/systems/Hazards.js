@@ -39,7 +39,8 @@ export class Hazards {
   /** Le filet : si Eon se retrouve dans la pierre ou hors du monde, il revient au dernier sol sûr, sans rien perdre. */
   #rescue(dt) {
     const { scene: { player, rig, terrain: { grid } }, safe } = this, x = Math.floor(player.x / TILE), y = Math.floor((player.y - 11) / TILE);
-    const inside = x >= 0 && x < grid.width && y >= 0 && y < grid.height, stuck = inside ? grid.solid(x, y) && player.movement.state !== 'climb' : y > grid.height + 2;
+    const hard = player.movement.burrow.loose ? grid.stone(x, y) : grid.solid(x, y);      // qui nage dans le schiste n'y est pas coincé
+    const inside = x >= 0 && x < grid.width && y >= 0 && y < grid.height, stuck = inside ? hard && player.movement.state !== 'climb' : y > grid.height + 2;
     this.lost = stuck ? this.lost + dt : 0;
     if (this.lost < 0.2) return;
     this.lost = 0;

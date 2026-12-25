@@ -102,13 +102,23 @@ async pouvoirsFosse() {
   await page.waitForTimeout(1200);
   await calm(page);
   await scene(page, (s) => s.player.placeAt(11.5 * 16, 40 * 16));
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => netherion.game.scene.getScene('Game').player.grounded, null, { timeout: 15000 });
   await page.keyboard.down('KeyS'); await page.waitForTimeout(60);
   await page.keyboard.down('ShiftLeft'); await page.waitForTimeout(80); await page.keyboard.up('ShiftLeft');
   await page.waitForTimeout(260); await shot(page, 's-plongee');
   await page.waitForTimeout(900); await page.keyboard.up('KeyS');
   const below = await where(page);
   check('la Plongée traverse le schiste', below.y > 45 && !below.dead, JSON.stringify(below));
+  // Une longue nage : le filet qui sort Eon de la pierre ne doit pas repêcher un plongeur.
+  await put(page, 'mer', 66.5, 55);
+  await calm(page);
+  await page.waitForFunction(() => netherion.game.scene.getScene('Game').player.grounded, null, { timeout: 15000 });
+  await page.keyboard.down('KeyS'); await page.waitForTimeout(60);
+  await page.keyboard.down('ShiftLeft'); await page.waitForTimeout(80); await page.keyboard.up('ShiftLeft');
+  await page.waitForTimeout(1500);
+  const deep = await scene(page, ({ player }) => ({ y: +(player.y / 16).toFixed(1), state: player.movement.state }));
+  await page.keyboard.up('KeyS');
+  check('on nage longtemps dans la Mer Noire', deep.state === 'dive' && deep.y > 62, JSON.stringify(deep));
 
   const { barriers } = ROOMS.vents, bell = barriers.find((b) => b.type === 'sonnette');
   await put(page, 'vents', bell.bell.x + 0.1, bell.y);
