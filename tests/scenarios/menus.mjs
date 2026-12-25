@@ -7,6 +7,14 @@ const press = async (page, ...keys) => { for (const k of keys) { await page.keyb
 const focus = (page) => page.evaluate(() => document.activeElement?.innerText ?? '');
 const settings = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('netherion:settings') ?? '{}'));
 
+/** Branche une fausse manette Xbox : `hit` presse un bouton, `lean` penche un stick. */
+function plug() {
+  const pad = { connected: true, id: 'Xbox Wireless Controller', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+  globalThis.pad = pad; navigator.getGamepads = () => [pad];
+  globalThis.hit = (n, ms = 90) => new Promise((done) => { pad.buttons[n].pressed = true; setTimeout(() => { pad.buttons[n].pressed = false; setTimeout(done, 90); }, ms); });
+  globalThis.lean = (axis, v, ms) => new Promise((done) => { pad.axes[axis] = v; setTimeout(() => { pad.axes[axis] = 0; setTimeout(done, 90); }, ms); });
+}
+
 export default {
 // Les huit pages du carnet, au clavier.
 async carnet() {
@@ -21,7 +29,10 @@ async carnet() {
   await press(page, 'KeyE');
   check('E tourne la page : inventaire', await at(page) === 'bag' && (await page.locator('[data-screen=bag] .page').innerText()).includes('Éclat du Gardien'));
   check('les cases vides le restent', await page.locator('[data-screen=bag] .slots button:disabled').count() >= 3);
+  const under = await page.evaluate(() => { const r = document.querySelector('[data-screen=bag] .shelf').getBoundingClientRect(); return [r.x + r.width / 2, r.y + 170]; });
+  await page.mouse.move(...under); await page.locator('[data-screen=bag] .slots button').first().focus();
   await press(page, 'KeyE');
+  check('une souris immobile ne choisit pas à ta place', (await page.evaluate(() => document.activeElement.dataset.weapon)) === 'epee');
   const rack = await page.evaluate(() => [...document.querySelectorAll('[data-screen=arms] [data-weapon]')].map((b) => b.dataset.weapon));
   check('armes : tes trois armes sont là', await at(page) === 'arms' && ['epee', 'spectrale', 'lance'].every((id) => rack.includes(id)), rack.join(' '));
   await press(page, 'ArrowDown', 'ArrowDown', 'Enter');
@@ -115,12 +126,7 @@ async touches() {
 // Une manette branchée : elle joue, elle navigue, et l'écran montre ses boutons.
 async manette() {
   const page = await openGame({}, game('reliquaire', 30, 40, ALL));
-  await page.evaluate(() => {
-    const pad = { connected: true, id: 'Xbox Wireless Controller', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
-    globalThis.pad = pad; navigator.getGamepads = () => [pad];
-    globalThis.hit = (n, ms = 90) => new Promise((done) => { pad.buttons[n].pressed = true; setTimeout(() => { pad.buttons[n].pressed = false; setTimeout(done, 90); }, ms); });
-    globalThis.lean = (axis, v, ms) => new Promise((done) => { pad.axes[axis] = v; setTimeout(() => { pad.axes[axis] = 0; setTimeout(done, 90); }, ms); });
-  });
+  await page.evaluate(plug);
   const hit = (n, ms) => page.evaluate(([n, ms]) => hit(n, ms), [n, ms]);
   await hit(0); await page.waitForTimeout(400);
   check('A passe le titre', await at(page) === 'menu');
@@ -146,6 +152,62 @@ async manette() {
   await page.locator('[data-bind="pad:griffe:0"]').click(); await page.waitForTimeout(120); await hit(6); await page.waitForTimeout(400);
   check('un bouton de manette se change aussi', (await page.locator('[data-bind="pad:griffe:0"]').innerText()).trim() === 'LT' && (await page.locator('[data-bind="pad:vision:0"]').innerText()).trim() === 'LB');
   await shot(page, '27-manette');
+},
+
+// Sans jamais toucher le clavier ni la souris : parler, acheter, s'habiller, coudre, voyager, effacer.
+async toutmanette() {
+  const page = await openGame({}, game('reliquaire', 31.6, 40, { ...ALL, lanterns: ['vestibule', 'nef'], grelots: 3000, bosses: ['gardien', 'reine'], charms: ['enclume'] }));
+  await page.evaluate(plug);
+  const hit = (n, ms) => page.evaluate(([n, ms]) => hit(n, ms), [n, ms]);
+  const focus = () => page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120));
+  /** Marche à la croix jusqu'à ce que le choix soit sur `goal`, comme on le ferait en regardant l'écran. */
+  const reach = async (goal) => {
+    for (let i = 0; i < 40; i++) {
+      const way = await page.evaluate((goal) => {
+        const el = [...document.querySelectorAll(goal)].find((e) => e.offsetParent), on = document.activeElement;
+        if (!el || el === on) return el ? 'ici' : null;
+        const a = el.getBoundingClientRect(), b = on.getBoundingClientRect(), dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
+        const aside = a.left >= b.right - 6 || a.right <= b.left + 6;
+        return aside && (Math.abs(dx) > Math.abs(dy) || (a.top < b.bottom && a.bottom > b.top)) ? (dx > 0 ? 15 : 14) : dy > 0 ? 13 : 12;
+      }, goal);
+      if (way === 'ici') return true;
+      if (way === null) return false;
+      await hit(way, 60);
+    }
+    return false;
+  };
+  await hit(0); await page.waitForTimeout(400); await hit(0);
+  await waitState(page, 'playing'); await calm(page); await page.waitForTimeout(600);
+  await hit(3); await page.waitForTimeout(500);
+  for (let i = 0; i < 60 && await at(page) !== 'shop'; i++) { await hit(0); await page.waitForTimeout(120); }
+  check('on parle à Dame Mitaine et son étal s’ouvre', await at(page) === 'shop');
+  const { purse } = await page.evaluate(async () => ({ purse: (await import('./src/core/save.js')).save.data.grelots }));
+  await page.evaluate(() => netherion.ui.shop.visit('coiffe'));
+  const bought = await reach('[data-good="chat"]'); await hit(0); await page.waitForTimeout(200);
+  const after = await page.evaluate(async () => { const { data } = (await import('./src/core/save.js')).save; return { grelots: data.grelots, hat: data.worn.coiffe }; });
+  check('on achète un chapeau', bought && after.grelots < purse && after.hat === 'chat', `${JSON.stringify([bought, after])} ${await focus()}`);
+  await hit(5); await page.waitForTimeout(150);
+  check('les gâchettes hautes tournent les étals', (await page.evaluate(() => netherion.ui.shop.name ?? netherion.ui.shop.stall)) !== 'coiffe');
+  await hit(1); await waitState(page, 'playing');
+
+  // Le carnet : la garde-robe et la couture.
+  await hit(8); await page.waitForTimeout(300);
+  for (let i = 0; i < 8 && await at(page) !== 'charms'; i++) { await hit(5); await page.waitForTimeout(120); }
+  const found = await reach('[data-charm=enclume]'); await hit(0); await page.waitForTimeout(150);
+  check('un talisman se coud', found && (await page.evaluate(async () => (await import('./src/core/save.js')).save.data.sewn)).includes('enclume'), await focus());
+  await hit(1); await waitState(page, 'playing');
+
+  // La pause, les parties, l'effacement.
+  await hit(9); await page.waitForTimeout(250);
+  check('on revient au menu', await reach('[data-action=quit]')); await hit(0); await waitState(page, 'menu');
+  check('on ouvre ses parties', await reach('[data-load]')); await hit(0); await page.waitForTimeout(250);
+  check('on trouve « Effacer »', await at(page) === 'slots' && await reach('.parties article:first-child > div button:nth-child(2)'), await focus()); await hit(0); await page.waitForTimeout(250);
+  check('la question se pose', await at(page) === 'confirm' && await reach('[data-yes]')); await hit(0); await page.waitForTimeout(250);
+  check('la partie est effacée', await page.evaluate(() => !localStorage.getItem('netherion:save')));
+  await hit(1); await page.waitForTimeout(200);
+  check('la page de la version PC s’ouvre aussi', await reach('[data-web]')); await hit(0); await page.waitForTimeout(250);
+  check('et ses liens se choisissent', await at(page) === 'download' && await reach('[data-get=windows]'), await focus());
+  await shot(page, '28-toutmanette');
 },
 
 // Trois parties, l'exacte reprise, la copie d'une partie et l'effacement.

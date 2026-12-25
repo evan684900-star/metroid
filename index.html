@@ -60,9 +60,50 @@
         <button type="button" data-action="newGame">Nouvelle partie</button>
         <button type="button" data-action="loadGame" data-load>Charger une partie</button>
         <button type="button" data-open="options">Options</button>
+        <button type="button" data-open="download" data-web hidden>Télécharger le jeu<small>Version PC, Windows et Linux</small></button>
+        <button type="button" data-open="updates" data-updates hidden></button>
         <button type="button" data-action="leave" data-leave hidden>Quitter le jeu</button>
       </nav>
       <p class="turn" data-touch-only>À l’horizontale, tu verras plus loin.</p>
+    </section>
+
+    <!-- Sur le site : la version PC à télécharger -->
+    <section class="screen panel" data-screen="download" aria-label="Télécharger la version PC" hidden>
+      <div class="box edition">
+        <h2>Nétherion sur PC</h2>
+        <ul class="perks"></ul>
+        <div>
+          <nav><button type="button" data-back>Retour</button></nav>
+          <p class="note" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sur PC : les nouveautés et les mises à jour -->
+    <section class="screen panel" data-screen="updates" aria-label="Nouveautés et mises à jour" hidden>
+      <div class="box edition">
+        <h2>Nouveautés</h2>
+        <div class="releases" tabindex="-1"></div>
+        <div>
+          <p class="current"></p>
+          <p class="status" role="status"></p>
+          <div class="bar" aria-hidden="true"></div>
+          <nav>
+            <button type="button" data-update></button>
+            <button type="button" data-back>Retour</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sur PC : les copies datées d'une partie -->
+    <section class="screen panel" data-screen="copies" aria-label="Copies de secours" hidden>
+      <div class="box wide">
+        <h2>Copies de secours</h2>
+        <p class="note">Le jeu en range une à chaque lancement, puis en cours de route. Reprends celle que tu veux.</p>
+        <div class="rows copies"></div>
+        <nav><button type="button" data-back>Retour</button></nav>
+      </div>
     </section>
 
     <section class="screen panel" data-screen="slots" aria-label="Tes parties" hidden>

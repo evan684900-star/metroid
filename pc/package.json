@@ -1,18 +1,21 @@
 {
   "name": "netherion-pc",
   "productName": "Netherion",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Nétherion, version PC",
   "author": "Nétherion",
   "main": "main.cjs",
   "scripts": {
-    "start": "node build.mjs --try",
-    "build": "node build.mjs win32-x64",
-    "build:linux": "node build.mjs linux-x64"
+    "start": "node build.mjs --essai",
+    "build": "node build.mjs win",
+    "build:linux": "node build.mjs linux"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "@electron/packager": "20.3.1",
-    "electron": "45.8.2"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
   }
 }

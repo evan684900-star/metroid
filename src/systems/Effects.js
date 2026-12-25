@@ -2,6 +2,7 @@ import { DEPTH } from '../data/constants.js';
 import { settings } from '../core/settings.js';
 import { SLASH_FRAMES } from '../art/slash.js';
 import { slashOf } from '../art/outfit.js';
+import { GLOW_HUE, HUE } from '../data/hues.js';
 
 const GOLD = [0xffc45a, 0xfff4c8, 0xef7d31];
 const DARK = [0x0a0614, 0x2a1236, 0x851d35];
@@ -74,6 +75,7 @@ export class Effects {
 
   /** Un coup porté. Un critique se lit à sa croix d'or, un coup lourd à son éclat. */
   hit(x, y, dir, colors, { crit = false, heavy = false } = {}) {
+    this.scene.lighting.flash(x, y, { hue: crit ? GOLD[0] : HUE.or, radius: crit ? 150 : heavy ? 120 : 84, power: crit ? 1.3 : 0.95, life: crit ? 0.3 : 0.18 });
     const angle = (Math.random() - 0.5) * 60;
     this.gash(x, y, dir, { angle, scale: crit ? 1.35 : heavy ? 1.2 : 0.95 });
     this.impact(x, y, crit ? 1.2 : 0.75);
@@ -86,6 +88,7 @@ export class Effects {
 
   /** Un ennemi s'éteint : sa lumière quitte le corps d'un coup. */
   bloom(x, y, colors, big = false) {
+    this.scene.lighting.flash(x, y, { hue: colors[0], radius: big ? 260 : 150, power: big ? 1.6 : 1.2, life: big ? 0.9 : 0.5 });
     this.impact(x, y, big ? 1.7 : 1.3);
     // Le reste attend la fin de l'arrêt sur image : d'abord le silence, puis la couleur.
     this.#after(() => {
@@ -105,6 +108,7 @@ export class Effects {
 
   /** Eon est touché : une déchirure noire, cernée de blanc. */
   fracture(x, y, dir) {
+    this.scene.lighting.flash(x, y, { hue: HUE.menace, radius: 150, power: 1.2, life: 0.4 });
     const angle = (Math.random() - 0.5) * 50;
     this.gash(x, y, dir, { angle, scale: 2 });
     this.gash(x, y, dir, { angle, scale: 1.5, tint: DARK[0] }).setTintMode(Phaser.TintModes.FILL);
@@ -147,6 +151,7 @@ export class Effects {
 
   /** Anneau de lumière qui s'ouvre : coup chargé prêt, esquive parfaite. */
   ring(x, y, key = 'glow-cold', scale = 1.6, power = 1) {
+    this.scene.lighting.flash(x, y, { hue: GLOW_HUE[key], radius: 60 + scale * 70, power, life: 0.45 });
     const g = this.scene.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(0.2).setAlpha(power);
     this.flying.push({ life: 0.32, total: 0.32, tick: (t) => g.setScale(0.2 + (1 - t) * scale).setAlpha(t * power), end: () => g.destroy() });
     return g;

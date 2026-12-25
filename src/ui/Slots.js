@@ -4,14 +4,16 @@ import { decode, encode } from '../core/transfer.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { completion } from '../data/completion.js';
 import { SHARD_ORDER } from '../data/story.js';
+import { pc } from '../core/platform.js';
+import { normalize } from '../core/save.js';
 import { h, badge, icon, formatTime, plural } from './dom.js';
 
 const NAMES = ['Première partie', 'Deuxième partie', 'Troisième partie'];
 
 /** Les trois parties : en reprendre une, en commencer une, l'effacer, ou l'emporter sur un autre appareil. */
 export class Slots {
-  constructor(root, transfer, ui) {
-    Object.assign(this, { root, transfer, ui, mode: 'load' });
+  constructor(root, transfer, copies, ui) {
+    Object.assign(this, { root, transfer, copies, ui, mode: 'load' });
     this.list = root.querySelector('.parties');
     this.title = root.querySelector('h2');
     this.code = transfer.querySelector('textarea');
@@ -30,7 +32,7 @@ export class Slots {
     if (!data) {
       return h('article', { class: 'empty' },
         h('button', { type: 'button', class: 'party', 'data-slot': slot, onclick: act(() => ui.actions.begin(slot)) }, h('small', {}, NAMES[slot - 1]), h('strong', {}, 'Libre'), h('span', {}, 'Commencer ici')),
-        h('div', {}, h('button', { type: 'button', onclick: act(() => this.#open(slot, null)) }, 'Coller une partie')));
+        h('div', {}, h('button', { type: 'button', onclick: act(() => this.#open(slot, null)) }, 'Coller une partie'), this.#past(slot, act)));
     }
     const room = ROOMS[data.room] ?? ROOMS.seuil;
     return h('article', {},
@@ -41,15 +43,47 @@ export class Slots {
         h('div', { class: 'tokens shards' }, ...SHARD_ORDER.filter((id) => data.bosses.includes(id)).map((id) => icon(`cadran-${id}`)))),
       h('div', {},
         h('button', { type: 'button', onclick: act(() => this.#open(slot, data)) }, 'Emporter'),
-        h('button', { type: 'button', onclick: act(() => this.#erase(slot)) }, 'Effacer')));
+        h('button', { type: 'button', onclick: act(() => this.#erase(slot)) }, 'Effacer'), this.#past(slot, act)));
   }
 
   #replace(slot) {
-    this.ui.ask({ title: 'Tout recommencer ?', text: 'Cet emplacement contient déjà une partie. En commencer une nouvelle éteindra ses lanternes pour de bon.', no: 'Garder ma partie', yes: 'Effacer et recommencer' }, () => this.ui.actions.begin(slot));
+    this.ui.ask({ title: 'Tout recommencer ?', text: 'Cet emplacement contient déjà une partie. En commencer une nouvelle éteindra ses lanternes pour de bon.', no: 'Garder ma partie', yes: 'Effacer et recommencer' }, () => { pc?.keep(); this.ui.actions.begin(slot); });
   }
 
   #erase(slot) {
-    this.ui.ask({ title: 'Effacer cette partie ?', text: 'Ses lanternes, ses armes et ses souvenirs disparaîtront. Il n’y a pas de retour possible.', no: 'La garder', yes: 'L’effacer' }, () => { save.erase(slot); this.ui.back(); });
+    this.ui.ask({ title: 'Effacer cette partie ?', text: `Ses lanternes, ses armes et ses souvenirs disparaîtront. ${pc ? 'Il en restera une copie de secours, au cas où.' : 'Il n’y a pas de retour possible.'}`, no: 'La garder', yes: 'L’effacer' }, () => { pc?.keep(); save.erase(slot); this.ui.back(); });
+  }
+
+  // --- Copies de secours (version PC) ----------------------------------------------------
+
+  /** Le bouton « Copies », s'il y a quelque chose à retrouver. */
+  #past(slot, act) {
+    const kept = this.#kept(slot);
+    return kept.length ? h('button', { type: 'button', 'data-past': slot, onclick: act(() => this.#browse(slot, kept)) }, 'Copies') : null;
+  }
+
+  /** Les copies datées d'un emplacement, sauf celle qui est déjà la partie en cours. */
+  #kept(slot) {
+    if (!pc) return [];
+    const now = JSON.stringify(save.peek(slot));
+    return pc.copies(slot === 1 ? 'save' : `save-${slot}`).map(({ at, text }) => ({ at, data: normalize(JSON.parse(text)) })).filter(({ data }) => data && JSON.stringify(data) !== now);
+  }
+
+  #browse(slot, kept) {
+    const day = new Intl.DateTimeFormat('fr', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    this.copies.querySelector('.copies').replaceChildren(...kept.map(({ at, data }) => h('button', { type: 'button', onclick: () => this.#restore(slot, data, day.format(at)) },
+      day.format(at), h('span', {}, `${(ROOMS[data.room] ?? ROOMS.seuil).title}, ${completion(data)} %, ${formatTime(data.playTime)}`))));
+    this.ui.open('copies');
+  }
+
+  #restore(slot, data, when) {
+    audio.play('select');
+    this.ui.ask({ title: 'Reprendre cette copie ?', text: `Celle de ${when} prendra la place de ta ${NAMES[slot - 1].toLowerCase()}. L’actuelle est copiée avant.`, no: 'Laisser', yes: 'Reprendre' }, () => {
+      pc.keep();
+      save.adopt(slot, data);
+      audio.play('ignite');
+      this.ui.back(); this.ui.back();
+    });
   }
 
   // --- Emporter une partie -----------------------------------------------------------

@@ -3,6 +3,7 @@ import { ART } from '../art/manifest.js';
 import { piece } from '../data/wardrobe.js';
 import { SHOTS } from './foes/Projectile.js';
 import { perk } from '../systems/Perks.js';
+import { HUE } from '../data/hues.js';
 
 /** Le compagnon d'Eon : il suit, il flâne, et mord si la Petite laisse est cousue. */
 export class Companion {
@@ -21,6 +22,7 @@ export class Companion {
     if (!id) return;
     this.sprite.play(`familiers-${id}`);
     this.halo.setTint(piece({ compagnon: id }, 'compagnon').light ?? 0xffffff);
+    this.light.hue = piece({ compagnon: id }, 'compagnon').light ?? HUE.eon;
     this.floats = ART.pets.glows?.[id] ?? 0;
   }
 

@@ -1,4 +1,5 @@
 import { Foe } from './Foe.js';
+import { HUE } from '../../data/hues.js';
 
 const SWING = { chop: { ready: 'wind', wait: 0.54, sound: 'fracas' }, sweep: { ready: 'draw', wait: 0.44, sound: 'espadon' } };
 
@@ -14,13 +15,13 @@ export class Chevalier extends Foe {
 
   /** L'armure se fend : la braise qu'elle retenait éclaire la salle. */
   worsen(wear) {
-    this.light ??= this.scene.lighting.add({ x: this.x, y: this.y - 30, radius: 70, power: 0, flicker: 0.3 });
+    this.light ??= this.scene.lighting.add({ hue: HUE.menace, x: this.x, y: this.y - 30, radius: 70, power: 0, flicker: 0.3 });
     this.light.power = wear * 0.45;
     this.sound('chevalier', 0.8);
   }
 
   died() { if (this.light) this.light.power = 0; }
-  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+  destroy(...a) { this.scene?.lighting.remove(this.light); super.destroy(...a); }
 
   think(dt, player, gap) {
     if (this.light) { this.light.x = this.x; this.light.y = this.y - 30; }

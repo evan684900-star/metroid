@@ -1,16 +1,17 @@
 import { Walker } from './Foe.js';
 import { Halo } from './threats.js';
+import { HUE } from '../../data/hues.js';
 
 /** Choriste : il recule, ouvre les bras, et chante. Le cercle de son se traverse en esquivant. */
 export class Choriste extends Walker {
   constructor(scene, x, y) {
     super(scene, 'choriste', x, y);
-    this.light = scene.lighting.add({ x: this.x, y: this.y - 34, radius: 60, power: 0.55 });
+    this.light = scene.lighting.add({ hue: HUE.faille, x: this.x, y: this.y - 34, radius: 60, power: 0.55 });
   }
 
   notice() { this.sound('choriste', 0.7); }
   died() { this.light.power = 0; }
-  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+  destroy(...a) { this.scene?.lighting.remove(this.light); super.destroy(...a); }
 
   think(dt, player, gap) {
     this.light.x = this.x; this.light.y = this.y - 34;

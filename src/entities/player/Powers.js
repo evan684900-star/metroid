@@ -4,6 +4,7 @@ import { DEPTH } from '../../data/constants.js';
 import { input } from '../../core/input.js';
 import { audio } from '../../core/audio.js';
 import { perk, costOf } from '../../systems/Perks.js';
+import { HUE } from '../../data/hues.js';
 
 const { focus: FOCUS } = PLAYER;
 
@@ -35,7 +36,7 @@ export class Powers {
       audio.play('onde');
       const x = player.x + player.facing * 16, y = player.y - 20;
       const sprite = scene.add.sprite(x, y, 'wave').setDepth(DEPTH.fx + 1).setFlipX(player.facing < 0).setScale(0.6).play('wave');
-      this.waves.push({ sprite, dir: player.facing, life: power.life, struck: new Set(), light: scene.lighting.add({ x, y, radius: 80, power: 0.9 }) });
+      this.waves.push({ sprite, dir: player.facing, life: power.life, struck: new Set(), light: scene.lighting.add({ hue: HUE.sorts, x, y, radius: 80, power: 0.9 }) });
     } else if (id === 'griffe') {
       player.cast('claw', power.pause);
       player.shield(0.2, 'griffe');
@@ -61,7 +62,7 @@ export class Powers {
     const { grid } = scene.terrain, tx = Math.floor((sprite.x + w.dir * 12) / 16), ty = Math.floor(sprite.y / 16);
     if (w.life > 0 && !grid.solid(tx, ty) && !scene.barriers.stops(sprite.x + w.dir * 12, sprite.y)) return true;
     scene.effects.burst(sprite.x, sprite.y, [0xaef5e6, 0x4fd0c8, 0x1f7d92], 8);
-    scene.lighting.lights.delete(w.light);
+    scene.lighting.remove(w.light);
     sprite.destroy();
     return false;
   }

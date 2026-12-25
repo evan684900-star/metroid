@@ -1,16 +1,17 @@
 import { Walker } from './Foe.js';
 import { Beam, Tremor } from './threats.js';
+import { HUE } from '../../data/hues.js';
 
 /** Veilleur : une statue parmi d'autres, jusqu'à ce que l'une d'elles ouvre l'œil. */
 export class Veilleur extends Walker {
   constructor(scene, x, y) {
     super(scene, 'veilleur', x, y);
     this.enter('stone', 'sleep');
-    this.light = scene.lighting.add({ x: this.x, y: this.y - 62, radius: 70, power: 0 });
+    this.light = scene.lighting.add({ hue: HUE.lune, x: this.x, y: this.y - 62, radius: 70, power: 0 });
   }
 
   died() { this.light.power = 0; }
-  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+  destroy(...a) { this.scene?.lighting.remove(this.light); super.destroy(...a); }
   worsen() { this.sound('veilleur'); }
   /** Endormi, c'est de la pierre : un coup ne fait que le réveiller. */
   guards() { if (this.state !== 'stone') return false; this.#wake(); return true; }

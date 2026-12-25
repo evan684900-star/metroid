@@ -4,12 +4,13 @@ import { hash } from '../art/pixels.js';
 import { view } from '../core/viewport.js';
 import { Sway } from '../life/Sway.js';
 import { Bird } from '../life/Critters.js';
+import { GLOW_HUE, HUE } from '../data/hues.js';
 
-// Ce qui éclaire : [hauteur de la lumière, rayon, halo, vacille]
+// Ce qui éclaire : [hauteur de la lumière, rayon, halo, vacille, couleur si ce n'est pas celle du halo]
 const GLOWS = {
   lampe: [-34, 92, 'glow-warm', 0.1], lustre: [-40, 150, 'glow-warm', 0.05], candelabre: [70, 110, 'glow-warm', 0.08],
   'cristaux-0': [22, 74, 'glow-cold'], 'cristaux-1': [16, 60, 'glow-cold'], 'cristaux-2': [36, 120, 'glow-cold'], 'cristaux-3': [8, 38, 'glow-cold'],
-  'champi-0': [26, 56, 'glow-cold'], 'champi-1': [16, 44, 'glow-cold'], 'oeuf-0': [20, 60, 'glow-menace'], 'oeuf-1': [12, 44, 'glow-menace'],
+  'champi-0': [26, 56, 'glow-cold'], 'champi-1': [16, 44, 'glow-cold'], 'oeuf-0': [20, 60, 'glow-menace', 0, HUE.braise], 'oeuf-1': [12, 44, 'glow-menace', 0, HUE.braise],
   'stele-noyee': [28, 40, 'glow-cold'], 'trone-ronces': [80, 90, 'glow-cold'],
 };
 // Ombres du tout premier plan : [objets, teinte]. Les `foreground-*` sont déjà sombres.
@@ -66,14 +67,14 @@ export class Decor {
       if (GLOWS[type]) this.#glow(px, py, ...GLOWS[type]);
       if (type.startsWith('candles')) this.ember(px, py - 12, 58);
       if (type.startsWith('glowcaps') || type === 'lotus') {
-        scene.lighting.add({ x: px, y: py - 8, radius: 46, power: 0.8 });
+        scene.lighting.add({ x: px, y: py - 8, radius: 46, power: 0.8, hue: HUE.sorts });
         scene.add.image(px, py - 8, 'glow-cold').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.55).setScale(0.7);
       }
     }
   }
 
-  #glow(x, y, up, radius, key, flicker = 0) {
-    this.scene.lighting.add({ x, y: y - up, radius, power: 0.85, flicker });
+  #glow(x, y, up, radius, key, flicker = 0, hue = GLOW_HUE[key]) {
+    this.scene.lighting.add({ x, y: y - up, radius, power: 0.85, flicker, hue });
     this.scene.add.image(x, y - up, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.45).setScale(radius / 100);
   }
 
@@ -110,7 +111,7 @@ export class Decor {
   #window([wx, wy, ww, wh]) {
     const { scene } = this, x = (wx + ww / 2) * TILE, y = wy * TILE;
     this.#shaft(x + 6, y + 10, ww / 4, Math.max(0.7, wh / 13), wx, this.tint);
-    scene.lighting.add({ x: x - 10, y: y + wh * 8, radius: 60 + wh * 7, power: 0.55 });
+    scene.lighting.add({ x: x - 10, y: y + wh * 8, radius: 60 + wh * 7, power: 0.55, hue: HUE.lune, mist: 0.3 });
   }
 
   /** Un rai de lumière oblique, qui respire. */
@@ -119,6 +120,8 @@ export class Decor {
     if (tint) beam.setTint(tint);
     this.scene.tweens.add({ targets: beam, alpha: { from: 0.8, to: 0.4 }, duration: 3600 + (seed % 7) * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.beams.push(beam);
+    // Le même rai, pour de vrai : il éclaire ce qu'il touche, et ce qui passe dedans fait de l'ombre.
+    this.scene.lighting.add({ x: x + 8 * wide, y: y - 14, radius: 250 * tall, power: 0.75, hue: tint && tint !== 0xffffff ? tint : HUE.lune, beam: { angle: 1.765, spread: 0.2 * Math.min(2, wide / tall) + 0.06 }, fine: true });
   }
 
   /** Ombres au tout premier plan, toujours au ras du bas de l'écran. */

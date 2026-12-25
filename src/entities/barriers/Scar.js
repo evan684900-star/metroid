@@ -3,6 +3,7 @@ import { COVERS } from '../../art/kit.js';
 import { scar } from '../../art/fx.js';
 import { audio } from '../../core/audio.js';
 import { Barrier } from './Barrier.js';
+import { HUE } from '../../data/hues.js';
 
 /** Mur blessé : la Griffe dimensionnelle finit ce que quelque chose a commencé. */
 export class Scar extends Barrier {
@@ -14,7 +15,7 @@ export class Scar extends Barrier {
     if (!scene.textures.exists(key)) scene.textures.addCanvas(key, scar(w, this.height - 6));
     this.mark = scene.add.image(this.x, this.top + this.height / 2, key).setDepth(DEPTH.terrain + 2);
     this.halo = scene.add.image(this.x, this.top + this.height / 2, 'glow-rift').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
-    this.light = scene.lighting.add({ x: this.x, y: this.top + this.height / 2, radius: 70, power: 0.8 });
+    this.light = scene.lighting.add({ hue: HUE.faille, x: this.x, y: this.top + this.height / 2, radius: 70, power: 0.8 });
   }
 
   update(dt, time) {
