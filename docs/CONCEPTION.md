@@ -27,7 +27,7 @@ car un jeu de ce nom existe déjà sur Steam) et des décisions prises depuis.
   cosmétiques et des armes à acheter.
 - Pas de longs retours à pied : on voyage **d'une lanterne à l'autre**.
 - Une partie à la fois, sans jamais retirer ce qui marche déjà.
-- Viser **45 heures sans se répéter**, par actes : chaque région neuve apporte un verbe neuf (`docs/SAGA.md`).
+- **Quatre actes, complets**, 45 heures visées au départ **sans jamais se répéter** : chaque région neuve apporte un verbe neuf (`docs/SAGA.md`).
 - **Pas de triche facile** : ni par la console F12, ni en modifiant une sauvegarde (`docs/TRICHE.md`).
 
 ## Univers

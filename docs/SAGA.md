@@ -164,4 +164,9 @@ Personne n'a encore chronométré une vraie partie : ce sont des estimations. L'
 | **Aujourd'hui** | **19 à 23 h** | **39 à 47 h** |
 | Demandé par le joueur | 45 h | 60 h |
 
-L'écart ne se comble pas en gonflant les vies ou les prix : il faut des chapitres neufs, chacun avec son idée.
+L'écart ne se comble pas en gonflant les vies ou les prix : il faudrait des chapitres neufs, chacun avec son idée.
+
+**Décision du 25 décembre 2026 : le jeu s'arrête là, en quatre actes.** Il y aura peut-être une suite.
+Une piste pour elle, « Les treize jours » : treize chapitres courts, sans épée, un par lampe, où l'on joue chaque
+fondateur un jour de la marche, avec une règle propre à chacun (la lampe qui baisse, l'eau qui monte, le toit qui
+tombe au bruit, la corde à deux…).
