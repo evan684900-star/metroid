@@ -14,9 +14,9 @@ export const fosse = {
   theme: {
     style: 'houille',
     terrain: { 1: '07090e 111620 1f2734 323d4c 4c5a68 72828c a4b0ae dcdccc', 3: '100a0c 23181a 3e2a26 5e4234 86624a b48c66 dcbc8c' },
-    wall: { 2: '05070b 0c1017 161c26 232b38 34404c 4c5a64 6c7a7e', 3: '0c0809 1b1214 2e2020 463228 624a38 86694c' },
+    wall: { 2: '0d111b 18202d 263041 374256 4a5a6b 647582 849599', 3: '1c1315 332226 4a3535 65493b 80624b a07f5d' },
     leaf: ['#0c1016', '#1b222c', '#2f3a44', '#4c5a60', '#7a8884', '#b4bcb0'],
-    backdrop: 0xffffff, props: 0xe4e6ee, veil: 0x05070c, dark: 0.42, fog: 0x6a7e90,
+    backdrop: 0xffffff, props: 0xe4e6ee, veil: 0x05070c, dark: 0.24, fog: 0x6a7e90,
   },
 
   terrain: [

@@ -13,9 +13,9 @@ export const theatre = {
   theme: {
     style: 'velours',
     terrain: { 1: '0c0510 1c0a1e 300f2c 4a183a 6e2648 98405a c4727a f0bca8', 3: '1a0c06 34200e 5a3a16 8c6220 c89a38 f8dc88' },
-    wall: { 2: '0a040d 150818 220c24 341232 4c1c42 6a2e54 8c4c6a', 3: '140a06 281808 442c10 6c4a18 a07628 d8b050' },
+    wall: { 2: '170a1e 29102f 3b163e 511e4e 6b295d 883d6c a65c7f', 3: '29150d 43290f 624119 896021 b68831 e2ba58' },
     leaf: ['#1a0c06', '#34200e', '#5a3a16', '#8c6220', '#c89a38', '#f8dc88'],
-    backdrop: 0xffffff, props: 0xffe8ee, veil: 0x100414, dark: 0.36, fog: 0xc06078,
+    backdrop: 0xffffff, props: 0xffe8ee, veil: 0x100414, dark: 0.18, fog: 0xc06078,
   },
 
   terrain: [

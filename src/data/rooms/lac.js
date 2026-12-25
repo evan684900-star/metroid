@@ -13,7 +13,7 @@ export const lac = {
     terrain: { 1: '060a18 0d1630 17264c 263e6a 3f5f8a 688fae a5c7d2 e6f6ea', 3: '1a1238 2f1c56 54307c 8a4fa4 cc82c4 ffd0e4' },
     wall: { 2: '050815 0a1026 111b3a 1a2950 273c6a 395585 5474a0', 3: '110c28 1d143e 2f205c 47307c 65479a 8a68b4' },
     leaf: ['#0d1630', '#1a1238', '#2f1c56', '#54307c', '#8a4fa4', '#cc82c4'],
-    backdrop: 0xffffff, props: 0xc8dcf4, veil: 0x030620, fog: 0x9fc4ff,
+    backdrop: 0xffffff, props: 0xc8dcf4, veil: 0x030620, dark: 0.42, fog: 0x9fc4ff,
   },
 
   terrain: [

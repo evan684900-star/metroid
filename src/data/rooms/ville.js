@@ -14,9 +14,9 @@ export const ville = {
   theme: {
     style: 'pave',
     terrain: { 1: '07070f 10101e 1c1c30 2c2c46 424262 626284 9090ae ccccda', 3: '1a0a0c 341418 561e1e 843222 c05c2c f4a24a' },
-    wall: { 2: '06060d 0d0d1a 151528 21213a 32324e 4a4a68 6a6a88', 3: '14080a 26100f 3e1a14 602a1a 92481f d08038' },
+    wall: { 2: '0f0f20 1b1b34 262646 35355a 49496f 626288 8181a4', 3: '2b1216 431e1c 5f2a20 813b25 ad5828 dd8b40' },
     leaf: ['#1a0a0c', '#341418', '#561e1e', '#843222', '#c05c2c', '#f4a24a'],
-    backdrop: 0xffffff, props: 0xe4e4ff, veil: 0x04040c, dark: 0.56, fog: 0x4a4a80,
+    backdrop: 0xffffff, props: 0xe4e4ff, veil: 0x04040c, dark: 0.36, fog: 0x4a4a80,
   },
 
   terrain: [

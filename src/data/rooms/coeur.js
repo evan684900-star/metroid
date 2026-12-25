@@ -11,9 +11,9 @@ export const coeur = {
   theme: {
     style: 'chair',
     terrain: { 1: '0c0408 1c0812 330e1e 541a2a 7e2c36 ac4c46 dc8a66 ffd8a8', 3: '1c0806 401210 7a2415 c04a1c f08a34 ffe08a' },
-    wall: { 2: '080306 12060d 200a16 341022 4c1a2e 6a2a3c 8c4450', 3: '140505 260a08 421210 682018 93381f c25e30' },
+    wall: { 2: '190a13 2b101f 3f162d 571d3a 712947 8d3c53 ab5665', 3: '2e0d0d 471410 661f1b 8b2e23 b04729 d46b39' },
     leaf: ['#1c0812', '#330e1e', '#541a2a', '#7e2c36', '#ac4c46', '#dc8a66'],
-    backdrop: 0xffffff, props: 0xffc8b8, veil: 0x0a0104, fog: 0xff7a5a, pulse: 1,
+    backdrop: 0xffffff, props: 0xffc8b8, veil: 0x0a0104, dark: 0.3, fog: 0xff7a5a, pulse: 1,
   },
 
   terrain: [

@@ -14,9 +14,9 @@ export const rouage = {
   theme: {
     style: 'laiton',
     terrain: { 1: '0d0806 20140e 35221a 523628 7a5238 a87a4c d4a868 f6dca0', 3: '0a1416 16282c 26444a 3e686c 66948e a2c4b0' },
-    wall: { 2: '0a0605 150d0a 211510 30201a 443026 5e4636 80644c', 3: '0a1012 121e22 1e3236 32504e 50746a 7c9c86' },
+    wall: { 2: '140c0a 241712 34211a 452f26 5b4134 755845 95755a', 3: '121d20 1d2f35 2b474c 426765 608a7e 8bae96' },
     leaf: ['#0a1416', '#16282c', '#26444a', '#3e686c', '#66948e', '#a2c4b0'],
-    backdrop: 0xffffff, props: 0xffeeda, veil: 0x140a06, dark: 0.3, fog: 0xc88a50,
+    backdrop: 0xffffff, props: 0xffeeda, veil: 0x140a06, dark: 0.14, fog: 0xc88a50,
   },
 
   terrain: [

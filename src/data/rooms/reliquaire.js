@@ -20,9 +20,9 @@ export const reliquaire = {
   // Pierre violette et lichen de rouille : la salle ne ressemble pas aux Ruines.
   theme: {
     terrain: { 1: '0a0712 1a1226 2c1f3d 443255 655074 8d7896 b9a7b4 e9dccb', 3: '1c0f1c 38182a 5c2636 8a4440 bd764c e8b86c' },
-    wall: { 2: '0a0614 110a20 1a1130 271a42 372754 4c3868 685180', 3: '0f0818 1c0d22 2c142c 421f34 5c2f3a 764640' },
+    wall: { 2: '0e081b 160d29 20153b 2e1f4e 3f2d60 553f74 71598b', 3: '140b20 24112b 361936 4e253d 683642 814e47' },
     leaf: ['#1c0f1c', '#38182a', '#5c2636', '#8a4440', '#bd764c', '#e8b86c'],
-    backdrop: 0xd9a8d0, props: 0xf0dcea, veil: 0x0a0418,
+    backdrop: 0xd9a8d0, props: 0xf0dcea, veil: 0x0a0418, dark: 0.4,
   },
 
   terrain: [

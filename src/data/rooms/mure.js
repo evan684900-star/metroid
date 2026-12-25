@@ -15,9 +15,9 @@ export const mure = {
   theme: {
     style: 'mure',
     terrain: { 1: '070608 151214 2e2a2c 4a4440 6a6254 948c70 c0b898 e8e2be', 3: '180a08 3a1812 6a2c1c 9c4a2a c87a46 ecb47c' },
-    wall: { 2: '060507 100e10 1e1a1c 302b2a 48423c 645c4e 867e68', 3: '120808 2a1210 4a2018 6e3624 945438 b8805c' },
+    wall: { 2: '151118 292429 3e363a 554c4b 6f665d 897f6d a79d83', 3: '2c1515 4e231f 713327 924b33 b26847 ce926b' },
     leaf: ['#151214', '#2e2a2c', '#4a4440', '#6a6254', '#948c70', '#c0b898'],
-    backdrop: 0xffffff, props: 0xe6e0d4, veil: 0x040304, dark: 0.5, fog: 0x8a8470,
+    backdrop: 0xffffff, props: 0xe6e0d4, veil: 0x040304, dark: 0.28, fog: 0x8a8470,
   },
 
   terrain: [

@@ -15,9 +15,9 @@ export const remontee = {
   theme: {
     style: 'houille',
     terrain: { 1: '0a0810 181220 2c2230 463640 685052 947464 c4a07c f4dca8', 3: '120a0e 281818 463024 6e4c34 9c7448 d0a868 fce8a8' },
-    wall: { 2: '08060c 120e18 201826 322636 4a3a48 685458 8c7468', 3: '0e080c 201418 38262a 563c38 7a5a4a a68460' },
+    wall: { 2: '130f1c 231c2f 372a41 4d3c53 695366 866d72 a68a7d', 3: '20121b 39252b 563b41 75534d 96705d bb966f' },
     leaf: ['#281818', '#463024', '#6e4c34', '#9c7448', '#d0a868', '#fce8a8'],
-    backdrop: 0xffffff, props: 0xffeedc, veil: 0x0a060c, dark: 0.3, fog: 0xecc890,
+    backdrop: 0xffffff, props: 0xffeedc, veil: 0x0a060c, dark: 0.1, fog: 0xecc890,
   },
 
   terrain: [

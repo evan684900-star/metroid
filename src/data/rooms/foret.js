@@ -13,9 +13,9 @@ export const foret = {
   theme: {
     style: 'racine',
     terrain: { 1: '06090c 0e1716 182623 263a31 3d5542 5f7755 91a577 d2dba4', 3: '08201c 0d3a30 176049 2f8f5e 74c46c d6f29a' },
-    wall: { 2: '050a0d 091418 0e2122 15302d 20443a 315c4a 4b7a5c', 3: '06140f 0b211a 113326 1a4a33 276542 3d8254' },
+    wall: { 2: '091116 0e1f25 152f31 1d413d 29564a 3c6f59 578b6a', 3: '0a2018 103026 174433 215c40 2f774f 469360' },
     leaf: ['#08201c', '#0d3a30', '#176049', '#2f8f5e', '#74c46c', '#d6f29a'],
-    backdrop: 0xffffff, props: 0xd6f0dc, veil: 0x02100f, fog: 0x7fe0b4,
+    backdrop: 0xffffff, props: 0xd6f0dc, veil: 0x02100f, dark: 0.42, fog: 0x7fe0b4,
   },
 
   terrain: [

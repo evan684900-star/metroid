@@ -13,9 +13,9 @@ export const mines = {
   theme: {
     style: 'roche',
     terrain: { 1: '0b0708 1a1110 2c1d18 463025 684a34 91704a c09c66 efd49a', 3: '0a1b24 0e3340 14586a 2a8fa0 6fd6d2 d8fff0' },
-    wall: { 2: '080507 120b0b 1e1412 2e1f19 443023 5e4630 7d6243', 3: '08141a 0c222b 123743 1b5562 2c7a86 4fa5a8' },
+    wall: { 2: '140d11 241616 342320 483128 604533 7a5c40 967753', 3: '0f252f 143744 1b4e5f 256e7e 37919e 5bb8bb' },
     leaf: ['#120b0b', '#2c1d18', '#463025', '#684a34', '#91704a', '#c09c66'],
-    backdrop: 0xffffff, props: 0xf2ddc4, veil: 0x060304, fog: 0xc08a58, dark: 0.68,
+    backdrop: 0xffffff, props: 0xf2ddc4, veil: 0x060304, fog: 0xc08a58, dark: 0.55,
   },
 
   terrain: [

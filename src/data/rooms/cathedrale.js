@@ -11,9 +11,9 @@ export const cathedrale = {
   theme: {
     style: 'taille',
     terrain: { 1: '05050a 0d0e17 181a28 272b3e 3c4258 5b6379 8c95a6 d3d8dc', 3: '1a0408 340a10 5c121c 922430 cf4a42 ff9d72' },
-    wall: { 2: '040409 090a13 10121e 191c2c 262a3f 383e57 525a74', 3: '120308 22070d 380c15 55141f 7a222b a43c3a' },
+    wall: { 2: '090914 111323 1b1f32 272b43 363c58 4a5171 646e8c', 3: '220610 370c16 51121f 6f1c2a 922b36 b64543' },
     leaf: ['#0d0e17', '#1a0408', '#340a10', '#5c121c', '#922430', '#cf4a42'],
-    backdrop: 0xffffff, props: 0xc4cad8, veil: 0x030308, fog: 0x6a7090,
+    backdrop: 0xffffff, props: 0xc4cad8, veil: 0x030308, dark: 0.34, fog: 0x6a7090,
   },
 
   terrain: [

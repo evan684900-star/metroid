@@ -14,9 +14,9 @@ export const mer = {
   theme: {
     style: 'schiste',
     terrain: { 1: '0b0912 1a1724 312d3f 4c475a 6e697c 98939f cfccc8 f4ece0', 3: '1c0a08 4a1a10 8a3418 d0601e ff9a34 ffe08a' },
-    wall: { 2: '08070d 131019 221d2b 352f40 4c4657 6a6474 8c8790', 3: '180a0a 331612 5c2a1c 8a4826 b87040 e0a868' },
+    wall: { 2: '0c0b14 1a1623 2c2637 41394e 595265 777082 98929c', 3: '210e0e 401c17 6a3121 96502b c17745 e4ac6c' },
     leaf: ['#14101a', '#2a2230', '#4c3a40', '#7a5a4c', '#b08a60', '#e8c890'],
-    backdrop: 0xffffff, props: 0xf4e6e2, veil: 0x0a0610, dark: 0.3, fog: 0xd06a40,
+    backdrop: 0xffffff, props: 0xf4e6e2, veil: 0x0a0610, dark: 0.2, fog: 0xd06a40,
   },
 
   terrain: [
