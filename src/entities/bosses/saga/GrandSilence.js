@@ -17,11 +17,13 @@ const TRACKS = ['boss-silence-1', 'boss-silence-2', 'boss-silence-3'];
 export class GrandSilence extends Boss {
   constructor(scene, data) {
     super(scene, data);
-    this.crack = scene.lighting.add({ x: this.x, y: this.y - 110, radius: 170, power: 0, hue: HUE.or, mist: 1.6 });
+    this.crack = scene.lighting.add({ x: this.x, y: this.y - 110, radius: 180, power: 0.4, hue: HUE.or, mist: 1.6 });
   }
 
   get calm() { return 'idle'; }
   get gait() { return 'idle'; }
+  /** Sa hauteur : la caméra lève les yeux pour qu'on le voie en entier. */
+  get crown() { return 206; }
   /** Il a trois corps, selon ce qu'il lui reste de portes. */
   show(anim, restart) { const own = `${anim}-${this.wear}`; super.show(this.wear && this.sheet.anims[own] ? own : anim, restart); }
   #blow(name) { const b = this.stats[name], own = `${b.anim}-${this.wear}`; return this.wear && this.sheet.anims[own] ? { ...b, anim: own } : b; }
@@ -29,7 +31,7 @@ export class GrandSilence extends Boss {
   step(dt, player) {
     super.step(dt, player);
     this.choir?.update(dt);
-    Object.assign(this.crack, { x: this.x, y: this.y - 110, power: this.crack.power + ((this.dead ? 1.6 : [0, 0.35, 1][this.wear]) - this.crack.power) * Math.min(1, dt * 2) });
+    Object.assign(this.crack, { x: this.x, y: this.y - 110, power: this.crack.power + ((this.dead ? 1.6 : [0.4, 0.55, 1][this.wear]) - this.crack.power) * Math.min(1, dt * 2) });
   }
 
   choose(player, { x }) {

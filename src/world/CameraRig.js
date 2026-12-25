@@ -20,6 +20,7 @@ export class CameraRig {
     this.shakeForce = 0;
     this.duel = null;       // adversaire à garder dans le cadre avec Eon
     this.pull = 0;
+    this.tilt = 0;          // on lève les yeux quand l'adversaire dépasse du cadre (`crown` : sa hauteur)
     this.cine = { x: 0, y: 0, mix: 0 };   // point visé par une cinématique (mix : 0 = Eon, 1 = le point)
     this.snap();
   }
@@ -57,7 +58,10 @@ export class CameraRig {
     const duel = this.duel ? Phaser.Math.Clamp((this.duel.x - target.x) * 0.5, -w * 0.3, w * 0.3) - this.lookX * 0.6 : 0;
     this.pull = approach(this.pull, duel, 2.2, dt);
     let x = snap(target.x) + snap(this.lookX + this.pull) - Math.round(w / 2);
-    let y = this.anchorY - this.lifted - h * (h > w ? 0.52 : 0.6);      // en portrait, les pouces couvrent le bas
+    const seat = h > w ? 0.52 : 0.6;                                     // en portrait, les pouces couvrent le bas
+    const tilt = Phaser.Math.Clamp((this.duel?.crown ?? 0) + 14 - h * seat, 0, Math.max(0, h * (1 - seat) - 50));
+    this.tilt = approach(this.tilt, tilt, 1.8, dt);
+    let y = this.anchorY - this.lifted - this.tilt - h * seat;
     const { cine } = this;
     if (cine.mix > 0) { x += (cine.x - w / 2 - x) * cine.mix; y += (cine.y - h / 2 - y) * cine.mix; }
     x = Phaser.Math.Clamp(x, 0, Math.max(0, bounds.width - w));

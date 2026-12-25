@@ -68,7 +68,7 @@ nav :is(button, a)::before {
 }
 nav :is(button, a):focus::before { width: 0.95em; }
 
-.panel { align-items: center; justify-content: center; background: rgb(4 5 15 / 0.74); overflow-y: auto; }
+.panel { align-items: safe center; justify-content: center; background: rgb(4 5 15 / 0.74); overflow-y: auto; }
 .box { width: min(100%, 21em); margin: auto; display: grid; gap: 1em; }
 .box.wide { width: min(100%, 30em); gap: 0.8em; }
 .box.broad { width: min(100%, 44em); }
@@ -611,7 +611,9 @@ div.touch.grands { --k: 1.18; }
 @media (prefers-reduced-motion: reduce) { .press { animation: none; } nav button { transition: none; } .folio { animation: none; } }
 
 /* La carte sobre, après la fin de l'acte IV : ce qui est vrai. */
-.ending .real { display: grid; gap: 0.8em; padding: 1em 0 1em 1.2em; border-left: 2px solid #6b5334; text-align: left; font-size: 0.9em; }
+.ending:has(.real:not([hidden])) .box { width: min(50em, 92vw); gap: 0.7em; }
+.ending .real { display: grid; gap: 0.6em; padding: 0.7em 0 0.7em 1.2em; border-left: 2px solid #6b5334; text-align: left; font-size: 0.9em; }
 .ending .real[hidden] { display: none; }
 .ending .real p { color: #c4bfb2; }
 .ending .real p:first-child { color: #f0dcae; }
+.ending .real .from { color: #8f8a80; font-size: 0.88em; }

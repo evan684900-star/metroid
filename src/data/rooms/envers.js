@@ -62,7 +62,8 @@ export const envers = {
   ],
 
   thorns: [[160, 58, 16], [182, 58, 18]],
-  rings: [], crumbles: [], water: [],
+  // Deux crochets pour qui tombe dans le vide avant d'avoir trouvé l'autel : on remonte, on ne traverse pas.
+  rings: [[198, 44], [196, 37]], crumbles: [], water: [],
 
   relics: [
     { id: 'envers', type: 'autel', power: 'envers', x: 218, y: 35 },

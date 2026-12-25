@@ -78,7 +78,8 @@ const QUESTIONS = {
     return [...stuck];
   },
   ...Object.fromEntries(Object.entries(LOCKS).map(([power, { shut, open }]) => [`sans ${power}`, () => {
-    const { found } = explore(ROOMS, { without: [power] });
+    // Les pouvoirs de l'acte II se jugent sans ceux de l'acte III, qui servent de raccourcis plus tard.
+    const { found } = explore(ROOMS, { without: ['essor', 'suspens', 'braise', 'double'].includes(power) ? [power, 'fosse'] : [power] });
     return [...shut.filter((id) => found.has(id)).map((id) => `${id} devrait être fermé`), ...open.filter((id) => !found.has(id)).map((id) => `${id} devrait être ouvert`)];
   }])),
 };
