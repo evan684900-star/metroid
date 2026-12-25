@@ -8,6 +8,7 @@ import { errors, game, openGame, opened, score, server, check, waitState } from 
 import { ROOMS } from '../src/data/rooms/index.js';
 import { availableParallelism } from 'node:os';
 
+const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 'braise', 'double', 'filin', 'plongee', 'autrefois', 'canari', 'envers'];
 const MINUTES = Number(process.env.MINUTES ?? 4), SEED = Number(process.env.SEED ?? Date.now() % 1e6);
 const wanted = process.argv.slice(2), queue = Object.keys(ROOMS).filter((id) => !wanted.length || wanted.includes(id));
 console.log(`graine ${SEED}`);
@@ -23,7 +24,8 @@ async function wander({ home, seconds, seed }) {
   const found = [], seen = new Set(), cells = new Set(), anims = new Set();
   const report = (kind, detail) => { const key = `${kind}:${Math.round(detail.x / 4)},${Math.round(detail.y / 4)}`; if (!seen.has(key) && found.length < 14) { seen.add(key); found.push({ kind, ...detail }); } };
   const scene = () => game.scene.getScene('Game');
-  const HOLD = ['left', 'right', 'up', 'down', 'run', 'jump', 'attack', 'interact'], TAP = ['jump', 'attack', 'dodge', 'onde', 'griffe', 'vision', 'swap', 'interact', 'jump', 'jump'];
+  const HOLD = ['left', 'right', 'up', 'down', 'run', 'jump', 'attack', 'interact'], TAP = ['jump', 'attack', 'dodge', 'onde', 'griffe', 'vision', 'swap', 'interact', 'jump', 'jump', 'suspens', 'double', 'canari', 'bascule', 'bascule'];
+  const side = (s) => (s.room.upside ? `${s.room.id} à l’envers` : s.room.id);      // la tête en bas, c'est une autre salle
 
   game.loop.sleep();
   game.scene.render = () => {};
@@ -41,7 +43,7 @@ async function wander({ home, seconds, seed }) {
     }
     if (s.director.hangUp) { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true })); await breathe(4); }
     const { player: e } = s, { body } = e, { grid } = s.terrain;
-    if (s.room.id !== last) { last = s.room.id; rooms.add(last); s.places = spots(s); }
+    if (side(s) !== last) { last = side(s); rooms.add(last); s.places = spots(s); }
     if (!s.busy && --plan <= 0) {
       drop();
       plan = 12 + Math.floor(dice() * 70);
@@ -58,7 +60,7 @@ async function wander({ home, seconds, seed }) {
     if (!s.busy && dice() < 0.09) { const a = pick(TAP); if (!held.includes(a)) { input.setTouch(a, true); input.setTouch(a, false); } }
     game.step((clock += STEP), STEP);
     if (i % 240 === 0) await breathe(); else await null;
-    if (scene().room.id !== last || !e.body) continue;
+    if (!scene().room || side(scene()) !== last || !e.body) continue;
 
     const where = { room: last, x: +(e.x / TILE).toFixed(1), y: +(e.y / TILE).toFixed(1), state: e.movement.state, t: +(i / 60).toFixed(0) };
     if (![e.x, e.y, body.velocity.x, body.velocity.y, e.vitals.hp, e.vitals.echo].every(Number.isFinite)) { report('valeur impossible', where); break; }
@@ -66,7 +68,7 @@ async function wander({ home, seconds, seed }) {
     anims.add(e.anims.currentAnim?.key);
     if (e.dead) deaths++;
     if (!s.busy && (where.x < -2 || where.y < -8 || where.x > grid.width + 2 || where.y > grid.height + 6)) { report('hors de la salle', where); e.placeAt(...pick(s.places).map((v) => v * TILE)); }
-    inWall = !s.busy && !e.dead && e.movement.state !== 'climb' && grid.solid(Math.floor(e.x / TILE), Math.floor((e.y - 11) / TILE)) && where.x > 0 && where.x < grid.width && where.y > 1 ? inWall + 1 : 0;
+    inWall = !s.busy && !e.dead && e.movement.state !== 'climb' && grid[e.movement.state === 'dive' ? 'stone' : 'solid'](Math.floor(e.x / TILE), Math.floor((e.y - 11) / TILE)) && where.x > 0 && where.x < grid.width && where.y > 1 ? inWall + 1 : 0;
     if (inWall === 8) report('dans un mur', where);
     busy = s.busy && !s.director.hangUp ? busy + 1 : 0;
     if (busy === 60 * 75) { report('cinématique sans fin', where); break; }
@@ -83,7 +85,7 @@ await Promise.all(Array.from({ length: Number(process.env.WORKERS) || Math.max(1
   for (let id = queue.shift(); id; id = queue.shift()) {
     const browsers = [], start = Date.now(), { spawn } = ROOMS[id];
     await opened.run(browsers, async () => {
-      const store = game(id, spawn.x, spawn.y, { abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'], weapons: ['epee', 'spectrale', 'lance', 'faux'], zones: Object.values(ROOMS).map((r) => r.zone), vessels: { vie: 3, echo: 3 } });
+      const store = game(id, spawn.x, spawn.y, { abilities: POWERS, flags: { 'ronces-seuil': true, treize: true, eveil: true, fosse: true, mure: true }, weapons: ['epee', 'spectrale', 'lance', 'faux'], zones: Object.values(ROOMS).map((r) => r.zone), vessels: { vie: 3, echo: 3 } });
       const page = await openGame({}, store, { peace: false });
       await page.keyboard.press('Enter');
       await page.locator('[data-continue]').click();
