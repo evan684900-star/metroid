@@ -6,7 +6,7 @@ const ALL = { abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'], vessels: 
 const DOCKS = ['seuil', 'lac', 'royaume'];
 
 /** Pose Eon quelque part, dans une autre salle s'il le faut. */
-async function put(page, id, x, y) {
+export async function put(page, id, x, y) {
   await scene(page, (s, [id, x, y]) => { if (s.room.id === id) { s.player.placeAt(x * 16, y * 16); s.rig.snap(); } else s.story.travel(id, { x, y }); }, [id, x, y]);
   await page.waitForTimeout(80);
   return landed(page, id);
@@ -25,11 +25,12 @@ const passages = (...steps) => async () => {
 };
 
 /** Va voir chaque espèce : elle doit remarquer Eon, attaquer, broncher sous un coup et mourir. */
-const bestiaire = (...kinds) => async () => {
+export const bestiaire = (...kinds) => tableau(ALL, ...kinds);
+export const tableau = (more, ...kinds) => async () => {
   const home = (kind) => Object.values(ROOMS).find((r) => r.id !== 'seuil' && r.id !== 'reliquaire' && r.foes.some(([k]) => k === kind));
   const spot = (kind) => { const r = home(kind), [, x, y] = r.foes.find(([k]) => k === kind); return [r.id, x, y]; };
   const [first, x0, y0] = spot(kinds[0]);
-  const page = await resume(game(first, x0, y0, ALL), { peace: false });
+  const page = await resume(game(first, x0, y0, more), { peace: false });
   for (const kind of kinds) {
     const [room, x, y] = spot(kind);
     if (await scene(page, (s) => s.room.id) !== room) await put(page, room, x, y);

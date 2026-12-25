@@ -6,7 +6,7 @@
 export const vents = {
   id: 'vents', zone: 'vents',
   title: 'Les Hauts Vents', subtitle: 'C’est par ici que le royaume respirait',
-  music: 'vents', scenery: 'vents', steps: 'pierre',
+  music: 'vents', scenery: 'vents',
   width: 172, height: 132,
   map: { x: 470, y: -30 },
   spawn: { x: 6, y: 124 },

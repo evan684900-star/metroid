@@ -74,6 +74,8 @@ export const TALKS = {
   'souffleur-theatre': [
     { id: 'souffleur-1', lines: ['« Bonsoir. » C’est votre réplique. « Bon-soir. » … Bon. On coupera.', 'Je suis le Souffleur. Je connais le texte de tout le monde. C’est pour ça que personne ne me demande jamais comment je vais.', 'Maître Fil cherche un roi pour le dernier acte. Il a essayé avec un balai. Le balai était très bien.'] },
     { id: 'souffleur-2', when: () => beaten('maitre-fil'), lines: ['Rideau. Il a salué, vous avez vu ? En cent ans, il n’avait jamais salué.', 'Dites. La salle est vide, et moi, j’ai encore tous les rôles en tête. Si vous voulez rejouer une scène, soufflez-moi laquelle.', 'Je vous préviens : de mémoire, je les joue plus fort.'] },
+    { id: 'souffleur-5', when: () => save.data.encores.length >= 5, lines: ['Cinq. Je n’avais jamais tenu cinq soirs de suite. La salle… vous n’entendez pas ? Quelqu’un a toussé. Au troisième rang. C’est du *public*.', 'Tenez. C’était dans la caisse des accessoires, au rayon « cœurs, faux ». Je crois que celui-ci est vrai.'], gift: { id: 'vie-15', gain: 'vie' } },
+    { id: 'souffleur-10', when: () => save.data.encores.length >= 10, lines: ['Tout le répertoire. Vous les avez tous joués, et vous les avez tous salués. Personne ne salue les méchants, d’habitude.', 'Voici la recette. Toute la recette. Cent ans que je la garde pour la troupe. La troupe, ce soir, c’est vous.', 'Et maintenant, si vous permettez, je vais m’asseoir dans la salle. Je veux voir ce que ça donne, de là-bas, quand personne ne me souffle rien.'], purse: 2000 },
     { again: ['« Et maintenant, le roi sort, côté jardin. » C’est par là. Non, l’autre jardin.'] },
   ],
   // ------------------------------------------------------------------ Le Maître de chœur

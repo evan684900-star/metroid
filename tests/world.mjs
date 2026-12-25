@@ -3,6 +3,7 @@
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOMS } from '../src/data/rooms/index.js';
+import { ART } from '../src/art/manifest.js';
 import { RoomGrid } from '../src/world/RoomGrid.js';
 import { explore, traps } from '../tools/monde/explorer.mjs';
 
@@ -30,11 +31,21 @@ const LOCKS = {
   heure: { shut: ['essor', 'suspens', 'braise', 'double', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'v-seuil-1'], open: ['coeur', 'faux', 'vie-8', 'echo-10'] },
   essor: { shut: ['v-reliquaire-2', 'v-cathedrale-1', 'v-mines-2'], open: ['horloger', 'allumeur', 'maitre-fil'] },
   suspens: { shut: ['horloger', 'hier', 'v-seuil-2', 'v-foret-2', 'v-mines-1', 'v-royaume-2', 'v-coeur-2', 'sortie vents.rouage'], open: ['nourrice', 'allumeur', 'maitre-fil'] },
-  braise: { shut: ['allumeur', 'hier', 'v-seuil-1', 'v-foret-1', 'v-lac-1', 'v-royaume-1'], open: ['nourrice', 'horloger', 'maitre-fil'] },
+  braise: { shut: ['allumeur', 'maitre-fil', 'hier', 'v-seuil-1', 'v-foret-1', 'v-lac-1', 'v-royaume-1'], open: ['nourrice', 'horloger'] },
   double: { shut: ['maitre-fil', 'hier', 'v-reliquaire-1', 'v-cathedrale-2', 'v-lac-2', 'v-coeur-1'], open: ['nourrice', 'horloger', 'allumeur'] },
 };
 
 const QUESTIONS = {
+  'tout ce qu’on pose a une image'() {
+    const missing = new Set(), drawn = (style, w) => ART.props[`platform-${style}-${w}-0`] || ART.props[`platform-${w}-0`];
+    for (const room of Object.values(ROOMS)) {
+      for (const [op, x, y, w] of room.terrain) if (op === 'plat' && !drawn(room.theme?.style, w)) missing.add(`${room.id}, plateforme de ${w} en ${x},${y}`);
+      for (const [type] of room.props) if (!['chain', 'banner', 'column'].includes(type) && !ART.props[type]) missing.add(`${room.id}, ${type}`);
+      for (const type of [room.scatter?.floor, room.scatter?.hang].flatMap((t) => Object.keys(t ?? {}))) if (!ART.props[type]) missing.add(`${room.id}, ${type}`);
+      for (const who of [...room.foes.map(([k]) => k), ...(room.bosses ?? []).map((b) => b.id), ...(room.people ?? []).map((p) => p.who)]) if (who !== 'reflet' && !ART.foes[who]) missing.add(`${room.id}, ${who}`);
+    }
+    return [...missing];
+  },
   'tout est accessible'() {
     const { found } = explore(ROOMS), missing = everything().filter((id) => !found.has(id));
     return missing.length ? [`hors d'atteinte : ${missing.join(', ')}`] : [];

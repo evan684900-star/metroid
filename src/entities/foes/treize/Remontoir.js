@@ -50,7 +50,7 @@ export class Remontoir extends Walker {
     this.enter('spent', 'spent');
     this.poise = Math.min(this.poise, 1);
     yield* this.during(stats.slack, () => body.setVelocityX(0));
-    this.sound('remonte');
+    this.sound('ressort-long');
     this.enter('spent', 'idle');
     this.anims.timeScale = 3;
     yield* this.during(0.7, () => body.setVelocityX(0));

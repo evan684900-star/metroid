@@ -106,7 +106,7 @@ export class Hearths {
     scene.tweens.add({ targets: h.light, radius: 150, power: 1, duration: 600 });
     effects.ring(h.px, h.py - 34, 'glow-warm', 2.4);
     effects.sparks.emitParticleAt(h.px, h.py - 34, 26);
-    audio.play('lanterne', { near: 0.8 });
+    audio.play('ignite', { near: 0.8 });
     bus.emit('hearth', h.id);
   }
 }

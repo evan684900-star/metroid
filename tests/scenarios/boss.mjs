@@ -11,7 +11,7 @@ const ARENAS = {
 const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision'];
 const start = (id, more = {}) => resume(game(...ARENAS[id].at, { abilities: POWERS.filter((p) => p !== ARENAS[id].gift), vessels: { vie: 2, echo: 2 }, flags: { prologueDone: true, greatDoorOpen: true, [`met-${id}`]: true }, ...more }), { peace: false });
 /** Attend un état de l'arène, en passant les cinématiques. */
-const arena = (page, state, timeout = 15000) => page.evaluate(([state, timeout]) => new Promise((done) => {
+export const arena = (page, state, timeout = 15000) => page.evaluate(([state, timeout]) => new Promise((done) => {
   const begin = performance.now(), id = setInterval(() => {
     const s = netherion.game.scene.getScene('Game'), ok = s.arena?.state === state && (state !== 'over' || !s.busy);
     if (!ok && netherion.ui.cinema && !document.querySelector('.talk nav button')) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
@@ -20,8 +20,8 @@ const arena = (page, state, timeout = 15000) => page.evaluate(([state, timeout])
 }), [state, timeout]);
 
 /** Un combat entier : à chaque phase il doit attaquer ; ensuite il tombe et laisse son éclat. */
-const duel = (id) => async () => {
-  const { gift, at } = ARENAS[id], page = await start(id);
+export const duel = (id, { gift, at } = ARENAS[id], open = () => start(id), prize = `cadran-${id}`, then = null) => async () => {
+  const page = await open();
   check(`${id} se réveille et ferme l’arène`, await arena(page, 'fight') && await scene(page, (s) => s.arena.gates.every((g) => g.body?.enable !== false)));
   check('sa barre apparaît', await page.locator('.boss.show').count() === 1);
   const phases = await page.evaluate(async () => {
@@ -47,7 +47,8 @@ const duel = (id) => async () => {
   check(`${id} tombe`, await arena(page, 'over', 20000));
   await page.locator('.boss.show').waitFor({ state: 'detached', timeout: 5000 });
   let data = await saved(page);
-  check('son éclat du cadran est gagné', data.bosses.includes(id) && data.items.includes(`cadran-${id}`), JSON.stringify(data.items));
+  check(prize ? 'son éclat du cadran est gagné' : 'sa défaite est notée', data.bosses.includes(id) && (!prize || data.items.includes(prize)), JSON.stringify(data.items));
+  if (then) { await then(page); return; }
   const relic = await scene(page, (s, id) => s.room.relics.find((r) => r.after === id), id);
   await scene(page, (s, r) => { s.player.placeAt((r.x - 1.2) * 16, r.y * 16); }, relic);
   await route(page, [['until', 500], ['tap', 'KeyE'], ['until', 300]]);

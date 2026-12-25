@@ -5,7 +5,7 @@
 export const ville = {
   id: 'ville', zone: 'ville',
   title: 'La Ville sans Fenêtres', subtitle: 'On ne regarde pas dehors',
-  music: 'ville', scenery: 'ville', steps: 'pierre',
+  music: 'ville', scenery: 'ville',
   width: 198, height: 90,
   map: { x: 660, y: 160 },
   spawn: { x: 6, y: 58 },
@@ -36,7 +36,7 @@ export const ville = {
     ['carve', 88, 58, 5, 6], ['plat', 88, 58, 5], ['carve', 56, 64, 80, 14], ['fill', 56, 75, 8, 3], ['fill', 74, 74, 6, 4], ['fill', 96, 75, 8, 3], ['fill', 114, 73, 6, 5], ['fill', 128, 75, 8, 3], ['plat', 88, 70, 5], ['plat', 90, 66, 4], ['plat', 84, 73, 3],
     ['carve', 40, 68, 16, 7], ['carve', 136, 68, 18, 7], ['plat', 144, 71, 4],
     // La grande place, puis la rue du théâtre
-    ['carve', 132, 40, 6, 10], ['fill', 132, 40, 2, 4], ['carve', 138, 32, 48, 26], ['fill', 138, 50, 4, 8], ['fill', 142, 54, 3, 4], ['fill', 138, 32, 5, 6], ['fill', 181, 32, 5, 6], ['plat', 148, 50, 5], ['plat', 172, 50, 5], ['plat', 158, 46, 8],
+    ['carve', 132, 40, 6, 10], ['fill', 132, 40, 2, 4], ['carve', 138, 32, 48, 26], ['fill', 138, 50, 4, 8], ['fill', 142, 54, 3, 4], ['fill', 138, 32, 5, 6], ['fill', 181, 32, 5, 6], ['plat', 148, 50, 5], ['plat', 172, 50, 5], ['plat', 158, 46, 4], ['plat', 162, 46, 4],
     ['carve', 186, 48, 12, 10],
   ],
 

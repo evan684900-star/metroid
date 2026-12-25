@@ -6,72 +6,17 @@ nettoyées et replacées dans la même nef que la musique.
 Les prises sont attendues sous la forme NUMERO.mp3 (voir assets/audio/CREDITS.md).
 Écrit effets.mp3, betes.mp3, vent.mp3, gouttes.mp3, feu.mp3 et l'index src/core/sounds.js.
 """
-import json
 import os
-import subprocess
-import sys
 
 import numpy as np
 
 from compose import OUT, harp, glock, violins, viola, organ, bass, n, chord, write  # noqa: E402
 from compose import ROOT, gong, roll, bell, solo, cello, horn, timpani
 from regions import bassoon, clarinet, cello_pizz, cello_trem, tuba, tubular, viola_trem, violin_trem
-from sampler import SR, Mix, band, hall, hermite
+from sampler import SR, Mix, band
+from atelier import MARK, NAVE, ROOM, SOUNDS, cut, fades, index_file, level, mixed, onsets, pitch, place, sound, strike, take, tape
 
-TAKES = sys.argv[2]
-ROOM = hall(2.6, seed=11, bright=4600)
-NAVE = hall(4.6)
-
-
-def take(ident, start=0.0, end=None, kind='.mp3'):
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), *(['-t', str(end - start)] if end else []), '-i', os.path.join(TAKES, f'{ident}{kind}'),
-                          '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
-    return np.frombuffer(raw, '<f4').reshape(-1, 2).copy()
-
-
-def fades(x, start=0.004, end=0.12):
-    a, b = int(start * SR), min(len(x), int(end * SR))
-    x = x.copy()
-    x[:a] *= np.linspace(0, 1, a)[:, None]
-    x[-b:] *= np.linspace(1, 0, b)[:, None] ** 1.5
-    return x
-
-
-def level(x, peak):
-    return x / (np.abs(x).max() + 1e-9) * peak
-
-
-def pitch(x, semitones):
-    r = 2 ** (semitones / 12)
-    return hermite(x, r, int(len(x) / r))
-
-
-def onsets(x, gap, above=0.25):
-    """Débuts des sons nettement plus forts que ce qui les précède."""
-    h = int(0.005 * SR)
-    e = np.sqrt((x[:len(x) // h * h].mean(axis=1).reshape(-1, h) ** 2).mean(axis=1))
-    found, i = [], 0
-    while i < len(e):
-        if e[i] > e.max() * above:
-            found.append(max(0, i * h - int(0.008 * SR)))
-            i += int(gap / 0.005)
-        i += 1
-    return found
-
-
-def place(parts, seconds, wet=0.3, room=ROOM):
-    m = Mix(seconds, tail=0)
-    for x, at, gain in parts:
-        m.add(x, at, gain, 0, wet, human=0)
-    return fades(m.render(room), 0.002, min(0.5, seconds * 0.4))
-
-
-SOUNDS = {}
 BEASTS = set()      # ce qui va sur la deuxième bande : créatures, boss, boutique
-
-
-def sound(name, x, peak):
-    SOUNDS.setdefault(name, []).append(level(x, peak))
 
 
 # --- Eon -------------------------------------------------------------------
@@ -144,14 +89,6 @@ for semi, a in ((9, 1.0), (12, 1.6)):
     sound('wings', place([(fades(pitch(level(wings[int(a * SR):int((a + 1.7) * SR)], 0.5), semi), 0.01, 0.5), 0, 1)], 1.3, 0.35), 0.30)
 
 # --- Parties 2 et 3 : esquives, armes, pouvoirs, ennemis --------------------------
-def cut(ident, a, b, low=80, high=7000, semi=0.0, start=0.006, end=0.08, peak=0.5):
-    return fades(level(pitch(band(take(ident, a, b), low=low, high=high), semi), peak), start, end)
-
-
-def strike(k, dur=1.0, gain=0.5):
-    return level(timpani.note(k, dur, attack=0.001, release=0.6), gain)
-
-
 air = [(840716, 0.08, 0.42), (263595, 0.02, 0.22), (263595, 0.62, 0.80), (263595, 1.04, 1.22)]
 for semi, (i, a, b) in zip((1, 2, 0), air[1:]):                       # épée : net, un peu de métal
     sound('swing-epee', place([(cut(i, a, b, 200, 6500, semi, 0.02), 0, 1), (cut(443466, 0.70, 0.98, 700, 6500, semi + 2, 0.05), 0.02, 0.3)], 0.5, 0.18), 0.24)
@@ -241,10 +178,6 @@ sound('fracas', place([(cut(646664, 0.5, 1.05, 35, 3200, -6), 0, 1), (cut(522701
 sound('chevalier-mort', place([(cut(476947, 0.1, 1.6, 60, 2600, -10, 0.05, 0.6), 0, 0.8), (cut(522701, 0.34, 1.0, 100, 5000, -6), 0.55, 0.8), (cut(770065, 4.85, 6.6, 100, 6000, -3, 0.02, 0.4), 0.7, 0.8), (cut(646664, 0.5, 1.05, 35, 2600, -8), 0.75, 0.9), (strike(n('D2'), 1.4, 0.6), 0.75, 0.9)], 3.6, 0.4), 0.6)
 
 # --- Parties 4 et 5 : mécanismes, habitants, bêtes et boss -------------------------
-def mixed(seconds, parts, wet=0.3, room=ROOM):
-    return place(parts, seconds, wet, room)
-
-
 before = set(SOUNDS)
 GROWL, MOAN, GHOST, BONE, CRUNCH = 476947, 581090, 329519, 269025, 680329
 howl_short = band(take(852822, 30, 32), low=120, high=3000)
@@ -407,27 +340,11 @@ for a, b in (('E4', 'G4'), ('A4', 'E4'), ('D4', 'C#4')):                  # Dame
 BEASTS |= set(SOUNDS) - shop - {'voyage'}      # en mono aussi : ces sons viennent d'un point précis
 
 # --- Deux bandes ----------------------------------------------------------------
-# Un clic au tout début sert de repère : certains navigateurs décalent les MP3.
 # Eon et le monde en stéréo ; créatures, boss et boutique en mono, pour ménager la mémoire des téléphones.
-MARK = 0.10
-index = {}
-for number, (file, rate) in enumerate((('effets', '128k'), ('betes', '80k'))):
-    tape, at = [np.zeros((int(0.4 * SR), 2), 'float32')], 0.4
-    tape[0][int(MARK * SR)] = 0.95
-    for name, versions in SOUNDS.items():
-        if (name in BEASTS) != bool(number):
-            continue
-        for x in versions:
-            index.setdefault(name, []).append([round(at, 3), round(len(x) / SR, 3)] + [1] * number)
-            gap = np.zeros((int(0.08 * SR), 2), 'float32')
-            tape += [x, gap]
-            at += (len(x) + len(gap)) / SR
-    write(file, np.concatenate(tape), rate, mono=bool(number))
-with open(os.path.join(OUT, '../../src/core/sounds.js'), 'w') as f:
-    f.write("// Fichier produit par tools/audio/effects.py : [début, durée, bande] de chaque prise (bande 0 : effets.mp3, 1 : betes.mp3).\n")
-    f.write(f'export const MARK = {MARK};\nexport const SOUNDS = {{\n')
-    f.writelines(f"  '{k}': {json.dumps(v)},\n" for k, v in index.items())
-    f.write('};\n')
+# La troisième bande, celle de l'acte II, vient de treizieme-heure.py.
+index = {**tape('effets', '128k', 0, {k: v for k, v in SOUNDS.items() if k not in BEASTS}),
+         **tape('betes', '80k', 1, {k: v for k, v in SOUNDS.items() if k in BEASTS}, mono=True)}
+index_file(os.path.join(OUT, '../../src/core/sounds.js'), index, 'effects.py', 'SOUNDS', f'export const MARK = {MARK};\n')
 
 
 def loop(x, cross=3.0):

@@ -14,8 +14,9 @@ import menus from './scenarios/menus.mjs';
 import marchand from './scenarios/marchand.mjs';
 import telephone from './scenarios/telephone.mjs';
 import ordinateur from './scenarios/ordinateur.mjs';
+import heures from './scenarios/heures.mjs';
 
-const scenarios = { ...ruines, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur };
+const scenarios = { ...ruines, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur, ...heures };
 const wanted = process.argv.slice(2), unknown = wanted.filter((n) => !scenarios[n]);
 if (unknown.length) { console.log(`Scénarios inconnus : ${unknown.join(', ')}. Il y a : ${Object.keys(scenarios).join(', ')}.`); process.exit(1); }
 

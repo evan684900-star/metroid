@@ -3,7 +3,7 @@
 export const chambre = {
   id: 'chambre', zone: 'chambre',
   title: 'La Chambre', subtitle: 'Derrière le mur du premier jour',
-  music: 'chambre', scenery: 'chambre', steps: 'pierre',
+  music: 'chambre', scenery: 'chambre',
   width: 176, height: 62,
   map: { x: -190, y: 100 },
   spawn: { x: 170, y: 46 },
@@ -25,7 +25,7 @@ export const chambre = {
     ['carve', 98, 14, 48, 10], ['fill', 128, 23, 6, 1], ['fill', 98, 14, 2, 5], ['carve', 112, 24, 9, 6],
     // On redescend vers la salle où il attend
     ['carve', 84, 14, 14, 32], ['plat', 86, 24, 4], ['plat', 92, 30, 4], ['plat', 86, 36, 4], ['plat', 92, 41, 4],
-    ['carve', 34, 22, 50, 24], ['fill', 34, 22, 6, 12], ['fill', 78, 22, 6, 12], ['plat', 44, 39, 5], ['plat', 69, 39, 5], ['plat', 55, 34, 8],
+    ['carve', 34, 22, 50, 24], ['fill', 34, 22, 6, 12], ['fill', 78, 22, 6, 12], ['plat', 44, 39, 5], ['plat', 69, 39, 5], ['plat', 55, 34, 4], ['plat', 59, 34, 4],
     // Le lit
     ['carve', 8, 34, 26, 12],
   ],

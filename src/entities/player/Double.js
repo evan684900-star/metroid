@@ -103,7 +103,7 @@ export class Double {
     if (Math.random() < dt * 10) scene.effects.wisps.emitParticleAt(s.x + (Math.random() - 0.5) * 12, s.y - Math.random() * 34, 1);
     while (this.owed.length && this.owed[0].t <= this.clock) {
       const b = this.owed.shift();
-      if (!this.swings.has(b.swing)) { this.swings.set(b.swing, new Set()); scene.effects.wisps.emitParticleAt(s.x + (s.flip ? -26 : 26), s.y - 22, 4); audio.play('swing', { near: 0.4 }); }
+      if (!this.swings.has(b.swing)) { this.swings.set(b.swing, new Set()); scene.effects.wisps.emitParticleAt(s.x + (s.flip ? -26 : 26), s.y - 22, 4); audio.play('swing-spectrale', { near: 0.4 }); }
       scene.combat.echo(b, s, s.flip ? -1 : 1, this.swings.get(b.swing));
     }
   }

@@ -35,6 +35,7 @@ export const ADDITIONS = {
   ],
   cathedrale: [
     door('rouage', [165, 43, 5, 7], 166, { id: 'rouage', x: 169, y: 43, w: 1, h: 7, to: ['rouage', 'cathedrale'], stand: [163.4, 50], face: -1 }),
+    { people: [{ who: 'chef', x: 121, y: 76, talk: 'cathedrale', late: true }] },
     nook('cathedrale-1', [36, 22, 10, 6], null, [39, 26.6], { terrain: [['carve', 46, 22, 4, 12], ['carve', 36, 22, 10, 6]], walls: [{ x: 36, y: 22, w: 14, h: 6 }, { x: 46, y: 28, w: 4, h: 6 }], winds: [{ x: 46, y: 23, w: 4, h: 53, lift: 170 }] }),
     nook('cathedrale-2', [52, 14, 12, 6], { id: 'grille-cathedrale', type: 'grille', x: 62, y: 20, w: 2, h: 6, needs: ['d-cathedrale'], hold: true, by: 'double' }, [55, 18.6], { plates: [{ id: 'd-cathedrale', x: 86, y: 20 }] }),
   ],

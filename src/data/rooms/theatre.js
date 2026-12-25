@@ -28,7 +28,7 @@ export const theatre = {
     ['fill', 70, 58, 14, 2], ['fill', 70, 56, 9, 2], ['fill', 70, 38, 12, 3], ['fill', 70, 28, 8, 3], ['fill', 110, 56, 16, 4],
     ['plat', 84, 52, 4], ['plat', 90, 48, 4], ['plat', 84, 44, 4], ['plat', 84, 34, 4], ['plat', 118, 46, 5], ['plat', 112, 40, 4], ['plat', 118, 34, 5], ['plat', 112, 28, 4], ['fill', 122, 18, 4, 33],
     // La scène
-    ['carve', 126, 26, 46, 30], ['fill', 126, 26, 4, 14], ['fill', 168, 26, 4, 14], ['plat', 133, 49, 5], ['plat', 160, 49, 5], ['plat', 145, 44, 8],
+    ['carve', 126, 26, 46, 30], ['fill', 126, 26, 4, 14], ['fill', 168, 26, 4, 14], ['plat', 133, 49, 5], ['plat', 160, 49, 5], ['plat', 145, 44, 4], ['plat', 149, 44, 4],
     // Les coulisses, et la sortie des artistes
     ['carve', 172, 44, 14, 12], ['fill', 172, 44, 2, 7], ['plat', 178, 50, 4], ['carve', 186, 46, 14, 10],
     // Les cintres : passerelles, contrepoids

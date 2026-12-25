@@ -3,6 +3,7 @@
 import { settings } from './settings.js';
 import { bus } from './bus.js';
 import { SOUNDS, MARK } from './sounds.js';
+import { LATE_SOUNDS } from './sounds-heures.js';
 
 const TRACKS = {
   titre: { loop: true },
@@ -23,6 +24,17 @@ const TRACKS = {
   'boss-lame': { loop: true, fresh: true },
   'boss-coeur': { loop: true, fresh: true },
   fin: {},
+  // L'acte II (tools/audio/treizieme.py)
+  vents: { loop: true },
+  rouage: { loop: true },
+  ville: { loop: true },
+  theatre: { loop: true },
+  chambre: { loop: true },
+  'boss-vents': { loop: true, fresh: true },
+  'boss-rouage': { loop: true, fresh: true },
+  'boss-ville': { loop: true, fresh: true },
+  'boss-theatre': { loop: true, fresh: true },
+  'boss-hier': { loop: true, fresh: true },
 };
 const BEDS = { wind: ['vent', 0.8], drips: ['gouttes', 0.8], fire: ['feu', 0.7] };
 const LOOP_MARGIN = 0.25;        // les boucles contiennent 0,6 s de reprise : on y cache le raccord
@@ -31,7 +43,11 @@ const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
 let out;                         // nœuds de volume : volume (tout), music, score, sfx
-const TAPES = ['effets', 'betes'];
+const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS };
+const TAPES = ['effets', 'betes'];         // ouvertes dès le départ
+const LATE_TAPE = 2;                       // celle de l'acte II ne s'ouvre qu'à la treizième heure
+const TAPE_FILES = [...TAPES, 'heures'];
+const opening = new Set();
 const tapes = [];                // bandes de bruitages décodées : { buffer, shift }, où `shift` est le décalage ajouté par le décodeur MP3
 let wanted = null;               // morceau demandé : { name, since, fade }
 let current = null;              // morceau qui joue : { name, source, gain }
@@ -108,14 +124,16 @@ async function playWanted() {
 }
 
 async function openTape(number) {
+  if (opening.has(number)) return;
+  opening.add(number);
   try {
-    const buffer = await decode(TAPES[number]);
+    const buffer = await decode(TAPE_FILES[number]);
     // Le clic placé au début de la bande dit de combien le décodeur a décalé le son.
     const data = buffer.getChannelData(0), end = Math.floor(buffer.sampleRate * 0.3);
     let best = 0;
     for (let i = 1; i < end; i++) if (Math.abs(data[i]) > Math.abs(data[best])) best = i;
     tapes[number] = { buffer, shift: best / buffer.sampleRate - MARK };
-  } catch { /* déjà signalé par load() */ }
+  } catch { opening.delete(number); /* déjà signalé par load() */ }
 }
 
 async function openBed(name) {
@@ -126,6 +144,8 @@ async function openBed(name) {
   beds[name] = { value: beds[name]?.value ?? 0, gain, level };
   try { const buffer = await decode(file); startLoop(buffer, gain, Math.random() * buffer.duration * 0.8); } catch { /* signalé */ }
 }
+
+let lateWanted = false;
 
 export const audio = {
   /** À appeler depuis un geste du joueur (règle des navigateurs). */
@@ -145,6 +165,7 @@ export const audio = {
       out.score = volume(SCORE, out.music);
       ctx.resume?.().catch(() => {});
       TAPES.forEach((_, i) => openTape(i));
+      if (lateWanted) openTape(LATE_TAPE);
       for (const name of Object.keys(BEDS)) openBed(name);
       playWanted();
     } catch (error) {
@@ -153,10 +174,18 @@ export const audio = {
     }
   },
 
+  /** La treizième heure a sonné : ses bruitages peuvent servir. */
+  late() {
+    if (lateWanted) return;
+    lateWanted = true;
+    load(TAPE_FILES[LATE_TAPE]).catch(() => {});
+    if (ctx) openTape(LATE_TAPE);
+  },
+
   /** Joue un bruitage, avec une prise et une hauteur légèrement différentes à chaque fois. */
   play(name, { near = 1, rate = 1 } = {}) {
-    if (ctx?.state !== 'running' || !SOUNDS[name]) return;
-    const takes = SOUNDS[name], [at, length, number = 0] = takes[Math.floor(Math.random() * takes.length)], tape = tapes[number];
+    if (ctx?.state !== 'running' || !EFFECTS[name]) return;
+    const takes = EFFECTS[name], [at, length, number = 0] = takes[Math.floor(Math.random() * takes.length)], tape = tapes[number];
     if (!tape) return;
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = tape.buffer;
@@ -197,7 +226,7 @@ export const audio = {
   },
 
   /** État pour les tests. */
-  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: tapes.filter(Boolean).length === TAPES.length, shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
+  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[LATE_TAPE], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
 };
 
 for (const name of TAPES) load(name).catch(() => {});

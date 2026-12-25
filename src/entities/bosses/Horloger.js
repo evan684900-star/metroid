@@ -118,7 +118,7 @@ export class Horloger extends Boss {
     const { scene, stats: { rewind } } = this;
     this.rewound = true;
     this.enter('open', 'kneel');
-    this.sound('remonte');
+    this.sound('ressort-long');
     let hope = this.hp;
     for (let i = 0; i < 6; i++) {
       yield 0.5;
