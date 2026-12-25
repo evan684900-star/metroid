@@ -9,6 +9,7 @@ import { bus } from '../core/bus.js';
 import { Progress } from './Progress.js';
 import { Purse } from './Purse.js';
 import { TITANS } from '../entities/bosses/index.js';
+import { homeward } from '../world/Twin.js';
 import { Gate } from '../entities/barriers/Gate.js';
 import { challenge, victory, silenceTheHeart, summonVoice } from '../cinema/battles.js';
 
@@ -40,6 +41,23 @@ export class Arena {
     this.scene.terrain.collideWith(boss);
     this.scene.combat.foes.push(boss);
     this.boss = boss;
+  }
+
+  /** De quoi reprendre le combat de l'autre côté, ou null s'il n'y en a pas. */
+  carry() { return this.fighting && this.boss && !this.boss.dead ? { id: this.id, hp: this.boss.hp, wear: this.boss.wear, x: this.boss.x, mind: this.boss.mind?.() ?? null } : null; }
+
+  /** On arrive en plein combat, par la salle jumelle. */
+  resume({ hp, wear, x, mind }) {
+    const { boss, scene } = this;
+    if (!boss) return;
+    this.lower(1);
+    Object.assign(boss, { hp, wear, x });
+    boss.unleash();
+    boss.recall?.(mind);
+    boss.rest = 0.7;
+    boss.tell();
+    scene.rig.duel = boss;
+    this.state = 'fight';
   }
 
   lower(t) { for (const g of this.gates) g.lower(t); }
@@ -81,7 +99,8 @@ export class Arena {
     const { scene } = this, { player, story } = scene, { data } = save;
     data.bosses.push(this.id);
     if (SHARDS[this.id]) data.items.push(`cadran-${this.id}`);
-    Object.assign(data, { room: scene.room.id, position: { x: Phaser.Math.Clamp(player.x, this.field.left + 40, this.field.right - 40), y: this.field.floor } });
+    const spot = homeward(scene.room, Phaser.Math.Clamp(player.x, this.field.left + 40, this.field.right - 40), this.field.floor);
+    Object.assign(data, { room: spot.room, position: { x: spot.x, y: spot.y } });
     const hat = trophy(this.id), { purse } = this.boss.stats;
     Progress.grant('coiffe', hat);
     if (this.id === 'coeur') Purse.add(purse);       // plus personne ne ramassera rien ici avant un moment

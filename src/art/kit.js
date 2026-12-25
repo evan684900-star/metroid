@@ -33,6 +33,14 @@ export const SCENERY = {
   rouage: { sky: 'rouage-sky', far: 'rouage-far', mid: 'rouage-mid', near: 'rouage-near', floors: [0x5a3a20, 0x251711] },
   ville: { sky: 'ville-sky', far: 'ville-far', mid: 'ville-mid', near: null, floors: [0x2e325a, 0x14152c] },
   theatre: { sky: 'theatre-sky', far: 'theatre-far', mid: 'theatre-mid', near: 'theatre-near', floors: [0x30142c, 0x221026] },
+  fosse: { sky: 'fosse-sky', far: 'fosse-far', mid: 'fosse-mid', near: 'fosse-near', floors: [0x1f2736, 0x0d1018] },
+  mer: { sky: 'mer-sky', far: 'mer-far', mid: 'mer-mid', near: null, floors: [0x261f2e, 0x0f0c16] },
+  corons: { sky: 'corons-sky', far: 'corons-far', mid: 'corons-mid', near: null, floors: [0x31426a, 0x5c7a96] },
+  jadis: { sky: 'jadis-sky', far: 'jadis-far', mid: 'jadis-mid', near: null, floors: [0x6e3434, 0x522628] },
+  clocher: { sky: 'clocher-sky', far: 'clocher-far', mid: 'clocher-mid', near: null, floors: [0x7c4e7c, 0x221226] },
+  mure: { sky: 'mure-sky', far: 'mure-far', mid: 'mure-mid', near: null, floors: [0x171518, 0x100e11] },
+  envers: { sky: 'envers-sky', far: 'envers-far', mid: 'envers-mid', near: null, floors: [0x625c7a, 0x241e34] },
+  remontee: { sky: 'remontee-sky', far: 'remontee-far', mid: 'remontee-mid', near: null, floors: [0x1e1626, 0x150f1c] },
   chambre: { sky: 'chambre-sky', far: 'chambre-far', mid: 'chambre-mid', near: null, floors: [0x242a58, 0x0f1030] },
 };
 export const sceneryFiles = ({ sky, far, mid, near }) => [sky, far, mid, near].filter(Boolean);

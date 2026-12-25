@@ -46,6 +46,7 @@ export class TouchControls {
     root.querySelector('.map-button').append(badge('carte'));
     bus.on('equipment', () => this.refresh());
     bus.on('prompt', (text) => { this.near = !!text; this.#offer(); });
+    bus.on('hook', (on) => { this.hooked = on; this.#offer(); });
     bus.on('vitals', (v) => this.#vitals(v));
     bus.on('cinema', () => this.release());
     bus.on('settings', ({ key }) => { if (key === 'pads') this.#size(); });
@@ -168,12 +169,12 @@ export class TouchControls {
 
   /** « Agir » n'existe que s'il sert : devant un objet, ou pour se soigner. */
   #offer() {
-    const el = this.pads.get('interact'), use = this.near ? 'agir' : this.wounded ? 'soin' : null;
+    const el = this.pads.get('interact'), use = this.hooked ? 'filin' : this.near ? 'agir' : this.wounded ? 'soin' : null;
     if (use === this.use) return;
     this.use = use;
     el.hidden = !use;
     if (!use) { for (const f of this.fingers.values()) if (f.pad === 'interact') this.#hold(f, null); return; }
-    el.setAttribute('aria-label', use === 'agir' ? 'Agir' : 'Se recueillir');
+    el.setAttribute('aria-label', { agir: 'Agir', filin: 'S’accrocher', soin: 'Se recueillir' }[use]);
     el.replaceChildren(badge(use));
   }
 
@@ -184,7 +185,7 @@ export class TouchControls {
     this.swap.hidden = weapons.length < 2;
     for (const [action, el] of this.pads) {
       const need = el.dataset.needs;
-      if (need) el.hidden = need === 'weapon' ? !weapons.length : !abilities.includes(need);
+      if (need) el.hidden = need === 'weapon' ? !weapons.length : !need.split(' ').some((n) => abilities.includes(n));
       if (!need || el.hidden) continue;
       shown.push(action);
       if (this.known && !this.known.includes(action)) el.classList.add('fresh');

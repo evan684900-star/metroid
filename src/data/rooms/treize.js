@@ -54,11 +54,17 @@ export const ADDITIONS = {
   ],
 };
 
-/** Recoud les ajouts d'une salle ; tout s'ajoute à la fin, pour ne pas décaler la carte déjà dessinée. */
-export function grow(room) {
-  const more = ADDITIONS[room.id];
-  if (!more) return room;
-  const grown = { ...room, before: room.walls.length };
-  for (const part of more) for (const [key, list] of Object.entries(part)) grown[key] = [...(grown[key] ?? []), ...list];
+/**
+ * Recoud les ajouts d'une salle, acte après acte (`later` : ceux des actes III et IV). Tout s'ajoute
+ * à la fin, pour ne pas décaler la carte déjà dessinée. `stages` : nombre de pièces à chaque acte.
+ */
+export function grow(room, ...later) {
+  const layers = [ADDITIONS[room.id], ...later.map((l) => l[room.id])];
+  if (!layers.some(Boolean)) return room;
+  const grown = { ...room, stages: [room.walls.length] };
+  for (const more of layers) {
+    for (const part of more ?? []) for (const [key, list] of Object.entries(part)) grown[key] = [...(grown[key] ?? []), ...list];
+    grown.stages.push(grown.walls.length);
+  }
   return grown;
 }

@@ -1,0 +1,100 @@
+import { TILE } from '../data/constants.js';
+import { ROOMS } from '../data/rooms/index.js';
+import { RoomGrid } from './RoomGrid.js';
+import { mirror } from './mirror.js';
+import { turn } from '../cinema/turn.js';
+import { audio } from '../core/audio.js';
+import { bus } from '../core/bus.js';
+import { save } from '../core/save.js';
+
+const HALF = 5, TALL = 22, REST = 0.35;
+/** Ce qu'on a laissé derrière soi : les ennemis abattus d'un côté y restent tant qu'on ne fait que basculer. */
+const left = new Map();
+const keyOf = (room) => `${room.id}${room.upside ? '*' : ''}`;
+
+/**
+ * Le jumeau d'une salle : la même au temps d'autrefois, ou la même la tête en bas. Basculer
+ * garde l'endroit et l'élan. C'est une autre salle qui prend la place de celle-ci, en un clin d'œil.
+ */
+export class Twin {
+  constructor(scene, room, flipped) {
+    Object.assign(this, { scene, room, wait: REST });
+    if (!flipped) left.clear();
+    this.gone = new Set(left.get(keyOf(room)));
+    this.kind = room.twin ? 'temps' : 'envers';
+  }
+
+  /** On arrive : rien ne presse, et l'on vient de voir l'autre côté. */
+  settled(kind) { this.wait = REST; bus.emit('turned', kind); }
+
+  get power() { return this.kind === 'temps' ? 'autrefois' : 'envers'; }
+  /** Peut-on basculer ici, en général ? */
+  get open() {
+    const { scene, room } = this;
+    if (scene.dream || !scene.player.can(this.power)) return false;
+    if (scene.arena?.state === 'intro' || (scene.arena?.fighting && !scene.arena.boss?.turns)) return false;
+    return this.kind === 'temps' ? !room.stuck : !room.upright;
+  }
+
+  get other() { const { room } = this; return room.twin ? ROOMS[room.twin] : room.upside ? ROOMS[room.id] : mirror(room); }
+  get #grid() { return (this.grid ??= new RoomGrid(this.other)); }
+
+  /** Les pieds d'Eon, de l'autre côté. */
+  #image({ x, y }) { return this.kind === 'temps' ? { x, y } : { x, y: this.room.height * TILE - y + TALL }; }
+
+  #free(x, y) {
+    const grid = this.#grid;
+    for (const px of [x - HALF, x + HALF - 0.01]) for (const py of [y - TALL, y - TALL / 2, y - 0.01]) if (grid.solid(Math.floor(px / TILE), Math.floor(py / TILE))) return false;
+    return true;
+  }
+
+  /** L'endroit libre le plus proche, ou null : de l'autre côté, il y a peut-être un mur. */
+  #spot(player) {
+    const { x, y } = this.#image(player);
+    for (const [dx, dy] of [[0, 0], [0, -4], [0, 4], [0, -8], [0, 8], [0, -14], [0, 14], [6, 0], [-6, 0], [10, -6], [-10, -6], [12, 6], [-12, 6]]) if (this.#free(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+    return null;
+  }
+
+  update(dt) { this.wait -= dt; }
+
+  /** Bascule, si c'est possible. */
+  async cross() {
+    const { scene, kind } = this, { player, combat } = scene, { body } = player;
+    if (!this.open || this.wait > 0 || scene.busy || this.leaving) return false;
+    const spot = this.#spot(player);
+    if (!spot) { this.wait = 0.4; audio.play('vide'); scene.effects.ring(player.x, player.y - 20, 'glow-cold', 1); bus.emit('message', { text: kind === 'temps' ? 'De l’autre côté, il y a un mur.' : 'Là-haut, c’est de la pierre.', seconds: 1.6 }); return false; }
+    this.leaving = true;
+    combat.foes.forEach((f) => { if (f.dead && f.index >= 0) this.gone.add(f.index); });
+    left.set(keyOf(this.room), this.gone);
+    const { velocity } = body, flipped = {
+      room: this.other.id, upside: !!this.other.upside, kind, ...spot, vx: velocity.x, vy: kind === 'temps' ? velocity.y : -velocity.y, facing: player.facing,
+      soar: player.movement.soar, safe: player.safe, fight: scene.arena?.carry?.() ?? null, flame: scene.hearths.flame,
+    };
+    const vitals = { hp: player.vitals.hp, echo: player.vitals.echo };
+    scene.busy = true;
+    player.arsenal.cancel();
+    scene.physics.world.pause();
+    audio.play(kind === 'temps' ? 'autrefois' : 'envers');
+    if (!save.data.flags[`bascule-${kind}`]) save.data.flags[`bascule-${kind}`] = true;
+    await turn(kind, true);
+    scene.scene.restart({ flipped, vitals });
+    return true;
+  }
+}
+
+/** Un point d'une salle, tel qu'il se dit dans la salle d'origine : celle qu'on sauvegarde et que la carte connaît. */
+export const homeward = (room, x, y) => ({ room: room.past ?? room.id, x, y: room.upside ? room.height * TILE - y + TALL : y });
+
+/** Le premier sol ferme sous un point, ou le plus proche à côté : l'endroit où l'on revient si l'on tombe mal. */
+export function footingNear(grid, room, x, y) {
+  const wet = (tx, ty) => (room.water ?? []).some((w) => w.deep && tx >= w.x && tx < w.x + w.w && ty >= w.y - 1 && ty <= w.y + w.h) || (room.thorns ?? []).some(([a, b, w]) => tx >= a - 1 && tx <= a + w && Math.abs(ty - b) < 2);
+  const cx = Math.floor(x / TILE), cy = Math.floor((y - 4) / TILE);
+  for (let d = 0; d < 40; d++) for (const s of d ? [-d, d] : [0]) for (let ty = Math.max(2, cy); ty < Math.min(grid.height, cy + 40); ty++) {
+    const tx = cx + s;
+    if (tx < 1 || tx >= grid.width - 1 || grid.solid(tx, ty - 1)) break;
+    if (!grid.solid(tx, ty)) continue;
+    if ([-1, 1].every((i) => grid.solid(tx + i, ty)) && !grid.solid(tx, ty - 2) && !wet(tx, ty)) return { x: (tx + 0.5) * TILE, y: ty * TILE };
+    break;
+  }
+  return { x, y };
+}

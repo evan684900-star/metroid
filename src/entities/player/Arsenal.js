@@ -5,6 +5,7 @@ import { perk } from '../../systems/Perks.js';
 
 const BUFFER = 0.24;        // un clic un peu en avance compte quand même
 const CHAIN = 0.34;         // temps laissé pour continuer un combo
+const CROSS = 0.17;         // après le début du tranchant, temps où la lame pare encore
 const HOLD = 0.2;           // garder le bouton appuyé au-delà prépare un coup chargé
 
 /**
@@ -23,6 +24,13 @@ export class Arsenal {
 
   get weapon() { return WEAPONS[this.id] ?? null; }
   get active() { return !!this.move || this.charging; }
+  /** La lame passe devant lui en ce moment : un coup reçu maintenant est paré. */
+  get crossing() {
+    if (!this.move || this.crossed) return false;
+    const [from] = this.move.hit, t = this.clock / this.span;
+    return t >= from - 0.05 && this.clock <= from * this.span + CROSS;
+  }
+
   /** Part de la vitesse gardée pendant un geste. */
   get mobility() {
     if (!this.active || !this.player.grounded) return 1;
@@ -70,6 +78,7 @@ export class Arsenal {
     this.span = this.sheet.count / this.sheet.fps;
     this.window = this.span / this.pace + CHAIN; // cliquer vite pendant le coup continue aussi le combo
     this.drawn = false;
+    this.crossed = false;
     if (axis) player.face(axis);
     audio.play(weapon.sound);
   }

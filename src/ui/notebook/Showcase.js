@@ -74,6 +74,11 @@ export class Showcase {
       suspens: () => [still, body('receive', 1.5, { effect: 'halo' })],
       braise: () => [still, body('gaze', 1.6, { effect: 'halo' })],
       double: () => [still, body('dash', 0.32, { slide: 74, ghost: true }), body('idle', 0.7, { from: 74 }), still],
+      filin: () => [still, body('jump', 0.24, { hop: [0, 34] }), body('hang', 0.3, { hop: [34, 28] }), body('double', 0.5, { hop: [28, 58] }), body('fall', 0.42, { hop: [58, 0] }), body('land')],
+      plongee: () => [still, body('dash', 0.2, { hop: [0, -34] }), body('dash', 0.34, { hop: [-34, -34], slide: 60 }), body('double', 0.42, { hop: [-34, 44], from: 60 }), body('fall', 0.4, { hop: [44, 0], from: 60 }), body('land', undefined, { from: 60 })],
+      autrefois: () => [still, body('receive', 1.4, { effect: 'halo' }), still],
+      canari: () => [still, body('gaze', 1.6, { effect: 'halo' })],
+      envers: () => [still, body('receive', 0.8, { effect: 'halo' }), body('jump', 0.3, { hop: [0, 40] }), body('fall', 0.4, { hop: [40, 0] }), body('land')],
       soin: () => [still, body('focus', 1.8, { effect: 'halo' })],
     }[id]());
   }

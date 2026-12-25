@@ -34,6 +34,7 @@ export class Powers {
     if (!player.can(id) || (id === 'vision' && scene.vision.active)) return;
     // Couper la scène, ou relancer le temps, ne coûte rien.
     if (id === 'double' && this.double.recording) { this.double.press(); return; }
+    if (id === 'canari') { scene.canary.send({ up: input.isDown('up'), down: input.isDown('down') }); return; }
     if (id === 'suspens' && scene.still.active) { scene.still.stop(); return; }
     if (!player.vitals.spend(costOf(id))) { audio.play('vide'); return; }
     if (id === 'onde') {

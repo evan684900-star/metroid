@@ -7,6 +7,7 @@
 // pieds ; `hit` : moment où elle touche (0 à 1) ; `lunge` : élan ; `ready` : préavis.
 import { BOSS_STATS } from './bosses.js';
 import { TREIZE_FOES } from './treize/foes.js';
+import { SAGA_FOES } from './saga/foes.js';
 
 export const FOES = {
   rampant: {
@@ -96,5 +97,6 @@ export const FOES = {
   },
 
   ...TREIZE_FOES,
+  ...SAGA_FOES,
   ...BOSS_STATS,
 };

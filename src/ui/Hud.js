@@ -157,6 +157,14 @@ export class Hud {
       spring: ['Tombe sur le champignon : il te renvoie plus haut que tes jambes'],
       lift: ['La nacelle t’attend. Monte, et laisse-la travailler'],
       map: ['Ouvre la carte avec ', k('map'), ' : elle retient les passages fermés'],
+      filin: [k('interact'), ' en l’air, près d’un anneau, pour t’y pendre. ', k('jump'), ' pour lâcher : plus tu vas vite, plus tu vas loin'],
+      ringrun: ['D’un anneau à l’autre, sans toucher terre : lâche quand la corde remonte'],
+      plongee: [k('dodge'), ' contre le schiste pour y plonger. Nage avec les directions, ', k('jump'), ' pour jaillir'],
+      autrefois: [k('bascule'), ' pour passer d’aujourd’hui à autrefois. Ce qui est tombé tenait encore debout'],
+      cloche: ['Une marche sur deux existe à chaque coup de cloche. Saute pile sur le coup : tu iras plus haut'],
+      canari: [k('canari'), ' pour lancer le canari vers les clochettes, ou ', k('up'), ' et ', k('down'), ' avec. S’il se tait, cours à l’abri'],
+      envers: [k('bascule'), ' pour que le plafond devienne le sol'],
+      parade: ['Frappe au moment où il frappe : les lames se bloquent, et c’est lui qui chancelle'],
       timed: ['La herse retombe vite. Réveille le cristal avec ', k('onde'), ', puis file'],
     }[id] ?? null;
   }

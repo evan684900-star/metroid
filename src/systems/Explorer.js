@@ -13,11 +13,12 @@ export class Explorer {
     if (!Object.keys(data.explored).length) for (const r of Object.values(ROOMS)) {
       for (const t of [...r.lanterns.filter((l) => data.lanterns.includes(l.id)), ...(r.relics ?? []).filter((x) => data.items.includes(x.id))]) this.#mark(r, t.x, t.y - 1);
     }
-    this.seen = new Set(data.explored[room.id] ?? []);
+    this.home = room.past ?? room.id;           // autrefois et maintenant partagent une seule carte
+    this.seen = new Set(data.explored[this.home] ?? []);
   }
 
   #mark(room, x, y) {
-    const list = save.data.explored[room.id] ??= [];
+    const list = save.data.explored[room.past ?? room.id] ??= [];
     room.walls.forEach((w, i) => { if (inside(w, x, y) && !list.includes(i)) list.push(i); });
   }
 

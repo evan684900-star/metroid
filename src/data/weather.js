@@ -88,4 +88,52 @@ export const WEATHER = {
     { look: 'eclat', plane: 1, many: 20, fall: 6, drift: 1, sway: 10, tint: [0xf0c850, 0xfff0a8], alpha: 1, glow: true, pulse: 0.6, spin: 3 },
     HAZE(0xaab8e8, 0.12),
   ],
+  // Le charbon ne tombe jamais tout à fait. Un peu de gris descend d'en haut.
+  fosse: [
+    { look: 'grain', plane: 0.6, many: 30, fall: 7, drift: 1, sway: 3, tint: [0x4c5a68, 0x323d4c], alpha: 0.6 },
+    DUST([0x72828c, 0xa4b0ae, 0x1f2734], { many: 40, fall: 9 }),
+    HAZE(0x6a7e90, 0.12),
+  ],
+  // Des braises qui montent, de la cendre qui redescend.
+  mer: [
+    { look: 'cendre', plane: 0.65, many: 30, fall: 12, drift: -14, sway: 9, tint: [0x4c475a, 0x6e697c], alpha: 0.8, spin: 2 },
+    { look: 'braise', plane: 1, many: 34, fall: -30, drift: -18, sway: 12, tint: [0xffe08a, 0xff8a34, 0xb8401c], alpha: 1, glow: true, pulse: 2 },
+    HAZE(0xd06a40, 0.13),
+  ],
+  // Il neige sur les toits, tout droit, sans un bruit.
+  corons: [
+    { look: 'flocon', plane: 0.55, many: 60, fall: 20, drift: -5, sway: 6, tint: [0x90acc0, 0xb4c6d4], alpha: 0.7 },
+    { look: 'flocon', plane: 1, many: 80, fall: 34, drift: -9, sway: 10, tint: [0xffffff, 0xd8e2e6], alpha: 0.95 },
+    { look: 'flocon', plane: 1.35, many: 16, fall: 52, drift: -16, sway: 14, tint: [0xffffff], alpha: 0.8 },
+    HAZE(0xc4d6e6, 0.13),
+  ],
+  // Un dimanche de juin : du pollen, et les moucherons du soir.
+  'corons-jadis': [
+    { look: 'spore', plane: 0.65, many: 20, fall: -2, drift: 6, sway: 9, tint: [0xffd890, 0xf0b060], alpha: 0.7 },
+    { look: 'grain', plane: 1, many: 44, fall: -3, drift: 9, sway: 12, tint: [0xffe8b0, 0xfff6dc, 0xe8a860], alpha: 0.95, glow: true, pulse: 0.8 },
+    HAZE(0xffc070, 0.14),
+  ],
+  // Le jour passe entre les planches.
+  clocher: [
+    DUST([0xffe0b0, 0xffffff, 0xd88e84], { many: 44, fall: -2, drift: 7 }),
+    { look: 'cendre', plane: 1, many: 9, fall: 14, drift: 12, sway: 18, tint: [0xfffaf0, 0xdcb488], alpha: 0.95, spin: 5 },
+    HAZE(0xe8a08a, 0.12),
+  ],
+  // L'air n'a pas bougé depuis cent ans.
+  mure: [
+    DUST([0x948c70, 0x6a6254, 0xc0b898], { many: 26, fall: 1, drift: 0, sway: 3 }),
+    HAZE(0x8a8470, 0.12),
+  ],
+  // Rien ne tombe, ici. Ou alors dans les deux sens.
+  envers: [
+    { look: 'eclat', plane: 1, many: 16, fall: 9, drift: 0, sway: 5, tint: [0xffffff, 0xc4c2ca], alpha: 0.9, spin: 3 },
+    { look: 'eclat', plane: 1, many: 16, fall: -9, drift: 0, sway: 5, tint: [0xffffff, 0xa6a2b2], alpha: 0.9, spin: 3 },
+    HAZE(0xd0cce0, 0.14),
+  ],
+  // La poussière monte vers le trou de lumière, et nous avec.
+  remontee: [
+    DUST([0xffe08c, 0xfffbe8, 0xceae88], { many: 40, fall: -14, drift: 1 }),
+    { look: 'braise', plane: 1, many: 14, fall: -26, drift: 2, sway: 10, tint: [0xffe08c, 0xf4b050], alpha: 1, glow: true, pulse: 1.4 },
+    HAZE(0xecc890, 0.12),
+  ],
 };

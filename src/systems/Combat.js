@@ -224,7 +224,37 @@ export class Combat {
   /** Coup d'arme d'un ennemi : renvoie vrai si Eon était dans la zone. */
   foeStrike(foe, { box, damage }) {
     if (!overlap(rect(foe.x, foe.y, foe.facing, box), bounds(this.player.body))) return false;
+    if (this.#clash(foe)) return true;
     this.harm(damage, foe.x, { foe });
+    return true;
+  }
+
+  /**
+   * Fer contre fer : la lame d'Eon et la sienne arrivent ensemble. Personne n'est blessé,
+   * l'autre perd l'équilibre, et le coup suivant porte à coup sûr.
+   */
+  #clash(foe) {
+    const { player, effects } = this, { arsenal } = player;
+    if (!arsenal.crossing || player.safe > 0 || (foe.x - player.x) * player.facing < -6 || foe.stats.crushing) return false;
+    const x = (foe.x + player.x) / 2 + player.facing * 6, y = player.y - 24;
+    arsenal.crossed = true;
+    foe.clashed = true;
+    player.shield(0.34, 'parade');
+    player.vitals.gain(14 + 10 * perk('echo'));
+    this.sure = true;
+    effects.impact(x, y, 1.5);
+    effects.gash(x, y, player.facing, { angle: 45, scale: 1.5, tint: 0xfff4c8 });
+    effects.gash(x, y, player.facing, { angle: -45, scale: 1.5 });
+    effects.burst(x, y, [0xffffff, 0xfff0c8, 0xf4b45c], 22);
+    effects.ring(x, y, 'glow-warm', 1.6);
+    effects.hold(0.12);
+    effects.slow(0.26, 0.3);
+    effects.shake(3.2, 0.18);
+    audio.play('parade', { rate: 0.8 });
+    audio.play('fer');
+    bus.emit('clash');
+    player.body.velocity.x = -player.facing * 110;
+    foe.jarred(3.2 * (1 + perk('stagger')), player.facing);
     return true;
   }
 

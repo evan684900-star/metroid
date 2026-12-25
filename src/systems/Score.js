@@ -2,12 +2,14 @@ import { audio } from '../core/audio.js';
 
 /** Choisit la musique : celle de la salle, le combat quand un adversaire de taille s'éveille, ou celle d'un boss. */
 export class Score {
-  constructor(scene, track) {
+  /** `staged` : le combat continue de l'autre côté, sa musique aussi. */
+  constructor(scene, track, staged = null) {
     this.scene = scene;
     this.track = track;
     this.fighting = false;
     this.calm = 0;
-    audio.music(track, { fade: 3 });
+    this.staged = staged;
+    audio.music(staged ?? track, { fade: 3 });
   }
 
   /** Un boss impose son thème ; `null` rend la salle à elle-même. */

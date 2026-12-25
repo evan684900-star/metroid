@@ -462,6 +462,8 @@ div.touch.grands { --k: 1.18; }
 .pad[data-hold='vision'] { --r: 25px; --x: 104px; --y: 188px; }
 .pad[data-hold='suspens'] { --r: 24px; --x: 166px; --y: 172px; }
 .pad[data-hold='double'] { --r: 24px; --x: 226px; --y: 142px; }
+.pad[data-hold='bascule'] { --r: 25px; --x: 214px; --y: 82px; }
+.pad[data-hold='canari'] { --r: 23px; --x: 224px; --y: 196px; }
 .pad[data-hold='interact'] { --r: 29px; --x: 40px; --y: 214px; box-shadow: inset 0 0 0 2px var(--flame); background: rgb(90 50 20 / 0.5); animation: appear 0.2s; }
 .pad.held { transform: scale(0.9); background: rgb(255 196 90 / 0.34); box-shadow: inset 0 0 0 2px var(--flame); transition-duration: 0s; }
 .pad.poor { opacity: 0.4; }

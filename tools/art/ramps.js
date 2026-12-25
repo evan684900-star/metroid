@@ -36,6 +36,9 @@ export const RAMPS = {
   23: r('2a0f2c 5c1f48 a63f63 e87f86', {}),                                      // vitrail rose
   // Lames : jumelles des matières ci-dessus à une nuance près, pour que la boutique puisse
   // les teindre sans toucher au reste d'Eon (voir src/art/dyes.js).
+  // Le schiste où l'on nage, et le feu qui couve dedans : les mêmes dans toutes les régions.
+  48: r('0b0912 1b1825 312d3f 4c475a 6e697c 9b97a4 cfccc8'),
+  49: r('7a2618 d85a24 ffa03c ffe49a', { glow: true }),
   40: r('08080e 151623 262a3c 414b5f 6f7f8f aebfc1'),                            // acier de l'épée et des ciseaux
   41: r('2f8f94 7fe3d7 d5ffef', { weight: 1.6, glow: true }),                    // lame spectrale
   42: r('241d32 4f4558 8f8287 cfc2ad fdf3d5'),                                    // os de la lance et de la faux

@@ -5,7 +5,7 @@ import { MEMORIES, shards, has, beaten } from '../data/story.js';
 import { VOICES, VOICE_COUNT } from '../data/treize/voices.js';
 import { ENCORES } from '../data/treize/encores.js';
 import { BOSSES } from '../data/bosses.js';
-import { late } from '../data/acts.js';
+import { reached } from '../data/acts.js';
 import { WARDROBE } from '../data/wardrobe.js';
 import { TALISMANS } from '../data/talismans.js';
 import { FOE_SHEETS } from '../art/kit.js';
@@ -35,7 +35,7 @@ export class Story {
     this.sealed = room.id === 'seuil';        // seule la porte du Seuil réclame des lanternes
     this.door = room.door ? new GreatDoor(scene, scene.lighting, room.door, { litCount: this.sealed ? this.litCount : 3, open: !this.sealed || !!flags.greatDoorOpen }) : null;
     this.relics = (room.relics ?? []).map((r) => new Relic(scene, r));
-    this.people = (room.people ?? []).filter((p) => FOE_SHEETS[p.who] && (!p.late || late())).map((p) => new Person(scene, p));
+    this.people = (room.people ?? []).filter((p) => FOE_SHEETS[p.who] && reached(p.late)).map((p) => new Person(scene, p));
     const seat = room.throne ?? room.return;
     this.throne = seat ? new Throne(scene, seat, { drawn: !!room.throne }) : null;
     for (const p of this.people) if (p.dock && !save.data.docks.includes(p.dock)) p.far = true;      // quai encore inconnu

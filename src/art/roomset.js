@@ -6,6 +6,8 @@ import { SPRITE_OVERRIDES } from './overrides.js';
 import { gear } from './outfit.js';
 import { soften } from '../core/viewport.js';
 import { ROOMS } from '../data/rooms/index.js';
+import { save } from '../core/save.js';
+import { mirror } from '../world/mirror.js';
 
 const scenery = (room) => SCENERY[room.scenery ?? 'ruines'];
 const pictures = (room) => [`terrain-${room.id}`, `wall-${room.id}`, ...(room.barriers ?? []).map((b) => b.id).filter((id) => COVERS[id])];
@@ -17,12 +19,19 @@ function casting(room) {
   return [...names].filter((name) => FOE_SHEETS[name]);
 }
 
+/** Les salles qui doivent être prêtes en même temps : celle-ci, et sa jumelle. */
+function pair(room) {
+  if (room.twin) return [room, ROOMS[room.twin]];
+  if (room.upside) return [room, ROOMS[room.id]];
+  return save.data.abilities.includes('envers') ? [room, mirror(room)] : [room];
+}
+
 const file = (key) => `assets/art/${key}.png`;
 
 /** Met en file ce qui manque encore ; à appeler dans `preload`. */
 export function loadRoom(scene, room) {
-  for (const key of [...pictures(room), ...sceneryFiles(scenery(room))]) if (!scene.textures.exists(key) && !SPRITE_OVERRIDES[key]) scene.load.image(key, file(key));
-  for (const key of [...casting(room), ...gear()]) {
+  for (const key of new Set(pair(room).flatMap((r) => [...pictures(r), ...sceneryFiles(scenery(r))]))) if (!scene.textures.exists(key) && !SPRITE_OVERRIDES[key]) scene.load.image(key, file(key));
+  for (const key of new Set([...pair(room).flatMap(casting), ...gear()])) {
     const { sheet } = SPRITES[key];
     if (!scene.textures.exists(key)) scene.load.spritesheet(key, SPRITE_OVERRIDES[key]?.file ?? file(key), { frameWidth: sheet.width, frameHeight: sheet.height });
   }
@@ -30,11 +39,12 @@ export function loadRoom(scene, room) {
 
 /** Une fois tout chargé : animations, bords doux, et ménage des autres salles. */
 export function settleRoom(scene, room) {
-  soften(scene, sceneryFiles(scenery(room)));
-  for (const key of casting(room)) animate(scene, key);
-  const keep = new Set([...pictures(room), ...sceneryFiles(scenery(room)), ...HOME_BACKDROPS]);
+  const here = pair(room);
+  soften(scene, here.flatMap((r) => sceneryFiles(scenery(r))));
+  for (const key of here.flatMap(casting)) animate(scene, key);
+  const keep = new Set([...here.flatMap((r) => [...pictures(r), ...sceneryFiles(scenery(r))]), ...HOME_BACKDROPS]);
   for (const other of Object.values(ROOMS)) {
-    if (other === room) continue;
+    if (here.includes(other)) continue;
     for (const key of [...pictures(other), ...sceneryFiles(scenery(other))]) if (!keep.has(key) && scene.textures.exists(key)) scene.textures.remove(key);
   }
 }

@@ -6,6 +6,7 @@ import { bus } from '../core/bus.js';
 import { Coin, BELLS } from '../entities/props/Coin.js';
 import { perk } from './Perks.js';
 import { HUE } from '../data/hues.js';
+import { homeward } from '../world/Twin.js';
 
 const LEFT = 0.3;                // part de la bourse laissée derrière soi en tombant
 
@@ -16,7 +17,7 @@ export class Purse {
     this.coins = [];
     this.quiet = 0;
     const { bundle } = save.data;
-    if (bundle?.room === scene.room.id) this.#lay(bundle);
+    if (bundle?.room === scene.room.id && !scene.room.upside) this.#lay(bundle);
   }
 
   /** Paie ou encaisse ; l'interface suit. */
@@ -61,7 +62,8 @@ export class Purse {
     if (settings.is('difficulty', 'balade') || perk('purse') || data.grelots < 10) return;
     const amount = Math.floor(data.grelots * LEFT);
     data.grelots -= amount;
-    data.bundle = { room: this.scene.room.id, x: Math.round(x), y: Math.round(y), amount };
+    const spot = homeward(this.scene.room, x, y);      // tombé la tête en bas : il attend à l'endroit
+    data.bundle = { room: spot.room, x: Math.round(spot.x), y: Math.round(spot.y), amount };
     bus.emit('purse', { total: data.grelots, change: -amount });
   }
 

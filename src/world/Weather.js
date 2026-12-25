@@ -4,7 +4,7 @@ import { view, snap } from '../core/viewport.js';
 import { settings } from '../core/settings.js';
 
 const AMOUNT = { toutes: 1, moins: 0.4, aucune: 0 };
-const LOOKS = { grain: [0], spore: [1], braise: [2, 1], feuille: [3, 4, 5, 6], cendre: [7, 8], eclat: [9, 10, 11, 10], flou: [12] };
+const LOOKS = { grain: [0], spore: [1], braise: [2, 1], feuille: [3, 4, 5, 6], cendre: [7, 8], eclat: [9, 10, 11, 10], flou: [12], flocon: [1] };
 const EDGE = 20, REACH = 34;
 const wrap = (v, size) => ((v % size) + size) % size;
 const any = (list) => list[Math.floor(Math.random() * list.length)];

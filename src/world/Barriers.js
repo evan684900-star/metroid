@@ -6,9 +6,11 @@ import { Cobweb } from '../entities/barriers/Cobweb.js';
 import { Grate } from '../entities/barriers/Grate.js';
 import { Chopper } from '../entities/barriers/Chopper.js';
 import { HourDoor } from '../entities/barriers/HourDoor.js';
+import { HollowWall } from '../entities/barriers/HollowWall.js';
+import { BellDoor } from '../entities/barriers/BellDoor.js';
 import { MemoryWall } from '../entities/barriers/MemoryWall.js';
 
-const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor };
+const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor, sonnette: BellDoor, creux: HollowWall, scelle: HollowWall };
 
 /** Tous les obstacles d'une salle, et ce qui les fait céder. */
 export class Barriers {

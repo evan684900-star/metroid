@@ -30,6 +30,12 @@ export const PLAYER = {
   ledge: { hands: 36, wait: 0.25, climb: 0.3, push: 0.16 },
   dropTime: 0.22,       // durée pendant laquelle on traverse une plateforme
 
+  // Le Filin : un pendule qu'on pompe, qu'on raccourcit, et qu'on lâche.
+  filin: { reach: 132, short: 34, long: 122, gravity: 1150, pump: 560, reel: 130, top: 440, fling: 1.16, hop: 215, wait: 0.12 },
+  soar: 0.95,           // secondes pendant lesquelles un élan ne s'éteint presque pas
+  // La Plongée : on nage dans le schiste, et on en jaillit.
+  plongee: { speed: 232, burst: 420, burstTime: 0.2, wait: 0.42, turn: 11, out: 1.3, least: 335 },
+
   shallowWaterFactor: 0.72,
 
   health: 100, healthStep: 20,

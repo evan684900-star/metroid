@@ -3,6 +3,7 @@ import { animate } from '../art/roomset.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
 import * as fx from '../art/fx.js';
 import * as hours from '../art/fx-heures.js';
+import * as saga from '../art/fx-saga.js';
 import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '../art/trinkets.js';
 import { canvas } from '../art/pixels.js';
 import { ROOMS } from '../data/rooms/index.js';
@@ -37,7 +38,7 @@ export class BootScene extends Phaser.Scene {
     for (const [key, source] of sliceProps(this.textures.get('sheet-props').getSourceImage())) add(key, source);
     for (const room of Object.values(ROOMS)) for (let i = 0; i < 5; i++) add(`ivy-${room.id}-${i}`, ivy(i + 1, room.theme?.leaf));
     add('ghost', fx.ghostSheet(this.textures.get('eon').getSourceImage(), EON.height), [EON.width, EON.height]);
-    add('collision-tiles', canvas(32, 16));
+    add('collision-tiles', canvas(48, 16));
     add('flame', fx.flameSheet(), [fx.FLAME.width, fx.FLAME.height]);
     add('bird', fx.birdSheet(), [9, 8]);
     add('moth', fx.mothSheet(), [3, 3]);
@@ -74,6 +75,15 @@ export class BootScene extends Phaser.Scene {
     add('mousse', hours.foamSheet(), [hours.COLUMN.width, hours.COLUMN.height]);
     add('flambee', hours.blazeSheet(), [hours.COLUMN.width, hours.COLUMN.height]);
     for (const [key, source] of Object.entries({ aiguille: hours.handImage, epingle: hours.pinImage, pince: hours.pegImage, ruban: hours.ribbonImage, larme: hours.tearImage, confetti: hours.scrapsImage })) add(key, source());
+    add('canari', saga.canarySheet(), saga.CANARY);
+    add('note-0', saga.noteImage(true));
+    add('note-1', saga.noteImage(false));
+    add('escarbille-vive', saga.emberSheet(), saga.EMBER);
+    add('feuillet', saga.ledgerSheet(), saga.LEDGER);
+    add('onde-bronze', saga.knellSheet(), saga.KNELL);
+    add('souffle-bleu', saga.firedampSheet(), saga.FIREDAMP);
+    add('silence-noir', saga.hushSheet(), saga.HUSH);
+    for (const [key, source] of Object.entries({ schiste: saga.shaleImage, tampon: saga.stampImage, 'plume-noire': saga.quillImage, encrier: saga.inkImage, pli: saga.letterImage })) add(key, source());
     add('veil', fx.veil());
     add('pluie', fx.rain());
     add('piston', fx.piston());
@@ -108,5 +118,6 @@ export class BootScene extends Phaser.Scene {
     make('tremor', 'tremor', 0, fx.TREMOR.frames - 1, 14);
     for (const key of ['racine', 'os-dresse', 'mousse', 'flambee']) make(key, key, 0, fx.ROOT.frames - 1, 26, 0);
     make('drap', 'drap', 0, hours.SHEET.frames - 1, 13);
+    for (const [key, n, fps] of [['escarbille-vive', 4, 12], ['feuillet', 4, 10], ['onde-bronze', 4, 14], ['souffle-bleu', 6, 13], ['silence-noir', 4, 8]]) make(key, key, 0, n - 1, fps);
   }
 }

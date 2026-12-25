@@ -33,6 +33,12 @@ const line = (a, b, w, w2 = w) => stroke([a, b], [w, w2], 1);
 const disc = (cx, cy, r, ry = r) => (x, y) => (Math.hypot((x - cx) / r, (y - cy) / ry) - 1) * Math.min(r, ry);
 const join = (...s) => (x, y) => Math.min(...s.map((f) => f(x, y)));
 const cut = (s, ...holes) => (x, y) => Math.max(s(x, y), ...holes.map((f) => -f(x, y)));
+/** Un crochet ouvert vers le bas, et un triangle plein. */
+const arc3 = (cx, cy, r = 5.2) => (x, y) => Math.max(Math.abs(Math.hypot(x - cx, y - cy) - r) - 1.4, y > cy + 0.4 ? cx - 1 - x : -9);
+const poly3 = (a, b, c) => (x, y) => {
+  const side = ([px, py], [qx, qy]) => ((x - px) * (qy - py) - (y - py) * (qx - px)) / Math.hypot(qx - px, qy - py), s = [side(a, b), side(b, c), side(c, a)];
+  return Math.min(Math.max(...s), Math.max(...s.map((v) => -v)));
+};
 const mirror = (s) => (x, y) => s(EMBLEM - x, y);
 const both = (s) => join(s, mirror(s));
 /** Amande : deux arcs qui se rejoignent en pointe. */
@@ -125,6 +131,26 @@ const DRAWINGS = {
   double: [
     [disc(8.6, 7.4, 4.4), CYAN], [line([8.6, 16], [8.6, 21], 5, 5.6), CYAN],
     [cut(disc(16.4, 7.4, 4.4), disc(8.6, 7.4, 5.6)), BONE], [cut(line([16.4, 16], [16.4, 21], 5, 5.6), line([8.6, 16], [8.6, 21], 6.2, 6.8)), BONE],
+  ],
+  filin: [
+    [cut(join(arc3(16, 7.4), line([10.8, 7.4], [10.8, 12], 1.3)), box(8, 1, 1.4, 5)), BONE],
+    [stroke([[16, 13.4], [15.4, 18], [9, 17], [5, 22]], [1.2, 1.1, 1.1, 1]), GOLD],
+  ],
+  plongee: [
+    [cut(disc(12, 9.4, 8.4), disc(12, 9.4, 4.8)), GOLD], [disc(12, 9.4, 3.6), CYAN],
+    [(x, y) => Math.abs(y - 21 - Math.sin(x * 0.75) * 1.1) - 1.2 + Math.max(0, Math.abs(x - 12) - 10.4), BONE],
+  ],
+  autrefois: [
+    [(x, y) => Math.max(cut(disc(12, 13, 9), disc(12, 13, 6.2))(x, y), x - 11.2), VIOLET], [(x, y) => Math.max(cut(disc(12, 13, 9), disc(12, 13, 6.2))(x, y), 12.8 - x), GOLD],
+    [stroke([[12, 8.6], [12, 13.4], [15.4, 15.4]], [0.8, 0.8, 0.8], 2), BONE],
+  ],
+  canari: [
+    [join(disc(14.6, 7.6, 4.6), stroke([[13.4, 10], [10.6, 15], [2.6, 20.4]], [4.4, 5, 0.6])), GOLD],
+    [line([19.8, 7.4], [22.6, 8.4], 1.5, 0.3), RED], [line([12, 20.4], [12, 23], 0.6), RED],
+  ],
+  envers: [
+    [join(line([7, 21], [7, 8], 1.7), poly3([2.2, 9.4], [7, 1.8], [11.8, 9.4])), BONE],
+    [join(line([17, 3], [17, 16], 1.7), poly3([12.2, 14.6], [17, 22.2], [21.8, 14.6])), VIOLET],
   ],
   // --- gestes
   bond: wings(BONE),

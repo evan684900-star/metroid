@@ -1,6 +1,8 @@
 import { PLAYER as P } from '../../data/player.js';
 import { TILE } from '../../data/constants.js';
 import { PLATFORM } from '../../world/RoomGrid.js';
+import { Rope } from './Rope.js';
+import { Burrow } from './Burrow.js';
 import { audio } from '../../core/audio.js';
 import { perk } from '../../systems/Perks.js';
 
@@ -17,11 +19,16 @@ export class Movement {
   constructor(player, grid) {
     this.player = player;
     this.grid = grid;
+    this.rope = new Rope(this);        // le Filin
+    this.burrow = new Burrow(this);    // la Plongée
     this.reset();
   }
 
   reset() {
     this.state = 'free';
+    this.rope.let();
+    this.burrow.reset();
+    this.soar = 0;            // élan pris au filin ou hors du schiste : il dure
     this.clock = 0;
     this.grounded = false;
     this.wading = false;
@@ -72,7 +79,7 @@ export class Movement {
     if (this.state !== 'free') this.sailing = false;
     const before = this.grounded, floor = this.#perch();
     this.clock += dt;
-    this.grounded = !['hang', 'climb'].includes(this.state) && (body.blocked.down || !!floor) && body.velocity.y >= Math.min(0, floor?.velocity.y ?? 0) - 1;
+    this.grounded = !['hang', 'climb', 'swing', 'dive'].includes(this.state) && (body.blocked.down || !!floor) && body.velocity.y >= Math.min(0, floor?.velocity.y ?? 0) - 1;
     if (this.grounded) {
       if (!before) this.#land();
       this.coyote = P.coyoteTime * c.ease;
@@ -84,9 +91,11 @@ export class Movement {
     }
     this.jumpAsk = c.jump ? P.jumpBuffer * c.ease : this.jumpAsk - dt;
     this.dodgeAsk = c.dodge ? P.dodge.buffer * c.ease : this.dodgeAsk - dt;
-    for (const k of ['dodgeWait', 'lock', 'dropping', 'grabWait', 'landTimer', 'wallGrace', 'brake']) this[k] -= dt;
+    for (const k of ['dodgeWait', 'soar', 'lock', 'dropping', 'grabWait', 'landTimer', 'wallGrace', 'brake']) this[k] -= dt;
     // Une fois sous la plateforme, la suivante doit pouvoir le rattraper.
     if (this.dropping > 0 && this.player.y > this.dropFrom + 10) this.dropping = 0;
+    if (this.grounded) this.soar = 0;
+    this.burrow.settle(dt);
     this[`_${this.state}`](c, dt);
   }
 
@@ -99,7 +108,7 @@ export class Movement {
   // --- États -----------------------------------------------------------------
 
   _free(c, dt) {
-    if (this.#wantsDodge(c)) return;
+    if (this.rope.catch(c) || this.burrow.enter(c) || this.#wantsDodge(c)) return;
     if (c.downPress && this.grounded && this.#onPlatform()) this.#drop();
     this.#walk(c, dt);
     if (this.#catchLedge(c)) return;
@@ -117,10 +126,16 @@ export class Movement {
     if (t >= 1) { this.enter('free'); this.dodgeWait = P.dodge.wait; }
   }
 
+  /** Au bout du filin. */
+  _swing(c, dt) { this.rope.step(c, dt); }
+  /** Dans le schiste. */
+  _dive(c, dt) { this.burrow.step(c, dt); }
+
   _dash() {
     const { body, player } = this, { speed, time, exit } = P.dash;
     body.setGravityY(0).setVelocity(player.facing * speed, 0);
     player.emit('dashing');
+    if (this.burrow.ahead(player.facing, 0)) { this.burrow.plunge(player.facing, 0); return; }
     // On ne s'arrête jamais au milieu d'un voile.
     if (this.clock < time || (player.inVeil?.() && this.clock < time + 0.25)) return;
     this.enter('free');
@@ -172,6 +187,8 @@ export class Movement {
 
   knock(dir) {
     this.#release();
+    this.rope.let();
+    if (this.state === 'dive') this.burrow.leave();
     this.enter('hurt');
     this.jumping = false;
     this.body.setVelocity(dir * P.hurt.pushX, -P.hurt.pushY);
@@ -201,6 +218,7 @@ export class Movement {
     let rate;
     if (axis === 0) rate = this.grounded ? P.groundDecel : P.airDecel;
     else rate = this.grounded ? P.groundAccel : P.airAccel;
+    if (this.soar > 0 && Math.abs(body.velocity.x) > top && axis * body.velocity.x >= 0) rate = 80;
     if (axis !== 0 && Math.sign(body.velocity.x) === -axis) rate *= P.turnBoost;
     // Un élan plus rapide que la marche s'éteint doucement au lieu d'être coupé net.
     if (axis !== 0 && Math.abs(body.velocity.x) > top && Math.sign(body.velocity.x) === axis) rate *= 0.55;
@@ -240,8 +258,10 @@ export class Movement {
     if (body.velocity.y >= 0) this.jumping = false;
   }
 
+  /** Un saut lancé pile sur le coup de la cloche porte plus haut (voir world/Tolls.js). */
   #leap(speed, sound) {
-    this.body.setVelocityY(-speed);
+    const lift = this.player.scene.tolls?.ride(this.player) ?? 1;
+    this.body.setVelocityY(-speed * lift);
     this.jumpAsk = 0;
     this.coyote = 0;
     this.jumping = true;
@@ -411,7 +431,7 @@ export class Movement {
     if (this.gesture && (this.gesture.time -= dt) <= 0) this.gesture = null;
     this.#rest(c, vx, dt);
     if (this.show && (this.show.time -= dt) <= 0) this.show = null;
-    if (this.state !== 'free') return { hang: 'hang', climb: 'climb', dodge: 'dodge', dash: 'dash', hurt: 'hurt', dead: 'death' }[this.state];
+    if (this.state !== 'free') return { hang: 'hang', climb: 'climb', dodge: 'dodge', dash: 'dash', swing: this.rope.pose, dive: 'dash', hurt: 'hurt', dead: 'death' }[this.state];
     if (this.sailing) return 'hang';
     if (!this.grounded) return this.wall ? 'wall' : this.show?.key ?? (vy < -70 ? 'jump' : vy < 90 ? 'apex' : 'fall');
     if (this.gesture) return this.gesture.key;

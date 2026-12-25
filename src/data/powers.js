@@ -44,9 +44,32 @@ export const POWERS = {
     text: 'Joue une scène, puis appuie encore : tu reviens au départ, et un écho de toi la rejoue. À deux, on tient deux portes.',
     lasts: 9, pause: 0,
   },
+  // Là-haut
+  filin: {
+    name: 'Filin', icon: 'relique-filin', late: 3, cost: 0, key: 'interact',
+    text: 'En l’air, près d’un anneau : tu t’y suspends. Balance-toi, et lâche en sautant : l’élan t’appartient.',
+  },
+  plongee: {
+    name: 'Plongée', icon: 'relique-plongee', late: 3, cost: 0, key: 'run!',
+    text: 'Esquive contre le schiste, dans la direction où il se trouve : tu entres dedans. On y nage comme un poisson, et on en jaillit.',
+  },
+  autrefois: {
+    name: 'Autrefois', icon: 'relique-autrefois', late: 3, cost: 0, key: 'bascule',
+    text: 'Là où le temps s’est usé, tu passes d’aujourd’hui à autrefois, sans bouger. Ce qui est tombé était debout, ce qui est fermé était ouvert.',
+  },
+  // La chanson entière
+  canari: {
+    name: 'Canari', icon: 'relique-canari', late: 4, cost: 0, key: 'canari',
+    text: 'Il chante tant que l’air est bon. S’il se tait, cours. Envoie-le devant : il passe où tu ne passes pas, et tire les clochettes.',
+    range: 34, wait: 1.2,
+  },
+  envers: {
+    name: 'Envers', icon: 'relique-envers', late: 4, cost: 0, key: 'bascule',
+    text: 'Le haut devient le bas. Le monde se retourne, et tu marches au plafond. Partout où aucun temps ne se cache.',
+  },
 };
 
 /** Ceux qui ont une touche à eux et coûtent de l'Echo. */
-export const CAST = ['onde', 'griffe', 'vision', 'suspens', 'double'];
+export const CAST = ['onde', 'griffe', 'vision', 'suspens', 'double', 'canari'];
 
 export const POWER_ORDER = Object.keys(POWERS);

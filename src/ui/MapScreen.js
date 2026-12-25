@@ -17,7 +17,7 @@ const SIGNS = {
   trone: [['#f0d274', '#fff3c4', '#8a5a24'], '#  #  #', '## # ##', '#######', ' ##### ', ' #---# ', ' ##### ', ' #   # '],
 };
 const NAMES = { lanterne: 'Lanterne', eteinte: 'Lanterne éteinte', tresor: 'Repéré, pas pris', inconnu: 'Inexploré', boss: 'Gardien', vaincu: 'Éclat repris', barque: 'Quai', trone: 'Trône' };
-const LOCKS = { weapon: 'Ronces', onde: 'Herse', dash: 'Voile', griffe: 'Cicatrice', vision: 'Mur du passé', suspens: 'Hachoir', braise: 'Toile d’ombre', double: 'Grille à deux', heure: 'Porte sans heure' };
+const LOCKS = { weapon: 'Ronces', onde: 'Herse', dash: 'Voile', griffe: 'Cicatrice', vision: 'Mur du passé', suspens: 'Hachoir', braise: 'Toile d’ombre', double: 'Grille à deux', canari: 'Porte à clochette', heure: 'Porte sans heure' };
 const ZOOMS = [1.5, 2, 3, 4, 6];
 const PAN = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 

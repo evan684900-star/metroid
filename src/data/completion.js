@@ -3,14 +3,14 @@
 import { ROOMS } from './rooms/index.js';
 import { RELICS, total } from './quests.js';
 import { POWERS, POWER_ORDER } from './powers.js';
-import { late, known, listed, isLate, pieces } from './acts.js';
+import { reached, known, listed, isLate, pieces } from './acts.js';
 import { FOUND } from './weapons.js';
 
-const rooms = (data) => Object.values(ROOMS).filter((r) => late(data) || !isLate(r));
+const rooms = (data) => Object.values(ROOMS).filter((r) => reached(isLate(r), data));
 const sum = (list, value) => list.reduce((n, x) => n + value(x), 0);
 
 /** Part du monde déjà vue, de 0 à 1. */
-export const explored = (data) => { const list = rooms(data); return sum(list, (r) => Math.min(pieces(r, data), (data.explored[r.id] ?? []).length)) / sum(list, (r) => pieces(r, data)); };
+export const explored = (data) => { const list = rooms(data).filter((r) => !r.past); return sum(list, (r) => Math.min(pieces(r, data), (data.explored[r.id] ?? []).length)) / sum(list, (r) => pieces(r, data)); };
 
 /** Sur cent. À la treizième heure, le royaume s'agrandit d'un coup, et ce nombre redescend. */
 export function completion(data) {

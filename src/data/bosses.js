@@ -1,4 +1,5 @@
 import { TREIZE_BOSSES, TREIZE_BOSS_STATS } from './treize/bosses.js';
+import { SAGA_BOSSES, SAGA_BOSS_STATS } from './saga/bosses.js';
 
 // Les boss du premier acte ; ceux de la treizième heure sont dans treize/bosses.js : ce qu'ils disent, ce qu'ils gardent, et tout leur équilibrage.
 // `worn` : parts de vie où ils changent de phase (les crans de leur barre).
@@ -35,6 +36,7 @@ export const BOSSES = {
     falls: ['Il bat encore. Moins fort. Il fait attention à ne pas te faire peur.'],
   },
   ...TREIZE_BOSSES,
+  ...SAGA_BOSSES,
 };
 
 const boss = (stats) => ({ boss: true, elite: true, armor: true, anchored: true, sight: 9999, daze: 'kneel', motes: 14, steady: 2.4, ...stats });
@@ -76,4 +78,5 @@ export const BOSS_STATS = {
     ichor: [0xff7a6a, 0x7a1430, 0xffe2b0], hurtSound: 'hit', deathSound: 'coeur-mort',
   }),
   ...TREIZE_BOSS_STATS,
+  ...SAGA_BOSS_STATS,
 };

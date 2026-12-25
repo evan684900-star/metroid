@@ -14,7 +14,7 @@ import { Movement } from './Movement.js';
 import { Arsenal } from './Arsenal.js';
 import { Vitals } from './Vitals.js';
 
-const IDLE = { axis: 0, up: false, down: false, downPress: false, run: false, jump: false, jumpHeld: false, dodge: false, dash: false, attack: false, attackHeld: false, ease: 1 };
+const IDLE = { axis: 0, up: false, down: false, downPress: false, run: false, jump: false, jumpHeld: false, dodge: false, dash: false, hook: false, attack: false, attackHeld: false, ease: 1 };
 
 /**
  * Eon. Cette classe assemble ses organes : Movement (déplacements), Arsenal
@@ -69,6 +69,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   set wading(on) { this.movement.wading = on; }
   get dropping() { return this.movement.dropping > 0; }
   get phasing() { return this.movement.phasing; }
+  /** Dans le schiste, ou en train d'en sortir : la roche meuble ne l'arrête pas. */
+  get diving() { return this.movement.burrow.loose; }
+  /** Tout à fait dessous : hors d'atteinte de ce qui reste dehors. */
+  get under() { return this.movement.state === 'dive'; }
   get dead() { return this.movement.state === 'dead'; }
   /** Un geste d'arme est engagé : on ne se retourne plus. */
   get committed() { return !!this.arsenal.move || !!this.casting; }
@@ -134,6 +138,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.aura.update(time, this.x + (head?.[0] ?? 0) * side, this.y + (head?.[1] ?? -34));
   }
 
+  /** Sous le schiste, on ne voit de lui qu'une ombre et sa lueur. */
+  sink(on) {
+    if (on === !!this.sunk) return;
+    this.sunk = on;
+    for (const s of this.#skins) if (on) s.setTint(0x2a3648).setTintMode(Phaser.TintModes.FILL); else s.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    this.setAlpha(on ? 0.55 : 1);
+  }
+
   /** Une couleur le recouvre un instant : blessure ou soin. */
   glint(color, seconds) {
     this.shine = seconds;
@@ -155,6 +167,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       jump: pressed('jump'), jumpHeld: down('jump'),
       dodge: pressed('dodge') || input.tapped('run'),
       dash: pressed('dodge') || pressed('run'),
+      hook: pressed('interact'),
       attack: pressed('attack'), attackHeld: down('attack'),
       ease: input.thumbs ? P.touchEase : 1,
     };

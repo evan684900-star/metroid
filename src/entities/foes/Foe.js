@@ -182,6 +182,16 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     return false;
   }
 
+  /** Sa lame vient d'être parée : il vacille, et peut en perdre l'équilibre. */
+  jarred(stagger, dir) {
+    this.poise -= stagger;
+    if (this.poise > 0 || this.state === 'stunned') return;
+    this.act = null;
+    this.enter('stunned', this.stats.daze ?? 'hurt');
+    this.stunFor = this.stats.steady;
+    this.knocked(dir, 90);
+  }
+
   /** Le temps est suspendu : il ne bouge plus, mais les coups marquent. L'élan reçu l'attend. */
   freeze(dt) {
     this.stopped ??= { x: this.body.velocity.x, y: this.body.velocity.y, g: this.body.gravity.y };

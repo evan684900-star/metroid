@@ -18,6 +18,18 @@ import { Ombre } from './treize/Ombre.js';
 import { Reverbere } from './treize/Reverbere.js';
 import { Pantin } from './treize/Pantin.js';
 import { Masque } from './treize/Masque.js';
+import { Berline } from './saga/Berline.js';
+import { Escarbille } from './saga/Escarbille.js';
+import { Squale } from './saga/Squale.js';
+import { Cribleur } from './saga/Cribleur.js';
+import { Huissier } from './saga/Huissier.js';
+import { Corneille } from './saga/Corneille.js';
+import { Martelet } from './saga/Martelet.js';
+import { Gargouille } from './saga/Gargouille.js';
+import { Meche } from './saga/Meche.js';
+import { Estoupee } from './saga/Estoupee.js';
+import { Index } from './saga/Index.js';
+import { Chute } from './saga/Chute.js';
 
 export const KINDS = {
   rampant: Rampant, brame: Brame, fouisseur: Fouisseur,                 // bêtes souterraines
@@ -29,6 +41,12 @@ export const KINDS = {
   remontoir: Remontoir, mouche: Mouche,                                 // le Grand Rouage
   ombre: Ombre, reverbere: Reverbere,                                   // la Ville sans Fenêtres
   pantin: Pantin, masque: Masque,                                       // le Théâtre des Ombres
+  berline: Berline, escarbille: Escarbille,                             // Là-haut : la Fosse 13
+  squale: Squale, cribleur: Cribleur,                                   // la Mer Noire
+  huissier: Huissier, corneille: Corneille,                             // les Corons
+  martelet: Martelet, gargouille: Gargouille,                           // le Clocher
+  meche: Meche, estoupee: Estoupee,                                     // la chanson entière : le Quartier Muré
+  index: Index, chute: Chute,                                           // l'Envers
 };
 
 /** Fait naître un ennemi décrit par la salle : [espèce, x, y] en tuiles. */

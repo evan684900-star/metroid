@@ -14,6 +14,13 @@ export const SHOTS = {
   confetti: { key: 'confetti', fall: 360, spin: 7, debris: [0xffd8a0, 0xf4708a, 0x7fd0e0], sound: 'crache' },
   pince: { key: 'pince', turn: 0, fall: 40, spin: 9, solid: true, debris: [0xd8a064, 0x9a6a3c, 0xc8d4dc], sound: null },
   epingle: { key: 'epingle', turn: 0.3, aims: true, debris: [0xf4f0e4, 0xe0485a, 0x3a2034], sound: 'swing-lance' },
+  braise: { key: 'escarbille-vive', turn: 0.2, glow: 'glow-warm', debris: [0xfff0c0, 0xf08030, 0x5a2018], sound: 'braise' },
+  schiste: { key: 'schiste', fall: 460, solid: true, spin: 6, debris: [0x8c94a0, 0x343847, 0x1e202c], sound: 'terre' },
+  feuillet: { key: 'feuillet', turn: 0.95, debris: [0xf6f2e4, 0xc8bca8, 0xb0303c], sound: 'crache' },
+  plume: { key: 'plume-noire', turn: 0, aims: true, debris: [0x6a7a9c, 0x2c3450, 0xb4c0d4], sound: 'swing-lance' },
+  encrier: { key: 'encrier', fall: 420, spin: 5, solid: true, debris: [0x4a4468, 0x08060e, 0x6a5a9c], sound: 'crache' },
+  bronze: { key: 'onde-bronze', turn: 0, aims: true, glow: 'glow-warm', debris: [0xfff0c0, 0xe0a040, 0x8a5a30], sound: 'orbe' },
+  silence: { key: 'silence-noir', turn: 0.5, glow: 'glow-rift', debris: [0x0a0a14, 0x3a3a5a, 0xe8e8ff], sound: 'silence' },
   // Ceux d'Eon : la Plume, le Souffle retenu, son compagnon.
   encre: { key: 'orb-encre', fall: 620, glow: 'glow-rift', debris: [0xc8c0ff, 0x7a6ad8, 0x2c2068], life: 1.6 },
   lame: { key: 'lame-air', glow: 'glow-cold', debris: [0xffffff, 0xd8f4f0, 0x8cc8d0], life: 0.62, pierces: true, flips: true },

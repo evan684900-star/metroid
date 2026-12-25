@@ -2,6 +2,8 @@
 export const EMPTY = -1;
 export const SOLID = 0;
 export const PLATFORM = 1;
+/** Schiste : ferme sous les pieds, mais on y nage avec la Plongée. */
+export const SLAG = 2;
 
 const noise = (x, seed) => {
   const at = (i) => { let n = (Math.imul(i, 374761393) + Math.imul(seed | 0, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -11,6 +13,7 @@ const noise = (x, seed) => {
 
 export class RoomGrid {
   constructor(room) {
+    if (room.rows) { this.#given(room); return; }      // salle retournée : la grille est déjà faite
     this.width = room.width;
     this.height = room.height;
     this.rows = Array.from({ length: room.height }, () => new Array(room.width).fill(SOLID));
@@ -18,7 +21,7 @@ export class RoomGrid {
     for (const [op, x, y, w, h = 1] of room.terrain) {
       if (op === 'plat') this.platforms.push({ x, y, w });
       if (op === 'cave') { this.#cave(x, y, w, h); continue; }
-      const value = { carve: EMPTY, fill: SOLID, plat: PLATFORM }[op];
+      const value = { carve: EMPTY, fill: SOLID, plat: PLATFORM, slag: SLAG }[op];
       for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.rows[j][i] = value;
     }
   }
@@ -32,6 +35,12 @@ export class RoomGrid {
     }
   }
 
+  #given({ rows, slabs, width, height }) { this.width = width; this.height = height; this.rows = rows; this.platforms = slabs; }
+
   at(x, y) { return this.rows[y]?.[x] ?? SOLID; }
-  solid(x, y) { return this.at(x, y) === SOLID; }
+  /** Ferme pour tout ce qui marche. */
+  solid(x, y) { const t = this.at(x, y); return t === SOLID || t === SLAG; }
+  /** De la vraie pierre : même la Plongée n'y passe pas. */
+  stone(x, y) { return this.at(x, y) === SOLID; }
+  loose(x, y) { return this.at(x, y) === SLAG; }
 }

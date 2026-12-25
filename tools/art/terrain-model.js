@@ -89,6 +89,8 @@ const palette = (tones) => tones && Object.fromEntries(Object.entries(tones).map
 
 export function paintTerrain(grid, { seed = 1, theme } = {}) {
   const tones = palette(theme?.terrain), style = GROUND[theme?.style];
+  // Le schiste où l'on nage se reconnaît à ses écailles et à ses braises, jusqu'au bord.
+  const loose = grid.loose && grid.rows.some((r) => r.includes(2)) ? (x, y) => grid.loose(clamp(Math.round((x + (vnoise(x / 9, y / 9, seed + 90) - 0.5) * 9 - 8) / T), 0, grid.width - 1), clamp(Math.round((y + (vnoise(x / 9, y / 9, seed + 91) - 0.5) * 9 - 8) / T), 0, grid.height - 1)) : null;
   const W = grid.width * T, H = grid.height * T;
   const solidT = (x, y) => grid.solid(clamp(x, 0, grid.width - 1), clamp(y, 0, grid.height - 1));
   const base = new Uint8Array(W * H);
@@ -126,7 +128,8 @@ export function paintTerrain(grid, { seed = 1, theme } = {}) {
     if (!mask[i]) continue;
     const d = dist[i], u = under[i];
     let h = 0, L = 1, m = 1;
-    if (style) ({ h, L, m } = style(x, y, { d, u, above: above[i], seed }));
+    if (loose?.(x, y)) { ({ h, L, m } = GROUND.schiste(x, y, { d, u, seed })); m = m === 3 ? 49 : 48; }
+    else if (style) ({ h, L, m } = style(x, y, { d, u, above: above[i], seed }));
     else if (u < 9) {
       // Dalle de couronnement
       const s = cap(x, 0), e = Math.min(s.dx0, s.dx1 + 1, 8 - u);

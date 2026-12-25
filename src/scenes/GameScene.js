@@ -1,5 +1,6 @@
 import { TILE, DEPTH } from '../data/constants.js';
 import { ROOMS } from '../data/rooms/index.js';
+import { BOSSES } from '../data/bosses.js';
 import { piece } from '../data/wardrobe.js';
 import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
@@ -28,6 +29,14 @@ import { Winds } from '../world/Winds.js';
 import { Stillness } from '../world/Stillness.js';
 import { Machines } from '../world/Machines.js';
 import { Hearths } from '../world/Hearths.js';
+import { Rings } from '../world/Rings.js';
+import { Slag } from '../world/Slag.js';
+import { Gas } from '../world/Gas.js';
+import { Tolls } from '../world/Tolls.js';
+import { Twin, footingNear, homeward } from '../world/Twin.js';
+import { mirror } from '../world/mirror.js';
+import { Canary } from '../entities/player/Canary.js';
+import { turn } from '../cinema/turn.js';
 import { Plates } from '../world/Plates.js';
 import { CameraRig } from '../world/CameraRig.js';
 import { Player } from '../entities/player/Player.js';
@@ -60,16 +69,24 @@ export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
   /** `dream` : une représentation du Souffleur. On joue ailleurs, mais Eon n'a pas bougé. */
-  init({ dream = null } = {}) { this.dream = dream; this.room = ROOMS[dream?.room ?? save.data.room] ?? ROOMS.seuil; }
+  init({ dream = null, flipped = null } = {}) {
+    this.dream = dream;
+    this.flipped = flipped;
+    const room = ROOMS[dream?.room ?? flipped?.room ?? save.data.room] ?? ROOMS.seuil;
+    this.room = flipped?.upside ? mirror(room) : room;
+  }
 
   /** Les images d'une salle se chargent quand on y entre. */
-  preload() { bus.emit('travelling'); loadRoom(this, this.room); }
+  preload() {
+    if (!this.flipped) bus.emit('travelling');
+    loadRoom(this, this.room);
+  }
 
   /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute ; `resumed` : partie reprise. */
   create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false } = {}) {
-    const { room, dream } = this, { theme } = room, { data } = save;
+    const { room, dream, flipped } = this, { theme } = room, { data } = save;
     // Le royaume est fini, dans un sens ou dans l'autre : la treizième heure peut sonner.
-    const struck = !dream && !!data.ending && data.bosses.includes('coeur') && !data.flags.treize;
+    const struck = !dream && !flipped && !!data.ending && data.bosses.includes('coeur') && !data.flags.treize;
     if (struck) { data.flags.treize = true; save.commit(); }
     if (data.bosses.includes('coeur')) audio.late();
     settleRoom(this, room);
@@ -97,18 +114,24 @@ export class GameScene extends Phaser.Scene {
     this.traps = new Traps(this, room);
     this.movers = new Movers(this, room);
     this.pendulums = new Pendulums(this, room.pendulums);
+    this.rings = new Rings(this, room.rings);
+    this.gas = new Gas(this, room);
+    this.tolls = room.tolls ? new Tolls(this, room) : null;
 
     // Eon
     const spot = resumed ? this.#spot() : null;
-    const start = dream ? this.#wings() : this.#surface(spot ?? save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE });
+    const start = dream ? this.#wings() : flipped ??  this.#surface(spot ?? save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE });
     this.player = new Player(this, start.x, start.y, this.terrain.grid);
     this.player.inVeil = () => this.barriers.inVeil(this.player);
     if (vitals ?? spot) { const { hp, echo } = vitals ?? spot, v = this.player.vitals; v.hp = Math.min(hp, v.maxHp); v.echo = Math.min(echo, v.maxEcho); v.tell(); }
     if (spot) { this.player.face(spot.facing < 0 ? -1 : 1); this.player.shield(1.2, 'hurt'); }
-    for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers, this.machines]) part.collideWith(this.player);
+    for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers, this.machines, this.tolls]) part?.collideWith(this.player);
     this.eonLight = this.lighting.add({ radius: 112, power: 0.95, hue: HUE.eon, mist: 0.4 });
     this.trail = new Trail(this);
     this.companion = new Companion(this, this.player);
+    this.slag = new Slag(this, grid);
+    this.canary = new Canary(this, this.player);
+    this.twin = new Twin(this, room, !!flipped);
     this.eonGlow = this.add.image(0, 0, 'glow-eon').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
     this.rig = new CameraRig(this, this.player, size);
 
@@ -121,12 +144,13 @@ export class GameScene extends Phaser.Scene {
     this.guide = new Guide(this, room);
     this.story = new Story(this, room);
     this.story.offerTo(this.guide);
-    this.score = new Score(this, room.music);
+    this.score = new Score(this, room.music, flipped?.fight ? BOSSES[flipped.fight.id].music : null);
     this.explorer = new Explorer(room);
     this.quests = new Quests();
     this.keeper = new Keeper(this);
     this.arena = room.bosses?.length ? new Arena(this, room.bosses[0]) : null;
     this.populate();
+    if (flipped?.fight) this.arena?.resume(flipped.fight);
     this.lighting.casters = () => this.#shadows();
     this.#listen();
     this.#applyQuality();
@@ -136,7 +160,8 @@ export class GameScene extends Phaser.Scene {
     if (!data.zones.includes(room.zone)) data.zones.push(room.zone);
     this.rig.snap();
     this.#syncCamera(this.time.now);
-    if (struck) this.story.strike().then(() => this.story.announce());
+    if (flipped) this.#land(flipped);
+    else if (struck) this.story.strike().then(() => this.story.announce());
     else if (waking) this.story.film(wake).then(() => this.story.announce());
     else if (dream) this.story.pass(arrive, arriving);
     else if (arriving) (arriving.first ? this.story.film(arrive, arriving) : this.story.pass(arrive, arriving)).then(() => this.story.announce());
@@ -144,6 +169,19 @@ export class GameScene extends Phaser.Scene {
     else this.time.delayedCall(900, () => this.story.announce());
     this.events.once('create', () => bus.emit('entered'));
     this.time.delayedCall(2500, () => foresee(room));
+  }
+
+  /** On vient de basculer : même endroit, même élan. */
+  #land({ kind, vx, vy, facing, soar, safe, flame }) {
+    const { player, hazards, hearths, twin } = this;
+    player.face(facing);
+    player.body.setVelocity(vx, vy);
+    player.movement.soar = soar;
+    player.shield(Math.max(safe === Infinity ? 0 : safe, 0.25), 'bascule');
+    if (flame) hearths.flame = flame;
+    Object.assign(hazards.safe, footingNear(this.terrain.grid, this.room, player.x, player.y));
+    twin.settled(kind);
+    turn(kind, false);
   }
 
   /** Entrée en scène : au bord de l'arène, face au gardien. */
@@ -170,8 +208,8 @@ export class GameScene extends Phaser.Scene {
     for (const foe of this.combat.foes) foe.destroy();
     this.combat.foes = [];
     if (this.registry.get('peace')) return;      // essais automatiques sans ennemis
-    this.combat.foes = (this.dream ? [] : this.room.foes).map((spec) => {
-      const foe = spawnFoe(this, spec);
+    this.combat.foes = (this.dream ? [] : this.room.foes).map((spec, i) => [spec, i]).filter(([, i]) => !this.twin.gone.has(i)).map(([spec, index]) => {
+      const foe = Object.assign(spawnFoe(this, spec), { index });
       if (!foe.floats) { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
       return foe;
     });
@@ -192,12 +230,18 @@ export class GameScene extends Phaser.Scene {
     this.winds.update(world, player);
     this.hazards.update(dt);
     const facing = this.guide.update(player);
-    if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); }
+    if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); this.#crossing(); }
     player.step(dt);
     player.dress(time, dt);
     const { velocity } = player.body;
     if (player.shown) this.trail.update(dt, player.x, player.y, Math.hypot(velocity.x, velocity.y));
     this.companion.update(dt);
+    this.rings.update(dt, world, player, time);
+    this.slag.update(dt, player, time);
+    this.gas.update(world, player);
+    this.tolls?.update(world, player);
+    this.canary.update(dt, time);
+    this.twin.update(dt);
     this.powers.double.update(dt);
     this.combat.update(dt, time, world);
     this.story.update(time);
@@ -225,6 +269,9 @@ export class GameScene extends Phaser.Scene {
     const { scrollX, scrollY } = this.cameras.main;
     this.weather.update(dt, scrollX, scrollY, player);
   }
+
+  /** Basculer dans la salle jumelle. */
+  #crossing() { if (input.justPressed('bascule')) this.twin.cross(); }
 
   /** Changement d'arme : touche, molette ou chiffres. */
   #weapons() {

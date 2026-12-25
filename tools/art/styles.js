@@ -81,6 +81,31 @@ function bricks(x, y, s, w, h) {
   return o;
 }
 
+/** Bancs couchés les uns sur les autres : grès gris, puis houille, qui casse en miroirs. */
+function strata(x, y, s) {
+  const t = y + x * 0.16 + Math.sin(x / 61 + vnoise(x / 90, y / 90, s) * 5) * 7 + (vnoise(x / 13, y / 11, s + 1) - 0.5) * 5, band = t / 21 + vnoise(x / 150, 0, s) * 0.6, n = Math.floor(band), f = band - n, coal = hash(n, 5, s) > 0.55;
+  if (coal) {
+    const c = cell(x + t * 0.3, t * 1.4, 7.5, s + 20 + n), shine = hash(c.id, 3, s);
+    const o = { h: 4 + c.dx * 9 + c.dy * 4 + shine * 2, L: 0.42 + shine * 0.3 - (c.edge < 0.8 ? 0.18 : 0), m: 1 };
+    if (shine > 0.9) o.L = 1.08;                                  // un éclat accroche la lampe
+    return o;
+  }
+  const c = cell(x * 0.5, t, 12, s + 30 + n), o = { h: 5 + (hash(n, 2, s) - 0.5) * 2 + fbm(x / 9, t / 3, s + 4) * 2.6, L: 0.82 + (hash(n, 3, s) - 0.5) * 0.2 + (vnoise(x / 30, t / 1.8, s + 6) - 0.5) * 0.22, m: 1 };
+  if (f < 0.06 || c.edge < 0.6) { o.h -= 2.4; o.L -= 0.24; }
+  return o;
+}
+
+/** Empreintes : des crêtes qui tournent autour de quelques centres, jamais les mêmes. */
+function print(x, y, s, scale) {
+  const c = cell(x + (vnoise(x / 60, y / 60, s) - 0.5) * 60, y, 96 * scale, s + 2), wx = c.dx * 96 * scale, wy = c.dy * 96 * scale, a = hash(c.id, 1, s) * 6.28;
+  const r = Math.hypot(wx * (1.1 + 0.5 * Math.cos(a)), wy * (1.1 - 0.4 * Math.cos(a))) + (vnoise(x / 22, y / 22, s + 3) - 0.5) * 16, line = Math.sin(r / (1.5 * scale) + a);
+  const o = { h: 4 + line * 1.5, L: 0.86 + line * 0.1 + (hash(c.id, 2, s) - 0.5) * 0.1, m: 1 };
+  if (c.edge < 2.4) { o.h = 2; o.L -= 0.26; } else if (c.edge < 4) o.L += 0.06;
+  if (c.near < 0.05) { o.m = 3; o.L = 0.9; }
+  return o;
+}
+const tint = (x, y, s) => hash(Math.floor(x / 17), Math.floor(y / 8), s + 77);
+
 /** Encadrement de pierre autour des fenêtres du fond. */
 const frame = (o, f, y) => { if (f < 8) { o.m = 2; o.h = 6 - Math.abs(f - 4) * 0.8; o.L = 0.9 - f * 0.02; if (y % 19 === 0) o.L -= 0.16; } else if (f < 10) o.L -= 0.2; return o; };
 
@@ -207,6 +232,69 @@ export const GROUND = {
     }
     return deepen(o, d, x, y, s, 0.8);
   },
+
+  // La Fosse : des bancs de grès et des veines de houille, qui penchent tous du même côté.
+  houille(x, y, { d, u, above, seed: s }) {
+    const o = strata(x, y, s);
+    if (u < 9) { const c = cell(x, y * 0.5, 8, s + 60); o.m = 1; o.h = 6 + (hash(c.id, 1, s) - 0.5) * 3 - (c.edge < 0.8 ? 2 : 0); o.L = 1.02 - u * 0.05 + (hash(c.id, 2, s) - 0.5) * 0.24 + (u === 0 ? 0.16 : 0); } else if (u < 11) o.L -= 0.24;
+    // Queues de bois serrées au plafond, là où le toit pousse.
+    if (above < 7 && u > 20 && fbm(x / 70, y / 60, s + 47) > 0.46) { const k = ((x % 26) + 26) % 26; o.m = 3; o.h = 8 - Math.abs(above - 3) * 0.8; o.L = 0.66 - above * 0.03 + (vnoise(x / 12, y / 1.4, s + 48) - 0.5) * 0.3; if (k < 1) { o.h -= 5; o.L -= 0.34; } } else if (above < 9 && u > 20) o.L -= 0.1;
+    return deepen(o, d, x, y, s, 0.82);
+  },
+
+  // Schiste : des écailles qui ne tiennent à rien, et du feu dessous. On peut y nager.
+  schiste(x, y, { d, u, seed: s }) {
+    const wx = x + (vnoise(x / 15, y / 13, s) - 0.5) * 9, tilt = y + Math.sin(x / 38 + vnoise(x / 70, y / 60, s) * 6) * 5, c = cell(wx, tilt * 1.9, 8.5, s + 2), b = cell(wx, tilt * 1.6, 25, s + 5);
+    const o = { h: 4 + c.dx * 5 + hash(c.id, 1, s) * 3, L: 0.74 + (hash(c.id, 2, s) - 0.5) * 0.44 - c.near * 0.12 - (b.edge < 1.4 ? 0.2 : 0), m: 1 };
+    if (c.edge < 0.8) { o.h -= 2.4; o.L -= 0.2; }
+    const hot = Math.abs(vnoise(wx / 34, tilt / 26, s + 71) - 0.5), rich = fbm(x / 90, y / 70, s + 72);
+    if (rich > 0.5 && hot < 0.05 * (rich - 0.44) * 6 && d > 3) { o.m = 3; o.h += 1; o.L = 0.95 - hot * 9 + (hash(c.id, 4, s) - 0.5) * 0.3; }
+    if (u < 5) { o.m = 1; o.L += 0.24 - u * 0.03 + (u === 0 ? 0.16 : 0); }
+    o.L *= 1 - step(30, 90, d) * 0.4;
+    return o;
+  },
+
+  // Les Corons : la brique, un bandeau de grès, et ce qui s'est posé dessus (neige ou herbe).
+  coron(x, y, { d, u, above, seed: s }) {
+    const o = bricks(x, y, s, 17, 8), deep = 5 + vnoise(x / 19, 0, s + 30) * 6 + vnoise(x / 5, 1, s + 31) * 2.4;
+    if (tint(x, y, s) > 0.9) o.L += 0.12;
+    if (u < 13) { const k = ((x % 30) + 30) % 30; o.m = 1; o.h = 7; o.L = 0.92 - u * 0.02; if (k < 1 || u === 12) { o.h -= 3; o.L -= 0.3; } }
+    if (above > 5 && u < deep) { o.m = 3; o.h = 8 + Math.sin(x / 7) * 0.8 + vnoise(x / 3, y / 2.4, s + 33) * 1.6; o.L = 0.98 - u * 0.035 + (u === 0 ? 0.12 : 0) - (u > deep - 1.6 ? 0.2 : 0); }
+    if (above < 5 && u > 20) { o.h = 7; o.L = 0.62; if (((x % 9) + 9) % 9 < 1) { o.h -= 3; o.L -= 0.24; } }
+    return deepen(o, d, x, y, s, 0.84);
+  },
+
+  // Le Clocher : une poutre de chêne sous les pieds, de la pierre blonde dessous.
+  beffroi(x, y, { d, u, above, seed: s }) {
+    let o;
+    if (u < 12) { const k = ((x + Math.floor((y - u) / 16) * 37) % 92 + 92) % 92; o = { m: 3, h: 8 - (u > 9 ? 2 : 0) + (vnoise(x / 22, y / 1.5, s) - 0.5) * 2.4, L: 0.86 - u * 0.035 + (vnoise(x / 17, y / 1.3, s + 2) - 0.5) * 0.3 + (u === 0 ? 0.16 : 0) }; if (k < 1.4) { o.h -= 4; o.L -= 0.36; } if (Math.hypot(k - 8, u - 5.5) < 2 || Math.hypot(k - 85, u - 5.5) < 2) { o.m = 1; o.h += 2.4; o.L = 0.4; } } else {
+      const r = Math.floor((y + 3) / 17), W = 36, ox = x + (r % 2) * 18, k = Math.floor(ox / W), dx = ox - k * W, dy = (y + 3) - r * 17, e = Math.min(dx, W - 1 - dx, dy, 16 - dy), tone = hash(k, r, s);
+      o = { m: 1, h: 3.4 + Math.min(1.5, e) * 1.2 + tone + fbm(x / 7, y / 7, s) * 2, L: 0.88 + (tone - 0.5) * 0.22 - (e < 1 ? 0.24 : 0) }; if (u < 15) o.L -= 0.3;
+      const run = vnoise(x / 3.6, y / 70, s + 46); if (run > 0.66) o.L -= (run - 0.66) * 0.9;
+    }
+    if (above < 4) o.L -= 0.1;
+    return deepen(o, d, x, y, s, 0.78);
+  },
+
+  // Le Quartier Muré : tout ce qu'ils avaient sous la main, empilé pour tenir l'air dehors.
+  mure(x, y, { d, u, above, seed: s }) {
+    const zone = vnoise(x / 52, y / 44, s + 11), o = zone > 0.52 ? bricks(x, y, s, 15, 9) : { ...strata(x, y, s + 3) };
+    if (Math.abs(zone - 0.52) < 0.018) { o.h -= 2; o.L -= 0.2; }
+    if (o.m === 3 && zone > 0.52) o.m = 1;
+    if (u < 8) { o.m = 1; o.h = 6 + fbm(x / 9, y / 5, s + 5) * 3; o.L = 1 - u * 0.05 + (u === 0 ? 0.14 : 0) + (vnoise(x / 3, y / 2, s) - 0.5) * 0.12; } else if (u < 10) o.L -= 0.2;
+    if (above < 7 && u > 20) { const k = ((x % 40) + 40) % 40; o.m = 3; o.h = 8 - Math.abs(above - 3); o.L = 0.6 + (vnoise(x / 14, y / 1.4, s + 48) - 0.5) * 0.3; if (k < 1) { o.h -= 5; o.L -= 0.3; } }
+    return deepen(o, d, x, y, s, 0.84);
+  },
+
+  // L'Envers : pas de pierre. Des lignes, comme au bout d'un doigt.
+  envers(x, y, { d, u, seed: s }) {
+    const { h, L, m } = print(x, y, s, 1), o = { h, L, m };
+    if (u < 5) { o.h = 8 - u * 0.4; o.L = 1.1 - u * 0.05 + (u === 0 ? 0.1 : 0); o.m = 1; }
+    if (d < 4) o.L += 0.1;
+    const k = step(16, 70, d + (fbm(x / 30, y / 30, s + 8) - 0.5) * 26); o.L *= 1 - k * 0.62;
+    if (k > 0.6 && o.m === 3) o.m = 1;
+    return o;
+  },
 };
 
 /** Murs du fond, plus calmes que le terrain. `f` : distance au bord d'une fenêtre. */
@@ -248,6 +336,35 @@ export const WALL = {
     if (hash(gx, gy, s + 15) > 0.42 && Math.abs(wx) < 25 && wy > -40 && wy < 40) { const arch = wy < -16 ? Math.hypot(wx, wy + 16) : Math.abs(wx); if (arch < 24) { if (arch > 18 || wy > 34) { o.h = 7; o.L = 0.74; } else { const b = bricks(x + 4, y + 2, s + 88, 15, 8); o.h = b.h * 0.5; o.L = 0.08 + b.L * 0.36; const crack = hash(gx, gy, s + 16) > 0.8 && Math.abs(wx + Math.sin(wy / 6) * 4) < 1.6; if (crack) { o.m = 3; o.L = 0.9; } } } }
     return frame(o, f, y);
   },
+  houille(x, y, { f, seed: s }) {
+    const o = strata(x * 0.7, y * 0.7, s + 80), p = Math.abs(((x + 88) % 176) - 88), q = ((y % 118) + 118) % 118;
+    o.h *= 0.6; o.L = 0.1 + o.L * 0.42; o.m = 2;
+    // Boisage : montants, chapeaux, et les planches qui retiennent le reste
+    if (p < 7) { o.h = 6 + Math.sqrt(49 - p * p) * 0.8; o.L = 0.62 - p * 0.02 + (vnoise(x / 1.8, y / 22, s + 90) - 0.5) * 0.3; o.m = 3; } else if (p < 9) o.L -= 0.12;
+    if (q < 9 && p >= 7) { o.h = 8 - Math.abs(q - 4.5) * 0.6; o.L = 0.58 + (vnoise(x / 22, y / 1.6, s + 91) - 0.5) * 0.3; o.m = 3; } else if (q < 12 && p >= 7) o.L -= 0.12;
+    return frame(o, f, y);
+  },
+  coron(x, y, { f, seed: s }) {
+    const o = bricks(x, y, s + 80, 19, 9), dado = ((y % 192) + 192) % 192;
+    o.h *= 0.7; o.L = 0.12 + o.L * 0.5; o.m = 2;
+    if (dado > 116) { const k = ((x % 14) + 14) % 14; o.h = k < 1 ? 2 : 5; o.L = 0.42 + (vnoise(x / 1.6, y / 30, s) - 0.5) * 0.14 - (k < 1 ? 0.16 : 0); if (dado < 121) { o.h = 7; o.L = 0.62; } o.m = 3; }
+    return frame(o, f, y);
+  },
+  beffroi(x, y, { f, seed: s }) {
+    const k = ((x % 13) + 13) % 13, o = { h: k < 1 ? 1 : 4, L: 0.46 + (vnoise(x / 1.7, y / 34, s) - 0.5) * 0.24 - (k < 1 ? 0.2 : 0) + (hash(Math.floor(x / 13), 2, s) - 0.5) * 0.12, m: 3 };
+    // Croix de Saint-André, à chaque travée
+    const W = 168, H = 150, ux = ((x % W) + W) % W, uy = ((y % H) + H) % H, a = Math.abs(ux / W - uy / H) * W * 0.67, b = Math.abs(ux / W + uy / H - 1) * W * 0.67, e = Math.min(ux, W - ux), g = Math.min(uy, H - uy), beam = Math.min(a, b, e, g);
+    if (beam < 6) { o.h = 8 + (6 - beam) * 0.3; o.L = 0.72 + (vnoise(x / 5, y / 5, s + 3) - 0.5) * 0.24; } else if (beam < 9) o.L -= 0.14;
+    return frame(o, f, y);
+  },
+  mure(x, y, { f, seed: s }) {
+    const W = 128, H = 144, gx = Math.floor(x / W), gy = Math.floor(y / H), ux = x - gx * W - 64, uy = y - gy * H - 60, o = strata(x * 0.8, y * 0.8, s + 80);
+    o.h *= 0.6; o.L = 0.1 + o.L * 0.4; o.m = 2;
+    // Une arche sur deux a été fermée à la brique, de ce côté-ci.
+    const arch = uy < 0 ? Math.hypot(ux, uy) : Math.abs(ux); if (uy < 62 && arch < 44) { if (arch > 36) { o.h = 7; o.L = 0.62 - (((Math.atan2(uy, ux) * 6 + 60) % 1) < 0.14 ? 0.18 : 0); } else if (hash(gx, gy, s + 6) > 0.36) { const b = bricks(x, y, s + 88, 15, 8); o.h = b.h * 0.6; o.L = 0.1 + b.L * 0.42; o.m = 3; } else { o.h = 0.5; o.L = 0.12; } } else if (arch < 47 && uy < 62) o.L -= 0.12;
+    return frame(o, f, y);
+  },
+  envers(x, y, { f, seed: s }) { const o = print(x, y, s + 80, 2.1); return frame({ h: o.h * 0.5, L: 0.2 + o.L * 0.46, m: 2 }, f, y); },
   velours(x, y, { f, seed: s }) {
     const dy = ((y % 176) + 176) % 176, low = dy > 112, w = x + Math.sin(y / 70) * 3, o = { h: 3, L: 0.5, m: 2 };
     if (low) { const dx = ((x % 64) + 64) % 64, e = Math.min(dx, 63 - dx, dy - 112, 175 - dy); o.h = e < 2 ? 6 : e < 7 ? 5 : e < 9 ? 2 : 4; o.L = 0.44 + (e < 2 ? 0.14 : e >= 7 && e < 9 ? -0.14 : 0) + (vnoise(x / 2, y / 24, s) - 0.5) * 0.1; if (e === 6) { o.m = 3; o.L = 0.6; } }

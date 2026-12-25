@@ -206,6 +206,12 @@ export const audio = {
     if (name) { load(name).catch(() => {}); playWanted(); } else if (current) leave(fade);
   },
 
+  /** Où en est ce morceau, en secondes depuis son premier temps ; null s'il ne joue pas. */
+  beat(name) {
+    if (!name || !current || current.name !== name || ctx?.state !== 'running') return null;
+    return current.from + ctx.currentTime - current.at;
+  },
+
   /** Baisse la musique le temps d'un souvenir. */
   duck(seconds, level = 0.3) {
     if (!ctx) return;

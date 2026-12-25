@@ -8,13 +8,13 @@ import { TALISMANS, TALISMAN_ORDER } from './talismans.js';
 import { WARDROBE, SLOTS, FINERY } from './wardrobe.js';
 import { DOCKS } from './dialogues.js';
 import { QUEST, HOUR, SHARDS, SHARD_ORDER, TRAILS, OBJECTS, KEEPERS, KEEPER_ORDER, has, can, beaten } from './story.js';
-import { late, known, listed, isLate, letters } from './acts.js';
+import { late, known, listed, isLate, letters, rank, reached } from './acts.js';
 import { VOICES } from './treize/voices.js';
 import { MAIL, MAIL_ORDER } from './treize/mail.js';
 import { ENCORES } from './treize/encores.js';
 
-export const RELICS = Object.values(ROOMS).flatMap((r) => (r.relics ?? []).map((x) => ({ ...x, room: r, late: isLate(r) || x.type === 'bocal' })));
-export const VERSES = Object.values(ROOMS).flatMap((r) => (r.inscriptions ?? []).map((x) => ({ ...x, room: r, late: isLate(r) })));
+export const RELICS = Object.values(ROOMS).flatMap((r) => [...(r.relics ?? []), ...(r.envers?.relics ?? [])].map((x) => ({ ...x, room: r, late: x.late ?? (isLate(r) || x.type === 'bocal') })));
+export const VERSES = Object.values(ROOMS).flatMap((r) => (r.inscriptions ?? []).map((x) => ({ ...x, room: r, late: x.late ?? isLate(r) })));
 /** Éclats que le royaume cache, cadeaux compris : le Scribe ; puis le Facteur, le Souffleur et le Maître de chœur. */
 const GIFTS = { vie: 1, echo: 0 }, LATE_GIFTS = { vie: 3, echo: 1 };
 export const total = (gain, data = save.data) => known(RELICS, data).filter((r) => r.gain === gain).length + (late(data) ? LATE_GIFTS : GIFTS)[gain];
@@ -37,7 +37,7 @@ const DOUBTS = [
   ['enfant-t1', 'Dans les Hauts Vents, il a essayé des draps à sa taille.'], ['enfant-t2', 'Au Grand Rouage, quelqu’un lui a dit : « Elle comptait pareil. »'], ['enfant-t3', 'Dans la Ville sans Fenêtres, il a vu un œil derrière une brique.'],
   ['enfant-t4', 'Au Théâtre, on lui a donné un rôle qu’il savait déjà.'], ['enfant-t5', 'Devant la chambre, il n’a pas voulu entrer.'], ['enfant-t6', 'Il t’a dit où elle était partie. Vers le haut.'],
 ];
-const objects = (when) => RELICS.filter((r) => r.object && r.type === 'coffre' && r.late === when);
+const objects = (when) => RELICS.filter((r) => r.object && r.type === 'coffre' && rank(r.late) === rank(when));
 /** Où en sont les lectures du Scribe, pour une série d'objets. */
 const readings = (list) => list.map((r) => ({ text: !has(r.id) ? 'Un objet attend encore dans un coffre.' : told(`lu-${r.object}`) ? `${OBJECTS[r.object].name}, lu par le Scribe.` : `${OBJECTS[r.object].name}, à montrer au Scribe.`, done: told(`lu-${r.object}`) }));
 
@@ -137,13 +137,13 @@ const QUESTS = [
     id: 'garderobe', title: 'Sur mesure', hook: 'Le royaume est désert, il fait noir, et tu tiens à être bien habillé. Dame Mitaine trouve ça très sain.',
     when: () => save.data.owned.length > 0,
     steps: () => SLOTS.map((slot) => { const { name, items, start } = WARDROBE[slot], count = tally(listed(Object.keys(items), items).filter((id) => id !== start), (id) => save.data.owned.includes(`${slot}:${id}`)); return { text: name, count, done: count[0] === count[1] }; }),
-    count: () => [save.data.owned.length, FINERY.filter(([slot, id]) => late() || !WARDROBE[slot].items[id].late).length],
+    count: () => [save.data.owned.length, FINERY.filter(([slot, id]) => reached(WARDROBE[slot].items[id].late)).length],
   },
   {
     id: 'lanternes', title: 'Rallumer le royaume', hook: 'Chaque flamme rallumée est un endroit où tu peux revenir.',
     when: () => save.data.lanterns.length > 0,
     steps: () => visited().map((r) => { const count = tally(r.lanterns, (l) => save.data.lanterns.includes(l.id)); return { text: r.title, count, done: count[0] === count[1] }; }),
-    count: () => tally(Object.values(ROOMS).filter((r) => late() || !isLate(r)).flatMap((r) => r.lanterns), (l) => save.data.lanterns.includes(l.id)),
+    count: () => tally(Object.values(ROOMS).filter((r) => reached(isLate(r))).flatMap((r) => r.lanterns), (l) => save.data.lanterns.includes(l.id)),
   },
   {
     id: 'souvenirs', title: 'Ce qui n’a pas été oublié', hook: 'Des lueurs au ras du sol. Quand tu les touches, quelqu’un d’autre se souvient à ta place.',

@@ -8,7 +8,7 @@ import { LOCK } from '../../world/atlas.js';
 import { h, badge } from '../dom.js';
 import { keycaps } from '../caps.js';
 
-const OPENS = { onde: 'Les herses à cristal', dash: 'Les voiles d’ombre', griffe: 'Les murs balafrés', vision: 'Les murs du passé', saut: 'Tout ce qui est trop haut', essor: 'Les courants d’air', suspens: 'Les hachoirs du Rouage', braise: 'Les toiles d’ombre', double: 'Les grilles à deux dalles' };
+const OPENS = { onde: 'Les herses à cristal', dash: 'Les voiles d’ombre', griffe: 'Les murs balafrés', vision: 'Les murs du passé', saut: 'Tout ce qui est trop haut', essor: 'Les courants d’air', suspens: 'Les hachoirs du Rouage', braise: 'Les toiles d’ombre', double: 'Les grilles à deux dalles', filin: 'Les gouffres à anneaux', plongee: 'Le schiste', autrefois: 'Ce qui s’est écroulé depuis', canari: 'Les portes à clochette', envers: 'Ce qui n’a pas de sol' };
 const HEAL = { name: 'Recueillement', text: 'Immobile, tu tiens l’Echo contre toi et il redevient de la vie. Ne le fais pas devant n’importe qui.', key: 'interact…', cost: PLAYER.focus.cost };
 
 /** Les pouvoirs : ce qu'ils font, ce qu'ils coûtent et ce qu'ils ouvrent. */

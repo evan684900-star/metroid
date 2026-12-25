@@ -11,6 +11,7 @@ const GLOWS = {
   lampe: [-34, 92, 'glow-warm', 0.1], lustre: [-40, 150, 'glow-warm', 0.05], candelabre: [70, 110, 'glow-warm', 0.08],
   'cristaux-0': [22, 74, 'glow-cold'], 'cristaux-1': [16, 60, 'glow-cold'], 'cristaux-2': [36, 120, 'glow-cold'], 'cristaux-3': [8, 38, 'glow-cold'],
   'champi-0': [26, 56, 'glow-cold'], 'champi-1': [16, 44, 'glow-cold'], 'oeuf-0': [20, 60, 'glow-menace', 0, HUE.braise], 'oeuf-1': [12, 44, 'glow-menace', 0, HUE.braise],
+  'table-mise': [40, 90, 'glow-warm', 0.06], poele: [18, 80, 'glow-warm', 0.12], lampions: [16, 120, 'glow-warm', 0.05], fumerolle: [10, 60, 'glow-menace', 0.14, HUE.braise], 'lampe-fondateur': [12, 60, 'glow-warm', 0.06], 'facade-1': [40, 130, 'glow-warm', 0.03],
   'stele-noyee': [28, 40, 'glow-cold'], 'trone-ronces': [80, 90, 'glow-cold'],
 };
 // Ombres du tout premier plan : [objets, teinte]. Les `foreground-*` sont déjà sombres.
@@ -26,6 +27,14 @@ const SHADES = {
   rouage: [['roue', 'engrenage', 'foreground-2', 'caisse-horloges', 'engrenage'], 0x2a1e16],
   ville: [['reverbere-mort', 'foreground-0', 'tonneaux', 'reverbere-mort', 'foreground-2'], 0x1a2030],
   theatre: [['portemanteau', 'siege', 'lutrin', 'siege', 'cheval-bois'], 0x2a121e],
+  fosse: [['etai-2', 'charbon-0', 'benne', 'foreground-3', 'etai-1'], 0x141a24],
+  mer: [['charbon-0', 'foreground-3', 'molette', 'foreground-1', 'charbon-1'], 0x1c1420],
+  corons: [['foreground-0', 'croix', 'congere-0', 'pompe', 'foreground-2'], 0x1c2a44],
+  jadis: [['foreground-0', 'pompe-jadis', 'foreground-1', 'tonneaux', 'foreground-2'], 0x3a1a1a],
+  clocher: [['joug', 'foreground-1', 'charpente', 'foreground-2', 'joug'], 0x2a1630],
+  mure: [['etai-2', 'foreground-0', 'charbon-1', 'etai-1', 'foreground-2'], 0x181614],
+  envers: [['main-tendue', 'foreground-1', 'main-ouverte', 'foreground-1', 'porte-seule'], 0x2c2648],
+  remontee: [['echelle', 'porte-seule', 'foreground-1', 'echelle', 'porte-ouverte'], 0x24182a],
   chambre: [['cheval-bois', 'foreground-1', 'tabouret', 'berceau', 'foreground-2'], 0x1c2440],
 };
 const FRONT = /^(rubble|remains|urns|candles|fougere|champi|cristaux-[13]|minerai|roseaux|oeuf|cote-2|banc|glowcaps)/;
