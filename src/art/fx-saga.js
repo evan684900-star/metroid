@@ -58,7 +58,7 @@ export const stampImage = () => sheet(44, 18, 1, (x, y) => {
   if (rim) return 0xc4283c;
   const N = ['1..1.111.111.1..1.111', '11.1.1...1.1.11.1..1.', '1.11.11..111.1.11..1.', '1..1.1...1.1.1..1..1.', '1..1.111.1.1.1..1..1.'];
   const u = Math.floor((x - 6) / 1.55), v = Math.floor((y - 4) / 2);
-  return N[v]?.[u] === '1' ? 0xe04858 : -1;
+  return N[v]?.[u] === '1' || (y === 3 && u === 6) ? 0xe04858 : -1;      // l'accent compte : c'est une administration
 });
 
 /** Feuille de registre qui vole. */

@@ -160,5 +160,5 @@ export const jadis = {
     ['banc-mine', 116, 48], ['tuyau', 90, 48], ['charbon-1', 44, 54], ['benne', 50, 54], ['banc-mine', 157, 54],
     ['table-mise', 172, 30], ['poele', 196, 30],
   ],
-  scatter: { floor: { 'herbe-0': 1, 'fleurs-0': 1 }, gap: [9, 17] },
+  scatter: { floor: { 'fougere-0': 1, 'fleurs-0': 1 }, gap: [9, 17] },
 };

@@ -21,6 +21,7 @@ export class GrandSilence extends Boss {
   }
 
   get calm() { return 'idle'; }
+  get gait() { return 'idle'; }
   /** Il a trois corps, selon ce qu'il lui reste de portes. */
   show(anim, restart) { const own = `${anim}-${this.wear}`; super.show(this.wear && this.sheet.anims[own] ? own : anim, restart); }
   #blow(name) { const b = this.stats[name], own = `${b.anim}-${this.wear}`; return this.wear && this.sheet.anims[own] ? { ...b, anim: own } : b; }

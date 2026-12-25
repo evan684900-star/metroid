@@ -5,13 +5,24 @@ note, les bruitages et le vent sont des prises de son réelles. Tout est en **CC
 (domaine public), donc utilisable librement, même dans une version vendue.
 
 ## Musique
-Composée pour le jeu (`tools/audio/compose.py`, `regions.py` et `treizieme.py`) et jouée avec
+Composée pour le jeu (`tools/audio/compose.py`, `regions.py`, `treizieme.py` et `profundis.py`) et jouée avec
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios
 (CC0) : violons, violon seul, altos, violoncelles, contrebasse, harpe, flûte, hautbois,
 cor, trombone, trompette, tuba, clarinette, basson, orgue, piano droit, glockenspiel, xylophone,
 marimba, cloches tubulaires, cymbales, timbales, gong et grelots de traîneau (la monnaie du jeu). Dans les combats, les cordes
 jouent en *spiccato* : une note, un coup d'archet sec. Pour la treizième heure s'ajoutent les
 *pizzicati* des violons et des altos, la trompette bouchée, et des bois et des cuivres piqués.
+
+Les actes III et IV reposent sur deux airs réels, tous deux dans le domaine public :
+
+- **« Aus tiefer Not schrei ich zu dir »** (« Du fond de la détresse, je crie vers toi »), le choral
+  que Martin Luther tira en 1524 du psaume 130, le *De profundis*. C'est la chanson du royaume.
+  Les quatre voix sont celles de Jean-Sébastien Bach, dernier mouvement de la cantate BWV 38 (1724).
+- **« Au clair de la lune »**, air français du XVIIIe siècle, et la plus ancienne chanson dont on ait
+  encore l'enregistrement : Édouard-Léon Scott de Martinville la grava sur du papier noirci de fumée
+  le 9 avril 1860. On l'a réentendue en 2008. C'est la chanson d'Aube.
+
+Séparés pendant tout le jeu, les deux airs finissent joués en même temps, l'un sur l'autre.
 
 | Fichier | Moment |
 |---|---|
@@ -24,10 +35,16 @@ jouent en *spiccato* : une note, un coup d'archet sec. Pour la treizième heure 
 | `trone.mp3` | le trône, et la question de la Voix |
 | `foret.mp3`, `mines.mp3`, `cathedrale.mp3`, `lac.mp3`, `royaume.mp3`, `coeur.mp3` | exploration de chaque région |
 | `vents.mp3`, `rouage.mp3`, `ville.mp3`, `theatre.mp3`, `chambre.mp3` | les régions de la treizième heure. Toutes tournent autour de quatre notes : la, do, si, mi |
+| `fosse.mp3`, `mer.mp3`, `corons.mp3`, `clocher.mp3` | Là-haut. La cloche du Clocher sonne toutes les deux secondes, et le jeu suit la musique |
+| `mure.mp3`, `envers.mp3`, `remontee.mp3` | la chanson entière ; dans `envers.mp3`, les mélodies vont à reculons |
+| `aube.mp3` | Aube, et les scènes calmes |
 | `boss.mp3` | Gardien, Reine et Dévoreur |
 | `boss-lame.mp3` | Chevalier du Silence |
 | `boss-coeur.mp3` | Cœur de l'Abîme |
 | `boss-vents.mp3`, `boss-rouage.mp3`, `boss-ville.mp3`, `boss-theatre.mp3`, `boss-hier.mp3` | la Nourrice, l'Horloger, l'Allumeur, Maître Fil, le Roi d'Hier |
+| `boss-fosse.mp3`, `boss-mer.mp3`, `boss-corons.mp3`, `boss-clocher.mp3`, `boss-mure.mp3`, `boss-envers.mp3` | le Porion, le Terril, la Compagnie, la Colère, le Grisou, les Deux Mains |
+| `boss-silence-1.mp3`, `-2`, `-3` | le Grand Silence : le choral seul, puis le combat, puis les deux chansons ensemble |
+| `fin-entiere.mp3` | la dernière image, et le nom du jeu |
 | `fin.mp3` | la fin où l'on chante |
 
 ## Bruitages et ambiance
@@ -114,3 +131,31 @@ Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises
 | machines du Grand Rouage | [Sound Design Elements-Robot mechanism-020](https://freesound.org/people/AudioPapkin/sounds/813079/) | AudioPapkin |
 | pas sur le métal | [metal catwalk footsteps.wav](https://freesound.org/people/vestibule-door/sounds/669095/) | vestibule-door |
 | pas sur les planches | [Footsteps on wood](https://freesound.org/people/ChloePieterse/sounds/764473/) | ChloePieterse |
+| canari | [Canary Singing](https://freesound.org/people/DaniloSFX/sounds/672730/) | DaniloSFX |
+| canari | [CanaryArtie-4.wav](https://freesound.org/people/ReadeOnly/sounds/85404/) | ReadeOnly |
+| envol du canari | [CanaryArtie-3.wav](https://freesound.org/people/ReadeOnly/sounds/85403/) | ReadeOnly |
+| corneilles | [Hooded Crow: Cawing](https://freesound.org/people/Mish7913/sounds/741366/) | Mish7913 |
+| gargouilles | [Raven Croak or Crow Caw](https://freesound.org/people/fudgealtoid/sounds/716962/) | fudgealtoid |
+| cloches, la Colère | [enkhuizen catholic church.wav](https://freesound.org/people/odilonmarcenaro/sounds/120833/) | odilonmarcenaro |
+| la Colère, sa fin | [campana.wav](https://freesound.org/people/extrafonia/sounds/321628/) | extrafonia |
+| clochettes | [BELL.wav](https://freesound.org/people/kgeshev/sounds/378799/) | kgeshev |
+| pas dans la neige | [Walking on crunchy snow](https://freesound.org/people/jmayoff/sounds/255149/) | jmayoff |
+| tampon de la Compagnie | [traditional stamp.wav](https://freesound.org/people/I.fekry/sounds/470710/) | I.fekry |
+| Filin, cordes | [rope leathery creaking.wav](https://freesound.org/people/vestibule-door/sounds/664929/) | vestibule-door |
+| fils de fer | [Creaking Metal Wire of Wooden Gate](https://freesound.org/people/qubodup/sounds/861827/) | qubodup |
+| le Grisou | [Hissing Sound.wav](https://freesound.org/people/Yin_Yang_Jake007/sounds/406089/) | Yin_Yang_Jake007 |
+| gaz | [FOL-gas-leak-02.wav](https://freesound.org/people/henrikcederblad/sounds/615667/) | henrikcederblad |
+| Filin, fer contre fer | [Metal pipe on concrete.wav](https://freesound.org/people/deleted_user_2104797/sounds/164572/) | deleted_user_2104797 |
+| coup de grisou, le Grand Silence | [Distorted Echo Boom](https://freesound.org/people/isacjonsson1996/sounds/762819/) | isacjonsson1996 |
+| chocs, portes | [Sound Design Elements Impact SFX PS 088](https://freesound.org/people/AudioPapkin/sounds/814882/) | AudioPapkin |
+| coup de grisou | [J0ck0_old_movie_explosion.wav](https://freesound.org/people/J0ck0/sounds/456434/) | J0ck0 |
+| Plongée | [Dive into Dirt.wav](https://freesound.org/people/CalGre/sounds/467122/) | CalGre |
+| éboulements | [Gravel Stone Dirt Debris Falling Small 1 13](https://freesound.org/people/Sheyvan/sounds/569746/) | Sheyvan |
+| éboulements, Plongée | [Crumble #9.wav](https://freesound.org/people/abstraktgeneriert/sounds/348954/) | abstraktgeneriert |
+| fer contre fer | [Metal,Grate,Floor,Hit,Pickaxe,Hammer,Thingy,Great,Hall.wav](https://freesound.org/people/jaimage/sounds/269696/) | jaimage |
+| coups sur la pierre | [Stone hit](https://freesound.org/people/CamoMano/sounds/431019/) | CamoMano |
+| coups sur la pierre | [Pickaxe #1.wav](https://freesound.org/people/abstraktgeneriert/sounds/233633/) | abstraktgeneriert |
+| les trois coups derrière le mur | [4 Door Knocks](https://freesound.org/people/prueslove/sounds/586974/) | prueslove |
+| treuil de la cage | [winch and metallic chain.wav](https://freesound.org/people/vestibule-door/sounds/669695/) | vestibule-door |
+| treuil de la cage | [old elevator.mp3 by ZHRØ](https://freesound.org/people/ZHR%C3%98/sounds/516082/) | ZHR%C3%98 |
+| sifflet du porion | [TEVENY_Manuel_2019_whistle.wav](https://freesound.org/people/iut_Paris8/sounds/466801/) | iut_Paris8 |

@@ -35,6 +35,7 @@ const TALKS = {
   ],
   'scribe-mines': [
     { id: 'scribe-m1', lines: ['Trois cents assiettes. Je les ai comptées deux fois. On ne met pas le couvert pour des gens qu’on compte abandonner.', 'Celui qui a fermé la mine a redescendu les plats lui-même, chaque soir, pendant un mois. Et puis il a demandé qu’on lui prenne son visage.'] },
+    { id: 'scribe-m3', lines: ['À l’entrée du puits, il y a un vieux râtelier à lampes. Plus vieux que la mine. Treize crochets, tous vides.', 'Le registre dit que tout est en ordre. J’ai relu le registre : la ligne du dessus a été grattée, très proprement.'] },
     { id: 'scribe-m2', when: () => beaten('gardien'), lines: ['Les coups se sont arrêtés.', 'J’ai écrit : « Relève terminée. » C’est un peu court. Mais il n’aimait pas les longues phrases.'] },
     { again: ['Deux cent quatre-vingt-dix-huit, deux cent quatre-vingt-dix-neuf… Bon. Je recommence.'] },
   ],

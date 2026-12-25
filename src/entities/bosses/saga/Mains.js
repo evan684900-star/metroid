@@ -24,6 +24,8 @@ export class Mains extends Boss {
     this.own = scene.lighting.add({ x: this.x, y: this.y - 60, radius: 120, power: 0.5, hue: HUE.faille });
   }
 
+  get gait() { return 'idle'; }
+
   destroy(...a) { this.other.destroy(); super.destroy(...a); }
 
   // --- D'un côté à l'autre ------------------------------------------------------------------

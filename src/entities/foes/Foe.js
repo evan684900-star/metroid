@@ -289,8 +289,11 @@ export class Walker extends Foe {
     this.show('walk');
   }
 
+  /** L'animation de marche. Ce qui n'a pas de jambes glisse. */
+  get gait() { return 'walk'; }
+
   /** Avance dans une direction sans tomber ; renvoie faux si rien ne va plus. */
-  tread(dir, speed, anim = 'walk') {
+  tread(dir, speed, anim = this.gait) {
     const stuck = this.blockedAhead(dir);
     this.body.setVelocityX(stuck ? 0 : dir * speed);
     this.show(stuck ? 'idle' : anim);

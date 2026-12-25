@@ -24,8 +24,8 @@ export const envers = {
     ['carve', 200, 24, 40, 12], ['fill', 214, 35, 8, 1], ['fill', 228, 24, 5, 3],
     // Le vide : il n'y a de chemin qu'au plafond
     ['carve', 160, 24, 40, 34], ['fill', 176, 50, 6, 8], ['carve', 200, 44, 14, 8], ['fill', 184, 24, 4, 5],
-    // Le palier, et ce qui pend
-    ['carve', 138, 24, 24, 12], ['fill', 158, 24, 4, 7], ['fill', 148, 31, 4, 5],
+    // Le palier : on y entre par le plafond, et seulement par là. Et ce qui pend
+    ['carve', 138, 24, 24, 12], ['fill', 158, 28, 4, 8], ['fill', 148, 31, 4, 5],
     // Le grand puits
     ['carve', 108, 8, 30, 82], ['fill', 116, 64, 14, 3], ['fill', 108, 48, 12, 3], ['fill', 126, 38, 12, 3], ['fill', 114, 24, 9, 3], ['fill', 108, 86, 8, 4],
     // La galerie basse, où l'on n'était pas censé venir

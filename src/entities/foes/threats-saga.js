@@ -45,6 +45,7 @@ export class Stamp {
     this.floor = floorUnder(scene.terrain.grid, x, y);
     this.mark = scene.add.image(x, this.floor - 1, 'glow-menace').setBlendMode(ADD).setDepth(DEPTH.glow).setScale(width / 24, 0.5).setAlpha(0);
     this.seal = scene.add.image(x, this.floor - 96, 'tampon').setDepth(DEPTH.propsFront + 2).setAlpha(0).setScale(width / 44);
+    this.lift = 96 - Math.max(0, width / 44 - 1.5) * 34;        // les très larges pendent plus bas : on doit pouvoir lire au-dessus
   }
 
   update(dt, player, combat) {
@@ -54,7 +55,7 @@ export class Stamp {
       const t = 1 - this.delay / this.total;
       if (t < 0.55 && this.follow) this.x += Phaser.Math.Clamp(player.x - this.x, -this.follow * dt, this.follow * dt);
       this.mark.setX(this.x).setAlpha(0.8 * t);
-      this.seal.setPosition(this.x, this.floor - 96 - 10 * t).setAlpha(Math.min(1, t * 1.6));
+      this.seal.setPosition(this.x, this.floor - this.lift - 10 * t).setAlpha(Math.min(1, t * 1.6));
       if (this.delay > 0) return true;
       this.seal.setY(this.floor - 9);
       scene.effects.shake(3.2, 0.2);
