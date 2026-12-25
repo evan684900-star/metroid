@@ -26,6 +26,9 @@ const ENDINGS = {
   chanter: { title: 'Le royaume s’éveille', text: 'Nétherion chante de nouveau. Un peu faux, un peu trop fort. Personne ne s’en plaint.' },
   taire: { title: 'Le roi se tait', text: 'Tout est calme. Tout en bas, quelqu’un répète un prénom pour ne pas l’oublier.' },
   aube: { title: 'Fin de la treizième heure', text: 'Le lit est vide, et tiède. Le dessin montre un escalier qui monte. Là-haut, on attend une réponse.' },
+  cloche: { title: 'Là-haut', text: 'Elle a cent sept ans, il en a quarante. En dessous, quelqu’un frappe encore. Au fond de la Fosse 13, un mur de briques attend.' },
+  portes: { title: 'La porte est ouverte', text: 'On remonte en se tenant par la manche. En haut, on compte. Il manque des lampes au râtelier : on cherche encore.', true: true },
+  quatorze: { title: 'La chanson entière', text: 'Ceux d’en bas chantent la question. Ceux d’en haut chantent la réponse. Il ne manque plus personne.', true: true },
 };
 
 /** L'interface HTML : ouvre et ferme les écrans, et compose les autres parties. */
@@ -153,7 +156,8 @@ export class UI {
   }
 
   ending({ ending, playTime, kills, deaths, items }) {
-    const { title, text } = ENDINGS[ending], screen = this.screens.get('ending');
+    const { title, text, true: real } = ENDINGS[ending], screen = this.screens.get('ending');
+    screen.querySelector('.real').hidden = !real;
     screen.querySelector('h2').textContent = title;
     screen.querySelector('.tale').textContent = text;
     this.$('.stats').textContent = `Temps de jeu : ${formatTime(playTime)}. ${plural(kills, 'créature')} vaincue${kills > 1 ? 's' : ''}, ${deaths ? plural(deaths, 'chute') : 'aucune chute'}. ${plural(items, 'trésor')}, ${completion(save.data)} % accompli.`;

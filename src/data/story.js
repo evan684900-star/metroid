@@ -2,8 +2,9 @@
 // et la quête en cours. L'histoire se découvre dans le désordre : chaque texte
 // doit tenir debout tout seul, et mentir un peu par omission.
 import { save } from '../core/save.js';
-import { late, letters, listed } from './acts.js';
+import { act, letters, listed } from './acts.js';
 import * as treize from './treize/story.js';
+import * as saga from './saga/story.js';
 
 /** Première arrivée dans une région : [ce que la caméra regarde, en tuiles depuis Eon], puis les mots. */
 export const WELCOME = {
@@ -15,6 +16,7 @@ export const WELCOME = {
   royaume: { look: [26, 0], lines: ['Les bougies sont neuves. La table est mise.', 'Tu connais le chemin. Tu aurais préféré que non.'] },
   coeur: { look: [0, 10], lines: ['Ce n’est pas de la pierre.', 'Et ce n’est pas le vent, qui respire.'] },
   ...treize.WELCOME,
+  ...saga.WELCOME,
 };
 
 /** Les quatre éclats du cadran, un par gardien vaincu. */
@@ -47,6 +49,7 @@ export const MEMORIES = {
   'm-orchestre': { title: 'L’orchestre', lines: ['Trente musiciens posent leurs instruments en même temps.', 'Le plus jeune garde son archet dans sa manche. Tout le monde fait semblant de ne pas voir.'] },
   'm-voix': { title: 'La voix', lines: ['Quelque chose de petit tombe dans le noir, et le noir se penche dessus.', 'Il ne l’a pas mangée. Il lui a demandé son nom. Elle a dit : « Eon. »'] },
   ...treize.MEMORIES,
+  ...saga.MEMORIES,
 };
 
 /** Les objets que le Scribe cherche. */
@@ -58,6 +61,7 @@ export const OBJECTS = {
   diapason: { name: 'Diapason d’enfant', text: 'Il vibre tout seul quand on descend.' },
   couronne: { name: 'Couronne sans roi', text: 'Elle est à ta taille. Personne ne fera de commentaire.' },
   ...treize.OBJECTS,
+  ...saga.OBJECTS,
 };
 
 /** La note qui manquait. */
@@ -77,7 +81,7 @@ export const QUEST = [
   { text: 'Voir ce qui n’est plus, au fond du grand puits. Le trône est derrière.', done: () => can('vision') && !!save.data.flags.throneSeen },
   { text: 'Rendre son cadran au trône.', done: () => !!save.data.flags.throneSunk },
   { text: 'Descendre jusqu’à la voix.', done: () => beaten('coeur') },
-  { text: 'Il n’y a plus rien à faire. Il reste tout à regarder.', done: () => false },
+  { text: 'Il n’y a plus rien à faire. Il reste tout à regarder.', done: () => false, last: true },
 ];
 
 /** Seconde quête principale, une fois que la treizième heure a sonné. */
@@ -88,9 +92,31 @@ export const HOUR = [
   { text: 'Retourner au Seuil, contre le mur où tu t’es réveillé.', done: () => seen('chambre') },
   { text: 'Traverser la chambre. Quelqu’un t’y attend, et tu connais son visage.', done: () => beaten('hier') },
   { text: 'Regarder ce qui reste sur le lit.', done: () => has('aube') },
-  { text: 'Quelqu’un, là-haut, sonne une cloche.', done: () => false },
+  { text: 'Quelqu’un, là-haut, sonne une cloche. Au bout de la chambre, derrière le lit, un mur sonne creux. Frapper trois fois.', done: () => !!save.data.flags.fosse },
 ];
-export const objective = () => (late() ? HOUR : QUEST).find((q) => !q.done());
+
+/** La troisième, une fois que le mur creux a cédé. */
+export const ABOVE = [
+  { text: 'Trouver de quoi monter. Il n’y a plus de marches.', done: () => can('filin') },
+  { text: 'Quelqu’un tient la grille de la cage, tout en haut du puits.', done: () => beaten('porion') },
+  { text: 'Traverser la mer noire. Une colline fume.', done: () => beaten('terril') },
+  { text: 'Dans les corons, trois messieurs ne se sont pas levés de table.', done: () => beaten('compagnie') },
+  { text: 'Suivre la cloche. En mesure.', done: () => beaten('colere') },
+  { text: 'Aube a promis d’attendre. Elle sait faire.', done: () => !!save.data.flags.mure },
+];
+
+/** La dernière. Tant qu'une lampe manque, on cherche. */
+export const WHOLE = [
+  { text: 'Au fond de la Fosse 13, derrière un mur de briques, quelqu’un frappe tous les soirs.', done: () => save.data.zones.includes('mure') },
+  { text: 'Traverser le quartier muré. Écouter l’oiseau.', done: () => beaten('grisou') },
+  { text: 'Marcher sous le royaume, là où il a mal.', done: () => beaten('mains') },
+  { text: 'Remonter. Avec tout le monde.', done: () => beaten('grand-silence') },
+  { text: 'Treize lampes manquent au râtelier d’Aube. Tant qu’il en manque une, on cherche.', count: () => [saga.LAMP_IDS.filter((id) => save.data.items.includes(id)).length, 13], done: () => saga.LAMP_IDS.every((id) => save.data.items.includes(id)) },
+  { text: 'Accrocher les lampes. Compter. Recompter.', done: () => !!save.data.flags.quatorze },
+  { text: 'Quatorze. Il ne manque plus personne.', done: () => false, last: true },
+];
+export const objective = () => [QUEST, HOUR, ABOVE, WHOLE][act() - 1].find((q) => !q.done()) ?? WHOLE[0];
+export const { LAMPS, LAMP_IDS, TOKENS, TOKEN_IDS } = saga;
 
 /** Où chaque gardien se cache, pour le journal : une piste, pas une adresse. */
 export const TRAILS = {

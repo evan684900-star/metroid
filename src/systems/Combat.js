@@ -148,7 +148,7 @@ export class Combat {
   /** Dos au mur, ou menton levé. */
   get #mood() {
     const { hp, maxHp } = this.player.vitals;
-    return 1 + (hp < maxHp * 0.3 ? perk('rage') : 0) + (hp >= maxHp ? perk('pride') : 0);
+    return 1 + (hp < maxHp * 0.3 ? perk('rage') : 0) + (hp >= maxHp ? perk('pride') : 0) + perk('lamps') * save.data.items.filter((i) => i.startsWith('lampe-')).length;
   }
 
   /** Le coup sonne creux : une étincelle, et Eon recule d'un pas. */
@@ -241,6 +241,7 @@ export class Combat {
     foe.clashed = true;
     player.shield(0.34, 'parade');
     player.vitals.gain(14 + 10 * perk('echo'));
+    if (perk('parry')) player.vitals.heal(perk('parry'));
     this.sure = true;
     effects.impact(x, y, 1.5);
     effects.gash(x, y, player.facing, { angle: 45, scale: 1.5, tint: 0xfff4c8 });

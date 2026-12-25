@@ -1,3 +1,4 @@
+import { perk } from '../../systems/Perks.js';
 import { PLAYER as P } from '../../data/player.js';
 import { audio } from '../../core/audio.js';
 
@@ -78,14 +79,14 @@ export class Rope {
 
   #fling() {
     const { movement: m, ring } = this, player = this.#player, a = Math.atan2(player.x - ring.x, player.y - HANDS - ring.y), v = this.spin * this.length;
-    const vx = Math.cos(a) * v * F.fling, vy = -Math.sin(a) * v;
+    const vx = Math.cos(a) * v * F.fling * (1 + perk('fling')), vy = -Math.sin(a) * v;
     this.let();
     m.enter('free');
     m.jumpAsk = 0;
     m.coyote = 0;
     m.jumping = true;
     m.soar = P.soar;
-    m.body.setVelocity(vx, Math.min(vy, 0) * 0.92 - F.hop);
+    m.body.setVelocity(vx, Math.min(vy, 0) * 0.92 * (1 + perk('fling') * 0.5) - F.hop);
     if (Math.abs(vx) > 30) player.face(Math.sign(vx));
     m.show = { key: 'double', time: 0.3 };
     player.emit('flung');

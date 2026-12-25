@@ -1,3 +1,4 @@
+import { perk } from '../../systems/Perks.js';
 import { PLAYER as P } from '../../data/player.js';
 import { TILE } from '../../data/constants.js';
 import { audio } from '../../core/audio.js';
@@ -61,7 +62,7 @@ export class Burrow {
       const k = 1 - Math.exp(-D.turn * dt), x = this.hx + (dx / want - this.hx) * k, y = this.hy + (dy / want - this.hy) * k, far = Math.hypot(x, y) || 1;
       this.hx = x / far; this.hy = y / far;
     }
-    const speed = this.rush > 0 ? D.burst : D.speed * (want ? 1 : 0.62);
+    const speed = (this.rush > 0 ? D.burst : D.speed * (want ? 1 : 0.62)) * (1 + perk('swim'));
     let vx = this.hx * speed, vy = this.hy * speed;
     // La vraie pierre, elle, arrête : on glisse le long.
     const X = player.x, Y = player.y - MID, nx = X + vx * dt, ny = Y + vy * dt;

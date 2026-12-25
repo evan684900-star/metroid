@@ -9,9 +9,9 @@ import { Progress } from '../../systems/Progress.js';
 import { GLOW_HUE } from '../../data/hues.js';
 
 const COLD = 'glow-cold', WARM = 'glow-warm', RIFT = 'glow-rift';
-const BUILD = { rocher: 'rock', autel: 'altar', coffre: 'chest', eclat: 'shard', souvenir: 'memory', bocal: 'jar' };
+const BUILD = { rocher: 'rock', autel: 'altar', coffre: 'chest', eclat: 'shard', souvenir: 'memory', bocal: 'jar', jeton: 'token', lampe: 'lamp' };
 /** Ce qui se prend en passant. */
-const LOOSE = ['eclat', 'bocal'];
+const LOOSE = ['eclat', 'bocal', 'jeton'];
 
 /** Trésor du monde : épée plantée, autel, coffre, éclat flottant, souvenir ou petite voix en bocal. */
 export class Relic {
@@ -27,11 +27,12 @@ export class Relic {
   }
 
   get loose() { return LOOSE.includes(this.data.type); }
-  get label() { return { rocher: 'Prendre l’épée', autel: this.data.object === 'aube' ? 'Regarder' : this.data.object ? 'Prendre' : 'Toucher', coffre: 'Ouvrir', souvenir: 'Se souvenir' }[this.data.type]; }
+  get label() { return { rocher: 'Prendre l’épée', autel: this.data.object === 'aube' ? 'Regarder' : this.data.object ? 'Prendre' : 'Toucher', coffre: 'Ouvrir', souvenir: 'Se souvenir', lampe: 'Décrocher la lampe' }[this.data.type]; }
   get reach() { return this.data.type === 'autel' ? 34 : 28; }
   /** L'image de ce qu'il contient, pour la montrer au-dessus d'Eon. */
   get icon() {
     const { weapon, power, gain, object, charm, talisman, type } = this.data;
+    if (type === 'jeton' || type === 'lampe') return `objet-${type}`;
     if (talisman in TALISMANS) return `talisman-${talisman}`;
     if (weapon) return WEAPONS[weapon].icon;
     if (power) return POWERS[power].icon;
@@ -77,6 +78,21 @@ export class Relic {
     this.float = this.y;
     this.item = place(this.scene, 'bocal', this.x, this.y, DEPTH.props);
     this.#halo(this.x, this.y, WARM, 56, 0.75);
+  }
+
+  /** Un jeton de cuivre, qui brille quand il tourne. */
+  token() {
+    if (this.taken) return;
+    this.float = this.y;
+    this.item = place(this.scene, 'objet-jeton', this.x, this.y, DEPTH.props);
+    this.#halo(this.x, this.y, WARM, 40, 0.55);
+  }
+
+  /** La lampe d'un fondateur. Elle ne s'est pas éteinte ; elle attend qu'on la compte. */
+  lamp() {
+    if (this.taken) return;
+    this.item = place(this.scene, 'lampe-fondateur', this.x, this.y + 1, DEPTH.props);
+    this.#halo(this.x, this.y - 16, WARM, 96, 0.95);
   }
 
   /** `y` : hauteur du flottement ; le sol est une tuile et demie plus bas. */

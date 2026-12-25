@@ -242,13 +242,25 @@ vec2 map(vec3 p){float W=uP[0]*.5,k=uP[1];vec2 r=vec2(1e3,0);
   float s=9.3,i=floor((p.x+W)/s),x=mod(p.x+W,s)-s*.5,h=hash(i+uSeed);float d=max(rbox(vec3(x,p.y+3.-h*.5,p.z),vec3(s*.5-.35,3.,10.),1.2),abs(p.x)-W);r=vec2(d,STONE);r=U(r,vec2(rbox(p-vec3(0,-4.,0),vec3(W-1.,2.6,8.6),.2),STONE));
   float b=6.2,j=floor((p.x+W)/b),y=mod(p.x+W,b)-b*.5;r=U(r,vec2(max(rbox(vec3(y,p.y+9.+hash(j+9.)*.4,p.z),vec3(b*.5-.35,2.2,7.),.5),abs(p.x)-W+4.),MOSS));
   for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(max(length(vec2((p.x-z*(W-7.))*1.1,p.y+10.))-8.,rbox(p-vec3(z*(W-7.),-14.,0),vec3(3.4,6.,7.),.6)),STONE));}
+ else if(k>8.5){ // plancher de fosse : madriers disjoints posés sur un rail, deux crochets, un bout de chaîne
+  float s=7.6,i=floor((p.x+W)/s),x=mod(p.x+W,s)-s*.5,h=hash(i+uSeed);if(!(h>.93&&abs(p.x)<W-10.)){vec3 c=vec3(x,p.y+2.-h*.5,p.z-(h-.5)*2.);c.xz=rot((h-.5)*.08)*c.xz;r=vec2(max(rbox(c,vec3(s*.5-.4,2.,9.4),.4),abs(p.x)-W),WOOD);}
+  for(float z=-1.;z<2.;z+=2.){vec3 q=p-vec3(0,-6.6,z*5.);float g=min(rbox(q-vec3(0,1.9,0),vec3(W-1.,.7,2.6),.2),rbox(q,vec3(W-1.,2.,.7),.1));g=min(g,rbox(q+vec3(0,2.1,0),vec3(W-1.,.6,1.9),.2));r=U(r,vec2(g,IRON));}
+  for(float z=-1.;z<2.;z+=2.){r=U(r,vec2(caps(p,vec3(z*(W-3.),-8.,3.),vec3(z*(W-3.),-13.,3.),1.1),IRON));r=U(r,vec2(max(torus((p-vec3(z*(W-3.)-2.2,-14.,3.)),2.2,.8),-p.y-15.4),IRON));}
+  float cx=(hash(uSeed+4.)-.5)*W;for(float j=0.;j<4.;j++){vec3 q=p-vec3(cx,-10.6-j*3.6,5.);if(mod(j,2.)>.5)q.xz=q.zx;r=U(r,vec2(torus(q*vec3(1.2,.8,1.),1.5,.55)*.8,IRON));}}
  else{ // praticable : planches, galon doré, lambrequin de velours à franges
   float n=floor(uP[0]/16.+.5),s=uP[0]/n,i=floor((p.x+W)/s),x=mod(p.x+W,s)-s*.5;r=vec2(max(rbox(vec3(x,p.y+1.4,p.z),vec3(s*.5-.25,1.4,10.),.3),abs(p.x)-W),WOOD);r=U(r,vec2(rbox(p-vec3(0,-3.9,0),vec3(W-.6,.9,10.),.3),MOSS));
   float a=abs(x)/(s*.5),low=-15.+7.*a*a,f=sin(p.x*1.7+uSeed)*.7*(1.-.4*a);float d=max(abs(p.z-8.4-f)-.9,max(p.y+4.,low-p.y));d=max(d,abs(p.x)-W+1.);r=U(r,vec2(d*.6,RED));
   float e=max(abs(p.z-8.6-f)-1.2,abs(p.y-low+.9)-1.1+.5*sin(p.x*3.1));r=U(r,vec2(max(e,abs(p.x)-W+1.)*.6,MOSS));for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(cone2(p,vec3(z*(W-2.),-5.,9.),vec3(z*(W-2.),-15.,9.),1.1,2.),MOSS));}
  return vec2(r.x*.86,r.y);}
 void surface(vec3 p,vec3 n,inout float m,inout float L){float k=uP[1];if(m==WOOD)L+=(noise(p*(k<.5?vec3(.14,.8,.8):vec3(.7,.5,.2)))-.5)*.34;if(m==MOSS&&k<4.5)L=L*.9+.12;if(m==STONE)L+=.05+(noise(p*.4)-.5)*.14-smoothstep(.05,0.,crack(p*.09+uSeed))*.24;if(m==AMBER)L=.75;}`,
-  Object.fromEntries([['racine', { ...LEAVES, ...DARKWOOD }], ['roche', TIMBER], ['taille', BLACKSTONE], ['marbre', MARBLE], ['chair', MEAT], ['ardoise', SLATE], ['laiton', BRASS], ['pave', BRICK], ['velours', VELVET]].flatMap(([style, ramps], k) => [3, 4, 5, 6, 7].flatMap((t) => [0, 1].map((v) => [`platform-${style}-${t}-${v}`, { w: t * 16 + 4, h: 32, oy: 4, params: [t * 16, k], seed: t * 3 + v * 11, pitch: 0.1, ramps }]))))),
+  Object.fromEntries([['racine', { ...LEAVES, ...DARKWOOD }, 0], ['roche', TIMBER, 1], ['taille', BLACKSTONE, 2], ['marbre', MARBLE, 3], ['chair', MEAT, 4], ['ardoise', SLATE, 5], ['laiton', BRASS, 6], ['pave', BRICK, 7], ['velours', VELVET, 8],
+    ['houille', { 11: ramp('0b0a0d 1d1716 352821 543e2f 80603f b28c5c'), 6: ramp('0c0a0e 201618 3c2422 643a28 9a6236 dca868') }, 9],
+    ['schiste', { 11: ramp('08090e 171922 2a2e38 454a54 6c727a a0a6a8'), 6: ramp('0a0b12 1a1f2c 303a4a 505e6e 7e90a0 c0d0d6') }, 9],
+    ['mure', { 11: ramp('060509 110c10 21161a 3a2422 60382a 9a5c38'), 6: ramp('0a090e 1c161c 38262a 5c3a34 8c5a44 c89668') }, 9],
+    ['beffroi', { 11: ramp('120a0c 2a1814 4c2e1e 7a4e2c b07c44 e6bc78') }, 1],
+    ['coron', { 1: ramp('0c0c16 1c1e2e 343a50 566078 8490a6 b4c0ce dce6ec ffffff'), 3: ramp('160a0c 30161a 56282a 84403a b4664c e29c70') }, 7],
+    ['envers', { 1: ramp('2c2840 443e5c 625c7a 847e96 a6a2b2 c4c2ca e0dee2 fdfbf4'), 4: ramp('38306a 5e52a0 8c80d0 c0b4f4 f0eaff ffffff') }, 3],
+  ].flatMap(([style, ramps, k]) => [3, 4, 5, 6, 7].flatMap((t) => [0, 1].map((v) => [`platform-${style}-${t}-${v}`, { w: t * 16 + 4, h: 32, oy: 4, params: [t * 16, k], seed: t * 3 + v * 11, pitch: 0.1, ramps }]))))),
 
   // ---------------------------------------------------------------- Grilles des arènes
   M('barreau', /* glsl */`

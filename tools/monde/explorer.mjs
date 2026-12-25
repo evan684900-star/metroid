@@ -66,11 +66,12 @@ export class Place {
   /** Pose Eon sur le premier appui sous (x, y). */
   settle(x, y) { x = Math.floor(x); y = Math.round(y); while (y < this.h && !this.stands(x, y)) y++; return y < this.h ? { kind: 's', x, y } : null; }
 
-  /** Tous les appuis atteints depuis `starts`. Renvoie Map(clé → nœud), et les arêtes si demandé. */
-  flood(starts, caps, edges = null) {
-    const seen = new Map(), todo = [];
+  /** Tous les appuis atteints depuis `starts`. Renvoie Map(clé → nœud), et les arêtes si demandé. `seen` : ce qu'on connaît déjà. */
+  flood(starts, caps, edges = null, seen = new Map()) {
+    const todo = [];
     const visit = (n, from) => { if (!n) return; const k = key(n); if (edges && from) { if (!edges.has(k)) edges.set(k, new Set()); edges.get(k).add(key(from)); } if (!seen.has(k)) { seen.set(k, n); todo.push(n); } };
-    for (const s of starts) visit(s);
+    // Arrivé en l'air (d'une autre époque, ou d'en dessous), il n'a encore aucun appui : seuls comptent ceux où il retombe.
+    for (const s of starts) { if (s?.fall) { for (const m of this.moves(s, caps)) visit(m); } else visit(s); }
     while (todo.length) { const n = todo.pop(); for (const m of this.moves(n, caps)) visit(m, n); }
     return seen;
   }
@@ -101,7 +102,7 @@ export class Place {
       return;
     }
     if (n.kind === 's' && this.slag) for (const [dx, dy] of [[0, 0], [1, -1], [-1, -1]]) if (this.loose(n.x + dx, n.y + dy)) yield { kind: 'd', x: n.x + dx, y: n.y + dy };
-    if (n.fall) { for (const dir of [-1, 0, 1]) for (const run of dir ? [0, 1] : [0]) for (const [dbl, dash] of this.#extras(caps)) yield* this.fly(n, { dir, run, vy: 0, dbl, dash, px: n.px }, caps); return; }
+    if (n.fall) { for (const dir of [-1, 0, 1]) for (const [dbl, dash] of dir && caps.has('saut') ? [[0, 0], [0.34, 0]] : [[0, 0]]) yield* this.fly(n, { dir, run: 1, vy: 0, dbl, dash, px: n.px }, caps); return; }
     if (n.kind === 'a') {
       // Porté par le vent : il glisse d'une case à l'autre, et quitte la colonne quand il veut.
       const d = this.draft(n.x, n.y);
@@ -158,7 +159,7 @@ export class Place {
       if (s) { const col = Math.floor((nx + s * HALF - (s > 0 ? 0.01 : 0)) / T); let hit = false; for (let r = Math.floor((y - TALL + 0.01) / T); r <= Math.floor((y - 0.01) / T); r++) if (this.solid(col, r)) hit = true; if (hit) { x = s > 0 ? col * T - HALF : (col + 1) * T + HALF; vx = 0; touch = s; } else x = nx; }
       // Vertical
       const ny = y + vy * DT, l = Math.floor((x - HALF + 0.5) / T), r = Math.floor((x + HALF - 0.5) / T);
-      if (vy < 0) { const row = Math.floor((ny - TALL) / T); if (this.solid(l, row) || this.solid(r, row)) { y = (row + 1) * T + TALL; vy = 0; } else y = ny; }
+      if (vy < 0) { const row = Math.floor((ny - TALL) / T); if (this.solid(l, row) || this.solid(r, row)) { y = (row + 1) * T + TALL; vy = 0; if (this.slag) { const c = Math.floor(x / T); if (this.loose(c, row)) yield { kind: 'd', x: c, y: row }; } } else y = ny; }
       else {
         const row = Math.floor(ny / T), was = Math.floor((y - 0.01) / T);
         let land = null;
@@ -209,14 +210,18 @@ export function explore(ROOMS, { without = [], start = 'seuil', caps = [], shard
     for (const [id, points] of [...entries]) {
       const room = ROOMS_UP.get(id) ?? ROOMS[id];
       const opened = (b) => (b.type === 'herse' ? rung.has(b.id) : b.type === 'grille' ? b.needs.every((k) => rung.has(k)) && (!b.by || have.has(b.by)) : have.has(NEEDS[b.type]) && (!b.letters || LETTERS.every((l) => found.has(l))));
-      const place = new Place(room, have, (b, caps) => (b.type === 'sonnette' ? rung.has(b.id) : opened(b, caps)));
+      const fresh = new Place(room, have, (b, caps) => (b.type === 'sonnette' ? rung.has(b.id) : opened(b, caps)));
       // Rien de neuf depuis la dernière visite : inutile de la refaire.
       // (Seulement ce qui compte dans cette salle : refaire tout le monde à chaque trouvaille coûterait des minutes.)
-      const matters = ['arme', 'dash', 'saut', 'essor', ...(room.presses || room.movers?.some((m) => m.orbit) ? ['suspens'] : []), ...(room.barriers?.some((b) => b.type === 'herse') ? ['onde'] : []), ...(room.hearths ? ['braise'] : []), ...(room.rings ? ['filin'] : []), ...(place.cells.some((r) => r.includes(SLAG)) ? ['plongee'] : []), ...(room.twin ? ['autrefois'] : []), ...(room.envers ? ['envers'] : []), ...(room.barriers?.some((b) => b.type === 'sonnette') ? ['canari'] : [])].filter((c) => have.has(c));
-      const state = [matters, points.length, place.shut.map((b) => b.id), (room.relics ?? []).filter((r) => r.after && found.has(r.after)).map((r) => r.id), room.throne ? ['reine', 'gardien', 'silence', 'devoreur'].filter((b) => found.has(b)) : ''].join('|');
-      if (seenAs.get(id) === state) continue;
-      seenAs.set(id, state);
-      const nodes = place.flood(points.flatMap((p) => (p.fall ? [{ kind: 's', x: Math.floor(p.x), y: Math.floor(p.y), fall: true, px: [p.x * T, p.y * T] }, place.settle(p.x, p.y - 1)] : [place.settle(p.x, p.y - 1)])).filter(Boolean), have);
+      const matters = ['arme', 'dash', 'saut', 'essor', ...(room.presses || room.movers?.some((m) => m.orbit) ? ['suspens'] : []), ...(room.barriers?.some((b) => b.type === 'herse') ? ['onde'] : []), ...(room.hearths ? ['braise'] : []), ...(room.rings ? ['filin'] : []), ...(fresh.cells.some((r) => r.includes(SLAG)) ? ['plongee'] : []), ...(room.twin ? ['autrefois'] : []), ...(room.envers ? ['envers'] : []), ...(room.barriers?.some((b) => b.type === 'sonnette') ? ['canari'] : [])].filter((c) => have.has(c));
+      const state = [matters, fresh.shut.map((b) => b.id), (room.relics ?? []).filter((r) => r.after && found.has(r.after)).map((r) => r.id), room.throne ? ['reine', 'gardien', 'silence', 'devoreur'].filter((b) => found.has(b)) : ''].join('|');
+      // Une nouvelle entrée dans une salle inchangée : on repart de ce qu'on y connaît déjà.
+      const last = seenAs.get(id), same = last?.state === state;
+      if (same && last.count === points.length) continue;
+      const place = same ? last.place : fresh, back = same ? last.back : new Map(), news = same ? points.slice(last.count) : points;
+      seenAs.set(id, { state, count: points.length, place, back });
+      place.back = back;
+      const nodes = place.flood(news.flatMap((p) => (p.fall ? [{ kind: 's', x: Math.floor(p.x), y: Math.floor(p.y), fall: true, px: [p.x * T, p.y * T] }, place.settle(p.x, p.y - 1)] : [place.settle(p.x, p.y - 1)])).filter(Boolean), have, visited ? back : null, same ? reached.get(id).nodes : undefined);
       reached.set(id, { place, nodes });
       visited?.(room, { place, nodes }, have);
       const grant = (p, what) => { if (what && !without.includes(what) && !have.has(what)) { have.add(what); again = true; } };
@@ -241,7 +246,7 @@ export function explore(ROOMS, { without = [], start = 'seuil', caps = [], shard
       for (const f of room.hearths ?? []) if (!rung.has(f.id) && (f.lit || have.has('braise')) && near(nodes, f.x, f.y, 1.6, 0.6)) { rung.add(f.id); take(f.id); again = true; }
       for (const r of room.relics ?? []) {
         if (found.has(r.id) || (r.after && !found.has(r.after))) continue;
-        const floats = ['eclat', 'souvenir', 'bocal'].includes(r.type);
+        const floats = ['eclat', 'souvenir', 'bocal', 'jeton'].includes(r.type);
         if (floats ? !place.brushes(r.x, r.y) && !near(nodes, r.x, r.y + 1, 1.2, 1) : !near(nodes, r.x, r.y, 1.8, 0.6)) continue;
         take(r.id); again = true;
         if (r.id === 'aube' && !without.includes('fosse')) have.add('fosse');
@@ -269,8 +274,9 @@ function exitReached(place, nodes, e) {
 
 /** Appuis d'où l'on ne peut plus rejoindre une lanterne ou une sortie. */
 export function traps(room, { place, nodes }, have) {
-  const back = new Map(); place.flood([...nodes.values()].filter((n) => n.kind === 's').slice(0, 1), have, back);
-  for (const n of nodes.values()) for (const m of place.moves(n, have)) { const k = key(m); if (!back.has(k)) back.set(k, new Set()); back.get(k).add(key(n)); }
+  // On s'en va aussi en basculant : le même endroit, autrefois ou à l'envers, a ses propres chemins.
+  if ((room.twin && have.has('autrefois')) || (room.envers && have.has('envers'))) return [];
+  const { back } = place;
   const goals = [...nodes.values()].filter((n) => (room.lanterns ?? []).some((l) => Math.abs(n.x + 0.5 - l.x) < 1.6 && Math.abs(n.y - l.y) < 1) || (room.exits ?? []).some((e) => exitReached(place, new Map([[0, n]]), e)) || (room.door && Math.abs(n.x - room.door.x) < 2 && n.y === room.door.y));
   const ok = new Set(goals.map(key)), todo = [...ok];
   while (todo.length) for (const k of back.get(todo.pop()) ?? []) if (!ok.has(k)) { ok.add(k); todo.push(k); }

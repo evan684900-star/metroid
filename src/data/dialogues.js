@@ -5,6 +5,7 @@ import { save } from '../core/save.js';
 import { OBJECTS, shards, has, can, beaten } from './story.js';
 import { TALKS as LATE_TALKS, READINGS as LATE_READINGS } from './treize/talks.js';
 import { MAIL } from './treize/mail.js';
+import { TALKS as SAGA_TALKS, PEOPLE as SAGA_PEOPLE } from './saga/talks.js';
 
 export const PEOPLE = {
   scribe: { name: 'Le Scribe', say: 'Parler' },
@@ -15,6 +16,7 @@ export const PEOPLE = {
   lampiste: { name: 'Le Lampiste', say: 'Parler bas' },
   souffleur: { name: 'Le Souffleur', say: 'Tendre l’oreille' },
   chef: { name: 'Le Maître de chœur', say: 'Parler' },
+  ...SAGA_PEOPLE,
 };
 
 const TALKS = {
@@ -96,7 +98,7 @@ const TALKS = {
   ],
 };
 
-for (const [key, scenes] of Object.entries(LATE_TALKS)) TALKS[key] = [...(TALKS[key] ?? []), ...scenes];
+for (const added of [LATE_TALKS, SAGA_TALKS]) for (const [key, scenes] of Object.entries(added)) TALKS[key] = [...(TALKS[key] ?? []), ...scenes];
 
 /** Ce que Dame Mitaine marmonne en tenant sa boutique. */
 export const BARKS = {

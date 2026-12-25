@@ -7,13 +7,14 @@ import { WEAPONS, FOUND } from './weapons.js';
 import { TALISMANS, TALISMAN_ORDER } from './talismans.js';
 import { WARDROBE, SLOTS, FINERY } from './wardrobe.js';
 import { DOCKS } from './dialogues.js';
-import { QUEST, HOUR, SHARDS, SHARD_ORDER, TRAILS, OBJECTS, KEEPERS, KEEPER_ORDER, has, can, beaten } from './story.js';
+import { QUEST, HOUR, ABOVE, WHOLE, LAMPS, LAMP_IDS, TOKEN_IDS, SHARDS, SHARD_ORDER, TRAILS, OBJECTS, KEEPERS, KEEPER_ORDER, has, can, beaten } from './story.js';
 import { late, known, listed, isLate, letters, rank, reached } from './acts.js';
 import { VOICES } from './treize/voices.js';
 import { MAIL, MAIL_ORDER } from './treize/mail.js';
 import { ENCORES } from './treize/encores.js';
 
-export const RELICS = Object.values(ROOMS).flatMap((r) => [...(r.relics ?? []), ...(r.envers?.relics ?? [])].map((x) => ({ ...x, room: r, late: x.late ?? (isLate(r) || x.type === 'bocal') })));
+export const RELICS = Object.values(ROOMS).flatMap((r) => [...(r.relics ?? []), ...(r.envers?.relics ?? [])].map((x) => ({ ...x, room: r, late: x.late ?? (isLate(r) || x.type === 'bocal' || (x.type === 'lampe' && 4)) })))
+  .concat({ id: 'o-couvert', type: 'don', object: 'couvert', room: ROOMS.corons, late: 3 });
 export const VERSES = Object.values(ROOMS).flatMap((r) => (r.inscriptions ?? []).map((x) => ({ ...x, room: r, late: x.late ?? isLate(r) })));
 /** Éclats que le royaume cache, cadeaux compris : le Scribe ; puis le Facteur, le Souffleur et le Maître de chœur. */
 const GIFTS = { vie: 1, echo: 0 }, LATE_GIFTS = { vie: 3, echo: 1 };
@@ -42,7 +43,7 @@ const objects = (when) => RELICS.filter((r) => r.object && r.type === 'coffre' &
 const readings = (list) => list.map((r) => ({ text: !has(r.id) ? 'Un objet attend encore dans un coffre.' : told(`lu-${r.object}`) ? `${OBJECTS[r.object].name}, lu par le Scribe.` : `${OBJECTS[r.object].name}, à montrer au Scribe.`, done: told(`lu-${r.object}`) }));
 
 /** Les étapes d'une quête principale, jusqu'à celle du moment. */
-const trail = (list) => { const now = list.findIndex((q) => !q.done()); return list.slice(0, now + 1).map((q, i) => ({ text: q.text, done: i < now || i === list.length - 1, count: i === now ? q.count?.() : undefined })); };
+const trail = (list) => { const now = list.findIndex((q) => !q.done()); return list.slice(0, now + 1).map((q, i) => ({ text: q.text, done: i < now || !!q.last, count: i === now ? q.count?.() : undefined })); };
 
 /** `steps` : { text, done, count? }. `loud` : chaque étape franchie s'annonce, pas seulement le début et la fin. */
 const QUESTS = [
@@ -56,7 +57,44 @@ const QUESTS = [
     id: 'treize', title: 'La treizième heure', main: true, loud: true, hook: 'Douze coups, et puis un autre, tout petit. Le roi a caché une heure entière. On ne cache pas une heure vide.',
     when: () => late(),
     steps: () => trail(HOUR),
-    over: () => has('aube'),
+    over: () => !!save.data.flags.fosse,
+  },
+  {
+    id: 'la-haut', title: 'Là-haut', main: true, loud: true, hook: 'Derrière le dessin, un puits. En haut du puits, du gris. Après le gris, quelqu’un qui sonne une cloche depuis cent ans.',
+    when: () => reached(3),
+    steps: () => trail(ABOVE),
+    over: () => !!save.data.flags.mure,
+  },
+  {
+    id: 'entiere', title: 'La chanson entière', main: true, loud: true, hook: 'Chaque soir, Aube sonne trois coups. Chaque soir, trois coups répondent, en dessous. Ce n’était pas toi.',
+    when: () => reached(4),
+    steps: () => trail(WHOLE),
+    over: () => !!save.data.flags.quatorze,
+  },
+  {
+    id: 'lampes', title: 'Tant qu’il en manque une', loud: true, hook: 'Treize personnes ont marché dans le noir en se tenant par la manche. Chacune a laissé sa lampe quelque part dans le royaume. Il faut les anciens pouvoirs, et les nouveaux.',
+    when: () => reached(4),
+    steps: () => RELICS.filter((r) => r.type === 'lampe').sort((a, b) => LAMP_IDS.indexOf(a.id) - LAMP_IDS.indexOf(b.id)).map((r) => ({ text: has(r.id) ? `${LAMPS[r.id].title}. ${r.room.title}.` : `Une lampe brûle quelque part, ${r.room.where ?? r.room.title}.`, done: has(r.id) })),
+    count: () => tally(LAMP_IDS, has),
+  },
+  {
+    id: 'jetons', title: 'Douze jetons', loud: true, hook: 'Chaque matin on laissait son jeton au râtelier, chaque soir on le reprenait. Il en reste douze dehors.',
+    when: () => TOKEN_IDS.some(has),
+    steps: () => [{ text: 'Des jetons de cuivre, perdus Là-haut.', count: tally(TOKEN_IDS, has), done: TOKEN_IDS.every(has) }, { text: 'Les raccrocher au râtelier, tout au fond de la Fosse 13.', done: told('jetons-rendus') }],
+    count: () => tally(TOKEN_IDS, has),
+    over: () => told('jetons-rendus'),
+  },
+  {
+    id: 'soupe', title: 'Avant que ça refroidisse', loud: true, hook: 'Le Galibot a quatorze ans, un seul soulier, et il a promis de rentrer pour la soupe.',
+    when: () => told('galibot-3') || told('mere-1'),
+    steps: () => [
+      { text: 'Parler au Galibot, au fond de la Fosse 13, une fois la grille ouverte.', done: told('galibot-3') },
+      { text: 'Trouver la troisième porte, dans la rue du haut.', done: told('mere-1') },
+      { text: 'Retrouver le soulier. Il l’a perdu en courant, le matin même.', done: has('o-godillot') },
+      { text: 'Le rapporter à la bonne personne.', done: has('o-couvert') },
+      { text: 'Rendre sa cuillère au Galibot. Il t’a suivi jusqu’au bout de la rue, il n’ose pas avancer.', done: told('galibot-4') },
+    ],
+    over: () => told('galibot-4'),
   },
   {
     id: 'lettres', title: 'Quatre lettres', loud: true, hook: 'Quatre personnes ont élevé quelqu’un, puis reçu l’ordre d’oublier. Chacune a gardé un petit bout de désobéissance.',

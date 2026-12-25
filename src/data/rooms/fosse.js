@@ -96,15 +96,19 @@ export const fosse = {
     { id: 'm-descente', type: 'souvenir', x: 90, y: 72.6 },
     { id: 'm-tuyau', type: 'souvenir', x: 18, y: 82 },
     { id: 'm-jetons', type: 'souvenir', x: 60, y: 139 },
-    { id: 'v-fosse-1', type: 'bocal', x: 31, y: 166.6 },
-    { id: 'v-fosse-2', type: 'bocal', x: 60, y: 104 },
+    { id: 'jeton-1', type: 'jeton', x: 31, y: 168 },
+    { id: 'jeton-2', type: 'jeton', x: 60, y: 104 },
+    { id: 'jeton-3', type: 'jeton', x: 110, y: 73 },
+    { id: 'jeton-4', type: 'jeton', x: 14, y: 95 },
   ],
   barriers: [
     { id: 'mur-quartier', type: 'scelle', x: 14, y: 158, w: 2, h: 10 },
   ],
   bosses: [{ id: 'porion', x: 62, y: 42, arena: [47, 11, 26, 31], gates: [[45, 42, 10], [74, 42, 8]] }],
+  racks: [{ kind: 'jetons', x: 107, y: 157 }],
   people: [
-    { who: 'galibot', x: 100, y: 157, talk: 'fosse' },
+    { who: 'galibot', x: 100, y: 157, talk: 'fosse', until: 'o-couvert' },
+    { who: 'enfant', x: 113, y: 158, talk: 'fosse' },
   ],
   foes: [
     ['berline', 62, 158], ['berline', 28, 158], ['escarbille', 60, 132], ['berline', 88, 130], ['escarbille', 56, 112], ['escarbille', 66, 100],
@@ -115,7 +119,7 @@ export const fosse = {
     { id: 'parade', x: 84, y: 149, w: 30, h: 9 },
   ],
   props: [
-    ['ratelier', 107, 157], ['vestiaire', 98, 157], ['cage-puits', 60, 158], ['rails', 74, 158], ['rails', 50, 158], ['rails', 32, 158], ['benne-versee', 40, 158], ['benne', 80, 158], ['tuyau', 70, 150], ['etai-1', 34, 158], ['etai-2', 88, 158], ['charbon-0', 24, 158], ['charbon-1', 53, 158],
+['vestiaire', 98, 157], ['cage-puits', 60, 158], ['rails', 74, 158], ['rails', 50, 158], ['rails', 32, 158], ['benne-versee', 40, 158], ['benne', 80, 158], ['tuyau', 70, 150], ['etai-1', 34, 158], ['etai-2', 88, 158], ['charbon-0', 24, 158], ['charbon-1', 53, 158],
     ['etai-1', 80, 130], ['etai-2', 101, 130], ['charbon-0', 88, 130], ['tuyau', 96, 124],
     ['etai-1', 26, 127], ['souliers', 38, 127], ['echelle', 44, 127],
     ['etai-1', 36, 104], ['etai-2', 18, 104], ['rails', 32, 104], ['benne', 26, 103], ['tuyau', 30, 97], ['charbon-1', 14, 85], ['banc-mine', 23, 85],

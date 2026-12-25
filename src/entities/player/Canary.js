@@ -1,3 +1,4 @@
+import { perk } from '../../systems/Perks.js';
 import { TILE, DEPTH } from '../../data/constants.js';
 import { POWERS } from '../../data/powers.js';
 import { HUE } from '../../data/hues.js';
@@ -68,7 +69,7 @@ export class Canary {
     this.vx = (this.x - ox) / Math.max(dt, 0.001); this.vy = (this.y - oy) / Math.max(dt, 0.001);
     this.settled = far < 5;
     this.face = this.settled || Math.abs(this.vx) < 12 ? player.facing : Math.sign(this.vx);
-    if (this.state === 'retour' && far < 14) { this.state = 'épaule'; this.wait = P.wait * 0.4; }
+    if (this.state === 'retour' && far < 14) { this.state = 'épaule'; this.wait = P.wait * 0.4 * (1 - perk('perch')); }
   }
 
   #fly(dt) {
@@ -86,7 +87,7 @@ export class Canary {
       this.x += dx / d * SPEED * dt; this.y += dy / d * SPEED * dt;
       return;
     }
-    if (wall(grid, nx + way.x * 5, ny + way.y * 5) || this.flown > P.range * TILE) { this.wait = P.wait; this.#back(); return; }
+    if (wall(grid, nx + way.x * 5, ny + way.y * 5) || this.flown > P.range * TILE) { this.wait = P.wait * (1 - perk('perch')); this.#back(); return; }
     this.x = nx; this.y = ny;
     if (Math.random() < dt * 16) scene.effects.release(this.x, this.y, [0xffe68a, 0xf0b040], 1, 4);
   }

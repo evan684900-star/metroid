@@ -63,7 +63,11 @@ export function grow(room, ...later) {
   if (!layers.some(Boolean)) return room;
   const grown = { ...room, stages: [room.walls.length] };
   for (const more of layers) {
-    for (const part of more ?? []) for (const [key, list] of Object.entries(part)) grown[key] = [...(grown[key] ?? []), ...list];
+    for (const part of more ?? []) for (const [key, list] of Object.entries(part)) {
+      if (Array.isArray(list)) { grown[key] = [...(grown[key] ?? []), ...list]; continue; }
+      grown[key] = { ...grown[key] };                      // `envers` : les mêmes listes, la tête en bas
+      for (const [k, l] of Object.entries(list)) grown[key][k] = [...(grown[key][k] ?? []), ...l];
+    }
     grown.stages.push(grown.walls.length);
   }
   return grown;

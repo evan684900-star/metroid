@@ -110,6 +110,9 @@ export class Arena {
     scene.time.delayedCall(900, () => bus.emit('boss', null));
     player.shield(4, 'victoire');
     if (this.id !== 'coeur') {
+      // Ces deux-là ne tombent pas : ils finissent. Leur scène mène tout droit à la suite.
+      const finish = { colere: 'sunrise', 'grand-silence': 'open' }[this.id];
+      if (finish) { Purse.add(purse); await story[finish](this); return; }
       scene.combat.purse.spill(this.boss.x, this.field.floor - 40, purse);
       await story.film(victory, this);
       this.boss.gone = true;

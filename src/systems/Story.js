@@ -1,7 +1,7 @@
 import { TILE } from '../data/constants.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { PEOPLE, DOCKS, conversation } from '../data/dialogues.js';
-import { MEMORIES, shards, has, beaten } from '../data/story.js';
+import { MEMORIES, OBJECTS, LAMPS, LAMP_IDS, TOKENS, TOKEN_IDS, shards, has, beaten } from '../data/story.js';
 import { VOICES, VOICE_COUNT } from '../data/treize/voices.js';
 import { ENCORES } from '../data/treize/encores.js';
 import { BOSSES } from '../data/bosses.js';
@@ -13,6 +13,7 @@ import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
 import { Relic } from '../entities/props/Relic.js';
+import { Rack } from '../entities/props/Rack.js';
 import { Throne } from '../entities/props/Throne.js';
 import { Lantern } from '../entities/props/Lantern.js';
 import { GreatDoor } from '../entities/props/GreatDoor.js';
@@ -22,8 +23,11 @@ import { Purse } from './Purse.js';
 import * as films from '../cinema/cutscenes.js';
 import * as tales from '../cinema/tales.js';
 import * as hours from '../cinema/hours.js';
+import * as saga from '../cinema/saga.js';
 
 const NIGHT = [3, 5, 14];
+/** Quelque chose s'est passé : un gardien tombé, un objet trouvé, une conversation finie. */
+const passed = (id) => beaten(id) || has(id) || save.data.talks.includes(id);
 
 /** Les événements d'une salle : lanternes, trésors, rencontres, passages, mort et cinématiques. */
 export class Story {
@@ -35,7 +39,8 @@ export class Story {
     this.sealed = room.id === 'seuil';        // seule la porte du Seuil réclame des lanternes
     this.door = room.door ? new GreatDoor(scene, scene.lighting, room.door, { litCount: this.sealed ? this.litCount : 3, open: !this.sealed || !!flags.greatDoorOpen }) : null;
     this.relics = (room.relics ?? []).map((r) => new Relic(scene, r));
-    this.people = (room.people ?? []).filter((p) => FOE_SHEETS[p.who] && reached(p.late)).map((p) => new Person(scene, p));
+    this.people = (room.people ?? []).filter((p) => FOE_SHEETS[p.who] && reached(p.late) && (!p.after || passed(p.after)) && !(p.until && passed(p.until))).map((p) => new Person(scene, p));
+    this.racks = (room.racks ?? []).filter((r) => reached(r.late)).map((r) => new Rack(scene, r));
     const seat = room.throne ?? room.return;
     this.throne = seat ? new Throne(scene, seat, { drawn: !!room.throne }) : null;
     for (const p of this.people) if (p.dock && !save.data.docks.includes(p.dock)) p.far = true;      // quai encore inconnu
@@ -51,6 +56,7 @@ export class Story {
     }
     for (const lantern of this.lanterns) guide.offer({ x: lantern.x, y: lantern.y, reach: 30, when: () => lantern.lit && !this.#threatened(), label: () => 'Se reposer', act: () => this.#rest(lantern) });
     for (const person of this.people) guide.offer({ x: person.x, y: person.y, reach: 34, when: () => !person.gone, label: () => PEOPLE[person.who].say, act: () => this.#meet(person) });
+    for (const rack of this.racks) guide.offer({ x: rack.x, y: rack.y, reach: 36, when: () => !this.#settled(rack), label: () => (rack.found < rack.total ? 'Compter' : 'Raccrocher'), act: () => this.#count(rack) });
     if (this.throne) guide.offer({ x: this.throne.x, y: this.throne.y, reach: 40, when: () => this.#seated(), label: () => (this.room.throne ? 'S’asseoir' : 'Remonter'), act: () => this.#sit() });
   }
 
@@ -143,6 +149,7 @@ export class Story {
     const { player } = this.scene, { type, weapon, id } = relic.data;
     if (weapon) this.scene.arm(weapon);              // ses images arrivent pendant la scène
     if (type === 'souvenir') { await this.film(tales.remember, relic, MEMORIES[id]); return; }
+    if (type === 'lampe') { await this.film(saga.founder, relic, LAMPS[id], LAMP_IDS.filter(has).length); return; }
     if (relic.data.object === 'aube') { await this.#awaken(relic); return; }
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
     if (weapon) player.arsenal.equip(weapon);        // pas avant : elle est encore dans la pierre ou le coffre
@@ -161,6 +168,7 @@ export class Story {
     Progress.collect(shard.data);
     shard.empty();
     if (type === 'bocal') { this.#sing(shard, id); return; }
+    if (type === 'jeton') { this.#token(shard, id); return; }
     player.vitals.fill();
     effects.ring(shard.x, shard.y, gain === 'vie' ? 'glow-warm' : 'glow-cold');
     effects.sparks.emitParticleAt(shard.x, shard.y, 26);
@@ -177,6 +185,58 @@ export class Story {
     scene.player.vitals.gain(30);
     audio.play('cristal', { rate: 1.1 + (count % 8) * 0.07 });
     bus.emit('message', { text: `« ${VOICES[id]} » ${count === VOICE_COUNT ? 'C’était la dernière.' : `(${count} sur ${VOICE_COUNT})`}`, seconds: 4.6 });
+  }
+
+  /** Un jeton : quelqu'un, en une phrase. */
+  #token({ x, y }, id) {
+    const { effects } = this.scene, count = TOKEN_IDS.filter(has).length;
+    effects.ring(x, y, 'glow-warm', 1.4);
+    effects.sparks.emitParticleAt(x, y, 14);
+    audio.play('fer', { rate: 1 + count * 0.03 });
+    bus.emit('message', { text: `${TOKENS[id]} ${count === TOKEN_IDS.length ? '(C’était le dernier.)' : `(${count} sur ${TOKEN_IDS.length})`}`, seconds: 5 });
+  }
+
+  // --- Râteliers, murs creux --------------------------------------------------------------
+
+  #settled(rack) { return rack.kind === 'jetons' ? save.data.talks.includes('jetons-rendus') : !!save.data.flags.quatorze; }
+
+  /** On compte. S'il manque quelqu'un, on le dit ; sinon, on raccroche. */
+  async #count(rack) {
+    const { found, total, kind } = rack, say = (text) => bus.emit('message', { text, seconds: 4.4 });
+    if (kind === 'jetons') {
+      if (found < total) { say(found ? `${found} jeton${found > 1 ? 's' : ''} sur ${total}. Les autres sont encore dehors.` : 'Douze crochets vides. On reprend son jeton en remontant ; ceux-là ne sont pas remontés.'); return; }
+      save.data.talks.push('jetons-rendus');
+      await this.film(saga.tokens, rack);
+      this.#give({ id: 'don-jetons', talisman: 'ratelier' });
+      return;
+    }
+    if (found < total) { say(found ? `${found} lampe${found > 1 ? 's' : ''} sur ${total}. Tant qu’il en manque une, on cherche.` : 'Un râtelier vide. Aube l’a cloué elle-même. Elle a compté quatorze crochets, et elle n’a pas voulu dire pourquoi.'); return; }
+    if (!beaten('grand-silence')) { say('Treize. Mais la plus grande des portes est encore fermée.'); return; }
+    await this.film(saga.fourteenth, rack);
+    this.scene.busy = true;
+    this.#close('quatorze');
+  }
+
+  /** On a frappé trois fois contre un mur qui sonne creux. */
+  async knocked(wall) {
+    const first = wall.data.type === 'creux';
+    if (first) { save.data.flags.fosse = true; save.commit(); }
+    await this.film(first ? saga.hollow : saga.mortar, wall);
+    save.commit();
+  }
+
+  /** La Colère s'est tue : Aube, le jour, et trois autres coups. */
+  async sunrise(arena) {
+    await this.film(saga.dawn, arena);
+    this.scene.busy = true;
+    this.#close('cloche');
+  }
+
+  /** Le Grand Silence n'était qu'une porte. */
+  async open(arena) {
+    await this.film(saga.threshold, arena, LAMP_IDS.every(has));
+    this.scene.busy = true;
+    this.#close('portes');
   }
 
   // --- Rencontres -----------------------------------------------------------------------
@@ -201,14 +261,14 @@ export class Story {
   }
 
   #give(gift) {
-    const { player, effects } = this.scene, { wear, gain, talisman } = gift;
+    const { player, effects } = this.scene, { wear, gain, talisman, object } = gift;
     Progress.collect(gift);
     if (wear) { Progress.grant(...wear); Progress.wear(...wear); }
     player.vitals.fill();
     effects.ring(player.x, player.y - 20, 'glow-warm', 2);
     audio.play('cristal');
-    const text = wear ? `${WARDROBE[wear[0]].items[wear[1]].name}. Quelqu’un te suit, et fredonne.` : talisman ? `${TALISMANS[talisman].name}. Il y a de la place dans ta doublure, non ?` : gain === 'vie' ? 'Éclat de vie. Ta vie maximale augmente.' : 'Éclat d’Echo. Ton Echo maximal augmente.';
-    bus.emit('message', { text, seconds: 3.4 });
+    const text = object ? `${OBJECTS[object].name}. ${OBJECTS[object].text}` : wear ? `${WARDROBE[wear[0]].items[wear[1]].name}. Quelqu’un te suit, et fredonne.` : talisman ? `${TALISMANS[talisman].name}. Il y a de la place dans ta doublure, non ?` : gain === 'vie' ? 'Éclat de vie. Ta vie maximale augmente.' : 'Éclat d’Echo. Ton Echo maximal augmente.';
+    bus.emit('message', { text, seconds: object ? 5 : 3.4 });
   }
 
   // --- De mémoire, au Théâtre -----------------------------------------------------------

@@ -139,6 +139,11 @@ export const receive = (s, relic) => async (d) => {
     essor: [['jump…', 'Garder le saut appuyé, en tombant']],
     suspens: [['suspens', 'Retenir le temps']],
     double: [['double', 'Commencer la scène'], ['double', 'La couper, et la rejouer à deux']],
+    filin: [['interact', 'Près d’un anneau : s’accrocher'], ['jump', 'Se lâcher, dans l’élan']],
+    plongee: [['run!', 'Contre le schiste : plonger dedans']],
+    autrefois: [['bascule', 'Changer d’époque']],
+    canari: [['canari', 'L’envoyer devant'], ['canari', 'Le rappeler']],
+    envers: [['bascule', 'Mettre le monde à l’envers']],
   }[id];
   await present(s, d, null, { icon: id ?? gift.icon ?? relic.icon, title: gift.name, text: gift.text, keys });
   const keeper = KEEPER_ORDER.find((k) => KEEPERS[k].letter === object);

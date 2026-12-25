@@ -12,9 +12,10 @@ import { mirror } from '../world/mirror.js';
 const scenery = (room) => SCENERY[room.scenery ?? 'ruines'];
 const pictures = (room) => [`terrain-${room.id}`, `wall-${room.id}`, ...(room.barriers ?? []).map((b) => b.id).filter((id) => COVERS[id])];
 
-/** Planches des ennemis, du boss et des personnages de la salle. */
+/** Planches des ennemis, du boss et des personnages de la salle. `cast` : ceux qui n'y passent que dans une scène. */
 function casting(room) {
-  const names = new Set([...room.foes.map(([kind]) => kind), ...(room.bosses ?? []).map((b) => b.id), ...(room.people ?? []).map((p) => p.who)]);
+  const names = new Set([...room.foes.map(([kind]) => kind), ...(room.bosses ?? []).map((b) => b.id), ...(room.people ?? []).map((p) => p.who), ...(room.cast ?? [])]);
+  if (room.relics?.some((r) => r.type === 'lampe')) names.add('marcheurs');
   if (names.has('coeur')) names.add('voix');
   return [...names].filter((name) => FOE_SHEETS[name]);
 }
@@ -60,6 +61,6 @@ export function animate(scene, key) {
 
 /** Demande au navigateur de garder sous la main les images des salles voisines. */
 export function foresee(room) {
-  const next = new Set([...(room.exits ?? []).map((e) => e.to[0]), room.door?.to].filter(Boolean));
+  const next = new Set([...(room.exits ?? []).map((e) => e.to[0]), room.door?.to].filter((id) => ROOMS[id]));
   for (const id of next) for (const key of [...pictures(ROOMS[id]), ...sceneryFiles(scenery(ROOMS[id])), ...casting(ROOMS[id])]) { const image = new Image(); image.src = file(key); }
 }

@@ -13,6 +13,7 @@
 //   lull, spring                                 : temps ralenti, rebond du plongeon
 //   greed, purse, nose                           : grelots en plus, bourse gardée, trésors sur la carte
 //   blade, pet                                   : lame d'air à pleine vie, le compagnon se bat
+//   fling, swim, parry, lamps, perch, turn       : Filin, Plongée, parade, lampes, Canari, protégé quand tout bascule
 //   loft, still, wick, encore, hum               : Essor plus lent, Suspens, Braise et Double plus longs, Echo qui revient
 export const TALISMANS = {
   'gant-long': { name: 'Gant trop long', cost: 2, price: 220, text: 'Tricoté pour quelqu’un de plus grand. Tes coups portent plus loin.', does: 'Portée des armes +18 %', gives: { reach: 0.18 } },
@@ -49,6 +50,14 @@ export const TALISMANS = {
   meche: { name: 'Mèche longue', cost: 1, late: true, text: 'Tressée pour une veilleuse qui devait durer toute une nuit d’enfant.', does: 'La Braise dure 8 secondes de plus', gives: { wick: 8 } },
   souffleur: { name: 'Texte annoté', cost: 1, late: true, text: 'Tes répliques, au crayon. Dans la marge : « Il a peur, ici. »', does: 'Le Double joue des scènes 5 secondes plus longues', gives: { encore: 5 } },
   choeur: { name: 'Point de chœur', cost: 3, late: true, text: 'Trente-deux petites voix, un seul fil. Il y a un faux pli, c’est le ténor.', does: 'Ton Echo revient tout seul, doucement', gives: { hum: 2.2 } },
+
+  // --- Là-haut, et la chanson entière ------------------------------------------------
+  galibot: { name: 'Bretelle de galibot', cost: 1, late: 3, text: 'Élastique, recousue neuf fois. Elle a tenu un pantalon et beaucoup d’espoirs.', does: 'Le Filin te lance 22 % plus loin', gives: { fling: 0.22 } },
+  crible: { name: 'Bouton du triage', cost: 1, late: 3, text: 'Trouvé entre deux cailloux. Elle l’avait mis à droite, avec ce qui ne brûle pas.', does: 'Tu nages 30 % plus vite dans le schiste, et tu jaillis plus haut', gives: { swim: 0.3 } },
+  quatorze: { name: 'Quatorze ans', cost: 2, late: 3, text: 'Un jeton sans numéro. Il disait quinze.', does: 'Chaque parade rend 9 points de vie', gives: { parry: 9 } },
+  ratelier: { name: 'Crochet du râtelier', cost: 2, late: 3, text: 'Il manque quelque chose dessus. C’est exactement à ça qu’il sert.', does: 'Dégâts +2 % par lampe rapportée', gives: { lamps: 0.02 } },
+  cage: { name: 'Petite cage ouverte', cost: 1, late: 4, text: 'La porte a été enlevée, pas cassée. Quelqu’un a pris le temps de dévisser.', does: 'Le Canari repart deux fois plus vite, et pique plus fort', gives: { perch: 0.5 } },
+  paume: { name: 'Paume ouverte', cost: 2, late: 4, text: 'Une main de pierre, grande comme un pouce. Elle tient très bien sans serrer.', does: 'Changer d’époque ou de sol te protège un instant', gives: { turn: 0.7 } },
 };
 export const TALISMAN_ORDER = Object.keys(TALISMANS);
 

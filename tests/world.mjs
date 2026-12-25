@@ -10,7 +10,7 @@ import { explore, traps } from '../tools/monde/explorer.mjs';
 const everything = () => {
   const all = [];
   for (const [id, room] of Object.entries(ROOMS)) {
-    for (const r of room.relics ?? []) all.push(r.id);
+    for (const r of [...(room.relics ?? []), ...(room.envers?.relics ?? [])]) all.push(r.id);
     for (const l of room.lanterns ?? []) all.push(`lanterne ${l.id}`);
     for (const s of room.inscriptions ?? []) all.push(`stèle ${s.id}`);
     for (const e of room.exits ?? []) all.push(`sortie ${id}.${e.id}`);
@@ -33,6 +33,14 @@ const LOCKS = {
   suspens: { shut: ['horloger', 'hier', 'v-seuil-2', 'v-foret-2', 'v-mines-1', 'v-royaume-2', 'v-coeur-2', 'sortie vents.rouage'], open: ['nourrice', 'allumeur', 'maitre-fil'] },
   braise: { shut: ['allumeur', 'maitre-fil', 'hier', 'v-seuil-1', 'v-foret-1', 'v-lac-1', 'v-royaume-1'], open: ['nourrice', 'horloger'] },
   double: { shut: ['maitre-fil', 'hier', 'v-reliquaire-1', 'v-cathedrale-2', 'v-lac-2', 'v-coeur-1'], open: ['nourrice', 'horloger', 'allumeur'] },
+  // Là-haut : chaque pouvoir ouvre la région d'après. Puis la chanson entière, et les treize lampes.
+  fosse: { shut: ['filin', 'plongee', 'autrefois', 'canari', 'envers', 'grand-silence'], open: ['hier', 'coeur'] },
+  filin: { shut: ['porion', 'plongee', 'terril', 'colere'], open: ['hier'] },
+  plongee: { shut: ['terril', 'autrefois', 'colere', 'lampe-2', 'lampe-4', 'lampe-6', 'lampe-11', 'lampe-12'], open: ['porion'] },
+  autrefois: { shut: ['compagnie', 'colere', 'canari'], open: ['terril'] },
+  mure: { shut: ['canari', 'grisou', 'envers', 'grand-silence'], open: ['colere'] },
+  canari: { shut: ['grisou', 'mains', 'grand-silence', 'lampe-1', 'lampe-3', 'lampe-5', 'lampe-9'], open: ['colere', 'lampe-4'] },
+  envers: { shut: ['mains', 'grand-silence', 'lampe-7', 'lampe-8', 'lampe-10', 'lampe-13'], open: ['grisou', 'lampe-1'] },
 };
 
 const QUESTIONS = {
@@ -60,7 +68,7 @@ const QUESTIONS = {
       for (const l of room.lanterns ?? []) stands(`lanterne ${l.id}`, l.x - 21 / 16, l.y);
       for (const p of room.people ?? []) if (p.dock) stands(`quai ${p.dock}`, p.x - 2.4, p.y);
       for (const other of Object.values(ROOMS)) if (other.door?.to === room.id) stands(`porte de ${other.id}`, other.door.at.x, other.door.at.y);
-      for (const [type, x, y] of room.foes) if (grid.solid(Math.floor(x), Math.floor(y) - 1)) wrong.push(`${room.id}, ${type} : ${x},${y}`);
+      for (const [type, x, y] of room.foes) if ((type === 'squale' ? !grid.loose(Math.floor(x), Math.floor(y) - 1) && grid.solid(Math.floor(x), Math.floor(y) - 1) : grid.solid(Math.floor(x), Math.floor(y) - 1))) wrong.push(`${room.id}, ${type} : ${x},${y}`);
     }
     return wrong;
   },

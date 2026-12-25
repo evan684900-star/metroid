@@ -177,7 +177,7 @@ export class GameScene extends Phaser.Scene {
     player.face(facing);
     player.body.setVelocity(vx, vy);
     player.movement.soar = soar;
-    player.shield(Math.max(safe === Infinity ? 0 : safe, 0.25), 'bascule');
+    player.shield(Math.max(safe === Infinity ? 0 : safe, 0.25 + perk('turn')), 'bascule');
     if (flame) hearths.flame = flame;
     Object.assign(hazards.safe, footingNear(this.terrain.grid, this.room, player.x, player.y));
     twin.settled(kind);

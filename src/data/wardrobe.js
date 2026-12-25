@@ -121,6 +121,13 @@ const COIFFES = {
   reverbere: c('Petit réverbère', 0, 'Le quarantième. Personne n’avait soufflé dessus.', { boss: 'allumeur', late: true }),
   marotte: c('Bonnet à grelots', 0, 'Il rit avant toi. C’est vexant, au début.', { boss: 'maitre-fil', late: true }),
   carton: c('Couronne en carton', 0, 'Peinte en jaune, à la main. Elle est à ta taille. Elle avait mesuré pendant que tu lisais.', { boss: 'hier', late: true }),
+  barrette: c('Barrette du Porion', 0, 'Il l’a ôtée pour saluer. Il a dit : « Elle connaît le chemin. »', { boss: 'porion', late: 3 }),
+  montagne: c('Petit terril', 0, 'Il fume encore un peu. C’est par habitude.', { boss: 'terril', late: 3 }),
+  tampon: c('Le Tampon', 0, 'Il ne marque plus rien. On respire mieux, sous un tampon sec.', { boss: 'compagnie', late: 3 }),
+  ruban: c('Ruban jaune', 0, 'Elle le portait le premier matin. Le grelot est à toi, si tu veux bien faire du bruit.', { boss: 'colere', late: 3 }),
+  flamme: c('Flamme bleue', 0, 'Elle ne brûle pas. Elle prévient.', { boss: 'grisou', late: 4 }),
+  'cinq-doigts': c('Main posée', 0, 'Elle ne tient plus rien. Elle est juste posée là, et c’est très doux.', { boss: 'mains', late: 4 }),
+  porte: c('Porte entrouverte', 0, 'La dernière. Elle ne ferme pas. On a essayé, pour voir.', { boss: 'grand-silence', late: 4 }),
 };
 
 /** `colors` : du cœur au bord du tracé. `blade` : le métal des lames. */
