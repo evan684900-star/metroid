@@ -1,5 +1,6 @@
 // L'acte II : les régions de la treizième heure, leurs pouvoirs, leurs ennemis et leurs gardiens.
 import { ROOMS } from '../../src/data/rooms/index.js';
+import { VOICES } from '../../src/data/treize/voices.js';
 import { calm, check, game, landed, resume, route, saved, scene, shot } from '../robot.mjs';
 import { arena, duel } from './boss.mjs';
 import { put, tableau, trajet } from './regions.mjs';
@@ -136,7 +137,7 @@ async courrier() {
   await page.waitForTimeout(500);
   await shot(page, 'h-voix');
   check('une petite voix sort de son bocal', (await saved(page)).items.includes('v-seuil-1'));
-  await scene(page, async () => { const { save } = await import('/src/core/save.js'), { VOICES } = await import('/src/data/treize/voices.js'); save.data.items.push(...Object.keys(VOICES).filter((id) => !save.data.items.includes(id))); save.data.talks.push('chef-1', 'remis-chef'); save.commit(); });
+  await scene(page, (s, voices) => { const { save } = netherion; save.data.items.push(...voices.filter((id) => !save.data.items.includes(id))); save.data.talks.push('chef-1', 'remis-chef'); save.commit(); }, Object.keys(VOICES));
   for (let n = 0; n < 7 && !(await saved(page)).talks.includes('chef-32'); n++) { await talk(page, 'cathedrale', 'chef'); await calm(page); }
   await shot(page, 'h-chef');
   const { talks, owned } = await saved(page);
@@ -166,7 +167,7 @@ async encores() {
 
 // Rien de l'acte II ne se montre avant l'heure.
 async surprise() {
-  const wares = (page) => scene(page, async () => { const { stall, STALLS } = await import('/src/ui/shop/goods.js'), { completion } = await import('/src/data/completion.js'), { save } = await import('/src/core/save.js'); return { names: STALLS.flatMap(([id]) => stall(id).goods.map((g) => g.name)), crates: STALLS.map(([id]) => stall(id).crates).join(), done: completion(save.data) }; });
+  const wares = (page) => scene(page, () => { const { stall, STALLS, completion, save } = netherion; return { names: STALLS.flatMap(([id]) => stall(id).goods.map((g) => g.name)), crates: STALLS.map(([id]) => stall(id).crates).join(), done: completion(save.data) }; });
   const { flags: { treize, ...flags }, ...rest } = AFTER;
   const early = await wares(await resume(game('reliquaire', 70, 60, { ...rest, bosses: OLD.slice(0, 4), ending: null, flags })));
   const lately = await wares(await resume(game('reliquaire', 70, 60, AFTER)));

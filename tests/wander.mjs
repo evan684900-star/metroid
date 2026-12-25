@@ -15,7 +15,7 @@ console.log(`graine ${SEED}`);
 /** Joue `seconds` secondes de jeu d'affilée, sans dessiner, aussi vite que la machine le permet. */
 async function wander({ home, seconds, seed }) {
   const { game, flow, ui } = netherion, STEP = 1000 / 60, TILE = 16;
-  const { input } = await import('/src/core/input.js'), { save } = await import('/src/core/save.js');
+  const { input, save } = netherion;
   const breathe = (ms = 0) => new Promise((r) => setTimeout(r, ms));
   let state = seed;
   const dice = () => { state = (state + 0x6d2b79f5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

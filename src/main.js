@@ -5,6 +5,9 @@ import { input } from './core/input.js';
 import { bus } from './core/bus.js';
 import { audio } from './core/audio.js';
 import { settings } from './core/settings.js';
+import { save } from './core/save.js';
+import { completion } from './data/completion.js';
+import { stall, STALLS } from './ui/shop/goods.js';
 import { UI } from './ui/UI.js';
 import { Flow } from './app/Flow.js';
 import { BootScene } from './scenes/BootScene.js';
@@ -39,4 +42,4 @@ ui.restarts = () => game.scene.getScene('Game').keeper?.here ?? false;
 
 // La poignée de l'atelier, pour mettre au point et pour les robots. tools/site.mjs retire
 // cette ligne de ce qui part chez les joueurs.
-ATELIER: if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace };
+ATELIER: if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace, save, input, completion, stall, STALLS };

@@ -169,6 +169,6 @@ async carte() {
   const kept = await scene(page, (s) => { const n = s.room.walls.findIndex((w) => 22 >= w.x && 22 < w.x + w.w && 18 >= w.y && 18 < w.y + w.h); return n; });
   await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   await route(page, [['go', 24]]);
-  check('traverser une pièce la dessine', kept < 0 || await page.evaluate(async (n) => { const { save } = await import('./src/core/save.js'); return save.data.explored.foret.includes(n); }, kept), String(kept));
+  check('traverser une pièce la dessine', kept < 0 || await page.evaluate(async (n) => { const { save } = netherion; return save.data.explored.foret.includes(n); }, kept), String(kept));
 },
 };

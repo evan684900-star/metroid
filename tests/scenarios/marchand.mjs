@@ -3,8 +3,8 @@ import { calm, check, game, landed, openGame, resume, saved, scene, shot, waitSt
 
 const FLAME = { lanterns: ['vestibule'], abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'] };
 const EIGHT = ['epee', 'spectrale', 'lance', 'faux', 'ciseaux', 'marteau', 'plume', 'ombrelle'];
-const purse = (page) => page.evaluate(async () => (await import('./src/core/save.js')).save.data.grelots);
-const data = (page) => page.evaluate(async () => (await import('./src/core/save.js')).save.data);
+const purse = (page) => page.evaluate(async () => netherion.save.data.grelots);
+const data = (page) => page.evaluate(async () => netherion.save.data);
 const at = (page) => page.evaluate(() => netherion.ui.current);
 
 /** Achète comme un joueur : l'étal, l'article, puis le bouton. */
@@ -40,7 +40,7 @@ async boutique() {
   check('aiguiser coûte et compte', await purse(page) < before && (await data(page)).edge.epee === 1);
   await shot(page, '60-boutique');
 
-  await page.evaluate(async () => { (await import('./src/core/save.js')).save.data.grelots = 5; });
+  await page.evaluate(async () => { netherion.save.data.grelots = 5; });
   await page.evaluate(() => netherion.ui.shop.visit('coiffe'));
   await page.locator('[data-good="chat"]').first().click();
   await page.locator('[data-screen=shop] .act').click({ force: true, timeout: 2000 }).catch(() => {});
@@ -134,7 +134,7 @@ async bourse() {
   const fallen = await data(page);
   check('tomber laisse un baluchon derrière soi', fallen.bundle?.room === 'reliquaire' && fallen.bundle.amount === Math.floor(rich * 0.3), JSON.stringify(fallen.bundle));
   await page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); return !s.busy && !s.player.dead; }, null, { timeout: 12000 });
-  if ((await data(page)).bundle) { await page.evaluate(async () => { const { save } = await import('./src/core/save.js'), s = netherion.game.scene.getScene('Game'); s.player.safe = 9; s.player.placeAt(save.data.bundle.x, save.data.bundle.y); await bot.until(700); }); }
+  if ((await data(page)).bundle) { await page.evaluate(async () => { const { save } = netherion, s = netherion.game.scene.getScene('Game'); s.player.safe = 9; s.player.placeAt(save.data.bundle.x, save.data.bundle.y); await bot.until(700); }); }
   const back = await data(page);
   check('le reprendre rend tout', back.bundle === null && back.grelots >= rich, JSON.stringify({ grelots: back.grelots, rich }));
 },

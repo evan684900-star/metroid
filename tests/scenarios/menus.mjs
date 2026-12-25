@@ -59,7 +59,7 @@ async carnet() {
   const news = () => page.evaluate(() => (document.querySelector('.news.show') ? document.querySelector('.news').innerText : ''));
   await page.waitForFunction(() => !document.querySelector('.news.show'), null, { timeout: 40000 });
   await page.waitForTimeout(6000);
-  await page.evaluate(async () => { const { save } = await import('./src/core/save.js'); save.data.talks.push('scribe-1', 'lu-masque'); });
+  await page.evaluate(async () => { const { save } = netherion; save.data.talks.push('scribe-1', 'lu-masque'); });
   await page.waitForFunction(() => document.querySelector('.news.show')?.innerText.includes('Six objets'), null, { timeout: 12000 }).then(() => check('une quête nouvelle s’annonce', true), async () => check('une quête nouvelle s’annonce', false, await news()));
 },
 
@@ -181,10 +181,10 @@ async toutmanette() {
   await hit(3); await page.waitForTimeout(500);
   for (let i = 0; i < 60 && await at(page) !== 'shop'; i++) { await hit(0); await page.waitForTimeout(120); }
   check('on parle à Dame Mitaine et son étal s’ouvre', await at(page) === 'shop');
-  const { purse } = await page.evaluate(async () => ({ purse: (await import('./src/core/save.js')).save.data.grelots }));
+  const { purse } = await page.evaluate(async () => ({ purse: netherion.save.data.grelots }));
   await page.evaluate(() => netherion.ui.shop.visit('coiffe'));
   const bought = await reach('[data-good="chat"]'); await hit(0); await page.waitForTimeout(200);
-  const after = await page.evaluate(async () => { const { data } = (await import('./src/core/save.js')).save; return { grelots: data.grelots, hat: data.worn.coiffe }; });
+  const after = await page.evaluate(async () => { const { data } = netherion.save; return { grelots: data.grelots, hat: data.worn.coiffe }; });
   check('on achète un chapeau', bought && after.grelots < purse && after.hat === 'chat', `${JSON.stringify([bought, after])} ${await focus()}`);
   await hit(5); await page.waitForTimeout(150);
   check('les gâchettes hautes tournent les étals', (await page.evaluate(() => netherion.ui.shop.name ?? netherion.ui.shop.stall)) !== 'coiffe');
@@ -194,7 +194,7 @@ async toutmanette() {
   await hit(8); await page.waitForTimeout(300);
   for (let i = 0; i < 8 && await at(page) !== 'charms'; i++) { await hit(5); await page.waitForTimeout(120); }
   const found = await reach('[data-charm=enclume]'); await hit(0); await page.waitForTimeout(150);
-  check('un talisman se coud', found && (await page.evaluate(async () => (await import('./src/core/save.js')).save.data.sewn)).includes('enclume'), await focus());
+  check('un talisman se coud', found && (await page.evaluate(async () => netherion.save.data.sewn)).includes('enclume'), await focus());
   await hit(1); await waitState(page, 'playing');
 
   // La pause, les parties, l'effacement.
