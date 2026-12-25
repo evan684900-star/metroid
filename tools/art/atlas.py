@@ -179,7 +179,7 @@ def main(tmp):
     for name, fiche in art['foes'].items():
         folder, number = ('boss', '06') if name in BOSSES else ('personnages', '04') if name in PEOPLE else ('ennemis', '05')
         image = sheet(folder, name, names.get(name, name), fiche, fiche['anims'], number)
-        crew.append((names.get(name, name), pose(image, fiche, fiche['anims']['sway' if name == 'fouisseur' else 'idle']), fiche))        # le fouisseur dort sous terre
+        crew.append((names.get(name, name), pose(image, fiche, fiche['anims'].get('sway' if name == 'fouisseur' else 'idle') or next(iter(fiche['anims'].values()))), fiche))        # le fouisseur dort sous terre
 
     # Tout le monde à la même échelle
     plate = Plate('Tout le monde, à la même échelle', 'Une pose par modèle, agrandie × 2. Le trait rouge passe aux pieds.', 2000)
