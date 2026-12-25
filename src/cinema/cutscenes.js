@@ -1,7 +1,7 @@
 // Les cinématiques jouées dans le monde. Chacune reçoit la scène de jeu et
 // renvoie un script pour le metteur en scène (voir Director.js).
 import { Curtain } from './Curtain.js';
-import { DEPTH } from '../data/constants.js';
+import { DEPTH, TILE } from '../data/constants.js';
 import { WEAPONS } from '../data/weapons.js';
 import { POWERS } from '../data/powers.js';
 import { WELCOME, OBJECTS, CHARMS, KEEPERS, KEEPER_ORDER } from '../data/story.js';
@@ -15,6 +15,15 @@ import { Choir } from '../life/Choir.js';
 
 export const NIGHT = [4, 5, 16];
 
+/** Où poser Eon en `x` : sur la marche d'à côté s'il y en a une, et jamais dans la pierre ni dans le vide. */
+function footing({ player, terrain: { grid } }, x) {
+  const feet = Math.round(player.y / TILE), sides = (at) => [at - 6, at + 6].map((v) => Math.floor(v / TILE));
+  const clear = (at, row) => sides(at).every((c) => [1, 2].every((n) => !grid.solid(c, row - n))), floor = (at, row) => sides(at).some((c) => grid.at(c, row) >= 0);
+  const step = [0, -1, 1, -2, 2, 3].find((n) => clear(x, feet + n) && floor(x, feet + n));
+  if (step) return [x, (feet + step) * TILE];
+  return step === 0 || (clear(x, feet) && !floor(player.x, feet)) ? [x, player.y] : [player.x, player.y];      // sur une nacelle, le plan ne sait pas ce qui porte Eon
+}
+
 /** Eon marche jusqu'à `x`, s'arrête et se tourne vers `facing`. */
 export async function stand(s, d, x, facing, seconds = 1.1) {
   const { player } = s, goal = Math.round(x);
@@ -24,7 +33,7 @@ export async function stand(s, d, x, facing, seconds = 1.1) {
     player.script.axis = Math.abs(gap) > 5 ? Math.sign(gap) : 0;
   });
   player.script = {};
-  player.placeAt(goal, player.y);
+  player.placeAt(...footing(s, goal));
   player.face(facing);
 }
 
