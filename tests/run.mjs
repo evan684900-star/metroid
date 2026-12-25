@@ -10,9 +10,10 @@ import reliquaire from './scenarios/reliquaire.mjs';
 import combat from './scenarios/combat.mjs';
 import regions from './scenarios/regions.mjs';
 import boss from './scenarios/boss.mjs';
+import menus from './scenarios/menus.mjs';
 import telephone from './scenarios/telephone.mjs';
 
-const scenarios = { ...ruines, ...reliquaire, ...combat, ...regions, ...boss, ...telephone };
+const scenarios = { ...ruines, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...telephone };
 const wanted = process.argv.slice(2), unknown = wanted.filter((n) => !scenarios[n]);
 if (unknown.length) { console.log(`Scénarios inconnus : ${unknown.join(', ')}. Il y a : ${Object.keys(scenarios).join(', ')}.`); process.exit(1); }
 

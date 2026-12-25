@@ -1,56 +1,23 @@
 // Entrées unifiées : clavier, souris, manette et boutons tactiles produisent les
-// mêmes « actions ». Le reste du jeu ne connaît que les actions, jamais les touches.
-//
-// Les touches sont repérées par leur POSITION (event.code) : KeyA est la touche
-// Q d'un clavier AZERTY et A d'un QWERTY. Le jeu marche donc sur les deux.
-const BINDINGS = {
-  left: ['KeyA', 'ArrowLeft'],
-  right: ['KeyD', 'ArrowRight'],
-  up: ['KeyW', 'ArrowUp'],
-  down: ['KeyS', 'ArrowDown'],
-  jump: ['Space'],
-  run: ['ShiftLeft', 'ShiftRight'],        // maintenu : courir ; appui bref : esquiver
-  dodge: ['KeyL'],
-  attack: ['Mouse0', 'KeyJ'],
-  interact: ['KeyE'],
-  onde: ['Mouse2', 'KeyR', 'KeyK'],
-  griffe: ['KeyF'],
-  vision: ['KeyC'],
-  swap: ['KeyQ', 'WheelDown', 'WheelUp'],
-  map: ['Tab'],                            // et la lettre M, où qu'elle soit sur le clavier
-  weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'],
-  pause: ['Escape', 'KeyP'],
-};
-
-const PAD = {
-  left: (p) => p.axes[0] < -0.35 || p.buttons[14]?.pressed,
-  right: (p) => p.axes[0] > 0.35 || p.buttons[15]?.pressed,
-  up: (p) => p.axes[1] < -0.55 || p.buttons[12]?.pressed,
-  down: (p) => p.axes[1] > 0.55 || p.buttons[13]?.pressed,
-  jump: (p) => p.buttons[0]?.pressed,
-  dodge: (p) => p.buttons[1]?.pressed,
-  attack: (p) => p.buttons[2]?.pressed,
-  interact: (p) => p.buttons[3]?.pressed,
-  griffe: (p) => p.buttons[4]?.pressed,
-  onde: (p) => p.buttons[5]?.pressed,
-  vision: (p) => p.buttons[6]?.pressed,
-  run: (p) => p.buttons[7]?.pressed,
-  swap: (p) => p.buttons[10]?.pressed || p.buttons[11]?.pressed,
-  map: (p) => p.buttons[8]?.pressed,
-  pause: (p) => p.buttons[9]?.pressed,
-};
+// mêmes « actions ». Le reste du jeu ne connaît que les actions, jamais les touches
+// (voir bindings.js pour savoir laquelle fait quoi).
+import { actionOf, bindings } from './bindings.js';
+import { bus } from './bus.js';
 
 const AZERTY = { KeyA: 'Q', KeyQ: 'A', KeyW: 'Z', KeyZ: 'W' };
 const NAMES = {
-  Space: 'Espace', Tab: 'Tab', ShiftLeft: 'Maj', ShiftRight: 'Maj', Escape: 'Échap',
-  ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓',
-  Mouse0: 'Clic', Mouse2: 'Clic droit', WheelDown: 'Molette', WheelUp: 'Molette',
+  Space: 'Espace', Tab: 'Tab', ShiftLeft: 'Maj', ShiftRight: 'Maj', Escape: 'Échap', Enter: 'Entrée', Backspace: 'Retour', CapsLock: 'Verr. maj',
+  ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Insert: 'Inser', Delete: 'Suppr', Home: 'Début', End: 'Fin', PageUp: 'Page préc.', PageDown: 'Page suiv.',
+  Mouse0: 'Clic', Mouse1: 'Clic molette', Mouse2: 'Clic droit', Mouse3: 'Souris 4', Mouse4: 'Souris 5',
+  NumpadEnter: 'Pavé ⏎', NumpadAdd: 'Pavé +', NumpadSubtract: 'Pavé -', NumpadMultiply: 'Pavé *', NumpadDivide: 'Pavé /', NumpadDecimal: 'Pavé .',
 };
-const MOUSE = { Mouse0: 'gauche', Mouse2: 'droit', WheelDown: 'molette' };
+const MOUSE = { Mouse0: 'gauche', Mouse1: 'molette', Mouse2: 'droit' };
+const TILTS = { 'A0-': 'left', 'A0+': 'right', 'A1-': 'up', 'A1+': 'down' };
+const BUTTONS = {
+  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Vue', 'Menu', 'Stick G', 'Stick D', '↑', '↓', '←', '→', 'Xbox'],
+  sony: ['Croix', 'Rond', 'Carré', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→', 'PS'],
+};
 const TAP = 190;                 // millisecondes : en dessous, un appui est « bref »
-
-const actionOf = new Map();
-for (const [action, codes] of Object.entries(BINDINGS)) for (const code of codes) actionOf.set(code, action);
 
 const keysDown = new Set();
 const touchDown = new Set();
@@ -60,19 +27,30 @@ let pressed = new Set();         // appuis de l'image en cours
 let tapsQueued = new Set();      // appuis brefs relâchés depuis la dernière image
 let taps = new Set();
 const since = new Map();         // début de l'appui en cours, par action
-const learned = new Map();       // libellés réels appris quand le joueur tape
+const learned = new Map();       // libellés réels, appris quand le joueur tape
 
 function begin(action) { queued.add(action); since.set(action, performance.now()); }
 function end(action) { if (performance.now() - (since.get(action) ?? -1e9) < TAP) tapsQueued.add(action); since.delete(action); }
 
+const learnable = (code) => !/^(Digit|Numpad|Space)/.test(code);
+const depth = (pad, axis) => pad.axes[axis] ?? 0;
+/** Le bouton ou l'axe `code` d'une manette est-il enfoncé ? */
+export function pushed(pad, code) {
+  const n = Number(code[1] + (code[0] === 'B' ? code.slice(2) : ''));
+  if (code[0] === 'B') return !!pad.buttons[n]?.pressed;
+  return (code[2] === '-' ? -1 : 1) * depth(pad, n) > (n % 2 ? 0.55 : 0.35);
+}
+
 export const input = {
   enabled: false,                // vrai seulement pendant le jeu
   thumbs: false,                 // on joue au doigt sur l'écran
+  device: 'clavier',             // 'clavier', 'manette' ou 'doigts' : ce que le joueur a touché en dernier
 
   init() {
     window.addEventListener('keydown', (e) => {
-      if (/^Key[A-Z]$/.test(e.code) && e.key.length === 1) learned.set(e.code, e.key.toUpperCase());
-      const action = e.key?.toLowerCase() === 'm' ? 'map' : actionOf.get(e.code);
+      if (learnable(e.code) && e.key.length === 1) learned.set(e.code, e.key.toUpperCase());
+      this.hold('clavier');
+      const action = this.actionFor(e);
       // Une touche déjà utilisée par un menu ne doit pas aussi agir dans le jeu.
       if (!action || !this.enabled || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
@@ -83,6 +61,7 @@ export const input = {
     // Souris : seulement quand elle ne vise pas un bouton de l'interface.
     window.addEventListener('pointerdown', (e) => {
       const code = `Mouse${e.button}`;
+      if (e.pointerType === 'mouse') this.hold('clavier');
       if (!this.enabled || e.pointerType !== 'mouse' || !actionOf.has(code) || e.target.closest?.('button')) return;
       e.preventDefault();
       keysDown.add(code); begin(actionOf.get(code));
@@ -99,11 +78,20 @@ export const input = {
     window.addEventListener('blur', () => this.clear());
     document.addEventListener('visibilitychange', () => document.hidden && this.clear());
     // Quand le navigateur sait décrire le clavier, on affiche les bonnes lettres.
-    navigator.keyboard?.getLayoutMap?.().then(
-      (map) => { for (const [code, key] of map) if (/^Key/.test(code)) learned.set(code, key.toUpperCase()); },
-      () => {},
-    );
+    navigator.keyboard?.getLayoutMap?.().then((map) => { for (const [code, key] of map) if (learnable(code)) learned.set(code, key.toUpperCase()); }, () => {});
   },
+
+  /** Action d'une touche du clavier. La lettre M ouvre la carte où qu'elle soit, sauf si elle sert à autre chose. */
+  actionFor(e) { return actionOf.get(e.code) ?? (e.key?.toLowerCase() === 'm' ? 'map' : null); },
+
+  /** Retient l'appareil en main : les conseils montrent ses boutons à lui. */
+  hold(device) {
+    if (this.device === device) return;
+    this.device = device;
+    bus.emit('device', device);
+  },
+
+  get pads() { return [...(navigator.getGamepads?.() ?? [])].filter((p) => p?.connected); },
 
   clear() { for (const set of [keysDown, touchDown, queued, pressed, taps, tapsQueued, since]) set.clear(); },
 
@@ -116,27 +104,34 @@ export const input = {
   /** À appeler une fois au début de chaque image de jeu. */
   poll() {
     const now = new Set();
-    for (const pad of navigator.getGamepads?.() ?? []) {
-      if (!pad?.connected) continue;
-      for (const [action, test] of Object.entries(PAD)) if (test(pad)) now.add(action);
-    }
+    for (const pad of this.pads) for (const [action, codes] of Object.entries(bindings.pad)) if (codes.some((c) => pushed(pad, c))) now.add(action);
+    if (now.size) this.hold('manette');
     if (this.enabled) for (const action of now) if (!padDown.has(action)) begin(action);
     padDown = now;
     pressed = queued; queued = new Set();
     taps = tapsQueued; tapsQueued = new Set();
   },
 
-  isDown(action) { return touchDown.has(action) || padDown.has(action) || BINDINGS[action].some((c) => keysDown.has(c)); },
+  isDown(action) { return touchDown.has(action) || padDown.has(action) || bindings.keys[action].some((c) => keysDown.has(c)); },
   justPressed(action) { return pressed.has(action); },
   /** Vrai l'image où une touche a été relâchée après un appui bref. */
   tapped(action) { return taps.has(action); },
 
-  /** Bouton de souris qui déclenche l'action, s'il y en a un : 'gauche', 'droit' ou 'molette'. */
-  mouse(action) { return MOUSE[BINDINGS[action][0]] ?? null; },
+  /** Fait vibrer la manette, si elle sait le faire. */
+  rumble(ms, strong = 0.5, weak = 0.5) {
+    if (this.device !== 'manette') return;
+    for (const pad of this.pads) pad.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
+  },
 
-  /** Libellé d'une touche ; `index` choisit une touche de secours. */
-  label(action, index = 0) {
-    const code = BINDINGS[action][index] ?? BINDINGS[action][0];
-    return NAMES[code] ?? learned.get(code) ?? AZERTY[code] ?? code.replace(/Key|Digit/, '');
+  // --- Comment montrer une touche ------------------------------------------------------
+
+  /** Bouton de souris d'un code : 'gauche', 'droit' ou 'molette', sinon `null`. */
+  mouse: (code) => MOUSE[code] ?? null,
+  /** Direction d'un axe de stick, sinon `null`. */
+  tilt: (code) => TILTS[code] ?? null,
+
+  name(code) {
+    if (/^B\d/.test(code)) return BUTTONS[/sony|dualsense|dualshock|playstation|054c/i.test(this.pads[0]?.id ?? '') ? 'sony' : 'xbox'][code.slice(1)] ?? `Bouton ${code.slice(1)}`;
+    return NAMES[code] ?? learned.get(code) ?? AZERTY[code] ?? code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Pavé ');
   },
 };

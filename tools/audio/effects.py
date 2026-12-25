@@ -341,6 +341,29 @@ sound('move', tick, 0.14)
 sound('select', place([(harp.note(n('D4'), 1.8), 0, 0.6), (harp.note(n('A4'), 1.8), 0.09, 0.6), (harp.note(n('D5'), 1.8), 0.18, 0.5)], 2.6, 0.5, NAVE), 0.32)
 sound('back', place([(harp.note(n('A4'), 1.2), 0, 0.5), (harp.note(n('D4'), 1.4), 0.1, 0.6)], 2.0, 0.45, NAVE), 0.28)
 
+# --- Partie 6 : un sol, un pas ; et les pages du carnet ---------------------------------
+SCUFF = (0.012, 0.10)
+
+
+def tread(name, ident, starts, long, low, high, peak, semis=(0,), wet=0.14, body=0.0):
+    """Des pas pris un par un dans une prise ; `body` : le poids d'Eon, repris des pas sur la pierre."""
+    for i, at in enumerate(starts):
+        parts = [(cut(ident, at - 0.01, at + long, low, high, semis[i % len(semis)], *SCUFF), 0, 1)]
+        if body:
+            parts.append((fades(level(steps[2 + i % 6], 0.5)), 0, body))
+        sound(name, place(parts, 0.6, wet), peak)
+
+
+tread('step-feuilles', 545510, (0.12, 2.06, 4.04, 6.08), 0.34, 180, 6500, 0.20, body=0.30)
+tread('step-feuilles', 736279, (4.25, 11.0), 0.34, 180, 6500, 0.19, body=0.30)
+tread('step-gravier', 401345, (0.07, 1.61, 6.89, 7.61, 9.83, 10.52), 0.32, 120, 6000, 0.21, body=0.45)
+tread('step-marbre', 118985, (1.56, 2.15, 3.31, 5.10, 5.71, 6.36), 0.26, 90, 7000, 0.20, (0, -1, 1), 0.42)
+tread('step-vase', 548384, (4.25, 7.74, 8.66, 9.53, 12.14, 13.12), 0.30, 90, 4600, 0.21, (-2, 0), 0.16)
+tread('step-chair', 389689, (1.55, 3.05, 9.61, 10.55, 11.89), 0.26, 70, 3400, 0.21, (-6, -8), 0.2, body=0.5)
+sound('skid', place([(cut(401345, 3.4, 3.72, 160, 4200, 0, 0.03, 0.2), 0, 1), (cut(651753, 1.62, 1.90, 150, 3600, -3, 0.03), 0, 0.4)], 0.6, 0.15), 0.22)
+for at, long in ((0.13, 0.46), (2.39, 0.43), (3.97, 0.39)):
+    sound('page', place([(cut(511402, at - 0.02, at + long, 220, 7500, 0, 0.02, 0.14), 0, 1)], 0.8, 0.12), 0.22)
+
 # --- Deux bandes ----------------------------------------------------------------
 # Un clic au tout début sert de repère : certains navigateurs décalent les MP3.
 # Eon et le monde en stéréo ; créatures et boss en mono, pour ménager la mémoire des téléphones.

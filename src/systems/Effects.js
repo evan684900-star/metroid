@@ -1,9 +1,10 @@
 import { DEPTH } from '../data/constants.js';
-import { view } from '../core/viewport.js';
+import { settings } from '../core/settings.js';
 import { SLASH_FRAMES } from '../art/slash.js';
 
 const GOLD = [0xffc45a, 0xfff4c8, 0xef7d31];
 const DARK = [0x0a0614, 0x2a1236, 0x851d35];
+const AMOUNT = { toutes: 1, moins: 0.4, aucune: 0 };
 
 /**
  * Tout ce qui se voit d'un choc : entailles, éclats, lueurs, secousses, arrêts
@@ -26,14 +27,17 @@ export class Effects {
   // --- Particules -----------------------------------------------------------
 
   create() {
-    const { scene } = this, { width: w, height: h } = view;
-    const breath = { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.7 };
-    this.dust = scene.add.particles(0, 0, 'dot', {
-      x: { min: -40, max: w + 40 }, y: { min: 0, max: h }, lifespan: 6000, frequency: 90, advance: 5000,
-      speedX: { min: -6, max: 6 }, speedY: { min: -8, max: 3 }, alpha: breath, tint: [0x8fb8c8, 0xf4e6c4, 0xffffff],
-    }).setDepth(DEPTH.terrain - 1);
+    const { scene } = this;
     const ink = { onEmit: () => this.ink };                 // couleur du prochain éclat, choisie juste avant
-    const manual = (key, config, depth = DEPTH.fx) => scene.add.particles(0, 0, key, { emitting: false, ...config }).setDepth(depth);
+    const manual = (key, config, depth = DEPTH.fx) => {
+      const emitter = scene.add.particles(0, 0, key, { emitting: false, ...config }).setDepth(depth), emit = emitter.emitParticleAt;
+      // Le réglage « Particules » s'applique ici, pour tout le monde à la fois.
+      emitter.emitParticleAt = (x, y, count = 1) => {
+        const many = count * AMOUNT[settings.get('particles')], n = Math.floor(many) + (Math.random() < many % 1 ? 1 : 0);
+        if (n) emit.call(emitter, x, y, n);
+      };
+      return emitter;
+    };
     this.puffs = manual('dot2', { lifespan: { min: 220, max: 480 }, speedX: { min: -34, max: 34 }, speedY: { min: -24, max: -3 }, alpha: { start: 0.55, end: 0 }, tint: [0x8c93a8, 0x57617e] });
     this.drops = manual('dot2', { lifespan: { min: 350, max: 800 }, speedX: { min: -60, max: 60 }, speedY: { min: -170, max: -50 }, gravityY: 460, alpha: { start: 0.95, end: 0.1 }, tint: [0xbfe6da, 0x5fa3b0] }, DEPTH.propsFront);
     this.sparks = manual('dot2', { lifespan: { min: 700, max: 1900 }, speed: { min: 15, max: 95 }, gravityY: -34, alpha: { start: 1, end: 0 }, tint: [0xffc45a, 0xef7d31, 0xfff4c8], blendMode: 'ADD' }, DEPTH.glow);
@@ -41,8 +45,6 @@ export class Effects {
     this.wisps = manual('dot2', { lifespan: { min: 500, max: 1200 }, speed: { min: 8, max: 46 }, gravityY: -26, alpha: { start: 0.9, end: 0 }, tint: [0xb07cf0, 0x5a2a9a, 0x7fe3d8], blendMode: 'ADD' }, DEPTH.glow);
     this.souls = manual('dot2', { lifespan: { min: 600, max: 1700 }, speed: { min: 12, max: 90 }, gravityY: -70, alpha: { start: 1, end: 0 }, tint: ink, blendMode: 'ADD' }, DEPTH.glow);
   }
-
-  destroy() { for (const e of [this.dust, this.puffs, this.drops, this.sparks, this.shards, this.wisps, this.souls]) e.destroy(); }
 
   /** Éclats colorés projetés dans une direction. */
   burst(x, y, colors, count, dir = 0) {

@@ -1,5 +1,7 @@
 import { bus } from '../core/bus.js';
+import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { settings } from '../core/settings.js';
 import { POWERS } from '../data/powers.js';
 import { h, badge } from './dom.js';
 import { cap } from './caps.js';
@@ -78,7 +80,7 @@ export class Hud {
     const dial = this.$('.dial');
     dial.replaceChildren(...(weapon ? [badge(weapon)] : []));
     dial.classList.toggle('many', weapons.length > 1);
-    this.$('.casts').replaceChildren(...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), this.touch ? null : cap(id))));
+    this.$('.casts').replaceChildren(...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), this.touch && input.device !== 'manette' ? null : cap(id))));
     this.$('.vitals').classList.toggle('bare', !weapon && !abilities.length);
     this.$('.echo').classList.toggle('off', !abilities.some((a) => CAST.includes(a)));
   }
@@ -97,8 +99,14 @@ export class Hud {
       inscription.textContent = text;
       this.#flash(inscription);
     });
+    const news = this.$('.news');
+    bus.on('quest', ({ kind, title }) => {
+      news.children[0].textContent = kind;
+      news.children[1].textContent = title;
+      this.#flash(news, 3.8);
+    });
     bus.on('hint', (id) => {
-      const content = id && this.#hint(id);
+      const content = id && settings.is('hints', 'on') && this.#hint(id);
       if (!content) { hint.classList.remove('show'); return; }
       hint.replaceChildren(...content);
       this.#flash(hint);
@@ -109,6 +117,7 @@ export class Hud {
       prompt.replaceChildren(cap('interact'), ` ${text}`);
       this.#flash(prompt);
     });
+    bus.on('travelling', () => zone.classList.remove('show'));       // on ne garde pas le nom de l'endroit quitté
     bus.on('zone', ({ title, subtitle }) => {
       zone.children[0].textContent = title;
       zone.children[1].textContent = subtitle;

@@ -1,0 +1,43 @@
+import { audio } from '../../core/audio.js';
+import { MapScreen } from '../MapScreen.js';
+import { QuestPage } from './QuestPage.js';
+import { BagPage } from './BagPage.js';
+import { ArmsPage } from './ArmsPage.js';
+import { PowersPage } from './PowersPage.js';
+import { LorePage } from './LorePage.js';
+import { h, badge } from '../dom.js';
+
+const PAGES = [['map', 'Carte', 'carte'], ['quests', 'Quêtes', 'quetes'], ['bag', 'Inventaire', 'sac'], ['arms', 'Armes', 'epee'], ['powers', 'Pouvoirs', 'onde'], ['lore', 'Mémoire', 'memoire']];
+export const NOTEBOOK = PAGES.map(([name]) => name);
+
+/** Le carnet d'Eon : six pages, des onglets en haut, et on tourne avec les gâchettes ou les touches voisines. */
+export class Notebook {
+  constructor(screens, bar, open, where) {
+    this.screens = screens;
+    this.bar = bar;
+    this.where = where;
+    this.last = 'quests';
+    this.map = new MapScreen(screens.get('map'));
+    this.pages = { quests: new QuestPage(screens.get('quests')), bag: new BagPage(screens.get('bag')), arms: new ArmsPage(screens.get('arms')), powers: new PowersPage(screens.get('powers')), lore: new LorePage(screens.get('lore')) };
+    this.tabs = new Map(PAGES.map(([name, label, sign]) => [name, h('button', { type: 'button', 'data-tab': name, onclick: () => { if (this.name !== name) { audio.play('page'); open(name); } } }, badge(sign), h('span', {}, label))]));
+    bar.querySelector('div').append(...this.tabs.values());
+    this.flip = (step) => { const i = NOTEBOOK.indexOf(this.name); audio.play('page'); open(NOTEBOOK[(i + step + NOTEBOOK.length) % NOTEBOOK.length]); };
+    for (const b of bar.querySelectorAll('[data-flip]')) b.addEventListener('click', () => this.flip(Number(b.dataset.flip)));
+  }
+
+  /** Montre la page `name`, ou range le carnet. */
+  turn(name) {
+    const mine = NOTEBOOK.includes(name);
+    if (this.name && this.name !== name) this.pages[this.name]?.leave();
+    this.name = mine ? name : null;
+    this.bar.hidden = !mine;
+    if (name === 'map') this.map.show(this.where()); else this.map.hide();
+    if (!mine) return;
+    if (name !== 'map') this.last = name;
+    for (const [key, tab] of this.tabs) tab.setAttribute('aria-selected', String(key === name));
+    this.pages[name]?.refresh();
+  }
+
+  /** Ligne à choisir en arrivant. */
+  get first() { return this.pages[this.name]?.first ?? null; }
+}

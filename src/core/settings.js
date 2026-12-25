@@ -3,22 +3,32 @@ import { bus } from './bus.js';
 import { DIFFICULTY } from '../data/difficulty.js';
 
 const KEY = 'settings';
-const DEFAULTS = { music: 70, sfx: 80, effects: 'full', difficulty: 'aventure', pads: 'normaux', buzz: 'on' };
-const CHOICES = { effects: ['full', 'reduced'], pads: ['petits', 'normaux', 'grands'], buzz: ['on', 'off'] };
+/** Réglages à curseur : [plus petit, plus grand, au départ]. */
+export const RANGES = { volume: [0, 100, 100], music: [0, 100, 70], sfx: [0, 100, 80], bright: [70, 140, 100] };
+/** Réglages à choix : le premier est celui de départ. */
+export const CHOICES = {
+  difficulty: ['aventure', 'balade', 'abime'],
+  hints: ['on', 'off'],
+  text: ['normal', 'grand', 'petit'],
+  image: ['auto', 'fine', 'moyenne', 'legere'],
+  effects: ['full', 'reduced'],
+  particles: ['toutes', 'moins', 'aucune'],
+  shake: ['normales', 'douces', 'aucune'],
+  flashes: ['on', 'off'],
+  fps: ['off', 'on'],
+  pads: ['normaux', 'grands', 'petits'],
+  buzz: ['on', 'off'],
+};
 
 const stored = storage.read(KEY) ?? {};
-const values = { ...DEFAULTS };
-for (const key of ['music', 'sfx']) {
-  if (Number.isFinite(stored[key])) values[key] = Math.min(100, Math.max(0, stored[key]));
-}
-for (const [key, list] of Object.entries(CHOICES)) if (list.includes(stored[key])) values[key] = stored[key];
-if (stored.difficulty in DIFFICULTY) values.difficulty = stored.difficulty;
+const values = {};
+for (const [key, [min, max, start]] of Object.entries(RANGES)) values[key] = Number.isFinite(stored[key]) ? Math.min(max, Math.max(min, stored[key])) : start;
+for (const [key, list] of Object.entries(CHOICES)) values[key] = list.includes(stored[key]) ? stored[key] : list[0];
 
 export const settings = {
   get: (key) => values[key],
+  is: (key, value) => values[key] === value,
   get difficulty() { return DIFFICULTY[values.difficulty]; },
-  /** Passe au choix suivant d'un réglage à choix. */
-  next(key) { const list = CHOICES[key]; this.set(key, list[(list.indexOf(values[key]) + 1) % list.length]); },
   set(key, value) {
     if (values[key] === value) return;
     values[key] = value;

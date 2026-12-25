@@ -25,6 +25,7 @@
       <div class="zone" role="status"><strong></strong><span></span></div>
       <div class="boss" role="status"><strong></strong><div class="needle"></div></div>
       <p class="toast" role="status"></p>
+      <p class="news" role="status"><small></small><span></span></p>
       <p class="inscription" role="status"></p>
       <p class="hint"></p>
       <p class="prompt" role="status"></p>
@@ -56,18 +57,39 @@
       <nav>
         <button type="button" data-action="continueGame" data-continue>Continuer<small></small></button>
         <button type="button" data-action="newGame">Nouvelle partie</button>
+        <button type="button" data-action="loadGame" data-load>Charger une partie</button>
         <button type="button" data-open="options">Options</button>
       </nav>
       <p class="turn" data-touch-only>À l’horizontale, tu verras plus loin.</p>
     </section>
 
-    <section class="screen panel" data-screen="confirm" aria-label="Nouvelle partie" hidden>
+    <section class="screen panel" data-screen="slots" aria-label="Tes parties" hidden>
+      <div class="box broad">
+        <h2>Tes parties</h2>
+        <div class="parties"></div>
+        <nav><button type="button" data-back>Retour</button></nav>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="transfer" aria-label="Emporter une partie" hidden>
+      <div class="box wide">
+        <h2></h2>
+        <p class="note" role="status"></p>
+        <textarea rows="5" spellcheck="false" autocomplete="off" aria-label="Partie sous forme de texte"></textarea>
+        <nav class="side">
+          <button type="button" data-go></button>
+          <button type="button" data-back>Retour</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="confirm" hidden>
       <div class="box">
-        <h2>Tout recommencer&nbsp;?</h2>
-        <p>Une partie est déjà en cours. En commencer une nouvelle éteindra tes lanternes pour de bon.</p>
+        <h2></h2>
+        <p></p>
         <nav>
-          <button type="button" data-back>Garder ma partie</button>
-          <button type="button" data-action="confirmNewGame">Effacer et recommencer</button>
+          <button type="button" data-back></button>
+          <button type="button" data-yes></button>
         </nav>
       </div>
     </section>
@@ -77,24 +99,19 @@
         <div>
           <h2>Pause</h2>
           <nav>
-            <button type="button" data-action="resume" data-back>Reprendre</button>
+            <button type="button" data-action="resume">Reprendre</button>
             <button type="button" data-open="map">Carte</button>
-            <button type="button" data-open="journal">Journal</button>
+            <button type="button" data-open="notebook">Carnet</button>
             <button type="button" data-open="options">Options</button>
+            <button type="button" data-action="lantern">Rentrer à la lanterne</button>
             <button type="button" data-action="quit">Revenir au menu</button>
           </nav>
-          <p class="note">En quittant, tu repartiras de la dernière lanterne.</p>
         </div>
-        <div class="gear">
-          <h3>Armes</h3>
-          <div class="slots weapons"></div>
-          <h3>Pouvoirs</h3>
-          <div class="slots powers"></div>
-          <div class="about" role="status"></div>
-        </div>
+        <div class="standing"></div>
       </div>
     </section>
 
+    <!-- Le carnet : six pages et leurs onglets -->
     <section class="screen map" data-screen="map" aria-label="Carte du monde" hidden>
       <canvas role="img" aria-label="Carte des salles explorées"></canvas>
       <p class="where"></p>
@@ -102,33 +119,30 @@
       <div class="tools">
         <button type="button" data-zoom="1" aria-label="Approcher">+</button>
         <button type="button" data-zoom="-1" aria-label="Éloigner">−</button>
-        <button type="button" data-back>Fermer</button>
       </div>
     </section>
-
-    <section class="screen panel" data-screen="journal" aria-label="Journal" hidden>
-      <div class="box journal">
-        <header><h2>Journal</h2><p class="goal"></p></header>
-        <div class="entries"></div>
-        <div class="page" role="status"></div>
-        <nav><button type="button" data-back>Retour</button></nav>
-      </div>
-    </section>
+    <section class="screen folio" data-screen="quests" aria-label="Journal de quêtes" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="bag" aria-label="Inventaire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="arms" aria-label="Armes" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="powers" aria-label="Pouvoirs" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="lore" aria-label="Mémoire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <header class="tabs notebook" hidden>
+      <button type="button" class="flip" data-flip="-1" aria-label="Page précédente"></button>
+      <div role="tablist"></div>
+      <button type="button" class="flip" data-flip="1" aria-label="Page suivante"></button>
+      <button type="button" class="shut" data-back aria-label="Fermer le carnet"></button>
+    </header>
 
     <section class="screen panel" data-screen="options" aria-label="Options" hidden>
-      <div class="box wide">
+      <div class="box wide options">
         <h2>Options</h2>
-        <div class="rows">
-          <label>Musique et ambiance <span><input id="opt-music" type="range" min="0" max="100" step="5" data-setting="music"><output></output></span></label>
-          <label>Effets sonores <span><input id="opt-sfx" type="range" min="0" max="100" step="5" data-setting="sfx"><output></output></span></label>
-          <button type="button" data-difficulty>Difficulté <span></span></button>
-          <button type="button" data-effects>Effets visuels <span></span></button>
-          <button type="button" data-pads data-touch-only>Taille des boutons <span></span></button>
-          <button type="button" data-buzz data-touch-only>Vibrations <span></span></button>
-          <button type="button" data-fullscreen>Plein écran <span></span></button>
-        </div>
-        <h3>Commandes</h3>
-        <dl class="keys"></dl>
+        <header class="tabs">
+          <button type="button" class="flip" data-flip="-1" tabindex="-1" aria-label="Onglet précédent"></button>
+          <div role="tablist"></div>
+          <button type="button" class="flip" data-flip="1" tabindex="-1" aria-label="Onglet suivant"></button>
+        </header>
+        <div class="rows"></div>
+        <p class="about" role="status"></p>
         <nav><button type="button" data-back>Retour</button></nav>
       </div>
     </section>
@@ -150,6 +164,7 @@
     <div class="card" role="status"></div>
     <div class="talk" role="dialog" aria-live="polite" hidden><strong></strong><p></p><nav></nav></div>
     <div class="travel" aria-hidden="true"></div>
+    <p class="fps" aria-hidden="true" hidden></p>
     <p class="skip">Appuie encore pour passer</p>
     <div class="veil"></div>
     <div class="loading"><p>Nétherion s’éveille</p><i></i></div>

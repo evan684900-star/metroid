@@ -1,72 +1,114 @@
 import { audio } from '../core/audio.js';
-import { settings } from '../core/settings.js';
-import { DIFFICULTY, DIFFICULTY_ORDER } from '../data/difficulty.js';
+import { input } from '../core/input.js';
+import { CHOICES, RANGES, settings } from '../core/settings.js';
+import { DIFFICULTY } from '../data/difficulty.js';
 import { h } from './dom.js';
-import { cap, keycaps, mouse } from './caps.js';
+import { KeyTable } from './KeyTable.js';
 
-const KEYS = [
-  ['Se déplacer', () => [cap('left'), cap('right')]],
-  ['Courir', () => keycaps('run…')],
-  ['Sauter', () => keycaps('jump')],
-  ['Esquiver, dash', () => keycaps('run!')],
-  ['Descendre', () => keycaps('down')],
-  ['Attaquer', () => keycaps('attack')],
-  ['Coup chargé', () => keycaps('attack…')],
-  ['Changer d’arme', (touch) => (touch ? [cap('swap')] : [cap('swap'), mouse('molette')])],
-  ['Interagir', () => keycaps('interact')],
-  ['Se recueillir', () => keycaps('interact…')],
-  ['Onde spectrale', () => keycaps('onde')],
-  ['Griffe', () => keycaps('griffe')],
-  ['Vision', () => keycaps('vision')],
-  ['Carte', () => keycaps('map')],
-  ['Pause', () => keycaps('pause')],
+// Chaque réglage : son nom, ses choix en toutes lettres, et ce qu'il change vraiment.
+const CATEGORIES = [
+  ['jeu', 'Jeu', [
+    { key: 'difficulty', label: 'Difficulté', names: Object.fromEntries(Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name])), about: { balade: 'Pour l’histoire : Eon encaisse mieux, les ennemis tombent plus vite.', aventure: 'L’équilibre voulu. Ça pique, mais c’est juste.', abime: 'Des ennemis vifs, nombreux et rancuniers. Tu l’auras cherché.' } },
+    { key: 'hints', label: 'Conseils à l’écran', names: { on: 'Affichés', off: 'Masqués' }, about: 'Les rappels de touches, au moment où ils servent.' },
+    { key: 'text', label: 'Taille du texte', names: { petit: 'Petite', normal: 'Normale', grand: 'Grande' }, about: 'Dialogues, menus et jauges.' },
+    { key: 'pads', label: 'Taille des boutons', names: { petits: 'Petits', normaux: 'Normaux', grands: 'Grands' }, about: 'Les boutons du jeu sur l’écran tactile.', when: (touch) => touch },
+    { key: 'buzz', label: 'Vibrations', names: { on: 'Activées', off: 'Coupées' }, about: 'Le téléphone ou la manette tremble quand un coup porte.', when: (touch) => (touch && !!navigator.vibrate) || input.pads.length > 0 },
+  ]],
+  ['son', 'Son', [
+    { key: 'volume', label: 'Volume général', about: 'Tout, d’un seul geste.' },
+    { key: 'music', label: 'Musique et ambiance', about: 'L’orchestre, le vent, les gouttes et le feu.' },
+    { key: 'sfx', label: 'Effets sonores', about: 'Les pas, les coups, les créatures et les menus.' },
+  ]],
+  ['image', 'Image', [
+    { key: 'fullscreen', label: 'Plein écran' },
+    { key: 'image', label: 'Finesse de l’image', names: { auto: 'Automatique', fine: 'Fine', moyenne: 'Moyenne', legere: 'Légère' }, about: { auto: 'Le jeu allège l’image tout seul si l’appareil peine.', fine: 'Les décors glissent au pixel d’écran près.', moyenne: 'Un bon compromis pour un appareil fatigué.', legere: 'Le plus rapide. Les défilements avancent par pixels entiers.' } },
+    { key: 'effects', label: 'Lumières', names: { full: 'Complètes', reduced: 'Réduites' }, about: 'L’ombre autour des lanternes, les reflets et les rais de lumière.' },
+    { key: 'particles', label: 'Particules', names: { toutes: 'Toutes', moins: 'Moins', aucune: 'Aucune' }, about: 'Poussière, spores, braises et étincelles.' },
+    { key: 'shake', label: 'Secousses', names: { normales: 'Normales', douces: 'Douces', aucune: 'Aucune' }, about: 'L’écran qui tremble quand ça cogne.' },
+    { key: 'flashes', label: 'Éclairs', names: { on: 'Normaux', off: 'Adoucis' }, about: 'Les flashs blancs et rouges des coups et des cinématiques.' },
+    { key: 'bright', label: 'Luminosité', about: 'Monte-la si les recoins restent trop noirs.' },
+    { key: 'fps', label: 'Images par seconde', names: { on: 'Affichées', off: 'Masquées' }, about: 'Un petit compteur en haut de l’écran.' },
+  ]],
+  ['commandes', 'Commandes', []],
 ];
-const PADS = { petits: 'Petits', normaux: 'Normaux', grands: 'Grands' };
 
-/** L'écran des options : volumes, difficulté, effets, plein écran, commandes. */
+/** L'écran des options : quatre onglets, et une phrase qui explique le réglage choisi. */
 export class Options {
-  constructor(root, touch) {
+  constructor(root, touch, ui) {
     this.root = root;
     this.touch = touch;
-    this.$ = (selector) => root.querySelector(selector);
-    for (const slider of this.#sliders()) {
-      slider.addEventListener('input', () => {
-        settings.set(slider.dataset.setting, Number(slider.value));
-        slider.nextElementSibling.textContent = `${slider.value} %`;
-        if (slider.dataset.setting === 'sfx') audio.play('move');
-      });
-    }
-    this.$('[data-difficulty]').addEventListener('click', () => {
-      const i = DIFFICULTY_ORDER.indexOf(settings.get('difficulty'));
-      settings.set('difficulty', DIFFICULTY_ORDER[(i + 1) % DIFFICULTY_ORDER.length]);
-      audio.play('move');
-      this.refresh();
-    });
-    for (const key of ['effects', 'pads', 'buzz']) {
-      this.$(`[data-${key}]`).addEventListener('click', () => { settings.next(key); audio.play('move'); this.refresh(); });
-    }
-    this.$('[data-buzz]').hidden = !navigator.vibrate;
-    const fullscreen = this.$('[data-fullscreen]');
-    fullscreen.hidden = !document.fullscreenEnabled;
-    fullscreen.addEventListener('click', () => {
-      const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-      Promise.resolve(change).catch(() => { fullscreen.querySelector('span').textContent = 'Refusé par le navigateur'; });
-    });
-    document.addEventListener('fullscreenchange', () => this.refresh());
+    this.box = root.querySelector('.rows');
+    this.note = root.querySelector('.about');
+    this.keys = new KeyTable(ui, (text) => { this.note.textContent = text; });
+    this.tabs = new Map(CATEGORIES.map(([id, label]) => [id, h('button', { type: 'button', 'data-category': id, tabIndex: -1, onclick: () => { audio.play('page'); this.show(id); this.focus(); } }, label)]));
+    root.querySelector('.tabs div').append(...this.tabs.values());
+    for (const b of root.querySelectorAll('[data-flip]')) b.addEventListener('click', () => this.flip(Number(b.dataset.flip)));
+    this.category = 'jeu';
+    root.addEventListener('focusin', (e) => this.#explain(e.target));
+    document.addEventListener('fullscreenchange', () => { if (this.category === 'image') this.show('image'); });
+    window.addEventListener('gamepadconnected', () => { if (this.category === 'commandes' && !root.hidden) this.show('commandes'); });
   }
 
-  #sliders() { return this.root.querySelectorAll('[data-setting]'); }
+  refresh() { this.show(this.category); }
+  focus() { this.box.querySelector('button, input')?.focus({ preventScroll: true }); }
 
-  refresh() {
-    for (const slider of this.#sliders()) {
-      slider.value = settings.get(slider.dataset.setting);
-      slider.nextElementSibling.textContent = `${slider.value} %`;
-    }
-    this.$('[data-difficulty] span').textContent = DIFFICULTY[settings.get('difficulty')].name;
-    this.$('[data-effects] span').textContent = settings.get('effects') === 'full' ? 'Complets' : 'Réduits';
-    this.$('[data-pads] span').textContent = PADS[settings.get('pads')];
-    this.$('[data-buzz] span').textContent = settings.get('buzz') === 'on' ? 'Activées' : 'Coupées';
-    this.$('[data-fullscreen] span').textContent = document.fullscreenElement ? 'Activé' : 'Désactivé';
-    this.$('.keys').replaceChildren(...KEYS.map(([name, keys]) => h('div', {}, h('dt', {}, name), h('dd', {}, ...keys(this.touch)))));
+  flip(step) {
+    const ids = CATEGORIES.map(([id]) => id);
+    audio.play('page');
+    this.show(ids[(ids.indexOf(this.category) + step + ids.length) % ids.length]);
+    this.focus();
+  }
+
+  show(category) {
+    this.category = category;
+    this.rows = new Map();
+    for (const [id, tab] of this.tabs) tab.setAttribute('aria-selected', String(id === category));
+    this.root.dataset.category = category;
+    this.note.textContent = '';
+    if (category === 'commandes') { this.box.replaceChildren(...this.keys.build(this.touch)); return; }
+    const [, , list] = CATEGORIES.find(([id]) => id === category);
+    this.box.replaceChildren(...list.filter((r) => !r.when || r.when(this.touch)).map((r) => (r.key in RANGES ? this.#slider(r) : r.key === 'fullscreen' ? this.#fullscreen(r) : this.#choice(r))).filter(Boolean));
+  }
+
+  #explain(target) {
+    const row = this.rows.get(target);
+    if (row) this.note.textContent = typeof row.about === 'object' ? row.about[settings.get(row.key)] : row.about ?? '';
+    else if (target.dataset.bind === undefined) this.note.textContent = '';
+  }
+
+  #slider(row) {
+    const [min, max] = RANGES[row.key], out = h('output', {}, `${settings.get(row.key)} %`);
+    const slider = h('input', { type: 'range', id: `opt-${row.key}`, min, max, step: 5, 'data-row': row.key, oninput: () => {
+      settings.set(row.key, Number(slider.value));
+      out.textContent = `${slider.value} %`;
+      if (row.key !== 'music' && row.key !== 'bright') audio.play('move');
+    } });
+    slider.value = settings.get(row.key);
+    this.rows.set(slider, row);
+    return h('label', {}, row.label, h('span', {}, slider, out));
+  }
+
+  #choice(row) {
+    const said = h('span', {}, row.names[settings.get(row.key)]), order = Object.keys(row.names);
+    const button = h('button', { type: 'button', class: 'choice', 'data-row': row.key, onclick: () => button.turn(1) }, row.label, said);
+    /** Choix suivant ou précédent : flèches, manette ou clic. */
+    button.turn = (way) => {
+      const list = order.filter((k) => CHOICES[row.key].includes(k));
+      settings.set(row.key, list[(list.indexOf(settings.get(row.key)) + way + list.length) % list.length]);
+      said.textContent = row.names[settings.get(row.key)];
+      audio.play('move');
+      this.#explain(button);
+    };
+    this.rows.set(button, row);
+    return button;
+  }
+
+  #fullscreen(row) {
+    if (!document.fullscreenEnabled) return null;
+    const said = h('span', {}, document.fullscreenElement ? 'Activé' : 'Désactivé');
+    return h('button', { type: 'button', 'data-row': 'fullscreen', onclick: () => {
+      const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      Promise.resolve(change).catch(() => { said.textContent = 'Refusé par le navigateur'; });
+    } }, row.label, said);
   }
 }

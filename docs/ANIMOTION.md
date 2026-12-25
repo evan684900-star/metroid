@@ -52,6 +52,10 @@ en x = 28, y = 57 dans chaque image.
 | `cast` | lance l'Onde | 159 à 164 | 20 | non |
 | `claw` | coup de Griffe | 165 à 171 | 20 | non |
 | `focus` | se recueille | 172 à 177 | 9 | oui |
+| `turn` | se retourne | 178 à 180 | 26 | non |
+| `skid` | freine après une course | 181 à 183 | 22 | non |
+| `peer` | se penche pour voir plus bas | 184 à 189 | 14 | non |
+| `muse` | attend : regarde derrière lui, redresse son auréole | 190 à 223 | 9 | non |
 
 ```js
 // src/art/overrides.js

@@ -30,7 +30,7 @@ const LOOP_REPEAT = 0.6;
 const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
-let out;                         // nœuds de volume : music, score, sfx
+let out;                         // nœuds de volume : volume (tout), music, score, sfx
 const TAPES = ['effets', 'betes'];
 const tapes = [];                // bandes de bruitages décodées : { buffer, shift }, où `shift` est le décalage ajouté par le décodeur MP3
 let wanted = null;               // morceau demandé : { name, since, fade }
@@ -140,7 +140,8 @@ export const audio = {
       limiter.ratio.value = 6;
       limiter.connect(ctx.destination);
       const volume = (value, to) => { const g = ctx.createGain(); g.gain.value = value; g.connect(to); return g; };
-      out = { music: volume(curve(settings.get('music')), limiter), sfx: volume(curve(settings.get('sfx')), limiter) };
+      const all = volume(curve(settings.get('volume')), limiter);
+      out = { volume: all, music: volume(curve(settings.get('music')), all), sfx: volume(curve(settings.get('sfx')), all) };
       out.score = volume(SCORE, out.music);
       ctx.resume?.().catch(() => {});
       TAPES.forEach((_, i) => openTape(i));

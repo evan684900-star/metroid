@@ -12,6 +12,16 @@ const GLOWS = {
   'champi-0': [26, 56, 'glow-cold'], 'champi-1': [16, 44, 'glow-cold'], 'oeuf-0': [20, 60, 'glow-menace'], 'oeuf-1': [12, 44, 'glow-menace'],
   'stele-noyee': [28, 40, 'glow-cold'], 'trone-ronces': [80, 90, 'glow-cold'],
 };
+// Ombres du tout premier plan : [objets, teinte]. Les `foreground-*` sont déjà sombres.
+const SHADES = {
+  ruines: [['foreground-3', 'foreground-0', 'foreground-2', 'foreground-3', 'foreground-1']],
+  foret: [['foreground-3', 'souche', 'foreground-3', 'fougere-0', 'foreground-1'], 0x16302a],
+  mines: [['cristaux-2', 'roue', 'foreground-2', 'cristaux-0', 'etai'], 0x2a2020],
+  cathedrale: [['foreground-0', 'candelabre', 'foreground-2', 'lutrin', 'foreground-1'], 0x1c1e2c],
+  lac: [['roseaux-0', 'foreground-3', 'cristaux-2', 'roseaux-0', 'foreground-1'], 0x1a2648],
+  royaume: [['foreground-0', 'urns', 'foreground-2', 'garde-or', 'foreground-0'], 0x2a2220],
+  coeur: [['cote-0', 'oeuf-0', 'cote-1', 'cote-0', 'foreground-1'], 0x381420],
+};
 const FRONT = /^(rubble|remains|urns|candles|fougere|champi|cristaux-[13]|minerai|roseaux|oeuf|cote-2|banc|glowcaps)/;
 
 /** Habille une salle : objets, chaînes et bannières souples, rayons, silhouettes, oiseaux. */
@@ -25,6 +35,7 @@ export class Decor {
     for (const [type, x, y, options = {}] of room.props) this.#object(type, x, y, options);
     if (room.scatter) this.#scatter(room, terrain.grid);
     for (const wall of room.walls) for (const w of wall.windows ?? []) this.#window(w);
+    for (const [x, y, wide = 1, tall = 1] of room.shafts ?? []) this.#shaft(x * TILE, y * TILE, wide, tall, x, room.theme?.fog);
     this.#silhouettes(room);
     this.birds = room.birds.map(([x, y]) => new Bird(scene, x * TILE, y * TILE + 1));
   }
@@ -98,19 +109,28 @@ export class Decor {
   /** La lumière du dehors entre par chaque fenêtre. */
   #window([wx, wy, ww, wh]) {
     const { scene } = this, x = (wx + ww / 2) * TILE, y = wy * TILE;
-    const beam = scene.add.image(x + 6, y + 10, 'beam').setOrigin(0.66, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.beams).setScale(ww / 4, Math.max(0.7, wh / 13));
-    if (this.tint) beam.setTint(this.tint);
-    scene.tweens.add({ targets: beam, alpha: { from: 0.8, to: 0.4 }, duration: 3600 + (wx % 7) * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    this.beams.push(beam);
+    this.#shaft(x + 6, y + 10, ww / 4, Math.max(0.7, wh / 13), wx, this.tint);
     scene.lighting.add({ x: x - 10, y: y + wh * 8, radius: 60 + wh * 7, power: 0.55 });
+  }
+
+  /** Un rai de lumière oblique, qui respire. */
+  #shaft(x, y, wide, tall, seed, tint) {
+    const beam = this.scene.add.image(x, y, 'beam').setOrigin(0.66, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.beams).setScale(wide, tall);
+    if (tint) beam.setTint(tint);
+    this.scene.tweens.add({ targets: beam, alpha: { from: 0.8, to: 0.4 }, duration: 3600 + (seed % 7) * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.beams.push(beam);
   }
 
   /** Ombres au tout premier plan, toujours au ras du bas de l'écran. */
   #silhouettes(room) {
     this.shades = [];
+    const [kinds, tint] = SHADES[room.scenery ?? 'ruines'];
     for (let i = 0; i < room.width / 16; i++) {
-      const x = 330 + i * 330 + hash(i, 0, 61) * 150;
-      this.shades.push(place(this.scene, `foreground-${[3, 0, 2, 3, 1, 0, 3, 2][i % 8]}`, x, 0, DEPTH.foreground).setScrollFactor(1.25, 0).setFlipX(hash(i, 1, 61) > 0.5));
+      const x = 330 + i * 330 + hash(i, 0, 61) * 150, key = kinds[i % kinds.length];
+      const image = place(this.scene, key, x, 0, DEPTH.foreground).setScrollFactor(1.25, 0).setFlipX(hash(i, 1, 61) > 0.5);
+      if (tint && !key.startsWith('foreground')) image.setTint(tint);
+      // Ce qui dépasse du bas de l'écran : assez pour deviner la forme, jamais assez pour cacher Eon.
+      this.shades.push({ image, sink: image.displayOriginY - Math.min(image.height * 0.62, 34 + hash(i, 2, 61) * 16) });
     }
   }
 
@@ -119,7 +139,7 @@ export class Decor {
   /** Tout ce qui bouge sans qu'on lui demande, seulement près de l'écran. */
   update(time, dt, player) {
     const { scrollX, scrollY } = this.scene.cameras.main, { width, height } = view;
-    for (const [i, s] of this.shades.entries()) s.y = height + 34 + (i % 3) * 14;
+    for (const { image, sink } of this.shades) image.y = height + sink;
     for (const s of this.soft) if (s.x > scrollX - 60 && s.x < scrollX + width + 60 && s.y < scrollY + height && s.y + s.height > scrollY) s.update(time, dt, player);
     for (const { image, phase } of this.hung) image.rotation = Math.sin(time * 0.0011 + phase) * 0.035;
     this.birds = this.birds.filter((b) => b.update(time, dt, player));

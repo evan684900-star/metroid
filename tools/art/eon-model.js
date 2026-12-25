@@ -351,6 +351,31 @@ export const ARMS_ANIMS = Object.fromEntries(Object.entries({
   faux: kit(4, { 1: [REAP1, T8, 17], 2: [REAP2, T8, 17], haut: [both(UP), T6, 18], air: [airborne(REAP1), T8, 19], bas: [both(DOWN), [0, 0.4, 0.7, 1], 17], tenir: [held(4, { grip: -10, ang: 150, hands: [[-5, 6.4, 0], [0, 0]] }), 0, 8, true], charge: [SPIN(4, { grip: -9 }), 11, 22] }),
 }).flatMap(([w, moves]) => Object.entries(moves).map(([k, a]) => [`${w}-${k}`, a])));
 
+// ---------------------------------------------------------------- partie 6 : les petits gestes
+// Toujours à la fin : les autres planches comptent sur l'ordre des images.
+const FRONT = eonModel.yaw, REST = { ...STAND, yaw: FRONT, blink: 0, nod: 0, lean: 0, headX: 0, headY: 0 };
+const HALO = { ...REST, y: -0.8, nod: 0.24, hands: [[1.4, -8.6], [6.6, 8.2, 1.6]], sway: -0.9 };
+Object.assign(EON_ANIMS, {
+  // Demi-tour : l'image est déjà retournée, le corps rattrape son retard.
+  turn: { fps: 26, loop: false, frames: [
+    pose({ y: -2, lean: 2.6, headY: -0.6, nod: 0.16, feet: [[4.6, 0], [-3.4, 0]], hands: [[-3.2, -6.4, 1.4], [3.4, -7, 1]], sway: 5.4, flare: 1.6, lift: 1.6, phase: 0.6, yaw: 2.3 }),
+    pose({ y: -2.8, lean: 3.4, headX: 0.6, headY: -1, nod: 0.2, feet: [[5, 0], [-4.4, 0]], hands: [[0.6, -7.4, 1.6], [-0.6, -7.4, 1.6]], sway: 2.6, flare: 2, lift: 1.8, phase: 1.3, yaw: 1.62 }),
+    pose({ y: -1.8, lean: 3, headX: 0.6, headY: -0.6, nod: 0.12, feet: [[4, 0], [-5, 0.4]], hands: [[3, -7.4, 1], [-3.4, -6.4, 1]], sway: -1.6, flare: 1, lift: 1.2, phase: 2, yaw: 1.05 }),
+  ] },
+  // Freinage : les talons d'abord, le manteau ensuite.
+  skid: { fps: 22, loop: false, frames: [
+    pose({ y: -3, lean: -3.4, headX: -0.6, headY: -0.6, nod: 0.2, feet: [[8.4, 0.4], [-1.4, 0]], hands: [[4.6, -4.4, 2], [-5.4, -4, 2]], sway: 4.6, flare: 1.8, lift: 1.4, phase: 1 }),
+    pose({ y: -3.4, lean: -2.8, headX: -0.4, headY: -0.8, nod: 0.24, feet: [[8, 0], [-2, 0]], hands: [[4.4, -5.4, 1.6], [-4.6, -5, 1.6]], sway: 6, flare: 2.2, lift: 2, phase: 1.7 }),
+    pose({ y: -2, lean: -1.2, headY: -0.4, nod: 0.12, feet: [[5.4, 0], [-2.4, 0]], hands: [[3, -7.4, 1], [-2.4, -7.4, 1]], sway: 2.6, flare: 1, lift: 0.8, phase: 2.4 }),
+  ] },
+  // Penché pour voir plus bas.
+  peer: { fps: 14, loop: false, frames: keyed([[0, REST], [1, { ...REST, y: -4.6, lean: 5.2, headX: 2.4, headY: -2.6, nod: 0.62, feet: [[4.4, 0], [-3.4, 0]], hands: [[4.8, -9.4, -1], [-3.4, -6.4, 1]], sway: -1.8, flare: 1, lift: 0.6 }]], even(6)) },
+  // Longtemps immobile : il regarde derrière lui, puis redresse son auréole.
+  muse: { fps: 9, loop: false, frames: keyed([
+    [0, REST], [0.12, { ...REST, yaw: 1.75, nod: -0.06, sway: 0.4 }], [0.19, { ...REST, yaw: 2.1, nod: -0.1, sway: 0.2 }], [0.32, { ...REST, yaw: 2.1, nod: -0.1, sway: -0.4 }], [0.44, REST],
+    [0.52, REST], [0.6, HALO], [0.65, { ...HALO, nod: 0.06, headX: -0.5 }], [0.7, { ...HALO, nod: 0.26, headX: 0.4 }], [0.75, { ...HALO, nod: 0.1 }], [0.88, REST], [1, REST]], even(34)) },
+});
+
 // ---------------------------------------------------------------- l'arme portée hors combat
 export const CARRY_W = 124, CARRY_H = 100, CARRY_OX = 60, CARRY_OY = 82;
 const HAND = (p) => p.slice(24, 27), OTHER = (p) => p.slice(30, 33), BACK = (p) => [p[3] - 4.4, p[4] + 9, 1.6];
@@ -374,7 +399,7 @@ const PORTS = {
 export function carried(id) {
   const { w, rest, slide = 0, walk, run, up, air, land, trail, back, prayer, sink = 0 } = PORTS[id], dos = { by: BACK, ...back };
   const how = {
-    idle: { ang: rest, slide }, gaze: { ang: rest, slide }, walk: { ang: walk, slide: slide * 0.6 }, run: { ang: run }, land: { ang: [land, rest], slide: slide * 0.7 },
+    idle: { ang: rest, slide }, gaze: { ang: rest, slide }, turn: { ang: rest, slide }, skid: { ang: [land, rest], slide: slide * 0.7 }, peer: { ang: rest, slide }, muse: { ang: rest, slide }, walk: { ang: walk, slide: slide * 0.6 }, run: { ang: run }, land: { ang: [land, rest], slide: slide * 0.7 },
     jump: { ang: up }, apex: { ang: (up + air) / 2 }, fall: { ang: air }, double: { ang: 6 }, dash: { ang: trail }, dodge: dos,
     hurt: { ang: [60, 20] }, death: { ang: [50, 2] }, reach: { by: OTHER, ang: rest, slide }, cast: { by: OTHER, ang: trail }, claw: { by: OTHER, ang: trail },
     kneel: { ang: [rest, prayer.ang], slide: (prayer.slide ?? 0) + sink }, focus: prayer,

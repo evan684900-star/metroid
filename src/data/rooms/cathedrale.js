@@ -3,7 +3,7 @@
 export const cathedrale = {
   id: 'cathedrale', zone: 'cathedrale',
   title: 'La Cathédrale Noire', subtitle: 'Douze cloches. Plus une seule langue.',
-  music: 'cathedrale', scenery: 'cathedrale',
+  music: 'cathedrale', scenery: 'cathedrale', steps: 'marbre',
   width: 170, height: 80,
   map: { x: 412, y: 34 },
   spawn: { x: 6, y: 76 },

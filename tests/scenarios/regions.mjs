@@ -158,9 +158,9 @@ async carte() {
   await page.keyboard.press('Tab'); await page.waitForTimeout(300);
   check('Tab la referme', !(await visible('map')) && await page.evaluate(() => netherion.flow.state === 'playing'));
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-  await page.getByText('Journal', { exact: true }).first().click(); await page.waitForTimeout(400);
-  const journal = await page.locator('[data-screen=journal]').innerText();
-  check('le journal suit la quête', journal.includes('1 sur 4') && journal.includes('Éclat du Gardien'), journal.slice(0, 200));
+  await page.locator('[data-screen=pause] [data-open=notebook]').click(); await page.waitForTimeout(400);
+  const journal = await page.locator('[data-screen=quests]').innerText();
+  check('le journal suit la quête', journal.includes('1 sur 4') && journal.includes('Le cadran brisé'), journal.slice(0, 200));
   await shot(page, '23-journal');
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   check('Échap ramène à la pause', await visible('pause'));

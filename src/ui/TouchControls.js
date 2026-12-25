@@ -49,8 +49,8 @@ export class TouchControls {
     bus.on('vitals', (v) => this.#vitals(v));
     bus.on('cinema', () => this.release());
     bus.on('settings', ({ key }) => { if (key === 'pads') this.#size(); });
-    bus.on('hurt', () => this.#buzz(45));
-    bus.on('struck', ({ crit, died }) => this.#buzz(died ? 26 : crit ? 18 : 9));
+    bus.on('hurt', () => this.#buzz(45, 1));
+    bus.on('struck', ({ crit, died }) => this.#buzz(died ? 26 : crit ? 18 : 9, died || crit ? 0.6 : 0.25));
     this.#size();
   }
 
@@ -58,6 +58,7 @@ export class TouchControls {
 
   #down(e) {
     input.thumbs = true;
+    input.hold('doigts');
     const x = e.clientX, y = e.clientY, left = x < innerWidth / 2;
     try { this.layer.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
     const pad = this.#nearest(x, y, left ? NEAR.left : NEAR.right);
@@ -150,7 +151,12 @@ export class TouchControls {
 
   #size() { this.layer.classList.remove('petits', 'normaux', 'grands'); this.layer.classList.add(settings.get('pads')); }
 
-  #buzz(ms) { if (input.thumbs && settings.get('buzz') === 'on') navigator.vibrate?.(ms); }
+  /** Le téléphone tremble, ou la manette. */
+  #buzz(ms, strength) {
+    if (!settings.is('buzz', 'on')) return;
+    if (input.device === 'manette') input.rumble(ms * 3, strength, strength * 0.7);
+    else if (input.thumbs) navigator.vibrate?.(ms);
+  }
 
   #vitals({ hp, maxHp, echo }) {
     for (const [action, el] of this.pads) if (POWERS[action]?.cost) el.classList.toggle('poor', echo < POWERS[action].cost);

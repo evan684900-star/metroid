@@ -2,6 +2,7 @@
 // Une tuile du jeu = un pixel ; `room.map` place chaque salle dans le monde.
 import { ROOMS } from '../data/rooms/index.js';
 import { save } from '../core/save.js';
+import { explored } from '../data/completion.js';
 import { RoomGrid, PLATFORM } from './RoomGrid.js';
 
 // [vide, eau, contour]
@@ -64,12 +65,5 @@ export function survey() {
     const seat = room.throne ?? room.return;
     if (seat && known(room, seat.x, seat.y)) mark('trone', seat.x, seat.y - 2);
   }
-  return { rooms, marks, links, done: explored() };
-}
-
-/** Part du monde déjà vue, de 0 à 1. */
-export function explored() {
-  let seen = 0, all = 0;
-  for (const room of Object.values(ROOMS)) { all += room.walls.length; seen += (save.data.explored[room.id] ?? []).length; }
-  return seen / all;
+  return { rooms, marks, links, done: explored(data) };
 }

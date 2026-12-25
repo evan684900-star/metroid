@@ -3,10 +3,10 @@
 export const royaume = {
   id: 'royaume', zone: 'royaume',
   title: 'Le Royaume Déchu', subtitle: 'Tout est resté en place, sauf les gens',
-  music: 'royaume', scenery: 'royaume',
+  music: 'royaume', scenery: 'royaume', steps: 'marbre',
   width: 200, height: 74,
   map: { x: 300, y: 290 },
-  spawn: { x: 22, y: 44 },
+  spawn: { x: 22, y: 43 },
 
   theme: {
     style: 'marbre',

@@ -12,6 +12,10 @@ export const storage = {
     } catch { /* stockage indisponible ou données illisibles */ }
     return memory.get(key) ?? null;
   },
+  remove(key) {
+    memory.delete(key);
+    try { localStorage.removeItem(PREFIX + key); } catch { /* rien à effacer */ }
+  },
   /** Renvoie true si la donnée survivra à la fermeture de la page. */
   write(key, value) {
     memory.set(key, structuredClone(value));

@@ -5,7 +5,7 @@
 export const foret = {
   id: 'foret', zone: 'foret',
   title: 'La Forêt des Murmures', subtitle: 'Les arbres ont retenu les derniers mots',
-  music: 'foret', scenery: 'foret',
+  music: 'foret', scenery: 'foret', steps: 'feuilles',
   width: 196, height: 66,
   map: { x: 412, y: 112 },
   spawn: { x: 6, y: 19 },
@@ -57,6 +57,9 @@ export const foret = {
     { x: 100, y: 58, w: 4, h: 8, cave: 0 }, { x: 18, y: 50, w: 12, h: 8, cave: 0 }, { x: 8, y: 24, w: 16, h: 6, cave: 0 },
   ],
 
+  // Trouées dans la canopée : [x, y, largeur, hauteur]
+  shafts: [[46, 6, 1.1, 1.5], [63, 6, 0.8, 1.7], [84, 6, 1.2, 1.4], [103, 6, 0.7, 1.2], [146, 17, 0.9, 1.3], [158, 17, 1.2, 1.4], [172, 17, 0.8, 1.2], [148, 3, 0.8, 0.6], [178, 3, 0.9, 0.6]],
+
   exits: [
     { id: 'ouest', x: 0, y: 13, w: 1, h: 6, to: ['reliquaire', 'est'], stand: [3.5, 19], face: 1 },
     { id: 'nord', x: 160, y: 0, w: 4, h: 1, to: ['cathedrale', 'sud'], stand: [157.5, 9], face: -1 },
@@ -98,7 +101,7 @@ export const foret = {
     { who: 'enfant', x: 72, y: 58, talk: 'foret' },
   ],
   foes: [
-    ['phalene', 38, 30], ['brame', 50, 42], ['phalene', 73, 34], ['brame', 100, 42], ['phalene', 90, 24], ['rampant', 106, 42],
+    ['phalene', 38, 30], ['brame', 36, 42], ['phalene', 73, 34], ['brame', 100, 42], ['phalene', 90, 24], ['rampant', 106, 42],
     ['phalene', 123, 26], ['rampant', 119, 58], ['phalene', 58, 24],
     ['rampant', 50, 58], ['phalene', 60, 52], ['brame', 90, 58], ['rampant', 152, 56], ['phalene', 164, 51], ['brame', 178, 58],
     ['phalene', 146, 8], ['rampant', 152, 13], ['rampant', 176, 13], ['phalene', 182, 8],

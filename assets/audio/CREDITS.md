@@ -75,3 +75,10 @@ Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises
 | armure du chevalier | [Footstep Armor - Knight](https://freesound.org/people/Vrymaa/sounds/770065/) | Vrymaa |
 | battements du Cœur | [heart beat lav mic](https://freesound.org/people/martian/sounds/787636/) | martian |
 | voix du chevalier | [Monster Growl](https://freesound.org/people/Kurlyjoe/sounds/476947/) | Kurlyjoe |
+| pas sur les feuilles | [Steps - Leaves.wav](https://freesound.org/people/kr-sound/sounds/545510/) | kr-sound |
+| pas sur les feuilles | [Footsteps On Leaves](https://freesound.org/people/Sahand.Zangeneh/sounds/736279/) | Sahand.Zangeneh |
+| pas sur le gravier, freinage | [SFX_Steps_Gravel_Walk.wav](https://freesound.org/people/GiocoSound/sounds/401345/) | GiocoSound |
+| pas sur le marbre | [male-foot-walk-marble-stereo.aif](https://freesound.org/people/ragamuffin/sounds/118985/) | ragamuffin |
+| pas sur la vase du lac | [Footsteps_Mountain_Boots_Mud_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/548384/) | Nox_Sound |
+| pas dans le Cœur | [Squishy Sounds; Near .wav](https://freesound.org/people/Shamewap/sounds/389689/) | Shamewap |
+| pages du carnet | [Turn Page](https://freesound.org/people/KikeVilaplana/sounds/511402/) | KikeVilaplana |

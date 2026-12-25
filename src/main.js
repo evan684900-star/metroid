@@ -1,8 +1,9 @@
+import { pace } from './core/pace.js';                  // en premier : il fixe la finesse de l'image
 import { firstView, keepViewportFitted, view } from './core/viewport.js';
-import { pace } from './core/pace.js';
 import { input } from './core/input.js';
 import { bus } from './core/bus.js';
 import { audio } from './core/audio.js';
+import { settings } from './core/settings.js';
 import { UI } from './ui/UI.js';
 import { Flow } from './app/Flow.js';
 import { BootScene } from './scenes/BootScene.js';
@@ -31,6 +32,9 @@ keepViewportFitted(game);
 const flow = new Flow(game, ui);
 bus.on('ready', () => flow.showTitle());
 ui.eon = () => { const { player } = game.scene.getScene('Game'); return player ?? { x: 0, y: 0 }; };
+
+setInterval(() => { if (settings.is('fps', 'on')) bus.emit('fps', Math.round(game.loop.actualFps)); }, 500);
+ui.restarts = () => game.scene.getScene('Game').keeper?.here ?? false;
 
 // Poignée de débogage, utilisée aussi par les tests automatiques.
 if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace };

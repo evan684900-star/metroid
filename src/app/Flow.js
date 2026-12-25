@@ -14,10 +14,13 @@ export class Flow {
 
     ui.actions = {
       start: () => this.showMenu(),
-      newGame: () => (save.exists() ? ui.open('confirm') : this.newGame()),
-      confirmNewGame: () => this.newGame(),
-      continueGame: () => { if (save.load()) this.play(); },
+      continueGame: () => { if (save.last) this.play(save.last); },
+      newGame: () => (save.last ? this.#choose('new') : this.newGame(1)),
+      loadGame: () => this.#choose('load'),
+      begin: (slot) => this.newGame(slot),
+      play: (slot) => this.play(slot),
       resume: () => this.resume(),
+      lantern: () => this.#askLantern(),
       quit: () => this.quitToMenu(),
       keepExploring: () => this.keepExploring(),
     };
@@ -31,7 +34,11 @@ export class Flow {
     bus.on('cinema', (on) => { if (this.state === 'playing') { input.clear(); input.enabled = !on; } });
     window.addEventListener('blur', () => this.pause());
     document.addEventListener('visibilitychange', () => document.hidden && this.pause());
+    // Onglet fermé en pleine partie : on range ce qu'on peut.
+    window.addEventListener('pagehide', () => { if (['playing', 'paused'].includes(this.state)) save.commit(); });
   }
+
+  get #world() { return this.scenes.getScene('Game'); }
 
   async #transition(change) {
     if (this.moving) return;
@@ -58,10 +65,12 @@ export class Flow {
     this.ui.open('menu');
   }
 
+  #choose(mode) { this.ui.slots.mode = mode; this.ui.open('slots'); }
+
   /** Nouvelle partie : la cinématique d'ouverture, puis le réveil d'Eon. */
-  newGame() {
+  newGame(slot) {
     return this.#transition(() => {
-      save.reset();
+      save.reset(slot);
       this.ui.close();
       this.scenes.stop('Title');
       this.scenes.start('Intro');
@@ -69,8 +78,10 @@ export class Flow {
     });
   }
 
-  play() {
-    return this.#transition(() => { this.ui.close(); return this.#enterWorld(); });
+  /** Reprend une partie là où on l'avait laissée. */
+  play(slot) {
+    if (this.moving || !save.load(slot)) return undefined;
+    return this.#transition(() => { this.ui.close(); return this.#enterWorld({ resumed: true }); });
   }
 
   #afterIntro() {
@@ -91,16 +102,17 @@ export class Flow {
     input.enabled = !this.ui.cinema;
   }
 
-  /** `screen` : 'pause', 'map' ou 'journal'. */
+  /** `screen` : 'pause', 'map' ou 'bag' (la dernière page ouverte du carnet). */
   pause(screen = 'pause') {
     if (this.state !== 'playing' || this.moving || this.ui.cinema) return;
     if (this.roaming) { this.owed = true; return; }      // on ne fige pas une salle qui se charge
     this.state = 'paused';
     this.scenes.pause('Game');
+    this.#world.keeper.write();
     input.enabled = false;
     input.clear();
-    audio.play('back');
-    this.ui.open(screen);
+    audio.play(screen === 'pause' ? 'back' : 'page');
+    this.ui.open(screen === 'bag' ? this.ui.notebook.last : screen);
   }
 
   resume() {
@@ -110,6 +122,25 @@ export class Flow {
     input.clear();
     input.enabled = true;
     this.scenes.resume('Game');
+  }
+
+  // --- Rentrer à la lanterne ----------------------------------------------------------
+
+  #askLantern() {
+    this.ui.ask({ title: 'Rentrer à la lanterne ?', text: 'Eon retourne au dernier endroit sûr. Tu gardes tout ce que tu as ramassé. Les ennemis, eux, se relèvent.', no: 'Rester ici', yes: 'Rentrer' }, () => this.#restart());
+  }
+
+  keepExploring() { return this.#restart(); }
+
+  /** Recommence la salle depuis la dernière lanterne. */
+  #restart() {
+    return this.#transition(() => {
+      this.ui.close();
+      const there = this.#arrival();
+      this.#world.story.resume();
+      this.state = 'playing';
+      return there;
+    });
   }
 
   quitToMenu() {
@@ -130,15 +161,5 @@ export class Flow {
     input.clear();
     audio.music('titre', { fade: 4 });
     this.ui.ending(stats);
-  }
-
-  keepExploring() {
-    return this.#transition(() => {
-      this.ui.close();
-      const there = this.#arrival();
-      this.scenes.getScene('Game').story.resume();
-      this.state = 'playing';
-      return there;
-    });
   }
 }

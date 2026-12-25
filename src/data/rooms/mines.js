@@ -5,7 +5,7 @@
 export const mines = {
   id: 'mines', zone: 'mines',
   title: 'Les Mines Oubliées', subtitle: 'On a fermé les portes. Pas de l’intérieur.',
-  music: 'mines', scenery: 'mines',
+  music: 'mines', scenery: 'mines', steps: 'gravier',
   width: 200, height: 82,
   map: { x: 100, y: 176 },
   spawn: { x: 140, y: 26 },

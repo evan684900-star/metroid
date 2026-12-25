@@ -190,8 +190,10 @@ export class Story {
     const first = !save.data.zones.includes(ROOMS[room].zone) || (room === 'reliquaire' && !save.data.explored.reliquaire);
     save.data.room = room;
     save.data.position = { x: at.x * TILE, y: at.y * TILE };
+    save.data.spot = null;
     save.commit();
     const { player } = this.scene;
+    this.scene.busy = true;                      // plus rien n'agit sur Eon jusqu'à la salle suivante
     this.scene.scene.restart({ arriving: { by, face, first }, vitals: { hp: player.vitals.hp, echo: player.vitals.echo } });
   }
 
@@ -232,6 +234,7 @@ export class Story {
   /** Reprend l'exploration à la dernière lanterne après l'écran de fin. */
   resume() {
     const { scene } = this;
+    save.data.spot = null;
     scene.scene.restart({ reborn: true });
   }
 
@@ -240,6 +243,7 @@ export class Story {
     const { scene } = this, cam = scene.cameras.main;
     scene.busy = true;
     save.data.deaths++;
+    save.data.spot = null;
     save.commit();
     audio.music(null, { fade: 1.2 });
     bus.emit('fallen', true);

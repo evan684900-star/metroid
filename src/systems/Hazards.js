@@ -12,6 +12,7 @@ export class Hazards {
   constructor(scene) {
     this.scene = scene;
     this.safe = { x: scene.player.x, y: scene.player.y, time: 0 };
+    this.lost = 0;
   }
 
   update(dt) {
@@ -20,6 +21,7 @@ export class Hazards {
     if (shallow && !player.wading && player.body.velocity.y > 120 && !scene.busy) { effects.drops.emitParticleAt(player.x, area.top, 16); audio.play('splash'); }
     player.wading = shallow;
     if (scene.busy || player.dead) return;
+    this.#rescue(dt);
     if (area?.deep) this.#swallow('eau', area.top);
     else if (traps.pierces(player.body)) this.#swallow('épines', player.y);
     else this.#remember(dt);
@@ -32,6 +34,17 @@ export class Hazards {
     const firm = player.grounded && [-1, 0, 1].every((i) => grid.solid(tx + i, ty) && !grid.solid(tx + i, ty - 1));
     safe.time = firm ? safe.time + dt : 0;
     if (safe.time > 0.12) { safe.x = player.x; safe.y = player.y; }
+  }
+
+  /** Le filet : si Eon se retrouve dans la pierre ou hors du monde, il revient au dernier sol sûr, sans rien perdre. */
+  #rescue(dt) {
+    const { scene: { player, rig, terrain: { grid } }, safe } = this, x = Math.floor(player.x / TILE), y = Math.floor((player.y - 11) / TILE);
+    const inside = x >= 0 && x < grid.width && y >= 0 && y < grid.height, stuck = inside ? grid.solid(x, y) && player.movement.state !== 'climb' : y > grid.height + 2;
+    this.lost = stuck ? this.lost + dt : 0;
+    if (this.lost < 0.2) return;
+    this.lost = 0;
+    player.placeAt(safe.x, safe.y);
+    rig.snap();
   }
 
   #swallow(kind, top) {

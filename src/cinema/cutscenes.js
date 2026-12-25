@@ -1,5 +1,6 @@
 // Les cinématiques jouées dans le monde. Chacune reçoit la scène de jeu et
 // renvoie un script pour le metteur en scène (voir Director.js).
+import { Curtain } from './Curtain.js';
 import { DEPTH } from '../data/constants.js';
 import { WEAPONS } from '../data/weapons.js';
 import { POWERS } from '../data/powers.js';
@@ -297,8 +298,13 @@ export const stepThrough = (s) => async (d) => {
 /** Eon sort par un bord de la salle ; `side` : -1, 0 (en haut ou en bas) ou 1. */
 export const leave = (s, side) => async (d) => {
   s.player.script = { axis: side, run: Math.abs(s.player.body.velocity.x) > 110 };
-  s.cameras.main.fadeOut(300, ...NIGHT);
-  await d.wait(0.36);
+  if (!side) { s.cameras.main.fadeOut(300, ...NIGHT); await d.wait(0.36); return; }
+  const curtain = new Curtain(s, side);
+  const { body } = s.player, { width } = s.physics.world.bounds;
+  await d.run(0.4, (t) => {
+    curtain.close(t);
+    if (body.center.x < -14 || body.center.x > width + 14) body.moves = false;      // hors du décor, il n'y a plus de sol
+  });
 };
 
 /** De l'autre côté. La première fois, on prend le temps de regarder. */
@@ -306,11 +312,18 @@ export const arrive = (s, { by, face, first }) => async (d) => {
   const { player, rig, room } = s, light = by === 'porte' ? [255, 226, 176] : NIGHT, words = WELCOME[room.id];
   player.face(face);
   rig.snap();
-  s.cameras.main.fadeIn(first ? 1600 : 420, ...light);
   player.script = {};
+  if (by === 'passage' && !(first && words)) {
+    const curtain = new Curtain(s, face);
+    player.script = { axis: face };
+    d.run(0.42, (t) => curtain.open(t)).then(() => curtain.destroy(), () => {});       // salle quittée entre-temps
+    await d.wait(0.28);
+    release(s);
+    return;
+  }
+  s.cameras.main.fadeIn(first ? 1600 : 420, ...light);
   if (!first || !words) {
-    if (by === 'passage') player.script = { axis: face };
-    await d.wait(by === 'passage' ? 0.28 : 0.3);
+    await d.wait(0.3);
     release(s);
     return;
   }

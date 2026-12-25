@@ -11,6 +11,7 @@ async debut() {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   check('les options s’ouvrent au clavier', await page.locator('[data-screen=options]').isVisible());
+  await page.keyboard.press('KeyE'); await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
   check('le volume se règle et se conserve', (await page.evaluate(() => JSON.parse(localStorage.getItem('netherion:settings')).music)) === 60);
   await shot(page, '02-options');
@@ -107,11 +108,14 @@ async nef() {
   await waitState(page, 'playing');
   check('la pause se ferme', !(await page.locator('[data-screen=pause]').isVisible()));
   await page.keyboard.press('Escape');
+  const left = await info(page);
   await page.locator('[data-screen=pause] [data-action=quit]').click();
   await waitState(page, 'menu');
   await page.locator('[data-action=newGame]').click();
-  check('« Nouvelle partie » demande confirmation', await page.locator('[data-screen=confirm]').isVisible());
-  await page.keyboard.press('Escape');
+  check('« Nouvelle partie » demande où', await page.locator('[data-screen=slots]').isVisible());
+  await page.locator('[data-slot="1"]').click();
+  check('et confirmation avant d’écraser', await page.locator('[data-screen=confirm]').isVisible());
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   await boot(page, true);
   await page.keyboard.press('Enter');
   await shot(page, '07-continuer');
@@ -119,7 +123,7 @@ async nef() {
   await waitState(page, 'playing');
   await page.waitForTimeout(500);
   const resumed = await info(page);
-  check('« Continuer » reprend à la lanterne après rechargement', Math.abs(resumed.x - 74.7) < 0.3, JSON.stringify(resumed));
+  check('« Continuer » reprend là où l’on était après rechargement', Math.hypot(resumed.x - left.x, resumed.y - left.y) < 2, JSON.stringify([left, resumed]));
 },
 
 // Puits, galerie et lac, en passant les cinématiques.

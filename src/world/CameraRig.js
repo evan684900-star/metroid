@@ -1,7 +1,9 @@
 // Caméra d'exploration : anticipe la direction, ignore les petits sauts,
 // et reste calée sur les pixels de l'écran pour éviter tout tremblement.
 import { view, snap } from '../core/viewport.js';
+import { settings } from '../core/settings.js';
 
+const SHAKE = { normales: 1, douces: 0.4, aucune: 0 };
 const approach = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 
 export class CameraRig {
@@ -13,6 +15,7 @@ export class CameraRig {
     this.anchorY = target.y;
     this.lift = 0;          // décalage vertical souhaité, en pixels
     this.lifted = 0;
+    this.liftRate = 1.6;
     this.shakeTime = 0;
     this.shakeForce = 0;
     this.duel = null;       // adversaire à garder dans le cadre avec Eon
@@ -27,7 +30,13 @@ export class CameraRig {
     this.update(0);
   }
 
-  shake(force, seconds) { this.shakeForce = force; this.shakeTime = seconds; }
+  /** Regard : `scenery`, ce que le lieu impose ; `eye`, ce que le joueur demande (-1 en bas, 1 en haut). */
+  look(scenery, eye) {
+    this.lift = eye ? eye * view.height * 0.3 : scenery;
+    if (eye) this.liftRate = 4; else if (scenery) this.liftRate = 1.6; else if (Math.abs(this.lifted) < 1) this.liftRate = 1.6;
+  }
+
+  shake(force, seconds) { this.shakeForce = force * SHAKE[settings.get('shake')]; this.shakeTime = seconds; }
 
   update(dt) {
     const { target, camera, bounds } = this;
@@ -35,7 +44,7 @@ export class CameraRig {
     const speed = Math.abs(target.body.velocity.x);
     this.lookX = approach(this.lookX, target.facing * (20 + speed * 0.24), speed > 20 ? 1.9 : 1.1, dt);
 
-    this.lifted = approach(this.lifted, this.lift, 1.6, dt);
+    this.lifted = approach(this.lifted, this.lift, this.liftRate, dt);
 
     // À l'air libre, la caméra attend que l'écart devienne important.
     const gap = target.y - this.anchorY;

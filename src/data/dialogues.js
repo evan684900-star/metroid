@@ -105,6 +105,13 @@ export function conversation(who, place) {
   return { lines: scenes.find((s) => s.again)?.again ?? ['…'] };
 }
 
+/** Tout ce qu'on a déjà dit à Eon, à relire : { who, place, lines }. */
+export function heard() {
+  const known = Object.entries(TALKS).flatMap(([key, scenes]) => { const [who, place] = key.split('-'); return scenes.filter((s) => save.data.talks.includes(s.id)).map((s) => ({ who, place, lines: s.lines })); });
+  const read = SHOWN.filter((o) => save.data.talks.includes(o.id)).map((o) => ({ who: 'scribe', object: o.key, lines: READINGS[o.key] }));
+  return [...known, ...read];
+}
+
 /** Les quais où la barque peut accoster. */
 export const DOCKS = {
   seuil: { name: 'Le Seuil Englouti' },

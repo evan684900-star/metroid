@@ -43,8 +43,8 @@ export class MapScreen {
     window.addEventListener('keydown', (e) => {
       if (!this.open || e.ctrlKey || e.metaKey || e.altKey) return;
       if (PAN[e.code]) { e.preventDefault(); this.keys.add(e.code); }
-      else if (['NumpadAdd', 'Equal', 'KeyE', 'PageUp'].includes(e.code) || e.key === '+') this.zoom(1);
-      else if (['NumpadSubtract', 'Minus', 'KeyQ', 'PageDown'].includes(e.code) || e.key === '-') this.zoom(-1);
+      else if (['NumpadAdd', 'Equal', 'PageUp'].includes(e.code) || e.key === '+') this.zoom(1);
+      else if (['NumpadSubtract', 'Minus', 'PageDown'].includes(e.code) || e.key === '-') this.zoom(-1);
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     this.canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (performance.now() - (this.wheel ?? 0) > 120) { this.wheel = performance.now(); this.zoom(e.deltaY < 0 ? 1 : -1, e); } }, { passive: false });

@@ -19,6 +19,7 @@ import { Barriers } from '../world/Barriers.js';
 import { Traps } from '../world/Traps.js';
 import { Movers } from '../world/Movers.js';
 import { Pendulums } from '../world/Pendulums.js';
+import { Weather } from '../world/Weather.js';
 import { Vision } from '../world/Vision.js';
 import { CameraRig } from '../world/CameraRig.js';
 import { Player } from '../entities/player/Player.js';
@@ -33,6 +34,8 @@ import { Explorer } from '../systems/Explorer.js';
 import { Arena } from '../systems/Arena.js';
 import { Story } from '../systems/Story.js';
 import { Progress } from '../systems/Progress.js';
+import { Keeper } from '../systems/Keeper.js';
+import { Quests } from '../systems/Quests.js';
 import { Director } from '../cinema/Director.js';
 import { wake, arrive, reborn } from '../cinema/cutscenes.js';
 
@@ -51,8 +54,8 @@ export class GameScene extends Phaser.Scene {
   /** Les images d'une salle se chargent quand on y entre. */
   preload() { bus.emit('travelling'); loadRoom(this, this.room); }
 
-  /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute. */
-  create({ waking = false, arriving = null, vitals = null, reborn: back = false } = {}) {
+  /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute ; `resumed` : partie reprise. */
+  create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false } = {}) {
     const { room } = this, { theme } = room;
     settleRoom(this, room);
     this.arena = null;
@@ -66,6 +69,7 @@ export class GameScene extends Phaser.Scene {
     this.terrain = new Terrain(this, room, new RoomGrid(room));
     this.water = new Water(this, room.water);
     this.decor = new Decor(this, room, this.terrain);
+    this.weather = new Weather(this, room);
     this.vision = new Vision(this, room.memories, theme?.style);
     this.barriers = new Barriers(this, room.barriers);
     this.traps = new Traps(this, room);
@@ -73,10 +77,12 @@ export class GameScene extends Phaser.Scene {
     this.pendulums = new Pendulums(this, room.pendulums);
 
     // Eon
-    const start = save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE };
+    const spot = resumed ? this.#spot() : null;
+    const start = this.#surface(spot ?? save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE });
     this.player = new Player(this, start.x, start.y, this.terrain.grid);
     this.player.inVeil = () => this.barriers.inVeil(this.player);
-    if (vitals) { Object.assign(this.player.vitals, vitals); this.player.vitals.tell(); }
+    if (vitals ?? spot) { const { hp, echo } = vitals ?? spot, v = this.player.vitals; v.hp = Math.min(hp, v.maxHp); v.echo = Math.min(echo, v.maxEcho); v.tell(); }
+    if (spot) { this.player.face(spot.facing < 0 ? -1 : 1); this.player.shield(1.2, 'hurt'); }
     for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers]) part.collideWith(this.player);
     this.eonLight = this.lighting.add({ radius: 112, power: 0.95 });
     this.eonGlow = this.add.image(0, 0, 'glow-eon').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
@@ -93,6 +99,8 @@ export class GameScene extends Phaser.Scene {
     this.story.offerTo(this.guide);
     this.score = new Score(this, room.music);
     this.explorer = new Explorer(room);
+    this.quests = new Quests();
+    this.keeper = new Keeper(this);
     this.arena = room.bosses?.length ? new Arena(this, room.bosses[0]) : null;
     this.populate();
     this.#listen();
@@ -107,6 +115,22 @@ export class GameScene extends Phaser.Scene {
     else this.time.delayedCall(900, () => this.story.announce());
     this.events.once('create', () => bus.emit('entered'));
     this.time.delayedCall(2500, () => foresee(room));
+  }
+
+  /** Un départ enfoui dans la pierre (vieille sauvegarde, plan modifié) remonte jusqu'à l'air libre. */
+  #surface({ x, y }) {
+    const { grid } = this.terrain, tx = Math.floor(x / TILE);
+    let ty = Math.round(y / TILE);
+    while (ty > 3 && (grid.solid(tx, ty - 1) || grid.solid(tx, ty - 2))) ty--;
+    return { x, y: ty === Math.round(y / TILE) ? y : ty * TILE };
+  }
+
+  /** L'endroit exact où la partie s'est arrêtée, s'il est encore bon. */
+  #spot() {
+    const { spot } = save.data, { grid } = this.terrain;
+    if (!spot) return null;
+    const x = Math.floor(spot.x / TILE), y = Math.floor((spot.y + 2) / TILE);
+    return grid.solid(x, y) && !grid.solid(x, y - 1) && !grid.solid(x, y - 2) ? spot : null;
   }
 
   /** Remet les ennemis de la salle à leur place : entrée, repos, renaissance. */
@@ -127,7 +151,8 @@ export class GameScene extends Phaser.Scene {
     const dt = this.effects.time(Math.min(delta / 1000, MAX_STEP));
     if (!dt) return;                             // arrêt sur image
     input.poll();
-    if (!this.busy && (input.justPressed('pause') || input.justPressed('map'))) { bus.emit('pause-request', input.justPressed('map') ? 'map' : 'pause'); return; }
+    const screen = !this.busy && ['pause', 'map', 'bag'].find((k) => input.justPressed(k));
+    if (screen) { bus.emit('pause-request', screen); return; }
     save.data.playTime += dt;
     this.director.update(dt);
 
@@ -148,13 +173,17 @@ export class GameScene extends Phaser.Scene {
     this.effects.update(dt);
     this.score.update(dt);
     this.explorer.update(player);
+    this.quests.update(dt, this.busy || this.arena?.state === 'fight');
+    this.keeper.update(dt);
     this.decor.update(time, dt, player);
 
-    // Devant la Grande Porte, la caméra lève les yeux.
-    this.rig.lift = this.story.door?.isNear(player, 170) ? 70 : 0;
+    // Devant la Grande Porte, la caméra lève les yeux ; ailleurs, elle suit le regard d'Eon.
+    this.rig.look(this.story.door?.isNear(player, 170) ? 70 : 0, this.busy ? 0 : player.movement.look);
     this.rig.update(dt);
     this.#ambience();
     this.#syncCamera(time);
+    const { scrollX, scrollY } = this.cameras.main;
+    this.weather.update(dt, scrollX, scrollY, player);
   }
 
   /** Changement d'arme : touche, molette ou chiffres. */
@@ -187,7 +216,6 @@ export class GameScene extends Phaser.Scene {
     this.eonLight.x = player.x;
     this.eonLight.y = player.y - 20;
     this.eonGlow.setPosition(player.x, player.y - 26);
-    this.effects.dust.setPosition(scrollX, scrollY);
     this.backdrop.update(time, scrollX, scrollY);
     this.lighting.update(time, scrollX, scrollY);
     this.water.update(time);
@@ -196,7 +224,7 @@ export class GameScene extends Phaser.Scene {
   #applyQuality() {
     const full = settings.get('effects') === 'full' && !pace.dim;
     this.lighting.setEnabled(full);
-    this.effects.dust.frequency = full ? 90 : 420;
+    this.weather.setQuality(full);
     this.decor.setQuality(full);
   }
 
@@ -206,27 +234,29 @@ export class GameScene extends Phaser.Scene {
     const kick = (count) => (player.wading ? effects.drops : effects.puffs).emitParticleAt(player.x, player.y - 2, count);
     let trail = 0;
     player.on('jumped', () => kick(4));
-    player.on('landed', (speed) => kick(speed > 260 ? 12 : 6));
+    player.on('landed', (speed) => {
+      kick(speed > 260 ? 12 : 6);
+      if (speed > 260) this.weather.gust(player.x, player.y, 0, -60, 80);
+    });
+    player.on('skidded', (side) => { for (let i = 0; i < 5; i++) effects.puffs.emitParticleAt(player.x + side * (4 + i * 2), player.y - 1, 1); });
     player.on('stepped', (speed) => { if (speed > 110 || player.wading) kick(2); });
     player.on('dodge', () => { kick(8); effects.ghost(player.figure, 0x4d5f8f, 0.4); });
-    player.on('dash', () => effects.wisps.emitParticleAt(player.x, player.y - 18, 14));
+    player.on('dash', () => { effects.wisps.emitParticleAt(player.x, player.y - 18, 14); this.weather.gust(player.x + player.facing * 40, player.y - 18, player.facing * 170, 0, 90); });
     player.on('dashing', () => { if (trail++ % 2 === 0) effects.ghost(player.figure, trail % 4 ? 0x8f5fd0 : 0x4fd0c8); });
     player.on('doubled', () => { effects.wisps.emitParticleAt(player.x, player.y, 12); effects.ring(player.x, player.y, 'glow-cold', 0.8); });
     player.on('sliding', (side) => { if (Math.random() < 0.3) effects.puffs.emitParticleAt(player.x + side * 6, player.y - 6, 1); });
     player.on('died', () => story.fall());
 
     const offSettings = bus.on('settings', ({ key }) => {
-      if (key !== 'effects') return;
-      pace.trust();
-      this.#applyQuality();
+      if (key === 'effects') pace.trust();
+      if (key === 'effects' || key === 'particles') this.#applyQuality();
     });
     const offPace = bus.on('pace', () => this.#applyQuality());
     const offWield = bus.on('wield', (id) => this.wield(id));
     lens(this, () => {
       this.backdrop.resize();
       this.lighting.resize();
-      effects.destroy();
-      effects.create();
+      this.weather.resize();
       this.#applyQuality();
       this.rig.snap();
       this.#syncCamera(this.time.now);

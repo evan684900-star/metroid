@@ -107,7 +107,8 @@ async doigts() {
 
   await phone.locator('.pause-button').tap(); await phone.waitForTimeout(300);
   await phone.locator('[data-screen=pause] [data-open=options]').tap(); await phone.waitForTimeout(300);
-  await phone.locator('[data-pads]').tap();
+  await phone.locator('[data-row=pads]').tap();
+  await phone.locator('[data-category=commandes]').tap(); await phone.waitForTimeout(150);
   await shot(phone, '20-mobile-options');
   check('les options montrent les boutons du téléphone', await phone.evaluate(() => document.querySelectorAll('.keys .mini').length > 8 && !document.querySelector('.keys kbd') && document.querySelector('div.touch').classList.contains('grands')));
 },

@@ -6,6 +6,8 @@ import { audio } from '../../core/audio.js';
 export const approach = (value, target, step) => (value < target ? Math.min(value + step, target) : Math.max(value - step, target));
 const HALF = P.body.width / 2;
 
+const MUSE = { after: 9, every: 17, time: 3.8 };      // quand Eon attend : secondes
+
 /**
  * Tout ce qui fait bouger Eon, en petits états : libre, esquive, dash,
  * accroché, escalade, sonné, mort. `step` fait avancer l'état en cours.
@@ -41,7 +43,11 @@ export class Movement {
     this.fallSpeed = 0;
     this.landTimer = 0;
     this.stride = 0;
-    this.show = null;         // animation ponctuelle (double saut)
+    this.show = null;         // animation ponctuelle en l'air (double saut)
+    this.gesture = null;      // petit geste au sol : demi-tour, freinage
+    this.brake = 0;
+    this.still = 0;           // depuis combien de temps il ne fait rien
+    this.look = 0;            // il regarde en bas (-1) ou en haut (1)
   }
 
   get body() { return this.player.body; }
@@ -73,7 +79,7 @@ export class Movement {
     }
     this.jumpAsk = c.jump ? P.jumpBuffer * c.ease : this.jumpAsk - dt;
     this.dodgeAsk = c.dodge ? P.dodge.buffer * c.ease : this.dodgeAsk - dt;
-    for (const k of ['dodgeWait', 'lock', 'dropping', 'grabWait', 'landTimer', 'wallGrace']) this[k] -= dt;
+    for (const k of ['dodgeWait', 'lock', 'dropping', 'grabWait', 'landTimer', 'wallGrace', 'brake']) this[k] -= dt;
     // Une fois sous la plateforme, la suivante doit pouvoir le rattraper.
     if (this.dropping > 0 && this.player.y > this.dropFrom + 10) this.dropping = 0;
     this[`_${this.state}`](c, dt);
@@ -186,6 +192,7 @@ export class Movement {
     const { body, player } = this;
     if (this.lock > 0) axis = this.lockDir;
     const top = (run ? P.runSpeed : P.walkSpeed) * (this.wading ? P.shallowWaterFactor : 1) * player.mobility;
+    this.#skid(axis);
     let rate;
     if (axis === 0) rate = this.grounded ? P.groundDecel : P.airDecel;
     else rate = this.grounded ? P.groundAccel : P.airAccel;
@@ -194,6 +201,18 @@ export class Movement {
     if (axis !== 0 && Math.abs(body.velocity.x) > top && Math.sign(body.velocity.x) === axis) rate *= 0.55;
     body.setVelocityX(approach(body.velocity.x, axis * top, rate * dt));
     if (axis !== 0 && !player.committed) player.face(axis);
+  }
+
+  /** À pleine course, s'arrêter ou se retourner fait crisser le sol. */
+  #skid(axis) {
+    const { player, body } = this, vx = body.velocity.x, way = Math.sign(vx);
+    if (!this.grounded || player.committed) return;
+    if (Math.abs(vx) > P.walkSpeed + 30 && this.brake <= 0 && axis !== way) {
+      this.brake = 0.5;
+      this.gesture = axis ? { key: 'turn', time: 0.13 } : { key: 'skid', time: 0.15 };
+      if (!this.wading) audio.play('skid');
+      player.emit('skidded', way);
+    } else if (axis && axis !== player.facing) this.gesture = { key: 'turn', time: 0.1 };
   }
 
   #jump({ jumpHeld }) {
@@ -342,11 +361,18 @@ export class Movement {
     if (this.fallSpeed > 90) {
       this.landTimer = this.fallSpeed > 260 ? 0.14 : 0.07;
       audio.play(this.wading ? 'wade' : 'land');
+      if (this.tread !== 'step') audio.play(this.tread);
       this.player.emit('landed', this.fallSpeed);
     }
     this.fallSpeed = 0;
     this.show = null;
     this.hands = null;
+  }
+
+  /** Le bruit du sol sous ses pieds : celui de la région, sauf sur les dalles et les nacelles. */
+  get tread() {
+    const { steps } = this.player.scene.room;
+    return this.wading ? 'wade' : steps && !this.#onPlatform() ? `step-${steps}` : 'step';
   }
 
   #footsteps(dt) {
@@ -355,20 +381,35 @@ export class Movement {
     this.stride += speed * dt;
     if (this.stride > (speed > P.walkSpeed + 10 ? 36 : 24)) {
       this.stride = 0;
-      audio.play(this.wading ? 'wade' : 'step');
+      audio.play(this.tread);
       this.player.emit('stepped', speed);
     }
   }
 
   // --- Quelle animation montrer --------------------------------------------------------
 
-  animation({ axis }, dt) {
-    const { body } = this, vx = Math.abs(body.velocity.x), vy = body.velocity.y;
+  animation(c, dt) {
+    const { body } = this, { axis } = c, vx = Math.abs(body.velocity.x), vy = body.velocity.y;
+    if (this.gesture && (this.gesture.time -= dt) <= 0) this.gesture = null;
+    this.#rest(c, vx, dt);
     if (this.show && (this.show.time -= dt) <= 0) this.show = null;
     if (this.state !== 'free') return { hang: 'hang', climb: 'climb', dodge: 'dodge', dash: 'dash', hurt: 'hurt', dead: 'death' }[this.state];
     if (!this.grounded) return this.wall ? 'wall' : this.show?.key ?? (vy < -70 ? 'jump' : vy < 90 ? 'apex' : 'fall');
+    if (this.gesture) return this.gesture.key;
     if (vx > P.walkSpeed + 12) return 'run';
     if (vx > 12 && !(axis !== 0 && body.blocked[axis > 0 ? 'right' : 'left'])) return 'walk';
-    return this.landTimer > 0 ? 'land' : 'idle';
+    if (this.landTimer > 0) return 'land';
+    if (this.look) return this.look > 0 ? 'gaze' : 'peer';
+    return this.still > MUSE.after && (this.still - MUSE.after) % MUSE.every < MUSE.time ? 'muse' : 'idle';
+  }
+
+  /** Immobile : il finit par s'occuper ; haut ou bas maintenu, il regarde plus loin. */
+  #rest(c, vx, dt) {
+    const { player } = this, quiet = this.grounded && vx < 5 && !c.axis && !this.busy && !player.script && !player.casting && !player.arsenal.active && !c.attackHeld;
+    this.still = quiet ? this.still + dt : 0;
+    const want = (c.up ? 1 : 0) - (c.down ? 1 : 0);
+    this.gazing = quiet && want ? (this.gazing ?? 0) + dt : 0;
+    this.look = this.gazing > 0.35 ? want : 0;
+    if (want) this.still = 0;
   }
 }

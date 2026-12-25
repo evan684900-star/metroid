@@ -2,10 +2,12 @@
 // par palier, plutôt qu'un jeu ralenti. Un palier qui n'apporte rien est annulé.
 import { bus } from './bus.js';
 import { view, limitFineness } from './viewport.js';
+import { settings } from './settings.js';
 
 const SLOW = 21;          // plus de 21 ms par image : on n'est plus à 60
 const PATIENCE = 2.5;     // secondes de lenteur avant d'agir
 const SETTLE = 1.5;       // secondes laissées à chaque palier avant de juger
+const LIMIT = { auto: Infinity, fine: Infinity, moyenne: 0.5, legere: 1 };
 
 export const pace = {
   dim: false,             // vrai : on se passe des lumières
@@ -48,4 +50,15 @@ export const pace = {
 
   /** Le joueur a choisi lui-même ses effets : on ne décide plus à sa place. */
   trust() { this.done = true; if (this.dim) this.shade(false); },
+
+  /** Applique la finesse choisie dans les options ; « Automatique » rend la main à la surveillance. */
+  choose() {
+    limitFineness(LIMIT[settings.get('image')]);
+    this.undo = null;
+    this.late = 0;
+    this.rest = SETTLE;
+    this.done = !settings.is('image', 'auto');
+  },
 };
+pace.choose();
+bus.on('settings', ({ key }) => { if (key === 'image') pace.choose(); });

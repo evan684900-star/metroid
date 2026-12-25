@@ -3,7 +3,7 @@
 export const lac = {
   id: 'lac', zone: 'lac',
   title: 'Le Lac des Âmes', subtitle: 'Il a tout avalé, même les reflets',
-  music: 'lac', scenery: 'lac',
+  music: 'lac', scenery: 'lac', steps: 'vase',
   width: 200, height: 88,
   map: { x: 330, y: 194 },
   spawn: { x: 6, y: 46 },

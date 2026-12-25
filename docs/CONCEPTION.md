@@ -43,8 +43,10 @@ L'histoire se dévoile peu à peu.
    souterraines, gardiens anciens ; boss à phases avec introduction et récompense : Gardien Sans
    Visage, Reine des Murmures, Chevalier du Silence, Dévoreur d'Échos, Cœur de l'Abîme ;
    dialogues, inscriptions, souvenirs, objets, rencontres.
-6. **Finition** : inventaire, pouvoirs, armes, carte, journal de quêtes ; sauvegarde complète ;
-   touches réglables ; polissage des animations, transitions, lumières, sons et performances.
+6. **Finition** (faite) : carnet (carte, quêtes, inventaire, armes, pouvoirs, mémoire), trois parties,
+   reprise à l'endroit exact, touches réglables au clavier, à la souris et à la manette, options de
+   jeu, de son et d'image ; petits gestes d'Eon, air propre à chaque région, un bruit de pas par sol,
+   passages à l'encre, filet de sécurité contre les murs.
 
 ## Les coups se sentent, ils ne se lisent pas
 Décision du joueur, dans l'esprit de *Hollow Knight* et d'*Ori* : aucun chiffre de dégâts, aucune
@@ -63,6 +65,21 @@ pour courir. À droite, les boutons sont en arc autour du pouce ; un appui à c�
 et le pouce peut glisser de l'un à l'autre. « Agir » n'apparaît que s'il sert (objet proche, ou
 blessé avec assez d'Echo pour se soigner). Toucher l'arme en haut à gauche en change. Le jeu
 pardonne un peu plus les sauts en retard (`touchEase`).
+
+## Le carnet et les parties
+- Une touche ouvre la dernière page lue ; A et E (ou les gâchettes hautes) tournent les pages.
+  Les quêtes se lisent dans la progression, elles ne se stockent pas : une vieille partie les a déjà.
+- **Trois parties**, chacune effaçable et transportable : « Emporter » donne un texte à coller sur un
+  autre appareil. C'est ce qui servira pour passer de la version navigateur à la version PC.
+- La partie s'écrit aux lanternes, en ouvrant un menu, toutes les 20 secondes au calme et en fermant
+  la page. On reprend **là où l'on était**, debout sur un sol sûr ; mourir ramène à la lanterne.
+- Les touches se changent dans Options, Commandes : deux par action. Une touche prise change de
+  main, et rien ne peut rester sans commande.
+
+## L'air et les pas
+Chaque région a son air (`src/data/weather.js`) : spores qui s'allument dans la Forêt, cendre dans la
+Cathédrale, braises qui montent au Cœur… Eon l'écarte en courant. Chaque sol a son pas, enregistré.
+Haut ou bas maintenu, à l'arrêt : la caméra regarde plus loin.
 
 ## Un décor qui glisse
 Le dessin est en gros pixels, mais il est rendu à la finesse de l'écran (`src/core/viewport.js`) :

@@ -24,7 +24,8 @@ function measure() {
   zoom = Math.max(1, Math.min(zoom, Math.floor(w / MIN_VISIBLE_WIDTH)));
   const width = Math.ceil(w / zoom), height = Math.ceil(h / zoom);
   let fine = zoom;
-  while (fine > 1 && (zoom % fine || fine > ceiling || width * height * fine * fine > MAX_PIXELS)) fine--;
+  const limit = ceiling < 1 ? Math.ceil(zoom * ceiling) : ceiling;
+  while (fine > 1 && (zoom % fine || fine > limit || width * height * fine * fine > MAX_PIXELS)) fine--;
   return { width, height, zoom, fine, scale: zoom / fine / dpr };
 }
 
@@ -52,10 +53,10 @@ export function keepViewportFitted(instance) {
   window.addEventListener('resize', () => { pending ||= requestAnimationFrame(() => { pending = 0; apply(); }); });
 }
 
-/** Plafonne la finesse du rendu ; renvoie celle d'avant. */
+/** Plafonne la finesse du rendu, en pixels ou en part du maximum (0,5 = la moitié) ; renvoie l'ancien plafond. */
 export function limitFineness(max) {
   const before = ceiling;
-  if (!forced) { ceiling = max; apply(); }
+  if (!forced) { ceiling = max; if (game) apply(); }
   return before;
 }
 

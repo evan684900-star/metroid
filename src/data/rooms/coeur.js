@@ -3,7 +3,7 @@
 export const coeur = {
   id: 'coeur', zone: 'coeur',
   title: 'Le Cœur de l’Abîme', subtitle: 'Avant le royaume, il y avait déjà ce bruit',
-  music: 'coeur', scenery: 'coeur',
+  music: 'coeur', scenery: 'coeur', steps: 'chair',
   width: 130, height: 82,
   map: { x: 430, y: 364 },
   spawn: { x: 50, y: 22 },

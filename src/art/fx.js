@@ -311,3 +311,34 @@ export const pebble = () => paint(14, 13, (x, y) => {
   const dx = x - 6.5, dy = y - 6, r = Math.hypot(dx, dy) + Math.sin(Math.atan2(dy, dx) * 5) * 0.9;
   return r > 6 ? -1 : r > 5 ? 0x2a1c22 : dx + dy < -4 ? 0xd2ae8a : dx + dy < 2 ? 0x8f6d58 : 0x57413a;
 });
+
+/** Ce que l'air transporte, une case de 12 pixels par forme (voir world/Weather.js). */
+export const AIR = { size: 12, frames: 13 };
+const FLECKS = [
+  ['#'], ['..-..', '.-o-.', '-o#o-', '.-o-.', '..-..'], ['.#.', '-#-', '.#.', '.o.', '.-.'],      // grain, spore, braise
+  ['.##', '###', '##.'], ['####', '.##.'], ['##.', '###', '.##'], ['.#', '##', '#.'],      // feuille qui tournoie
+  ['##', '.#'], ['.##', '##.'],                                                  // cendre
+  ['##', '##'], ['#', '#'], ['##'],                                              // écaille qui miroite
+];
+export function airSheet() {
+  const { size, frames } = AIR, c = canvas(size * frames, size), ctx = c.getContext('2d');
+  const shade = { '#': 1, o: 0.6, '-': 0.22 };
+  FLECKS.forEach((rows, i) => rows.forEach((row, y) => [...row].forEach((v, x) => {
+    if (!shade[v]) return;
+    ctx.fillStyle = css(0xffffff, shade[v]);
+    ctx.fillRect(i * size + Math.floor((size - row.length) / 2) + x, Math.floor((size - rows.length) / 2) + y, 1, 1);
+  })));
+  ctx.drawImage(radial(size, 0xffffff, [[0, 1], [0.35, 0.8], [0.75, 0.25], [1, 0]]), (frames - 1) * size, 0);
+  return c;
+}
+
+/** Lisière d'encre : des doigts noirs, des gouttes en avance. Se répète en hauteur. */
+export function inkEdge() {
+  const W = 72, H = 256, k = (Math.PI * 2) / H;
+  return paint(W, H, (x, y) => {
+    const tide = 34 + 13 * Math.sin(y * k * 3 + 1) + 9 * Math.sin(y * k * 7) + 6 * Math.sin(y * k * 17 + 2) + (hash(Math.floor(y / 2), 5) - 0.5) * 9;
+    if (x > tide) return 0x040510;
+    const cx = Math.floor(x / 9), cy = Math.floor(y / 9), r = hash(cx, cy, 8) * 4.2 * (x / tide) ** 2;
+    return Math.hypot(x - cx * 9 - 4.5, y - cy * 9 - 4.5) < r ? 0x040510 : -1;
+  });
+}

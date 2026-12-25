@@ -1,31 +1,36 @@
 import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
+import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { settings } from '../core/settings.js';
 import { ROOMS } from '../data/rooms/index.js';
+import { SHARD_ORDER, SHARDS, beaten, objective } from '../data/story.js';
+import { completion, explored } from '../data/completion.js';
 import { Hud } from './Hud.js';
 import { Options } from './Options.js';
-import { Equipment } from './Equipment.js';
 import { TouchControls } from './TouchControls.js';
 import { Cinema } from './Cinema.js';
 import { Dialogue } from './Dialogue.js';
 import { BossBar } from './BossBar.js';
-import { Journal } from './Journal.js';
-import { MapScreen } from './MapScreen.js';
-import { explored } from '../world/atlas.js';
-import { wait, formatTime, plural } from './dom.js';
+import { Slots } from './Slots.js';
+import { Navigator } from './Navigator.js';
+import { Notebook, NOTEBOOK } from './notebook/Notebook.js';
+import { capOf } from './caps.js';
+import { h, icon, wait, formatTime, plural } from './dom.js';
 
-const PANELS = ['options', 'confirm', 'map', 'journal'];      // s'ouvrent par-dessus un autre écran
+const PANELS = ['options', 'confirm', 'slots', 'transfer', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
 const ENDINGS = {
   chanter: { title: 'Le royaume s’éveille', text: 'Nétherion chante de nouveau. Un peu faux, un peu trop fort. Personne ne s’en plaint.' },
   taire: { title: 'Le roi se tait', text: 'Tout est calme. Tout en bas, quelqu’un répète un prénom pour ne pas l’oublier.' },
 };
 
-/** L'interface HTML : ouvre et ferme les écrans, déplace le choix, compose les autres parties. */
+/** L'interface HTML : ouvre et ferme les écrans, et compose les autres parties. */
 export class UI {
   constructor(root) {
     this.root = root;
     this.actions = {};
     this.stack = [];          // écrans ouverts, le dernier est visible
+    this.listening = false;   // on attend une touche à assigner
     this.screens = new Map([...root.querySelectorAll('[data-screen]')].map((el) => [el.dataset.screen, el]));
     this.veil = root.querySelector('.veil');
     this.touch = matchMedia('(pointer: coarse)').matches;
@@ -34,16 +39,15 @@ export class UI {
 
     this.hud = new Hud(this.$('.hud'), this.touch);
     this.pads = new TouchControls(this.$('.hud'));
-    this.options = new Options(this.screens.get('options'), this.touch);
-    this.equipment = new Equipment(this.screens.get('pause'));
+    this.options = new Options(this.screens.get('options'), this.touch, this);
+    this.slots = new Slots(this.screens.get('slots'), this.screens.get('transfer'), this);
+    this.notebook = new Notebook(this.screens, this.$('.tabs.notebook'), (name) => this.open(name), () => this.eon());
     this.film = new Cinema(root, () => this.locked || !!this.current || this.talk.on);
     this.talk = new Dialogue(root, () => this.locked || !!this.current);
     this.boss = new BossBar(this.$('.hud'));
-    this.journal = new Journal(this.screens.get('journal'));
-    this.map = new MapScreen(this.screens.get('map'));
+    this.navigator = new Navigator(this);
     this.#buttons();
-    this.#keyboard();
-    this.#gamepad();
+    this.#comfort();
     bus.on('loading', (ratio) => this.$('.loading').style.setProperty('--done', ratio));
     bus.on('ready', () => this.$('.loading').classList.add('done'));
     // Entre deux régions, un cadran tourne si le chargement se fait attendre.
@@ -56,14 +60,21 @@ export class UI {
   $(selector) { return this.root.querySelector(selector); }
   get current() { return this.stack.at(-1) ?? null; }
   get cinema() { return this.film.on; }
-  /** Où se trouve Eon ; branché par main.js. */
+  /** L'écran ouvert l'a été depuis le jeu. */
+  get paused() { return this.stack[0] === 'pause' || NOTEBOOK.includes(this.stack[0]); }
+  /** Tourne les onglets de l'écran ouvert, s'il en a. */
+  get flip() { return this.notebook.name ? this.notebook.flip : this.current === 'options' ? (step) => this.options.flip(step) : null; }
+  /** Où se trouve Eon, et s'il reprendrait la partie à cet endroit ; branchés par main.js. */
   eon() { return { x: 0, y: 0 }; }
+  restarts() { return false; }
 
   // --- Écrans ---------------------------------------------------------------
 
   open(name) {
     // Les panneaux se superposent ; titre, menu, pause et fin remplacent tout.
     if (!PANELS.includes(name)) this.stack = [];
+    // Une page du carnet prend la place de la précédente.
+    if (NOTEBOOK.includes(name) && NOTEBOOK.includes(this.current)) this.stack.pop();
     this.stack.push(name);
     this.#render();
   }
@@ -72,28 +83,55 @@ export class UI {
 
   back() {
     if (this.stack.length > 1) { this.stack.pop(); audio.play('back'); this.#render(); }
-    else if (['pause', 'map', 'journal'].includes(this.current)) this.actions.resume();
+    else if (this.paused) this.actions.resume();
+  }
+
+  /** Pose une question à deux réponses ; `then` si c'est oui. */
+  ask({ title, text, no, yes }, then) {
+    const screen = this.screens.get('confirm');
+    screen.setAttribute('aria-label', title);
+    screen.querySelector('h2').textContent = title;
+    screen.querySelector('p').textContent = text;
+    screen.querySelector('[data-back]').textContent = no;
+    const go = screen.querySelector('[data-yes]');
+    go.textContent = yes;
+    go.onclick = then;
+    this.open('confirm');
   }
 
   #render() {
     const { current } = this;
     for (const [name, el] of this.screens) el.hidden = name !== current;
     this.pads.release();
-    if (current === 'map') this.map.show(this.eon()); else this.map.hide();
+    this.notebook.turn(current);
     if (!current) { document.activeElement?.blur?.(); return; }
-    if (current === 'menu') this.#refreshContinue();
+    if (current === 'menu') this.#refreshMenu();
     if (current === 'options') this.options.refresh();
-    if (current === 'pause') this.equipment.refresh();
-    if (current === 'journal') this.journal.refresh();
-    this.#focusables()[0]?.focus({ preventScroll: true });
+    if (current === 'pause') this.#refreshPause();
+    if (current === 'slots') this.slots.refresh();
+    if (current === 'options') this.options.focus();
+    else (this.notebook.first ?? this.navigator.items[0])?.focus({ preventScroll: true });
   }
 
-  #refreshContinue() {
-    const button = this.$('[data-continue]'), data = save.peek();
+  #refreshMenu() {
+    const button = this.$('[data-continue]'), slot = save.last, data = slot && save.peek(slot);
     button.disabled = !data;
     button.querySelector('small').textContent = data
-      ? `${(ROOMS[data.room] ?? ROOMS.seuil).title}, ${plural(data.lanterns.length, 'lanterne')}, ${formatTime(data.playTime)}`
+      ? `${(ROOMS[data.room] ?? ROOMS.seuil).title}, ${completion(data)} %, ${formatTime(data.playTime)}`
       : 'Aucune partie sauvegardée';
+    this.$('[data-load]').hidden = !data;
+  }
+
+  /** La pause dit où on en est avant de proposer quoi que ce soit. */
+  #refreshPause() {
+    const { data } = save, room = ROOMS[data.room] ?? ROOMS.seuil, step = objective(), count = step.count?.();
+    this.$('.standing').replaceChildren(
+      h('strong', {}, room.title),
+      h('p', { class: 'goal' }, step.text, count ? h('small', {}, `${count[0]} sur ${count[1]}`) : null),
+      h('div', { class: 'cadran' }, ...SHARD_ORDER.map((id) => (beaten(id) ? icon(`cadran-${id}`) : h('i', { 'aria-label': 'Éclat manquant' }))).map((el, i) => { if (beaten(SHARD_ORDER[i])) el.title = SHARDS[SHARD_ORDER[i]].name; return el; })),
+      h('p', { class: 'note' }, `${completion(data)} % accompli, ${Math.round(explored(data) * 100)} % exploré, ${formatTime(data.playTime)}.`),
+      h('p', { class: 'note' }, !save.persistent ? 'Ton navigateur bloque la sauvegarde. Emporte ta partie avant de fermer.' : this.restarts() ? 'Partie sauvegardée. Tu reprendras exactement ici.' : 'Partie sauvegardée. Tu reprendras au dernier endroit sûr.'),
+    );
   }
 
   showHud(on) {
@@ -105,25 +143,10 @@ export class UI {
     const { title, text } = ENDINGS[ending], screen = this.screens.get('ending');
     screen.querySelector('h2').textContent = title;
     screen.querySelector('.tale').textContent = text;
-    this.$('.stats').textContent = `Temps de jeu : ${formatTime(playTime)}. ${plural(kills, 'créature')} vaincue${kills > 1 ? 's' : ''}, ${deaths ? plural(deaths, 'chute') : 'aucune chute'}. ${plural(items, 'trésor')}, ${Math.round(explored() * 100)} % du royaume exploré.`;
+    this.$('.stats').textContent = `Temps de jeu : ${formatTime(playTime)}. ${plural(kills, 'créature')} vaincue${kills > 1 ? 's' : ''}, ${deaths ? plural(deaths, 'chute') : 'aucune chute'}. ${plural(items, 'trésor')}, ${completion(save.data)} % accompli.`;
     this.open('ending');
     this.locked = true;                              // le temps de lire, même en martelant une touche
     setTimeout(() => { this.locked = false; }, 1500);
-  }
-
-  // --- Navigation -------------------------------------------------------------
-
-  #focusables() {
-    const screen = this.screens.get(this.current);
-    return screen ? [...screen.querySelectorAll('button:not(:disabled), input')].filter((el) => el.offsetParent) : [];
-  }
-
-  #moveFocus(step) {
-    const items = this.#focusables();
-    if (!items.length) return;
-    const i = items.indexOf(document.activeElement);
-    items[(i + step + items.length) % items.length].focus();
-    audio.play('move');
   }
 
   #buttons() {
@@ -134,63 +157,32 @@ export class UI {
       const { action, open } = button.dataset;
       audio.unlock();
       if (action) { if (action !== 'start') audio.play('select'); this.actions[action]?.(); }
-      else if (open) { audio.play('select'); this.open(open); }
+      else if (open) { audio.play('select'); this.open(open === 'notebook' ? this.notebook.last : open); }
       else if ('back' in button.dataset) this.back();
     });
     this.root.addEventListener('pointerover', (e) => {
       const button = e.target.closest('.screen button:not(:disabled)');
-      if (button && e.pointerType === 'mouse' && document.activeElement !== button) button.focus({ preventScroll: true });
+      if (button && !this.listening && button.tabIndex >= 0 && e.pointerType === 'mouse' && document.activeElement !== button && document.activeElement?.tagName !== 'TEXTAREA') button.focus({ preventScroll: true });
     });
   }
 
-  #keyboard() {
-    window.addEventListener('keydown', (e) => {
-      if (!this.current || this.locked || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (this.current === 'title') {
-        if (!e.repeat && e.key !== 'Tab') { e.preventDefault(); this.actions.start(); }
-        return;
-      }
-      if (this.current === 'map') {                  // la carte a ses propres touches
-        if (['Escape', 'Tab'].includes(e.code) || ['m', 'M'].includes(e.key)) { e.preventDefault(); if (!e.repeat) this.back(); }
-        return;
-      }
-      const slider = document.activeElement?.type === 'range';
-      const step = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1, ...(slider ? {} : { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }) }[e.code];
-      if (step) { e.preventDefault(); this.#moveFocus(step); }
-      else if (e.code === 'Escape' && !e.repeat) { e.preventDefault(); this.back(); }
-      else if (['Enter', 'Space'].includes(e.code) && e.repeat) e.preventDefault();
-    });
-  }
-
-  #gamepad() {
-    let before = {};
-    const loop = () => {
-      requestAnimationFrame(loop);
-      const pad = [...(navigator.getGamepads?.() ?? [])].find((p) => p?.connected);
-      if (!pad) return;
-      const now = {
-        up: pad.buttons[12]?.pressed || pad.axes[1] < -0.5, down: pad.buttons[13]?.pressed || pad.axes[1] > 0.5,
-        left: pad.buttons[14]?.pressed || pad.axes[0] < -0.5, right: pad.buttons[15]?.pressed || pad.axes[0] > 0.5,
-        ok: pad.buttons[0]?.pressed, back: pad.buttons[1]?.pressed, chart: pad.buttons[8]?.pressed, less: pad.buttons[4]?.pressed, more: pad.buttons[5]?.pressed,
-      };
-      const hit = (k) => now[k] && !before[k];
-      this.map.push = this.current === 'map' ? [(now.right ? 1 : 0) - (now.left ? 1 : 0), (now.down ? 1 : 0) - (now.up ? 1 : 0)] : [0, 0];
-      if (this.current && !this.locked) {
-        const active = document.activeElement, slider = active?.type === 'range';
-        if (this.current === 'title') { if (hit('ok')) this.actions.start(); }
-        else if (this.current === 'map') { if (hit('back') || hit('chart')) this.back(); else if (hit('more') || hit('less')) this.map.zoom(hit('more') ? 1 : -1); }
-        else if (slider && (hit('left') || hit('right'))) {
-          active.value = Number(active.value) + (now.right ? 10 : -10);
-          active.dispatchEvent(new Event('input', { bubbles: true }));
-        } else if (hit('down') || hit('right')) this.#moveFocus(1);
-        else if (hit('up') || hit('left')) this.#moveFocus(-1);
-        else if (hit('back')) this.back();
-        else if (hit('ok') && active?.tagName === 'BUTTON') active.click();
-      }
-      if (this.talk.on && !this.current && !this.locked) { if (hit('ok')) this.talk.confirm(); else if (hit('down') || hit('up')) this.talk.move(hit('down') ? 1 : -1); } else if (hit('ok')) this.film.ask();
-      before = now;
+  /** Réglages qui touchent toute l'interface. */
+  #comfort() {
+    const page = document.documentElement;
+    const apply = () => {
+      page.dataset.text = settings.get('text');
+      page.classList.toggle('calm', settings.is('flashes', 'off'));
+      page.classList.toggle('lit', settings.get('bright') !== 100);
+      page.style.setProperty('--bright', settings.get('bright') / 100);
+      this.$('.fps').hidden = !settings.is('fps', 'on');
     };
-    loop();
+    apply();
+    bus.on('settings', apply);
+    // Les touches qui tournent les onglets, telles qu'on les a sous la main.
+    const flips = () => { for (const b of this.root.querySelectorAll('[data-flip]')) { const back = b.dataset.flip === '-1'; b.replaceChildren(capOf(input.device === 'manette' ? (back ? 'B4' : 'B5') : back ? 'KeyQ' : 'KeyE')); } };
+    flips();
+    bus.on('device', () => { page.classList.toggle('gamepad', input.device === 'manette'); this.hud.refresh(); flips(); });
+    bus.on('fps', (n) => { this.$('.fps').textContent = `${n} i/s`; });
   }
 
   // --- Transitions ----------------------------------------------------------

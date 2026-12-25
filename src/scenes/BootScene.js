@@ -65,6 +65,8 @@ export class BootScene extends Phaser.Scene {
     add('racine', fx.rootSheet([0x8a9a5a, 0x4f5f3c, 0x2c3a30, 0x101a1a], true), [fx.ROOT.width, fx.ROOT.height]);
     add('os-dresse', fx.rootSheet([0xf6e6cc, 0xc9a994, 0x8a5a5e, 0x32101e], false), [fx.ROOT.width, fx.ROOT.height]);
     add('ray', fx.ray());
+    add('air', fx.airSheet(), [fx.AIR.size, fx.AIR.size]);
+    add('encre', fx.inkEdge());
     add('caillou', fx.pebble());
     add('veil', fx.veil());
     add('mote-echo', fx.mote([0xffffff, 0xaef5e6, 0x4fd0c8, 0x1f7d92]));

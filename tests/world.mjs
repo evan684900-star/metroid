@@ -3,6 +3,7 @@
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOMS } from '../src/data/rooms/index.js';
+import { RoomGrid } from '../src/world/RoomGrid.js';
 import { explore, traps } from '../tools/monde/explorer.mjs';
 
 const everything = () => {
@@ -31,6 +32,20 @@ const QUESTIONS = {
   'tout est accessible'() {
     const { found } = explore(ROOMS), missing = everything().filter((id) => !found.has(id));
     return missing.length ? [`hors d'atteinte : ${missing.join(', ')}`] : [];
+  },
+  'personne n’apparaît dans la pierre'() {
+    const wrong = [];
+    for (const room of Object.values(ROOMS)) {
+      const grid = new RoomGrid(room);
+      const stands = (what, x, y) => { const tx = Math.floor(x), ty = Math.floor(y); if (grid.at(tx, ty) < 0 || grid.solid(tx, ty - 1) || grid.solid(tx, ty - 2)) wrong.push(`${room.id}, ${what} : ${x},${y}`); };
+      stands('départ', room.spawn.x, room.spawn.y);
+      for (const e of room.exits ?? []) stands(`sortie ${e.id}`, ...e.stand);
+      for (const l of room.lanterns ?? []) stands(`lanterne ${l.id}`, l.x - 21 / 16, l.y);
+      for (const p of room.people ?? []) if (p.dock) stands(`quai ${p.dock}`, p.x - 2.4, p.y);
+      for (const other of Object.values(ROOMS)) if (other.door?.to === room.id) stands(`porte de ${other.id}`, other.door.at.x, other.door.at.y);
+      for (const [type, x, y] of room.foes) if (grid.solid(Math.floor(x), Math.floor(y) - 1)) wrong.push(`${room.id}, ${type} : ${x},${y}`);
+    }
+    return wrong;
   },
   'on ne reste jamais coincé'() {
     const stuck = new Set();

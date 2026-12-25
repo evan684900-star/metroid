@@ -171,7 +171,7 @@ export const reliquaire = {
 
   exits: [
     { id: 'est', x: 201, y: 34, w: 1, h: 6, to: ['foret', 'ouest'], stand: [198, 40], face: -1 },
-    { id: 'clocher', x: 201, y: 13, w: 1, h: 6, to: ['cathedrale', 'ouest'], stand: [194.6, 18], face: -1 },
+    { id: 'clocher', x: 201, y: 13, w: 1, h: 6, to: ['cathedrale', 'ouest'], stand: [195, 19], face: -1 },
     { id: 'puits', x: 36, y: 83, w: 3, h: 1, to: ['mines', 'puits'], stand: [39.4, 74], face: 1 },
   ],
   people: [
