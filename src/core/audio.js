@@ -4,6 +4,7 @@ import { settings } from './settings.js';
 import { bus } from './bus.js';
 import { SOUNDS, MARK } from './sounds.js';
 import { LATE_SOUNDS } from './sounds-heures.js';
+import { DEEP_SOUNDS } from './sounds-profondeurs.js';
 
 const TRACKS = {
   titre: { loop: true },
@@ -35,6 +36,25 @@ const TRACKS = {
   'boss-ville': { loop: true, fresh: true },
   'boss-theatre': { loop: true, fresh: true },
   'boss-hier': { loop: true, fresh: true },
+  // Les actes III et IV (tools/audio/profundis.py)
+  fosse: { loop: true },
+  mer: { loop: true },
+  corons: { loop: true },
+  clocher: { loop: true },
+  mure: { loop: true },
+  envers: { loop: true },
+  remontee: { loop: true },
+  aube: { loop: true, fresh: true },
+  'boss-fosse': { loop: true, fresh: true },
+  'boss-mer': { loop: true, fresh: true },
+  'boss-corons': { loop: true, fresh: true },
+  'boss-clocher': { loop: true, fresh: true },
+  'boss-mure': { loop: true, fresh: true },
+  'boss-envers': { loop: true, fresh: true },
+  'boss-silence-1': { loop: true, fresh: true },
+  'boss-silence-2': { loop: true, fresh: true },
+  'boss-silence-3': { loop: true, fresh: true },
+  'fin-entiere': {},
 };
 const BEDS = { wind: ['vent', 0.8], drips: ['gouttes', 0.8], fire: ['feu', 0.7] };
 const LOOP_MARGIN = 0.25;        // les boucles contiennent 0,6 s de reprise : on y cache le raccord
@@ -43,10 +63,9 @@ const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
 let out;                         // nœuds de volume : volume (tout), music, score, sfx
-const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS };
+const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS };
 const TAPES = ['effets', 'betes'];         // ouvertes dès le départ
-const LATE_TAPE = 2;                       // celle de l'acte II ne s'ouvre qu'à la treizième heure
-const TAPE_FILES = [...TAPES, 'heures'];
+const TAPE_FILES = [...TAPES, 'heures', 'profondeurs'];     // les suivantes, chacune quand son acte commence
 const opening = new Set();
 const tapes = [];                // bandes de bruitages décodées : { buffer, shift }, où `shift` est le décalage ajouté par le décodeur MP3
 let wanted = null;               // morceau demandé : { name, since, fade }
@@ -145,7 +164,7 @@ async function openBed(name) {
   try { const buffer = await decode(file); startLoop(buffer, gain, Math.random() * buffer.duration * 0.8); } catch { /* signalé */ }
 }
 
-let lateWanted = false;
+const lateTapes = new Set();
 
 export const audio = {
   /** À appeler depuis un geste du joueur (règle des navigateurs). */
@@ -165,7 +184,7 @@ export const audio = {
       out.score = volume(SCORE, out.music);
       ctx.resume?.().catch(() => {});
       TAPES.forEach((_, i) => openTape(i));
-      if (lateWanted) openTape(LATE_TAPE);
+      for (const number of lateTapes) openTape(number);
       for (const name of Object.keys(BEDS)) openBed(name);
       playWanted();
     } catch (error) {
@@ -174,12 +193,14 @@ export const audio = {
     }
   },
 
-  /** La treizième heure a sonné : ses bruitages peuvent servir. */
-  late() {
-    if (lateWanted) return;
-    lateWanted = true;
-    load(TAPE_FILES[LATE_TAPE]).catch(() => {});
-    if (ctx) openTape(LATE_TAPE);
+  /** L'histoire a passé un cap : les bruitages de l'acte II, puis ceux des actes III et IV peuvent servir. */
+  late(act = 2) {
+    for (let number = TAPES.length; number <= Math.min(act, TAPE_FILES.length - 1); number++) {
+      if (lateTapes.has(number)) continue;
+      lateTapes.add(number);
+      load(TAPE_FILES[number]).catch(() => {});
+      if (ctx) openTape(number);
+    }
   },
 
   /** Joue un bruitage, avec une prise et une hauteur légèrement différentes à chaque fois. */
@@ -209,7 +230,9 @@ export const audio = {
   /** Où en est ce morceau, en secondes depuis son premier temps ; null s'il ne joue pas. */
   beat(name) {
     if (!name || !current || current.name !== name || ctx?.state !== 'running') return null;
-    return current.from + ctx.currentTime - current.at;
+    // Un fichier MP3 dure toujours un peu plus que sa musique : à chaque tour, on rend ce surplus.
+    const { from, at, span } = current, elapsed = from + ctx.currentTime - at, turns = Math.max(0, Math.floor((elapsed - LOOP_MARGIN) / span));
+    return elapsed - turns * (span - Math.round(span * 2) / 2);
   },
 
   /** Baisse la musique le temps d'un souvenir. */
@@ -232,7 +255,7 @@ export const audio = {
   },
 
   /** État pour les tests. */
-  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[LATE_TAPE], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
+  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[2], deep: !!tapes[3], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
 };
 
 for (const name of TAPES) load(name).catch(() => {});

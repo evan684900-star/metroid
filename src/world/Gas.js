@@ -49,7 +49,7 @@ export class Gas {
       p.clock += dt;
       if (p.state === 'calme' && p.clock >= p.every) {
         p.state = 'grisou'; p.clock = 0;
-        if (here) { bus.emit('hush', true); audio.play('silence'); }
+        if (here) { bus.emit('hush', true); audio.play('mutisme'); }
       } else if (p.state === 'grisou') {
         const t = p.clock / HUSH;
         p.haze.setAlpha(0.03 + 0.11 * t * t + (t > 0.72 ? 0.05 * (Math.floor(p.clock * 14) % 2) : 0));

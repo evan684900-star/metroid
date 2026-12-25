@@ -421,287 +421,407 @@ export const ART = {
  },
   "platform-ardoise-7-1": { "x": 117, "y": 1581, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-chair-3-0": { "x": 234, "y": 1581, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-beffroi-3-0": { "x": 234, "y": 1581, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-chair-3-1": { "x": 287, "y": 1581, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-beffroi-3-1": { "x": 287, "y": 1581, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-chair-4-0": { "x": 340, "y": 1581, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-beffroi-4-0": { "x": 340, "y": 1581, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-chair-4-1": { "x": 409, "y": 1581, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-beffroi-4-1": { "x": 409, "y": 1581, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-chair-5-0": { "x": 478, "y": 1581, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-beffroi-5-0": { "x": 478, "y": 1581, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-chair-5-1": { "x": 563, "y": 1581, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-beffroi-5-1": { "x": 563, "y": 1581, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-chair-6-0": { "x": 648, "y": 1581, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-beffroi-6-0": { "x": 648, "y": 1581, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-chair-6-1": { "x": 749, "y": 1581, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-beffroi-6-1": { "x": 749, "y": 1581, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-chair-7-0": { "x": 850, "y": 1581, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-beffroi-7-0": { "x": 850, "y": 1581, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-chair-7-1": { "x": 0, "y": 1614, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-beffroi-7-1": { "x": 0, "y": 1614, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-laiton-3-0": { "x": 117, "y": 1614, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-chair-3-0": { "x": 117, "y": 1614, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-laiton-3-1": { "x": 170, "y": 1614, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-chair-3-1": { "x": 170, "y": 1614, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-laiton-4-0": { "x": 223, "y": 1614, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-chair-4-0": { "x": 223, "y": 1614, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-laiton-4-1": { "x": 292, "y": 1614, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-chair-4-1": { "x": 292, "y": 1614, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-laiton-5-0": { "x": 361, "y": 1614, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-chair-5-0": { "x": 361, "y": 1614, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-laiton-5-1": { "x": 446, "y": 1614, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-chair-5-1": { "x": 446, "y": 1614, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-laiton-6-0": { "x": 531, "y": 1614, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-chair-6-0": { "x": 531, "y": 1614, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-laiton-6-1": { "x": 632, "y": 1614, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-chair-6-1": { "x": 632, "y": 1614, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-laiton-7-0": { "x": 733, "y": 1614, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-chair-7-0": { "x": 733, "y": 1614, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-laiton-7-1": { "x": 850, "y": 1614, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-chair-7-1": { "x": 850, "y": 1614, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-marbre-3-0": { "x": 967, "y": 1614, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-coron-3-0": { "x": 967, "y": 1614, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-marbre-3-1": { "x": 0, "y": 1647, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-coron-3-1": { "x": 0, "y": 1647, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-marbre-4-0": { "x": 53, "y": 1647, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-coron-4-0": { "x": 53, "y": 1647, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-marbre-4-1": { "x": 122, "y": 1647, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-coron-4-1": { "x": 122, "y": 1647, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-marbre-5-0": { "x": 191, "y": 1647, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-coron-5-0": { "x": 191, "y": 1647, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-marbre-5-1": { "x": 276, "y": 1647, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-coron-5-1": { "x": 276, "y": 1647, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-marbre-6-0": { "x": 361, "y": 1647, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-coron-6-0": { "x": 361, "y": 1647, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-marbre-6-1": { "x": 462, "y": 1647, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-coron-6-1": { "x": 462, "y": 1647, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-marbre-7-0": { "x": 563, "y": 1647, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-coron-7-0": { "x": 563, "y": 1647, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-marbre-7-1": { "x": 680, "y": 1647, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-coron-7-1": { "x": 680, "y": 1647, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-pave-3-0": { "x": 797, "y": 1647, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-envers-3-0": { "x": 797, "y": 1647, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-pave-3-1": { "x": 850, "y": 1647, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-envers-3-1": { "x": 850, "y": 1647, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-pave-4-0": { "x": 903, "y": 1647, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-envers-4-0": { "x": 903, "y": 1647, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-pave-4-1": { "x": 0, "y": 1680, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-envers-4-1": { "x": 0, "y": 1680, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-pave-5-0": { "x": 69, "y": 1680, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-envers-5-0": { "x": 69, "y": 1680, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-pave-5-1": { "x": 154, "y": 1680, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-envers-5-1": { "x": 154, "y": 1680, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-pave-6-0": { "x": 239, "y": 1680, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-envers-6-0": { "x": 239, "y": 1680, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-pave-6-1": { "x": 340, "y": 1680, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-envers-6-1": { "x": 340, "y": 1680, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-pave-7-0": { "x": 441, "y": 1680, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-envers-7-0": { "x": 441, "y": 1680, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-pave-7-1": { "x": 558, "y": 1680, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-envers-7-1": { "x": 558, "y": 1680, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-racine-3-0": { "x": 675, "y": 1680, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-houille-3-0": { "x": 675, "y": 1680, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-racine-3-1": { "x": 728, "y": 1680, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-houille-3-1": { "x": 728, "y": 1680, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-racine-4-0": { "x": 781, "y": 1680, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-houille-4-0": { "x": 781, "y": 1680, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-racine-4-1": { "x": 850, "y": 1680, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-houille-4-1": { "x": 850, "y": 1680, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-racine-5-0": { "x": 919, "y": 1680, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-houille-5-0": { "x": 919, "y": 1680, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-racine-5-1": { "x": 0, "y": 1713, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-houille-5-1": { "x": 0, "y": 1713, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-racine-6-0": { "x": 85, "y": 1713, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-houille-6-0": { "x": 85, "y": 1713, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-racine-6-1": { "x": 186, "y": 1713, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-houille-6-1": { "x": 186, "y": 1713, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-racine-7-0": { "x": 287, "y": 1713, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-houille-7-0": { "x": 287, "y": 1713, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-racine-7-1": { "x": 404, "y": 1713, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-houille-7-1": { "x": 404, "y": 1713, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-roche-3-0": { "x": 521, "y": 1713, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-laiton-3-0": { "x": 521, "y": 1713, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-roche-3-1": { "x": 574, "y": 1713, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-laiton-3-1": { "x": 574, "y": 1713, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-roche-4-0": { "x": 627, "y": 1713, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-laiton-4-0": { "x": 627, "y": 1713, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-roche-4-1": { "x": 696, "y": 1713, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-laiton-4-1": { "x": 696, "y": 1713, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-roche-5-0": { "x": 765, "y": 1713, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-laiton-5-0": { "x": 765, "y": 1713, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-roche-5-1": { "x": 850, "y": 1713, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-laiton-5-1": { "x": 850, "y": 1713, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-roche-6-0": { "x": 0, "y": 1746, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-laiton-6-0": { "x": 0, "y": 1746, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-roche-6-1": { "x": 101, "y": 1746, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-laiton-6-1": { "x": 101, "y": 1746, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-roche-7-0": { "x": 202, "y": 1746, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-laiton-7-0": { "x": 202, "y": 1746, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-roche-7-1": { "x": 319, "y": 1746, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-laiton-7-1": { "x": 319, "y": 1746, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-taille-3-0": { "x": 436, "y": 1746, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-marbre-3-0": { "x": 436, "y": 1746, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-taille-3-1": { "x": 489, "y": 1746, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-marbre-3-1": { "x": 489, "y": 1746, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-taille-4-0": { "x": 542, "y": 1746, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-marbre-4-0": { "x": 542, "y": 1746, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-taille-4-1": { "x": 611, "y": 1746, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-marbre-4-1": { "x": 611, "y": 1746, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-taille-5-0": { "x": 680, "y": 1746, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-marbre-5-0": { "x": 680, "y": 1746, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-taille-5-1": { "x": 765, "y": 1746, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-marbre-5-1": { "x": 765, "y": 1746, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-taille-6-0": { "x": 850, "y": 1746, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-marbre-6-0": { "x": 850, "y": 1746, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-taille-6-1": { "x": 0, "y": 1779, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-marbre-6-1": { "x": 0, "y": 1779, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-taille-7-0": { "x": 101, "y": 1779, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-marbre-7-0": { "x": 101, "y": 1779, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-taille-7-1": { "x": 218, "y": 1779, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-marbre-7-1": { "x": 218, "y": 1779, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-velours-3-0": { "x": 335, "y": 1779, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-mure-3-0": { "x": 335, "y": 1779, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-velours-3-1": { "x": 388, "y": 1779, "w": 52, "h": 32, "ox": 26, "oy": 4
+  "platform-mure-3-1": { "x": 388, "y": 1779, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "platform-velours-4-0": { "x": 441, "y": 1779, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-mure-4-0": { "x": 441, "y": 1779, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-velours-4-1": { "x": 510, "y": 1779, "w": 68, "h": 32, "ox": 34, "oy": 4
+  "platform-mure-4-1": { "x": 510, "y": 1779, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "platform-velours-5-0": { "x": 579, "y": 1779, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-mure-5-0": { "x": 579, "y": 1779, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-velours-5-1": { "x": 664, "y": 1779, "w": 84, "h": 32, "ox": 42, "oy": 4
+  "platform-mure-5-1": { "x": 664, "y": 1779, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "platform-velours-6-0": { "x": 749, "y": 1779, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-mure-6-0": { "x": 749, "y": 1779, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-velours-6-1": { "x": 850, "y": 1779, "w": 100, "h": 32, "ox": 50, "oy": 4
+  "platform-mure-6-1": { "x": 850, "y": 1779, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "platform-velours-7-0": { "x": 0, "y": 1812, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-mure-7-0": { "x": 0, "y": 1812, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "platform-velours-7-1": { "x": 117, "y": 1812, "w": 116, "h": 32, "ox": 58, "oy": 4
+  "platform-mure-7-1": { "x": 117, "y": 1812, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "relique-dash": { "x": 234, "y": 1812, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "platform-pave-3-0": { "x": 234, "y": 1812, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "relique-griffe": { "x": 267, "y": 1812, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "platform-pave-3-1": { "x": 287, "y": 1812, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "relique-onde": { "x": 300, "y": 1812, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "platform-pave-4-0": { "x": 340, "y": 1812, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "relique-saut": { "x": 333, "y": 1812, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "platform-pave-4-1": { "x": 409, "y": 1812, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "relique-vision": { "x": 366, "y": 1812, "w": 32, "h": 32, "ox": 16, "oy": 16
+  "platform-pave-5-0": { "x": 478, "y": 1812, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "rubble-1": { "x": 399, "y": 1812, "w": 72, "h": 32, "ox": 36, "oy": 28
+  "platform-pave-5-1": { "x": 563, "y": 1812, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "rubble-3": { "x": 472, "y": 1812, "w": 72, "h": 32, "ox": 36, "oy": 28
+  "platform-pave-6-0": { "x": 648, "y": 1812, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "urns": { "x": 545, "y": 1812, "w": 56, "h": 32, "ox": 26, "oy": 29
+  "platform-pave-6-1": { "x": 749, "y": 1812, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "clochette": { "x": 602, "y": 1812, "w": 26, "h": 30, "ox": 13, "oy": 20
+  "platform-pave-7-0": { "x": 850, "y": 1812, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "cote-2": { "x": 629, "y": 1812, "w": 30, "h": 30, "ox": 13, "oy": 26
+  "platform-pave-7-1": { "x": 0, "y": 1845, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "fougere-0": { "x": 660, "y": 1812, "w": 52, "h": 30, "ox": 26, "oy": 27
+  "platform-racine-3-0": { "x": 117, "y": 1845, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "objet-couronne": { "x": 713, "y": 1812, "w": 28, "h": 30, "ox": 14, "oy": 15
+  "platform-racine-3-1": { "x": 170, "y": 1845, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "objet-diapason": { "x": 742, "y": 1812, "w": 28, "h": 30, "ox": 14, "oy": 15
+  "platform-racine-4-0": { "x": 223, "y": 1845, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "objet-langue": { "x": 771, "y": 1812, "w": 28, "h": 30, "ox": 14, "oy": 15
+  "platform-racine-4-1": { "x": 292, "y": 1845, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "objet-liste": { "x": 800, "y": 1812, "w": 28, "h": 30, "ox": 14, "oy": 15
+  "platform-racine-5-0": { "x": 361, "y": 1845, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "objet-masque": { "x": 829, "y": 1812, "w": 28, "h": 30, "ox": 14, "oy": 15
+  "platform-racine-5-1": { "x": 446, "y": 1845, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "objet-peigne": { "x": 858, "y": 1812, "w": 28, "h": 30, "ox": 14, "oy": 15
+  "platform-racine-6-0": { "x": 531, "y": 1845, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "rocher": { "x": 887, "y": 1812, "w": 60, "h": 30, "ox": 30, "oy": 26
+  "platform-racine-6-1": { "x": 632, "y": 1845, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "anneau": { "x": 948, "y": 1812, "w": 20, "h": 28, "ox": 10, "oy": 18
+  "platform-racine-7-0": { "x": 733, "y": 1845, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "chain-link": { "x": 969, "y": 1812, "w": 11, "h": 28, "ox": 5.5, "oy": 28
+  "platform-racine-7-1": { "x": 850, "y": 1845, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "champi-1": { "x": 981, "y": 1812, "w": 34, "h": 28, "ox": 17, "oy": 25
+  "platform-roche-3-0": { "x": 967, "y": 1845, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "nacelle": { "x": 0, "y": 1845, "w": 68, "h": 28, "ox": 34, "oy": 3
+  "platform-roche-3-1": { "x": 0, "y": 1878, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "panier": { "x": 69, "y": 1845, "w": 34, "h": 28, "ox": 17, "oy": 24
+  "platform-roche-4-0": { "x": 53, "y": 1878, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "stalactite-3": { "x": 104, "y": 1845, "w": 34, "h": 28, "ox": 17, "oy": 3
+  "platform-roche-4-1": { "x": 122, "y": 1878, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "banc-mine": { "x": 139, "y": 1845, "w": 68, "h": 26, "ox": 34, "oy": 22
+  "platform-roche-5-0": { "x": 191, "y": 1878, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "bocal": { "x": 208, "y": 1845, "w": 20, "h": 26, "ox": 10, "oy": 14
+  "platform-roche-5-1": { "x": 276, "y": 1878, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "candles-0": { "x": 229, "y": 1845, "w": 34, "h": 26, "ox": 17, "oy": 23
+  "platform-roche-6-0": { "x": 361, "y": 1878, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "candles-1": { "x": 264, "y": 1845, "w": 30, "h": 26, "ox": 15, "oy": 23
+  "platform-roche-6-1": { "x": 462, "y": 1878, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "candles-2": { "x": 295, "y": 1845, "w": 44, "h": 26, "ox": 22, "oy": 23
+  "platform-roche-7-0": { "x": 563, "y": 1878, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "fumerolle": { "x": 340, "y": 1845, "w": 36, "h": 26, "ox": 18, "oy": 21
+  "platform-roche-7-1": { "x": 680, "y": 1878, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "ponton": { "x": 377, "y": 1845, "w": 78, "h": 26, "ox": 39, "oy": 20
+  "platform-schiste-3-0": { "x": 797, "y": 1878, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "rails": { "x": 456, "y": 1845, "w": 102, "h": 26, "ox": 51, "oy": 21
+  "platform-schiste-3-1": { "x": 850, "y": 1878, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "rubble-0": { "x": 559, "y": 1845, "w": 60, "h": 26, "ox": 30, "oy": 23
+  "platform-schiste-4-0": { "x": 903, "y": 1878, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "congere-1": { "x": 620, "y": 1845, "w": 88, "h": 24, "ox": 44, "oy": 21
+  "platform-schiste-4-1": { "x": 0, "y": 1911, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "dent-3": { "x": 709, "y": 1845, "w": 52, "h": 24, "ox": 26, "oy": 4
+  "platform-schiste-5-0": { "x": 69, "y": 1911, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "dent-4": { "x": 762, "y": 1845, "w": 68, "h": 24, "ox": 34, "oy": 4
+  "platform-schiste-5-1": { "x": 154, "y": 1911, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "escarbilles": { "x": 831, "y": 1845, "w": 46, "h": 24, "ox": 23, "oy": 20
+  "platform-schiste-6-0": { "x": 239, "y": 1911, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "glowcaps-0": { "x": 878, "y": 1845, "w": 34, "h": 24, "ox": 17, "oy": 21
+  "platform-schiste-6-1": { "x": 340, "y": 1911, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "oeuf-1": { "x": 913, "y": 1845, "w": 34, "h": 24, "ox": 17, "oy": 20
+  "platform-schiste-7-0": { "x": 441, "y": 1911, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "relique-note": { "x": 948, "y": 1845, "w": 24, "h": 24, "ox": 12, "oy": 12
+  "platform-schiste-7-1": { "x": 558, "y": 1911, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "souvenir": { "x": 973, "y": 1845, "w": 24, "h": 24, "ox": 12, "oy": 12
+  "platform-taille-3-0": { "x": 675, "y": 1911, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "tremplin": { "x": 0, "y": 1874, "w": 48, "h": 24, "ox": 24, "oy": 20
+  "platform-taille-3-1": { "x": 728, "y": 1911, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "tremplin-bas": { "x": 49, "y": 1874, "w": 48, "h": 24, "ox": 24, "oy": 20
+  "platform-taille-4-0": { "x": 781, "y": 1911, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "charbon-0": { "x": 98, "y": 1874, "w": 40, "h": 22, "ox": 20, "oy": 18
+  "platform-taille-4-1": { "x": 850, "y": 1911, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "eclat-echo": { "x": 139, "y": 1874, "w": 18, "h": 22, "ox": 9, "oy": 11
+  "platform-taille-5-0": { "x": 919, "y": 1911, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "eclat-vie": { "x": 158, "y": 1874, "w": 18, "h": 22, "ox": 9, "oy": 11
+  "platform-taille-5-1": { "x": 0, "y": 1944, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "engrenage-sol": { "x": 177, "y": 1874, "w": 40, "h": 22, "ox": 20, "oy": 18
+  "platform-taille-6-0": { "x": 85, "y": 1944, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "fougere-1": { "x": 218, "y": 1874, "w": 38, "h": 22, "ox": 19, "oy": 19
+  "platform-taille-6-1": { "x": 186, "y": 1944, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "tabouret": { "x": 257, "y": 1874, "w": 24, "h": 22, "ox": 12, "oy": 18
+  "platform-taille-7-0": { "x": 287, "y": 1944, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "tuyau": { "x": 282, "y": 1874, "w": 130, "h": 22, "ox": 65, "oy": 11
+  "platform-taille-7-1": { "x": 404, "y": 1944, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "cristaux-3": { "x": 413, "y": 1874, "w": 26, "h": 20, "ox": 13, "oy": 16
+  "platform-velours-3-0": { "x": 521, "y": 1944, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "lotus": { "x": 440, "y": 1874, "w": 58, "h": 20, "ox": 29, "oy": 14
+  "platform-velours-3-1": { "x": 574, "y": 1944, "w": 52, "h": 32, "ox": 26, "oy": 4
  },
-  "rubble-2": { "x": 499, "y": 1874, "w": 44, "h": 20, "ox": 22, "oy": 17
+  "platform-velours-4-0": { "x": 627, "y": 1944, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "glowcaps-1": { "x": 544, "y": 1874, "w": 26, "h": 18, "ox": 13, "oy": 15
+  "platform-velours-4-1": { "x": 696, "y": 1944, "w": 68, "h": 32, "ox": 34, "oy": 4
  },
-  "congere-0": { "x": 571, "y": 1874, "w": 54, "h": 16, "ox": 27, "oy": 13
+  "platform-velours-5-0": { "x": 765, "y": 1944, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "minerai": { "x": 626, "y": 1874, "w": 38, "h": 16, "ox": 19, "oy": 13
+  "platform-velours-5-1": { "x": 850, "y": 1944, "w": 84, "h": 32, "ox": 42, "oy": 4
  },
-  "nid": { "x": 665, "y": 1874, "w": 28, "h": 16, "ox": 14, "oy": 12
+  "platform-velours-6-0": { "x": 0, "y": 1977, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "buse": { "x": 694, "y": 1874, "w": 24, "h": 14, "ox": 12, "oy": 12
+  "platform-velours-6-1": { "x": 101, "y": 1977, "w": 100, "h": 32, "ox": 50, "oy": 4
  },
-  "souliers": { "x": 719, "y": 1874, "w": 122, "h": 14, "ox": 61, "oy": 10
+  "platform-velours-7-0": { "x": 202, "y": 1977, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "dalle": { "x": 842, "y": 1874, "w": 40, "h": 12, "ox": 20, "oy": 9
+  "platform-velours-7-1": { "x": 319, "y": 1977, "w": 116, "h": 32, "ox": 58, "oy": 4
  },
-  "papiers": { "x": 883, "y": 1874, "w": 40, "h": 12, "ox": 20, "oy": 9
+  "relique-dash": { "x": 436, "y": 1977, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-griffe": { "x": 469, "y": 1977, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-onde": { "x": 502, "y": 1977, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-saut": { "x": 535, "y": 1977, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "relique-vision": { "x": 568, "y": 1977, "w": 32, "h": 32, "ox": 16, "oy": 16
+ },
+  "rubble-1": { "x": 601, "y": 1977, "w": 72, "h": 32, "ox": 36, "oy": 28
+ },
+  "rubble-3": { "x": 674, "y": 1977, "w": 72, "h": 32, "ox": 36, "oy": 28
+ },
+  "urns": { "x": 747, "y": 1977, "w": 56, "h": 32, "ox": 26, "oy": 29
+ },
+  "clochette": { "x": 804, "y": 1977, "w": 26, "h": 30, "ox": 13, "oy": 20
+ },
+  "cote-2": { "x": 831, "y": 1977, "w": 30, "h": 30, "ox": 13, "oy": 26
+ },
+  "fougere-0": { "x": 862, "y": 1977, "w": 52, "h": 30, "ox": 26, "oy": 27
+ },
+  "objet-couronne": { "x": 915, "y": 1977, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-diapason": { "x": 944, "y": 1977, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-langue": { "x": 973, "y": 1977, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-liste": { "x": 0, "y": 2010, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-masque": { "x": 29, "y": 2010, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "objet-peigne": { "x": 58, "y": 2010, "w": 28, "h": 30, "ox": 14, "oy": 15
+ },
+  "rocher": { "x": 87, "y": 2010, "w": 60, "h": 30, "ox": 30, "oy": 26
+ },
+  "anneau": { "x": 148, "y": 2010, "w": 20, "h": 28, "ox": 10, "oy": 18
+ },
+  "chain-link": { "x": 169, "y": 2010, "w": 11, "h": 28, "ox": 5.5, "oy": 28
+ },
+  "champi-1": { "x": 181, "y": 2010, "w": 34, "h": 28, "ox": 17, "oy": 25
+ },
+  "nacelle": { "x": 216, "y": 2010, "w": 68, "h": 28, "ox": 34, "oy": 3
+ },
+  "panier": { "x": 285, "y": 2010, "w": 34, "h": 28, "ox": 17, "oy": 24
+ },
+  "stalactite-3": { "x": 320, "y": 2010, "w": 34, "h": 28, "ox": 17, "oy": 3
+ },
+  "banc-mine": { "x": 355, "y": 2010, "w": 68, "h": 26, "ox": 34, "oy": 22
+ },
+  "bocal": { "x": 424, "y": 2010, "w": 20, "h": 26, "ox": 10, "oy": 14
+ },
+  "candles-0": { "x": 445, "y": 2010, "w": 34, "h": 26, "ox": 17, "oy": 23
+ },
+  "candles-1": { "x": 480, "y": 2010, "w": 30, "h": 26, "ox": 15, "oy": 23
+ },
+  "candles-2": { "x": 511, "y": 2010, "w": 44, "h": 26, "ox": 22, "oy": 23
+ },
+  "fumerolle": { "x": 556, "y": 2010, "w": 36, "h": 26, "ox": 18, "oy": 21
+ },
+  "ponton": { "x": 593, "y": 2010, "w": 78, "h": 26, "ox": 39, "oy": 20
+ },
+  "rails": { "x": 672, "y": 2010, "w": 102, "h": 26, "ox": 51, "oy": 21
+ },
+  "rubble-0": { "x": 775, "y": 2010, "w": 60, "h": 26, "ox": 30, "oy": 23
+ },
+  "congere-1": { "x": 836, "y": 2010, "w": 88, "h": 24, "ox": 44, "oy": 21
+ },
+  "dent-3": { "x": 925, "y": 2010, "w": 52, "h": 24, "ox": 26, "oy": 4
+ },
+  "dent-4": { "x": 0, "y": 2041, "w": 68, "h": 24, "ox": 34, "oy": 4
+ },
+  "escarbilles": { "x": 69, "y": 2041, "w": 46, "h": 24, "ox": 23, "oy": 20
+ },
+  "glowcaps-0": { "x": 116, "y": 2041, "w": 34, "h": 24, "ox": 17, "oy": 21
+ },
+  "oeuf-1": { "x": 151, "y": 2041, "w": 34, "h": 24, "ox": 17, "oy": 20
+ },
+  "relique-note": { "x": 186, "y": 2041, "w": 24, "h": 24, "ox": 12, "oy": 12
+ },
+  "souvenir": { "x": 211, "y": 2041, "w": 24, "h": 24, "ox": 12, "oy": 12
+ },
+  "tremplin": { "x": 236, "y": 2041, "w": 48, "h": 24, "ox": 24, "oy": 20
+ },
+  "tremplin-bas": { "x": 285, "y": 2041, "w": 48, "h": 24, "ox": 24, "oy": 20
+ },
+  "charbon-0": { "x": 334, "y": 2041, "w": 40, "h": 22, "ox": 20, "oy": 18
+ },
+  "eclat-echo": { "x": 375, "y": 2041, "w": 18, "h": 22, "ox": 9, "oy": 11
+ },
+  "eclat-vie": { "x": 394, "y": 2041, "w": 18, "h": 22, "ox": 9, "oy": 11
+ },
+  "engrenage-sol": { "x": 413, "y": 2041, "w": 40, "h": 22, "ox": 20, "oy": 18
+ },
+  "fougere-1": { "x": 454, "y": 2041, "w": 38, "h": 22, "ox": 19, "oy": 19
+ },
+  "tabouret": { "x": 493, "y": 2041, "w": 24, "h": 22, "ox": 12, "oy": 18
+ },
+  "tuyau": { "x": 518, "y": 2041, "w": 130, "h": 22, "ox": 65, "oy": 11
+ },
+  "cristaux-3": { "x": 649, "y": 2041, "w": 26, "h": 20, "ox": 13, "oy": 16
+ },
+  "lotus": { "x": 676, "y": 2041, "w": 58, "h": 20, "ox": 29, "oy": 14
+ },
+  "rubble-2": { "x": 735, "y": 2041, "w": 44, "h": 20, "ox": 22, "oy": 17
+ },
+  "glowcaps-1": { "x": 780, "y": 2041, "w": 26, "h": 18, "ox": 13, "oy": 15
+ },
+  "congere-0": { "x": 807, "y": 2041, "w": 54, "h": 16, "ox": 27, "oy": 13
+ },
+  "minerai": { "x": 862, "y": 2041, "w": 38, "h": 16, "ox": 19, "oy": 13
+ },
+  "nid": { "x": 901, "y": 2041, "w": 28, "h": 16, "ox": 14, "oy": 12
+ },
+  "buse": { "x": 930, "y": 2041, "w": 24, "h": 14, "ox": 12, "oy": 12
+ },
+  "souliers": { "x": 0, "y": 2066, "w": 122, "h": 14, "ox": 61, "oy": 10
+ },
+  "dalle": { "x": 123, "y": 2066, "w": 40, "h": 12, "ox": 20, "oy": 9
+ },
+  "papiers": { "x": 164, "y": 2066, "w": 40, "h": 12, "ox": 20, "oy": 9
  }
 },
  "covers": {
@@ -900,7 +1020,7 @@ export const ART = {
   "oy": 36,
   "swings": 3,
   "attitudes": 57,
-  "order": [ "paille", "haut", "papier", "mineur", "nuit", "hiver", "champignon", "cornes", "fleurs", "citrouille", "seau", "sorcier", "lapin", "chat", "bougie", "cloche", "antennes", "nid", "theiere", "passeur", "masque", "hibou", "etoile", "sansvisage", "diademe", "heaume", "gueule", "couronne", "cornette", "horloge", "reverbere", "marotte", "carton"
+  "order": [ "paille", "haut", "papier", "mineur", "nuit", "hiver", "champignon", "cornes", "fleurs", "citrouille", "seau", "sorcier", "lapin", "chat", "bougie", "cloche", "antennes", "nid", "theiere", "passeur", "masque", "hibou", "etoile", "sansvisage", "diademe", "heaume", "gueule", "couronne", "cornette", "horloge", "reverbere", "marotte", "carton", "barrette", "montagne", "tampon", "ruban", "flamme", "cinq-doigts", "porte"
  ]
 }
 };

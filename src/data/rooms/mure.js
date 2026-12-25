@@ -6,7 +6,7 @@
 export const mure = {
   id: 'mure', zone: 'mure',
   title: 'Le Quartier Muré', subtitle: 'On avait dit : plus personne',
-  music: 'mure', scenery: 'mure',
+  music: 'mure', scenery: 'mure', steps: 'gravier',
   width: 200, height: 104,
   map: { x: -506, y: 100 },
   spawn: { x: 194, y: 36 },

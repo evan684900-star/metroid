@@ -5,7 +5,7 @@
 export const fosse = {
   id: 'fosse', zone: 'fosse',
   title: 'La Fosse 13', subtitle: 'Un escalier, sur le dessin. Il a perdu ses marches.',
-  music: 'fosse', scenery: 'fosse',
+  music: 'fosse', scenery: 'fosse', steps: 'gravier',
   width: 120, height: 176,
   map: { x: -306, y: -22 },
   spawn: { x: 114, y: 158 },

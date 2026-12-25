@@ -29,7 +29,7 @@ export class Choir {
     const sprite = scene.add.sprite(x, boss.field.floor, voice.key).setOrigin(sheet.ox / sheet.width, sheet.oy / sheet.height).setFlipX(boss.x < x).setDepth(DEPTH.propsFront - 2).setBlendMode(ADD).setTint(voice.tint).setAlpha(0).play(`${voice.key}-${anim}`);
     sprite.anims.pause();
     if (!this.sung.has(voice.key)) { this.sung.add(voice.key); bus.emit('message', { text: voice.say, seconds: 2.8 }); }
-    audio.play('chant', { near: 0.6 });
+    audio.play('repons', { near: 0.6 });
     scene.effects.ring(x, boss.field.floor - 50, 'glow-warm', 3);
     let clock = 0, hit = false;
     this.acts.push({ step: (d) => {

@@ -12,7 +12,7 @@ const LIFT = 1.3;
  * l'heure, quand elle joue) : un coup sur deux, les marches de lumière changent. Sauter
  * pile sur le coup porte plus haut.
  *
- * tolls : { every, x, y } ; notes : [x, y, largeur, temps 0 ou 1].
+ * tolls : { every, x, y, track, battle } ; notes : [x, y, largeur, temps 0 ou 1].
  */
 export class Tolls {
   constructor(scene, { tolls, notes = [] }) {
@@ -41,7 +41,7 @@ export class Tolls {
 
   /** Le temps, donné par la musique si elle joue. */
   #time(dt) {
-    const song = audio.beat(this.data.track);
+    const song = audio.beat(this.data.track) ?? audio.beat(this.data.battle);
     if (song === null) { this.clock += dt; return this.clock; }
     // On suit la musique sans jamais reculer : un petit écart se rattrape, un grand se saute.
     const gap = song - (this.clock % 1e6);

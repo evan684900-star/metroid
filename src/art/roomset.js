@@ -12,11 +12,15 @@ import { mirror } from '../world/mirror.js';
 const scenery = (room) => SCENERY[room.scenery ?? 'ruines'];
 const pictures = (room) => [`terrain-${room.id}`, `wall-${room.id}`, ...(room.barriers ?? []).map((b) => b.id).filter((id) => COVERS[id])];
 
+const SMALL = matchMedia('(pointer: coarse)').matches;
+
 /** Planches des ennemis, du boss et des personnages de la salle. `cast` : ceux qui n'y passent que dans une scène. */
 function casting(room) {
   const names = new Set([...room.foes.map(([kind]) => kind), ...(room.bosses ?? []).map((b) => b.id), ...(room.people ?? []).map((p) => p.who), ...(room.cast ?? [])]);
   if (room.relics?.some((r) => r.type === 'lampe')) names.add('marcheurs');
   if (names.has('coeur')) names.add('voix');
+  // Ceux qui reviendront se tenir près d'Eon au dernier palier : pas tous sur un téléphone, et plus personne une fois la porte ouverte.
+  if (!save.data.bosses.includes('grand-silence')) for (const name of (room.chorus ?? []).slice(0, SMALL ? 3 : 6)) names.add(name);
   return [...names].filter((name) => FOE_SHEETS[name]);
 }
 

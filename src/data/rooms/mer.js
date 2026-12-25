@@ -5,7 +5,7 @@
 export const mer = {
   id: 'mer', zone: 'mer',
   title: 'La Mer Noire', subtitle: 'Cent ans de cailloux, versés l’un après l’autre',
-  music: 'mer', scenery: 'mer',
+  music: 'mer', scenery: 'mer', steps: 'gravier',
   width: 230, height: 96,
   map: { x: -186, y: -60 },
   spawn: { x: 6, y: 80 },

@@ -109,7 +109,7 @@ export class Grisou extends Hoverer {
   *fill() {
     const { scene } = this, { gas } = scene;
     this.enter('wind', 'breathe');
-    this.sound('silence');
+    this.sound('mutisme');
     bus.emit('hush', true);
     if (!this.told) { this.told = true; bus.emit('message', { text: 'L’oiseau s’est tu. Une niche, vite.', seconds: 2.4 }); }
     const pool = gas.pools[0];

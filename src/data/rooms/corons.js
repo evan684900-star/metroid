@@ -36,7 +36,7 @@ export const corons = {
   ...SHARED,
   id: 'corons', twin: 'corons-jadis',
   title: 'Les Corons', subtitle: 'Soixante portes, toutes pareilles',
-  music: 'corons', scenery: 'corons',
+  music: 'corons', scenery: 'corons', steps: 'neige',
   spawn: { x: 6, y: 40 },
   air: { wind: 1.4, drips: 0 },
 
@@ -147,7 +147,7 @@ export const jadis = {
   relics: [
     { id: 'o-godillot', type: 'coffre', object: 'godillot', x: 65, y: 54 },
     { id: 'jeton-10', type: 'jeton', x: 127, y: 9.4 },
-    { id: 'thread-corons', type: 'coffre', gain: 'echo', x: 130, y: 54 },
+    { id: 'echo-23', type: 'coffre', gain: 'echo', x: 130, y: 54 },
   ],
   barriers: [],
   bosses: [{ id: 'compagnie', x: 186, y: 30, arena: [167, 15, 33, 15], gates: [[165, 30, 12], [200, 30, 10]] }],

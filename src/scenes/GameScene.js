@@ -88,7 +88,8 @@ export class GameScene extends Phaser.Scene {
     // Le royaume est fini, dans un sens ou dans l'autre : la treizième heure peut sonner.
     const struck = !dream && !flipped && !!data.ending && data.bosses.includes('coeur') && !data.flags.treize;
     if (struck) { data.flags.treize = true; save.commit(); }
-    if (data.bosses.includes('coeur')) audio.late();
+    if (data.bosses.includes('hier')) audio.late(3);
+    else if (data.bosses.includes('coeur')) audio.late(2);
     settleRoom(this, room);
     repaint(this.textures);
     this.arena = null;

@@ -3,7 +3,7 @@
 //   node tools/art/bake.mjs eon props  seulement ces lots (eon, coups, port, coiffes, familiers, ennemis, props, fonds, salles)
 //   node tools/art/bake.mjs salles:foret,lac  seulement une partie d'un lot
 import { createRequire } from 'node:module';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { serve } from '../serve.mjs';
 import { encodePng } from './png.mjs';
 
@@ -19,13 +19,24 @@ const chosen = (lot, all) => { const names = asked.get(lot); return names ? all.
 async function pool(jobs) { const queue = jobs.slice(); await Promise.all(Array.from({ length: WORKERS }, async () => { while (queue.length) await queue.shift()(); })); }
 
 await mkdir(OUT, { recursive: true });
-const manifest = { ...(await import(MANIFEST.href).then((m) => m.ART, () => ({}))) };
+const HEAD = '// Fichier produit par tools/art/bake.mjs : positions, tailles et points d\'appui des images.\nexport const ART = ';
+const known = async () => { try { return JSON.parse((await readFile(MANIFEST, 'utf8')).slice(HEAD.length).replace(/;\s*$/, '')); } catch { return {}; } };
+const fresh = {}, BY_NAME = ['foes', 'covers', 'arms'];
+/** Note une fiche, et l'écrit tout de suite : un four coupé en route ne perd que l'image en cours. */
+async function note(kind, value, name) {
+  if (name) { fresh[kind] ??= {}; fresh[kind][name] = value; } else fresh[kind] = value;
+  const now = await known();
+  for (const [k, v] of Object.entries(fresh)) now[k] = BY_NAME.includes(k) ? { ...now[k], ...v } : v;
+  await writeFile(MANIFEST, `${HEAD}${JSON.stringify(now, null, 1).replace(/\n\s{3,}/g, ' ').replace(/ (?=[}\]])/g, '')};\n`);
+}
 const port = 8900 + Math.floor(Math.random() * 90);
 const server = await serve(port);
-const browser = await chromium.launch();
+// Un navigateur par four : dans un seul, la carte graphique simulée ne sert qu'une page à la fois.
+const browsers = await Promise.all(Array.from({ length: WORKERS }, () => chromium.launch()));
+let turn = 0;
 
-async function run(call) {
-  const page = await browser.newPage();
+async function run(call, k = turn++) {
+  const page = await browsers[k % WORKERS].newPage();
   page.on('pageerror', (e) => console.error(call, e.message));
   await page.goto(`http://localhost:${port}/tools/art/bake.html`, { timeout: 120000 });
   await page.waitForFunction(() => globalThis.ready, null, { timeout: 120000 });
@@ -50,7 +61,7 @@ function compose(W, H, items) {
   return sheet;
 }
 
-const shares = (call) => Promise.all(Array.from({ length: WORKERS }, (_, k) => run(`bake.${call}${k}, ${WORKERS})`))).then((r) => r.flat());
+const shares = (call) => Promise.all(Array.from({ length: WORKERS }, (_, k) => run(`bake.${call}${k}, ${WORKERS})`, k))).then((r) => r.flat());
 
 /** Fabrique une planche d'images de même taille et renvoie sa fiche. */
 async function sheet(name) {
@@ -68,32 +79,31 @@ try {
   ]);
   if (wants('salles')) {
     const rooms = chosen('salles', await run('bake.rooms'));
-    manifest.covers ??= {};
     await pool([
       ...rooms.flatMap((id) => ['terrain', 'wall'].map((layer) => paint(`bake.room('${id}', '${layer}')`))),
-      ...rooms.map((id) => async () => { for (const { key, x, y, image } of await run(`bake.covers('${id}')`)) { manifest.covers[key] = { x, y }; await save(key, Buffer.from(image.data, 'base64'), image.w, image.h); } }),
+      ...rooms.map((id) => async () => { for (const { key, x, y, image } of await run(`bake.covers('${id}')`)) { await note('covers', { x, y }, key); await save(key, Buffer.from(image.data, 'base64'), image.w, image.h); } }),
     ]);
   }
-  if (wants('eon')) manifest.eon = await sheet('eon');
+  if (wants('eon')) await note('eon', await sheet('eon'));
   // Eon qui frappe : une planche par arme, chargée seulement si on la porte.
-  if (wants('coups')) { if (manifest.arms?.anims) delete manifest.arms; manifest.arms ??= {}; for (const id of chosen('coups', await run('bake.arms'))) manifest.arms[id] = await sheet(`coups-${id}`); }
+  if (wants('coups')) for (const id of chosen('coups', await run('bake.arms'))) await note('arms', await sheet(`coups-${id}`), id);
   // Eon l'arme en main : mêmes images, dans le même ordre, que la planche `eon`.
-  if (wants('port')) for (const id of chosen('port', await run('bake.arms'))) { const { width, height, ox, oy } = await sheet(`eon-${id}`); manifest.carry = { width, height, ox, oy }; }
-  if (wants('coiffes')) { manifest.hats = await run('bake.hat'); for (const id of chosen('coiffes', await run('bake.hats'))) await sheet(`coiffe-${id}`); await sheet('coiffes'); manifest.hats.order = await run('bake.hats'); }
-  if (wants('familiers')) { const { width, height, ox, oy, anims } = await sheet('familiers'); manifest.pets = { width, height, ox, oy, anims, glows: await run('bake.pets') }; }
-  if (wants('ennemis')) { manifest.foes ??= {}; for (const name of chosen('ennemis', await run('bake.foes'))) manifest.foes[name] = await sheet(name); }
+  if (wants('port')) for (const id of chosen('port', await run('bake.arms'))) { const { width, height, ox, oy } = await sheet(`eon-${id}`); await note('carry', { width, height, ox, oy }); }
+  if (wants('coiffes')) { for (const id of chosen('coiffes', await run('bake.hats'))) await sheet(`coiffe-${id}`); await sheet('coiffes'); await note('hats', { ...await run('bake.hat'), order: await run('bake.hats') }); }
+  if (wants('familiers')) { const { width, height, ox, oy, anims } = await sheet('familiers'); await note('pets', { width, height, ox, oy, anims, glows: await run('bake.pets') }); }
+  if (wants('ennemis')) for (const name of chosen('ennemis', await run('bake.foes'))) await note('foes', await sheet(name), name);
   if (wants('props')) {
     const items = (await shares('props(')).sort((a, b) => b.image.h - a.image.h || a.key.localeCompare(b.key));
     const W = 1024; let x = 0, y = 0, row = 0;
-    manifest.props = {};
+    const props = {};
     for (const it of items) {
       const { w, h } = it.image;
       if (x + w > W) { x = 0; y += row + 1; row = 0; }
       Object.assign(it, { x, y });
-      manifest.props[it.key] = { x, y, w, h, ox: it.ox, oy: it.oy };
+      props[it.key] = { x, y, w, h, ox: it.ox, oy: it.oy };
       x += w + 1; row = Math.max(row, h);
     }
     await save('props', compose(W, y + row, items), W, y + row);
+    await note('props', props);
   }
-  await writeFile(MANIFEST, `// Fichier produit par tools/art/bake.mjs : positions, tailles et points d'appui des images.\nexport const ART = ${JSON.stringify(manifest, null, 1).replace(/\n\s{3,}/g, ' ').replace(/ (?=[}\]])/g, '')};\n`);
-} finally { await browser.close(); server.close(); }
+} finally { await Promise.all(browsers.map((b) => b.close())); server.close(); }

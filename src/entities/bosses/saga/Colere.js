@@ -194,7 +194,7 @@ export class Colere extends Hoverer {
     yield 0.1;
     this.anims.pause();
     effects.hold(0.5);
-    this.sound('silence');
+    this.sound('mutisme');
     yield 0.5;
     this.anims.resume();
     this.sound('fer', 0.5);

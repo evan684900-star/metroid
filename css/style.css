@@ -609,3 +609,9 @@ div.touch.grands { --k: 1.18; }
 }
 @media (max-height: 640px) and (pointer: fine) { .box.wide { gap: 0.35em; } .box.wide h2 { font-size: 1.9em; } .rows > * { min-height: 0 !important; } input[type='range'] { height: 26px; } .keys { gap: 0.15em 1.4em; } .box.wide nav button { min-height: 0; } .panel { padding-block: 2vh; } }
 @media (prefers-reduced-motion: reduce) { .press { animation: none; } nav button { transition: none; } .folio { animation: none; } }
+
+/* La carte sobre, après la fin de l'acte IV : ce qui est vrai. */
+.ending .real { display: grid; gap: 0.8em; padding: 1em 0 1em 1.2em; border-left: 2px solid #6b5334; text-align: left; font-size: 0.9em; }
+.ending .real[hidden] { display: none; }
+.ending .real p { color: #c4bfb2; }
+.ending .real p:first-child { color: #f0dcae; }

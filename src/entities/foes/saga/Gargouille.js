@@ -53,7 +53,7 @@ export class Gargouille extends Foe {
   *#wake() {
     const { effects } = this.scene;
     this.enter('wind', 'wake');
-    this.sound('gardien-reveil', 0.8);
+    this.sound('gargouille', 0.8);
     effects.burst(this.x, this.y - 24, [0xa0a8b4, 0x4a5262, 0xe8f0f4], 12);
     yield* this.during(0.5, () => this.body.setVelocity((Math.random() - 0.5) * 20, 0));
     this.touch = this.stats.touch;
@@ -66,7 +66,7 @@ export class Gargouille extends Foe {
     const { dive, rest } = this.stats, { body, scene } = this;
     this.enter('wind', 'fly');
     this.warn(0, -20);
-    this.sound('milan', 0.6);
+    this.sound('gargouille', 0.6);
     yield* this.during(dive.ready, () => body.setVelocity(-this.gap.dir * 30, -36));
     this.face(this.gap.dir);
     const a = Math.atan2(this.gap.dy - 6, this.gap.dx);

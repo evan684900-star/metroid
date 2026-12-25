@@ -20,7 +20,7 @@ export const SHOTS = {
   plume: { key: 'plume-noire', turn: 0, aims: true, debris: [0x6a7a9c, 0x2c3450, 0xb4c0d4], sound: 'swing-lance' },
   encrier: { key: 'encrier', fall: 420, spin: 5, solid: true, debris: [0x4a4468, 0x08060e, 0x6a5a9c], sound: 'crache' },
   bronze: { key: 'onde-bronze', turn: 0, aims: true, glow: 'glow-warm', debris: [0xfff0c0, 0xe0a040, 0x8a5a30], sound: 'orbe' },
-  silence: { key: 'silence-noir', turn: 0.5, glow: 'glow-rift', debris: [0x0a0a14, 0x3a3a5a, 0xe8e8ff], sound: 'silence' },
+  silence: { key: 'silence-noir', turn: 0.5, glow: 'glow-rift', debris: [0x0a0a14, 0x3a3a5a, 0xe8e8ff], sound: 'orbe' },
   // Ceux d'Eon : la Plume, le Souffle retenu, son compagnon.
   encre: { key: 'orb-encre', fall: 620, glow: 'glow-rift', debris: [0xc8c0ff, 0x7a6ad8, 0x2c2068], life: 1.6 },
   lame: { key: 'lame-air', glow: 'glow-cold', debris: [0xffffff, 0xd8f4f0, 0x8cc8d0], life: 0.62, pierces: true, flips: true },

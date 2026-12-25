@@ -87,7 +87,7 @@ export const remontee = {
     { who: 'enfant', x: 36, y: 246, talk: 'remontee' },
   ],
   cast: ['marcheurs', 'aube'],
-  chorus: ['porion', 'gardien', 'horloger', 'nourrice', 'silence', 'colere'],
+  chorus: ['colere', 'gardien', 'nourrice', 'porion', 'horloger', 'silence'],
   foes: [
     ['escarbille', 36, 220], ['escarbille', 44, 206], ['fouisseur', 56, 216], ['squale', 26, 184], ['squale', 40, 180], ['squale', 52, 178],
     ['meche', 60, 160], ['estoupee', 40, 160], ['meche', 30, 160], ['martelet', 46, 126], ['gargouille', 58, 112], ['index', 60, 104], ['index', 44, 104], ['chute', 32, 92], ['huissier', 32, 72],

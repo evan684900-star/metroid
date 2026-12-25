@@ -98,7 +98,7 @@ export class GrandSilence extends Boss {
   /** Un pas, un silence. Un pas, un silence. Le deuxième silence est plus grand. */
   *knell() {
     const { hush } = this.stats, { scene } = this;
-    yield* this.ready('wide', 0.6, { glow: [0, -150], sound: 'silence' });
+    yield* this.ready('wide', 0.6, { glow: [0, -150], sound: 'mutisme' });
     audio.duck(2.2, 0.08);
     for (let i = 0; i < 2 + this.wear; i++) {
       this.combat.unleash(new Halo(scene, this.x, this.y - 70, { ...hush, speed: hush.speed + i * 22, tint: 0x8a80c0 }));
@@ -152,11 +152,11 @@ export class GrandSilence extends Boss {
     score.stage(null, 0.1);
     audio.music(null, { fade: 0.4 });
     bus.emit('hush', true);
-    this.sound('silence');
+    this.sound('mutisme');
     const dark = lighting.alpha;
     yield* this.during(3.6, (t) => { lighting.alpha = dark + (0.86 - dark) * Math.min(1, t * 1.6); this.body.setVelocityX(0); });
     bus.emit('message', { text: 'Dehors, quelqu’un vient de chanter la première note.', seconds: 3.4 });
-    this.sound('chant');
+    this.sound('repons');
     yield 1.6;
     bus.emit('hush', false);
     score.stage(TRACKS[2], 0.8);

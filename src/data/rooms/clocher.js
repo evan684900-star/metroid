@@ -5,7 +5,7 @@
 export const clocher = {
   id: 'clocher', zone: 'clocher',
   title: 'Le Clocher', subtitle: 'Trois coups. Une pause.',
-  music: 'clocher', scenery: 'clocher',
+  music: 'clocher', scenery: 'clocher', steps: 'bois',
   width: 96, height: 184,
   map: { x: 254, y: -200 },
   spawn: { x: 6, y: 160 },
@@ -20,7 +20,7 @@ export const clocher = {
     backdrop: 0xffffff, props: 0xfff0e4, veil: 0x1c1030, dark: 0.18, fog: 0xffc890,
   },
 
-  tolls: { every: 2, x: 48, y: 34, track: 'clocher' },
+  tolls: { every: 2, x: 48, y: 34, track: 'clocher', battle: 'boss-clocher' },
   notes: [
     // La première volée : on apprend à compter
     [36, 154, 5, 0], [44, 149, 5, 1], [36, 144, 5, 0], [44, 139, 5, 1], [36, 134, 5, 0], [44, 129, 5, 1],

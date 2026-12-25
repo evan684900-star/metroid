@@ -49,7 +49,7 @@ export class Corneille extends Foe {
     const { dive, rest, theft } = this.stats, { body, scene } = this;
     this.enter('wind', 'wind');
     this.warn(0, -12);
-    this.sound('milan', 0.7);
+    this.sound('corbeau', 0.8);
     yield* this.during(dive.ready, () => body.setVelocity(-this.gap.dir * 30, -30));
     this.face(this.gap.dir);
     const a = Math.atan2(this.gap.dy - 14, this.gap.dx);
