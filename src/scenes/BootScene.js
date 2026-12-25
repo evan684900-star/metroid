@@ -6,6 +6,7 @@ import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '.
 import { canvas } from '../art/pixels.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { bus } from '../core/bus.js';
+import { recall } from '../core/pace.js';
 import { soften } from '../core/viewport.js';
 
 /** Charge ce qui sert partout (Eon, le décor, les effets), puis prévient l'interface. Les salles se chargent en y entrant. */
@@ -78,6 +79,7 @@ export class BootScene extends Phaser.Scene {
     for (const shape of SHAPE_NAMES) add(`sillage-${shape}`, trinket(shape));
     soften(this, [...HOME_BACKDROPS, 'fog', 'mist', 'water', 'glint', 'veil', 'pluie']);
     this.#animations();
+    recall(this.renderer);
     bus.emit('loading', 1);
     bus.emit('ready');
   }

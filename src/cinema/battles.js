@@ -4,6 +4,7 @@ import { SHARDS } from '../data/story.js';
 import { EON, place } from '../art/kit.js';
 import { audio } from '../core/audio.js';
 import { stand, release, present } from './cutscenes.js';
+import { HUE } from '../data/hues.js';
 
 /** Hauteur à laquelle la caméra regarde un boss. */
 const gazeAt = (boss) => ({ x: boss.x, y: boss.y - Math.min(84, boss.stats.body[1] * 0.8) });
@@ -95,7 +96,7 @@ export const victory = (s, arena) => async (d) => {
 /** Silhouette de lumière : la voix d'Eon a gardé sa forme. */
 export function summonVoice(s, x, floor) {
   const voice = s.add.sprite(x, floor, 'ghost').setOrigin(EON.ox / EON.width, EON.oy / EON.height).setDepth(DEPTH.glow).setBlendMode(Phaser.BlendModes.ADD).play('ghost-idle');
-  s.lighting.add({ x, y: floor - 24, radius: 96, power: 0.9, flicker: 0.06 });
+  s.lighting.add({ hue: HUE.eon, x, y: floor - 24, radius: 96, power: 0.9, flicker: 0.06 });
   s.add.image(x, floor - 22, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.5);
   return voice;
 }

@@ -15,6 +15,9 @@ export const CHOICES = {
   particles: ['toutes', 'moins', 'aucune'],
   shake: ['normales', 'douces', 'aucune'],
   flashes: ['on', 'off'],
+  light: ['vive', 'simple'],                    // version PC
+  halo: ['pleins', 'legers', 'aucun'],          // version PC
+  updates: ['auto', 'main'],                    // version PC
   fps: ['off', 'on'],
   pads: ['normaux', 'grands', 'petits'],
   buzz: ['on', 'off'],

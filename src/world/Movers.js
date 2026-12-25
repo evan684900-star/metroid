@@ -2,6 +2,7 @@ import { TILE, DEPTH, BOUNCE } from '../data/constants.js';
 import { place } from '../art/kit.js';
 import { audio } from '../core/audio.js';
 import { snap } from '../core/viewport.js';
+import { HUE } from '../data/hues.js';
 
 const PAUSE = 0.9;              // secondes d'arrêt à chaque bout de la course
 
@@ -21,7 +22,7 @@ export class Movers {
       return Object.assign(zone, { ride: { image, zone, from, goal, time, boat, clock: 0, light: scene.lighting.add({ x: from.x, y: from.y - 10, radius: 54, power: 0.6 }) } });
     });
     this.wheels = [...new Map(this.rides.filter((z) => z.ride.turn).map(({ ride: r }) => [`${r.cx},${r.cy}`, r])).values()].map((r) => ({ r, image: place(scene, r.radius > 70 ? 'roue-grande' : 'roue', r.cx, r.cy, DEPTH.propsBack).setOrigin(0.5) }));
-    this.springs = springs.map(([x, y]) => ({ x: x * TILE, y: y * TILE, image: place(scene, 'tremplin', x * TILE, y * TILE + 1, DEPTH.props), press: 0, light: scene.lighting.add({ x: x * TILE, y: y * TILE - 12, radius: 60, power: 0.8 }) }));
+    this.springs = springs.map(([x, y]) => ({ x: x * TILE, y: y * TILE, image: place(scene, 'tremplin', x * TILE, y * TILE + 1, DEPTH.props), press: 0, light: scene.lighting.add({ hue: HUE.rose, x: x * TILE, y: y * TILE - 12, radius: 60, power: 0.8 }) }));
   }
 
   /** Une dent de grande roue : `orbit` = [rayon, phase de 0 à 1], en tuiles. Un temps négatif tourne à l'envers. */

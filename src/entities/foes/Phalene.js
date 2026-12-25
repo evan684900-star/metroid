@@ -1,5 +1,6 @@
 import { Foe } from './Foe.js';
 import { SHOTS } from './Projectile.js';
+import { HUE } from '../../data/hues.js';
 
 /** Phalène : elle volette au-dessus d'Eon, hésite, puis plonge. Seule, ce n'est rien. Elles sont rarement seules. */
 export class Phalene extends Foe {
@@ -10,12 +11,12 @@ export class Phalene extends Foe {
     this.phase = Math.random() * 6;
     this.home.y -= 26;
     this.y = this.home.y;
-    this.light = scene.lighting.add({ x: this.x, y: this.y, radius: 44, power: 0.6 });
+    this.light = scene.lighting.add({ hue: HUE.spores, x: this.x, y: this.y, radius: 44, power: 0.6 });
   }
 
   notice() { this.sound('phalene', 0.6); }
   died() { this.light.power = 0; this.body.setAllowGravity(true).setGravityY(300); }
-  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+  destroy(...a) { this.scene?.lighting.remove(this.light); super.destroy(...a); }
   #inside(x, y) { return this.grid.solid(Math.floor(x / 16), Math.floor(y / 16)); }
 
   think(dt, player, gap) {

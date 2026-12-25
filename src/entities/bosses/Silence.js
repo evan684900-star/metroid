@@ -1,5 +1,6 @@
 import { Boss } from './Boss.js';
 import { Halo, Tremor } from '../foes/threats.js';
+import { HUE } from '../../data/hues.js';
 
 /** Le Chevalier du Silence : rapide, exact. Il éteint la lumière avant de perdre. */
 export class Silence extends Boss {
@@ -133,7 +134,7 @@ export class Silence extends Boss {
     if (wear < 2) { yield* this.toll(); return; }
     // Dernière phase : il ne reste que sa lame et le cadran d'Eon pour y voir.
     this.dark = lighting.alpha;
-    this.glint = lighting.add({ x: this.x, y: this.y - 40, radius: 90, power: 0.8 });
+    this.glint = lighting.add({ hue: HUE.lune, x: this.x, y: this.y - 40, radius: 90, power: 0.8 });
     yield* this.during(1, (t) => { lighting.alpha = this.dark + (0.86 - this.dark) * t; });
   }
 

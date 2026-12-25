@@ -55,17 +55,18 @@ button:disabled { color: #66708c; cursor: default; }
 
 nav { display: flex; flex-direction: column; align-items: flex-start; }
 .menu nav { font-size: 1.45em; margin-top: auto; }
-nav button { position: relative; padding: 0.22em 0; min-height: 44px; transition: transform 0.15s, color 0.15s; }
-nav button small { display: block; font-size: 0.62em; line-height: 1.1; color: var(--mist); }
+nav :is(button, a) { position: relative; padding: 0.22em 0; min-height: 44px; transition: transform 0.15s, color 0.15s; }
+nav a { color: inherit; text-decoration: none; }
+nav :is(button, a) small { display: block; font-size: 0.62em; line-height: 1.1; color: var(--mist); }
 nav button:disabled small { color: inherit; }
-button:focus, input:focus { outline: none; }
+button:focus, a:focus, input:focus { outline: none; }
 /* L'écharpe d'Eon marque le choix en cours. */
-nav button:focus { transform: translateX(1.1em); color: #fff; }
-nav button::before {
+nav :is(button, a):focus { transform: translateX(1.1em); color: #fff; }
+nav :is(button, a)::before {
   content: ''; position: absolute; right: calc(100% + 0.35em); top: 0.72em; width: 0; height: 0.28em; background: var(--scarf);
   clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%, 25% 50%); transition: width 0.18s;
 }
-nav button:focus::before { width: 0.95em; }
+nav :is(button, a):focus::before { width: 0.95em; }
 
 .panel { align-items: center; justify-content: center; background: rgb(4 5 15 / 0.74); overflow-y: auto; }
 .box { width: min(100%, 21em); margin: auto; display: grid; gap: 1em; }
@@ -85,6 +86,22 @@ nav.side { flex-direction: row; gap: 2.6em; }
 .flip { display: grid; place-items: center; padding: 0 0.5em; font-size: 0.9em; }
 .box p { color: #cfd3dc; }
 .box .note { font-size: 0.85em; color: var(--mist); }
+
+/* --- La version PC : la télécharger, la tenir à jour --- */
+.box.edition { width: min(100%, 40em); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1em 2.6em; }
+.edition h2 { grid-column: 1 / -1; }
+.edition > div:last-child { display: grid; gap: 0.7em; align-content: start; }
+.perks { display: grid; gap: 1.1em; list-style: none; padding: 0; margin: 0; align-content: start; }
+.perks strong, .releases h3 { display: block; font: 400 1.35em/1.1 var(--title); }
+.perks span { color: var(--mist); }
+.edition nav { font-size: 1.2em; }
+.releases { display: grid; gap: 1.4em; max-height: 56vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--stone) transparent; outline: none; }
+.releases h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; margin: 0 0 0.4em; }
+.releases h3 small { font: 400 0.62em 'Nétherion Texte', serif; color: var(--mist); }
+.releases ul { display: grid; gap: 0.45em; margin: 0; padding-left: 1.1em; color: #cfd3dc; }
+.releases li::marker { color: var(--scarf); }
+.bar { height: 6px; background: linear-gradient(var(--flame), var(--flame)) no-repeat 0 / calc(var(--done, 0) * 100%) 100% #12163a; transition: background-size 0.3s; }
+.copies { max-height: 50vh; overflow-y: auto; }
 
 /* --- Options --- */
 .options .tabs { box-shadow: 0 2px 0 var(--stone); }
@@ -550,6 +567,8 @@ div.touch.grands { --k: 1.18; }
   .binds > div { grid-template-columns: minmax(0, 1fr) repeat(2, 4.6em); }
   .rows > label { flex-wrap: wrap; gap: 0 1em; }
   h1 { font-size: 23vw; }
+  .box.edition { grid-template-columns: minmax(0, 1fr); }
+  .releases { max-height: 34vh; }
   .title, .menu { background: linear-gradient(rgb(4 5 15 / 0.6), transparent 40%, rgb(4 5 15 / 0.75)); }
 }
 @media (max-height: 460px) {
@@ -578,6 +597,8 @@ div.touch.grands { --k: 1.18; }
   .deal { gap: 0.3em 0.7em; }
   .deal .act { padding-inline: 0.8em; min-height: 44px; }
   .box { gap: 0.5em; }
+  .edition { font-size: 0.9em; }
+  .perks { gap: 0.6em; }
   .party { min-height: 0; padding: 0.5em 0.8em; }
   .box.pause nav { display: grid; }
   .options h2 { display: none; }

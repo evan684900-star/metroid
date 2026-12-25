@@ -1,12 +1,14 @@
 # Nétherion
 
-Metroidvania 2D en pixel art, jouable dans le navigateur. Tu incarnes **Eon**,
+Metroidvania 2D en pixel art, jouable [dans le navigateur](https://netherion.vercel.app) ou
+[installé sur PC](https://github.com/evan684900-star/metroid/releases/latest). Tu incarnes **Eon**,
 qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 
 État du projet : **les six parties sont faites**. Déplacements, combat, armes et pouvoirs, sept régions
 reliées entre elles, cinq boss, une histoire à deux fins, une musique originale, un carnet, trois
 parties sauvegardées et des commandes réglables. S'y ajoutent une marchande, huit armes, 25 talismans
-et une garde-robe de plus de cent pièces. Restent la version PC et la revue des modèles.
+et une garde-robe de plus de cent pièces. La version PC a ses propres lumières et se met à jour
+toute seule : voir [docs/PC.md](docs/PC.md). Reste la revue des modèles.
 Le cahier des charges complet est dans [docs/CONCEPTION.md](docs/CONCEPTION.md).
 
 ## Lancer le jeu

@@ -1,7 +1,7 @@
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { CHOICES, RANGES, settings } from '../core/settings.js';
-import { fullscreen } from '../core/platform.js';
+import { fullscreen, pc } from '../core/platform.js';
 import { bus } from '../core/bus.js';
 import { DIFFICULTY } from '../data/difficulty.js';
 import { h } from './dom.js';
@@ -32,16 +32,25 @@ const CATEGORIES = [
     { key: 'shake', label: 'Secousses', names: { normales: 'Normales', douces: 'Douces', aucune: 'Aucune' }, about: 'L’écran qui tremble quand ça cogne.' },
     { key: 'flashes', label: 'Éclairs', names: { on: 'Normaux', off: 'Adoucis' }, about: 'Les flashs blancs et rouges des coups et des cinématiques.' },
     { key: 'bright', label: 'Luminosité', about: 'Monte-la si les recoins restent trop noirs.' },
+    { key: 'light', label: 'Éclairage', names: { vive: 'Vivant', simple: 'Simple' }, about: { vive: 'Chaque flamme a sa couleur, les pierres du relief, et tout ce qui bouge fait de l’ombre. S’allège tout seul si le jeu ralentit.', simple: 'Le même que dans un navigateur, pour les petites cartes graphiques.' }, when: () => !!pc },
+    { key: 'halo', label: 'Halos', names: { pleins: 'Pleins', legers: 'Légers', aucun: 'Aucun' }, about: 'Ce qui brille déborde sur ce qui l’entoure. Demande une vraie carte graphique.', when: () => !!pc },
     { key: 'fps', label: 'Images par seconde', names: { on: 'Affichées', off: 'Masquées' }, about: 'Un petit compteur en haut de l’écran.' },
   ]],
   ['commandes', 'Commandes', []],
+  ...(pc ? [['pc', 'Ordinateur', [
+    { key: 'updates', label: 'Mises à jour', names: { auto: 'Automatiques', main: 'À la main' }, about: { auto: 'Elles se téléchargent pendant que tu joues et s’installent quand tu quittes.', main: 'Le jeu te prévient dans le menu, et c’est toi qui décides.' } },
+    { label: 'Nouveautés et versions', said: 'Ouvrir', run: (ui) => ui.open('updates'), about: 'Ce qui a changé, et le bouton pour chercher une mise à jour.' },
+    { label: 'Prendre une photo', said: 'F12', run: () => pc.shoot(), about: 'À n’importe quel moment du jeu. Elle va dans tes images, dossier Netherion.' },
+    { label: 'Photos du jeu', said: 'Ouvrir le dossier', run: () => pc.photos(), about: 'Tout ce que F12 a rangé.' },
+  ]]] : []),
 ];
 
-/** L'écran des options : quatre onglets, et une phrase qui explique le réglage choisi. */
+/** L'écran des options : ses onglets, et une phrase qui explique le réglage choisi. */
 export class Options {
   constructor(root, touch, ui) {
     this.root = root;
     this.touch = touch;
+    this.ui = ui;
     this.box = root.querySelector('.rows');
     this.note = root.querySelector('.about');
     this.keys = new KeyTable(ui, (text) => { this.note.textContent = text; });
@@ -78,7 +87,7 @@ export class Options {
     this.note.textContent = '';
     if (category === 'commandes') { this.box.replaceChildren(...this.keys.build(this.touch)); return; }
     const [, , list] = CATEGORIES.find(([id]) => id === category);
-    this.box.replaceChildren(...list.filter((r) => !r.when || r.when(this.touch)).map((r) => (r.key in RANGES ? this.#slider(r) : r.key === 'fullscreen' ? this.#fullscreen(r) : this.#choice(r))).filter(Boolean));
+    this.box.replaceChildren(...list.filter((r) => !r.when || r.when(this.touch)).map((r) => (r.key in RANGES ? this.#slider(r) : r.key === 'fullscreen' ? this.#fullscreen(r) : r.run ? this.#action(r) : this.#choice(r))).filter(Boolean));
   }
 
   #explain(target) {
@@ -110,6 +119,12 @@ export class Options {
       audio.play('move');
       this.#explain(button);
     };
+    this.rows.set(button, row);
+    return button;
+  }
+
+  #action(row) {
+    const button = h('button', { type: 'button', onclick: () => { audio.play('select'); row.run(this.ui); } }, row.label, h('span', {}, row.said));
     this.rows.set(button, row);
     return button;
   }

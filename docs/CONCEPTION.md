@@ -5,8 +5,9 @@ car un jeu de ce nom existe déjà sur Steam) et des décisions prises depuis.
 
 ## Décisions
 - Le jeu s'appelle **Nétherion**, comme le royaume.
-- D'abord une version navigateur ; une **version PC** viendra ensuite. Le stockage
-  (`core/storage.js`) et les entrées (`core/input.js`) sont isolés pour cela.
+- Une version navigateur et une **version PC**, plus belle, qui se met à jour par les Releases de
+  GitHub (`docs/PC.md`). Le stockage (`core/storage.js`) et la plateforme (`core/platform.js`) sont
+  isolés pour cela. Rien de ce qui est réservé au PC ne doit alourdir le site.
 - **Maj maintenu = courir**, Maj en appui bref = esquiver.
 - Le combat est **rapide** : esquive, enchaînements, frappes en l'air, rebonds sur l'ennemi.
 - La difficulté vient **des pouvoirs à enchaîner** autant que des ennemis, avec trois niveaux au choix.
@@ -73,7 +74,7 @@ pardonne un peu plus les sauts en retard (`touchEase`).
 - Une touche ouvre la dernière page lue ; A et E (ou les gâchettes hautes) tournent les pages.
   Les quêtes se lisent dans la progression, elles ne se stockent pas : une vieille partie les a déjà.
 - **Trois parties**, chacune effaçable et transportable : « Emporter » donne un texte à coller sur un
-  autre appareil. C'est ce qui servira pour passer de la version navigateur à la version PC.
+  autre appareil. C'est ainsi qu'on passe de la version navigateur à la version PC.
 - La partie s'écrit aux lanternes, en ouvrant un menu, toutes les 20 secondes au calme et en fermant
   la page. On reprend **là où l'on était**, debout sur un sol sûr ; mourir ramène à la lanterne.
 - Les touches se changent dans Options, Commandes : deux par action. Une touche prise change de

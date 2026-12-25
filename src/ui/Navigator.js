@@ -14,7 +14,7 @@ export class Navigator {
 
   get items() {
     const screen = this.ui.screens.get(this.ui.current);
-    return screen ? [...screen.querySelectorAll('button:not(:disabled), input, textarea')].filter((el) => el.offsetParent && el.tabIndex >= 0) : [];
+    return screen ? [...screen.querySelectorAll('button:not(:disabled), a[href], input, textarea')].filter((el) => el.offsetParent && el.tabIndex >= 0) : [];
   }
 
   /** `dx`, `dy` : un pas à droite, en bas… */
@@ -94,7 +94,7 @@ export class Navigator {
         else if ((hit('prev') || hit('next')) && ui.flip) ui.flip(hit('next') ? 1 : -1);
         else if (ui.current === 'map') { if (hit('in') || hit('out')) map.zoom(hit('in') ? 1 : -1); else if (map.ports && step) map.hop(...way); else if (map.ports && hit('ok')) map.go(); }
         else if (step) this.move(way[1] ? 0 : way[0], way[1]);
-        else if (hit('ok') && document.activeElement?.tagName === 'BUTTON') document.activeElement.click();
+        else if (hit('ok') && ['BUTTON', 'A'].includes(document.activeElement?.tagName)) document.activeElement.click();
       }
       if (ui.talk.on && !ui.current && !ui.locked) { if (hit('ok')) ui.talk.confirm(); else if (hit('down') || hit('up')) ui.talk.move(hit('down') ? 1 : -1); } else if (hit('ok')) ui.film.ask();
       before = now;

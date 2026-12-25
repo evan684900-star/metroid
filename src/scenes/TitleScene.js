@@ -1,7 +1,8 @@
 import { DEPTH } from '../data/constants.js';
 import { EON, place, columnTexture, chainTexture } from '../art/kit.js';
 import { Backdrop } from '../world/Backdrop.js';
-import { Lighting } from '../world/Lighting.js';
+import { Lighting } from '../world/light/Lighting.js';
+import { shine } from '../world/light/Halo.js';
 import { Sway } from '../life/Sway.js';
 import { Bird, Moths } from '../life/Critters.js';
 import { Scarf } from '../life/Scarf.js';
@@ -9,6 +10,7 @@ import { settings } from '../core/settings.js';
 import { view, lens } from '../core/viewport.js';
 import { pace } from '../core/pace.js';
 import { audio } from '../core/audio.js';
+import { HUE } from '../data/hues.js';
 
 const AFAR = { x: -9999, y: 0 };
 
@@ -21,6 +23,7 @@ export class TitleScene extends Phaser.Scene {
     audio.music('titre', { fade: 2 });
     audio.ambience({ wind: 0.8, drips: 0, fire: 0.5 });
     lens(this, () => this.scene.restart());
+    shine(this);
   }
 
   #compose() {
@@ -52,7 +55,8 @@ export class TitleScene extends Phaser.Scene {
     }
 
     this.lighting.add({ x: this.lantern.x, y: this.lantern.y, radius: 170, flicker: 0.05 });
-    this.lighting.add({ x: w * 0.62, y: h * 0.4, radius: Math.max(w, h) * 0.6, power: 0.85 });
+    this.lighting.add({ x: w * 0.62, y: h * 0.4, radius: Math.max(w, h) * 0.6, power: settings.is('light', 'vive') && this.lighting.rich ? 0.5 : 0.85, hue: HUE.lune, mist: 0.4 });
+    this.lighting.casters = () => [{ x: this.eon.x, y: this.eon.y, w: 14, h: 32 }];
 
     place(this, 'foreground-2', portrait ? 40 : w * 0.16, h + 6, DEPTH.foreground);
     place(this, 'foreground-3', w - 50, h + 4, DEPTH.foreground);

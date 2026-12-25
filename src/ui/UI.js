@@ -14,13 +14,14 @@ import { Cinema } from './Cinema.js';
 import { Dialogue } from './Dialogue.js';
 import { BossBar } from './BossBar.js';
 import { Slots } from './Slots.js';
+import { Download, Updates } from './Edition.js';
 import { Navigator } from './Navigator.js';
 import { Notebook, NOTEBOOK } from './notebook/Notebook.js';
 import { ShopScreen } from './shop/ShopScreen.js';
 import { capOf } from './caps.js';
 import { h, icon, wait, formatTime, plural } from './dom.js';
 
-const PANELS = ['options', 'confirm', 'slots', 'transfer', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
+const PANELS = ['options', 'confirm', 'slots', 'transfer', 'copies', 'download', 'updates', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
 const ENDINGS = {
   chanter: { title: 'Le royaume s’éveille', text: 'Nétherion chante de nouveau. Un peu faux, un peu trop fort. Personne ne s’en plaint.' },
   taire: { title: 'Le roi se tait', text: 'Tout est calme. Tout en bas, quelqu’un répète un prénom pour ne pas l’oublier.' },
@@ -43,7 +44,7 @@ export class UI {
     this.hud = new Hud(this.$('.hud'), this.touch);
     this.pads = new TouchControls(this.$('.hud'));
     this.options = new Options(this.screens.get('options'), this.touch, this);
-    this.slots = new Slots(this.screens.get('slots'), this.screens.get('transfer'), this);
+    this.slots = new Slots(this.screens.get('slots'), this.screens.get('transfer'), this.screens.get('copies'), this);
     this.notebook = new Notebook(this.screens, this.$('.tabs.notebook'), (name) => this.open(name), () => this.eon(), (goal) => this.actions.voyage(goal));
     this.shop = new ShopScreen(this.screens.get('shop'), this.$('.tabs.shop'));
     this.film = new Cinema(root, () => this.locked || !!this.current || this.talk.on);
@@ -52,7 +53,13 @@ export class UI {
     this.navigator = new Navigator(this);
     this.#buttons();
     this.#comfort();
-    if (pc) { document.documentElement.classList.add('pc'); this.$('[data-leave]').hidden = false; }
+    if (pc) {
+      document.documentElement.classList.add('pc');
+      this.$('[data-leave]').hidden = false;
+      this.$('[data-web]').hidden = true;
+      this.updates = new Updates(this.screens.get('updates'), this.$('[data-updates]'), this);
+      pc.onPhoto((name) => { audio.play('page'); bus.emit('message', { text: name ? 'Photo rangée dans tes images.' : 'La photo n’a pas pu être rangée.', seconds: 2.5 }); });
+    } else this.download = new Download(this.screens.get('download'));
     bus.on('loading', (ratio) => this.$('.loading').style.setProperty('--done', ratio));
     bus.on('ready', () => this.$('.loading').classList.add('done'));
     // Entre deux régions, un cadran tourne si le chargement se fait attendre.
@@ -166,8 +173,14 @@ export class UI {
       else if (open) { audio.play('select'); this.open(open === 'notebook' ? this.notebook.last : open); }
       else if ('back' in button.dataset) this.back();
     });
+    // Une souris posée là n'a rien choisi : quand une page s'ouvre sous elle, le choix reste au clavier ou à la manette.
+    let spot = '';
+    const moved = (e) => { const now = `${e.screenX} ${e.screenY}`, fresh = now !== spot; spot = now; return fresh; };
+    window.addEventListener('pointermove', moved, true);
+    window.addEventListener('pointerdown', moved, true);
     this.root.addEventListener('pointerover', (e) => {
-      const button = e.target.closest('.screen button:not(:disabled)');
+      if (!moved(e)) return;
+      const button = e.target.closest('.screen :is(button:not(:disabled), a[href])');
       if (button && !this.listening && button.tabIndex >= 0 && e.pointerType === 'mouse' && document.activeElement !== button && document.activeElement?.tagName !== 'TEXTAREA') button.focus({ preventScroll: true });
     });
   }
