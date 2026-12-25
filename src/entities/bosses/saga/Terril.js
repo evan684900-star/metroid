@@ -11,7 +11,7 @@ import { HUE } from '../../../data/hues.js';
 export class Terril extends Boss {
   constructor(scene, data) {
     super(scene, data);
-    this.heart = scene.lighting.add({ x: this.x, y: this.y - 50, radius: 150, power: 0.2, hue: HUE.braise, mist: 1.4 });
+    this.furnace = scene.lighting.add({ x: this.x, y: this.y - 50, radius: 150, power: 0.2, hue: HUE.braise, mist: 1.4 });
     const struck = (dx, dy) => this.#pierced(dy);
     scene.player.on('surfaced', struck);
     scene.events.once('shutdown', () => scene.player.off('surfaced', struck));
@@ -39,8 +39,8 @@ export class Terril extends Boss {
   step(dt, player) {
     super.step(dt, player);
     const hot = this.dead ? 0 : this.gaping || this.stunned ? 1.3 : 0.3 + this.wear * 0.15 + Math.sin(this.clock * 2.4) * 0.08;
-    this.heart.power += (hot - this.heart.power) * Math.min(1, dt * 4);
-    this.heart.x = this.x;
+    this.furnace.power += (hot - this.furnace.power) * Math.min(1, dt * 4);
+    this.furnace.x = this.x;
   }
 
   choose(player, { x }) {
