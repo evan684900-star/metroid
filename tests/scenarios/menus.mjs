@@ -244,7 +244,7 @@ async parties() {
   await shot(page, '28-parties');
   await page.getByText('Emporter', { exact: true }).click(); await page.waitForTimeout(300);
   const code = await page.locator('textarea').inputValue();
-  check('la partie devient un texte', /^NETH[01]\./.test(code) && code.length < 4000, code.slice(0, 40));
+  check('la partie devient un texte', /^NETH[23]\./.test(code) && code.length < 4000, code.slice(0, 40));
   await press(page, 'Escape');
   await page.locator('.empty').nth(1).getByText('Coller une partie').click(); await page.waitForTimeout(200);
   await page.locator('textarea').fill('NETH1.nimportequoi'); await page.locator('[data-go]').click(); await page.waitForTimeout(200);
