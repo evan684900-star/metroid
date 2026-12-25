@@ -17,7 +17,7 @@ BOSSES = ('gardien', 'reine', 'silence', 'devoreur', 'coeur', 'nourrice', 'horlo
 PEOPLE = ('scribe', 'enfant', 'passeur', 'mitaine', 'facteur', 'lampiste', 'souffleur', 'chef')
 GEAR = {'epee': 'l’Épée ancienne', 'spectrale': 'la Lame spectrale', 'lance': 'la Lance abyssale', 'faux': 'la Faux maudite',
         'ciseaux': 'les Ciseaux de Mitaine', 'marteau': 'le Marteau-cloche', 'plume': 'la Plume du Scribe', 'ombrelle': 'l’Ombrelle'}
-WORDS = {'bg': 'Les Ruines Englouties', 'foret': 'La Forêt des Murmures', 'mines': 'Les Mines Oubliées', 'cathedrale': 'La Cathédrale Noire', 'lac': 'Le Lac des Âmes', 'royaume': 'Le Royaume Déchu', 'coeur': 'Le Cœur de l’Abîme'}
+WORDS = {'bg': 'Les Ruines Englouties', 'foret': 'La Forêt des Murmures', 'mines': 'Les Mines Oubliées', 'cathedrale': 'La Cathédrale Noire', 'lac': 'Le Lac des Âmes', 'royaume': 'Le Royaume Déchu', 'coeur': 'Le Cœur de l’Abîme', 'vents': 'Les Hauts Vents', 'rouage': 'Le Grand Rouage', 'ville': 'La Ville sans Fenêtres', 'theatre': 'Le Théâtre des Ombres', 'chambre': 'La Chambre'}
 
 
 def fonts(tmp):
