@@ -45,9 +45,12 @@ export class Boss extends Walker {
 
   wound(amount, blow) {
     const died = super.wound(amount, blow);
-    bus.emit('boss-hp', this.hp / this.maxHp);
+    this.tell();
     return died;
   }
+
+  /** Sa barre suit sa vie, dans les deux sens. */
+  tell() { bus.emit('boss-hp', this.hp / this.maxHp); }
 
   worsen(wear) {
     this.poise = this.stats.poise;

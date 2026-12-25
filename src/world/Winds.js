@@ -9,13 +9,20 @@ export class Winds {
   constructor(scene, list = []) {
     this.scene = scene;
     this.clock = 0;
-    this.list = list.map((d, i) => {
-      const area = new Phaser.Geom.Rectangle(d.x * TILE, d.y * TILE, d.w * TILE, d.h * TILE), side = d.side ?? 0, lift = d.lift ?? 0;
-      const n = Math.min(26, Math.round(d.w * d.h / 9) + 5);
-      const threads = Array.from({ length: n }, () => ({ x: area.x + Math.random() * area.width, y: area.y + Math.random() * area.height, pace: 0.7 + Math.random() * 0.7, long: 7 + Math.random() * 16 }));
-      const g = scene.add.graphics().setDepth(DEPTH.propsFront);
-      return { area, side, lift, gust: d.gust, phase: d.phase ?? i * 0.7, power: 1, threads, g };
-    });
+    this.list = list.map((d, i) => this.#stream({ phase: i * 0.7, ...d }));
+  }
+
+  #stream({ x, y, w, h, side = 0, lift = 0, gust, phase = 0, left = Infinity }) {
+    const area = new Phaser.Geom.Rectangle(x * TILE, y * TILE, w * TILE, h * TILE), n = Math.min(26, Math.round(w * h / 9) + 5);
+    const threads = Array.from({ length: n }, () => ({ x: area.x + Math.random() * area.width, y: area.y + Math.random() * area.height, pace: 0.7 + Math.random() * 0.7, long: 7 + Math.random() * 16 }));
+    return { area, side, lift, gust, phase, left, power: left < Infinity ? 0 : 1, threads, g: this.scene.add.graphics().setDepth(DEPTH.propsFront) };
+  }
+
+  /** Un souffle passager, en pixels : le cri d'une girouette, la colère d'une nourrice. Rend le courant, qu'on peut déplacer. */
+  puff({ x, y, w, h, side = 0, lift = 0 }, seconds) {
+    const stream = this.#stream({ x: x / TILE, y: y / TILE, w: w / TILE, h: h / TILE, side, lift, left: seconds });
+    this.list.push(stream);
+    return stream;
   }
 
   /** Ce qui souffle à cet endroit : { lift, side }. */
@@ -28,6 +35,14 @@ export class Winds {
   update(dt, player) {
     this.clock += dt;
     const { scrollX, scrollY, width, height } = this.scene.cameras.main;
+    this.list = this.list.filter((w) => {
+      if (w.left === Infinity) return true;
+      w.left -= dt;
+      w.power += ((w.left > 0 ? 1 : 0) - w.power) * Math.min(1, dt * 9);
+      if (w.left > -0.4) return true;
+      w.g.destroy();
+      return false;
+    });
     for (const w of this.list) {
       if (w.gust) { const [on, off] = w.gust, t = (this.clock + w.phase) % (on + off); w.power += ((t < on ? 1 : 0) - w.power) * Math.min(1, dt * 5); }
       const { area, g, threads } = w, seen = area.x < scrollX + width && area.right > scrollX && area.y < scrollY + height && area.bottom > scrollY;

@@ -2,6 +2,7 @@ import { EON, SPRITES, FOE_SHEETS, ON_DEMAND, PROPS_FILE, HOME_BACKDROPS, sliceP
 import { animate } from '../art/roomset.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
 import * as fx from '../art/fx.js';
+import * as hours from '../art/fx-heures.js';
 import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '../art/trinkets.js';
 import { canvas } from '../art/pixels.js';
 import { ROOMS } from '../data/rooms/index.js';
@@ -68,6 +69,11 @@ export class BootScene extends Phaser.Scene {
     add('air', fx.airSheet(), [fx.AIR.size, fx.AIR.size]);
     add('encre', fx.inkEdge());
     add('caillou', fx.pebble());
+    add('drap', hours.sheetSheet(), [hours.SHEET.width, hours.SHEET.height]);
+    add('roue-folle', hours.cogSheet(), [hours.COG.size, hours.COG.size]);
+    add('mousse', hours.foamSheet(), [hours.COLUMN.width, hours.COLUMN.height]);
+    add('flambee', hours.blazeSheet(), [hours.COLUMN.width, hours.COLUMN.height]);
+    for (const [key, source] of Object.entries({ aiguille: hours.handImage, epingle: hours.pinImage, pince: hours.pegImage, ruban: hours.ribbonImage, larme: hours.tearImage, confetti: hours.scrapsImage })) add(key, source());
     add('veil', fx.veil());
     add('pluie', fx.rain());
     add('piston', fx.piston());
@@ -100,6 +106,7 @@ export class BootScene extends Phaser.Scene {
     make('rift', 'rift', 0, fx.RIFT.frames - 1, 17, 0);
     for (const key of Object.keys(fx.ORB_COLORS)) make(key, key, 0, fx.ORB.frames - 1, 12);
     make('tremor', 'tremor', 0, fx.TREMOR.frames - 1, 14);
-    for (const key of ['racine', 'os-dresse']) make(key, key, 0, fx.ROOT.frames - 1, 26, 0);
+    for (const key of ['racine', 'os-dresse', 'mousse', 'flambee']) make(key, key, 0, fx.ROOT.frames - 1, 26, 0);
+    make('drap', 'drap', 0, hours.SHEET.frames - 1, 13);
   }
 }

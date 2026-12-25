@@ -2,8 +2,11 @@
 // Même principe qu'Eon : un volume, des poses, une planche d'images.
 import { KNIGHT } from './knight-glsl.js';
 import { WORLD_FOES } from './foes-monde.js';
+import { TREIZE_FOES } from './foes-treize.js';
 import { BOSSES } from './boss-model.js';
+import { TREIZE_BOSSES } from './boss-treize.js';
 import { FOLK } from './people-model.js';
+import { LATE_FOLK } from './people-treize.js';
 
 import { TAU, deg, range, keyed, even, step, stand, K } from './poses.js';
 
@@ -133,4 +136,4 @@ errant.paint = (canvas, { params: [, , , , tilt, open] }) => {
   }
 };
 
-export const FOES = { rampant, errant, chevalier, ...WORLD_FOES, ...BOSSES, ...FOLK };
+export const FOES = { rampant, errant, chevalier, ...WORLD_FOES, ...TREIZE_FOES, ...BOSSES, ...TREIZE_BOSSES, ...FOLK, ...LATE_FOLK };

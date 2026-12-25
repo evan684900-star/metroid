@@ -83,7 +83,7 @@ export class GameScene extends Phaser.Scene {
     const grid = new RoomGrid(room);
     this.lighting = new Lighting(this, { color: dream ? 0x1c0614 : theme?.veil, alpha: theme?.dark, sky: theme?.backdrop, room, grid });
     this.terrain = new Terrain(this, room, grid);
-    this.water = new Water(this, room.water);
+    this.water = new Water(this, room.water ?? []);
     this.decor = new Decor(this, room, this.terrain);
     this.weather = new Weather(this, room);
     this.vision = new Vision(this, room.memories, theme?.style);

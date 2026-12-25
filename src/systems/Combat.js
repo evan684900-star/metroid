@@ -96,6 +96,13 @@ export class Combat {
       this.effects.hold(0.04);
       audio.play('orbe', { rate: 1.3 });
     }
+    for (const threat of this.threats) {
+      if (!threat.torn || struck.has(threat) || !overlap(area, threat.area)) continue;
+      struck.add(threat);
+      any = true;
+      threat.torn(this.player.facing);
+      this.effects.hold(0.03);
+    }
     if (this.barriers.strike(area, blow.kind, struck)) any = true;
     return any;
   }
@@ -222,7 +229,7 @@ export class Combat {
   }
 
   /** `look` : apparence et conduite du projectile, voir Projectile.js. */
-  shoot(x, y, vx, vy, damage, look) { this.shots.push(new Projectile(this.scene, x, y, vx, vy, damage, look)); audio.play(look?.sound ?? 'orbe'); }
+  shoot(x, y, vx, vy, damage, look) { this.shots.push(new Projectile(this.scene, x, y, vx, vy, damage, look)); if (look?.sound !== null) audio.play(look?.sound ?? 'orbe'); }
 
   /** Tir d'Eon, ou de son compagnon. */
   cast(x, y, vx, vy, power, look) {

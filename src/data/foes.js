@@ -6,6 +6,7 @@
 // Une attaque : `anim` ; `box` : zone touchée [arrière, avant, haut, bas] depuis ses
 // pieds ; `hit` : moment où elle touche (0 à 1) ; `lunge` : élan ; `ready` : préavis.
 import { BOSS_STATS } from './bosses.js';
+import { TREIZE_FOES } from './treize/foes.js';
 
 export const FOES = {
   rampant: {
@@ -94,5 +95,6 @@ export const FOES = {
     guard: 0.75, rest: 0.5, motes: 7, ichor: [0xffd9a0, 0xc13a3f, 0xfff4c8], hurtSound: 'hit-fer', deathSound: 'chevalier-mort',
   },
 
+  ...TREIZE_FOES,
   ...BOSS_STATS,
 };

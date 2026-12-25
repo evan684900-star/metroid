@@ -10,6 +10,14 @@ import { Noye } from './Noye.js';
 import { Meduse } from './Meduse.js';
 import { Duelliste } from './Duelliste.js';
 import { Reflet } from './Reflet.js';
+import { Milan } from './treize/Milan.js';
+import { Girouette } from './treize/Girouette.js';
+import { Remontoir } from './treize/Remontoir.js';
+import { Mouche } from './treize/Mouche.js';
+import { Ombre } from './treize/Ombre.js';
+import { Reverbere } from './treize/Reverbere.js';
+import { Pantin } from './treize/Pantin.js';
+import { Masque } from './treize/Masque.js';
 
 export const KINDS = {
   rampant: Rampant, brame: Brame, fouisseur: Fouisseur,                 // bêtes souterraines
@@ -17,6 +25,10 @@ export const KINDS = {
   chevalier: Chevalier, duelliste: Duelliste,                           // chevaliers corrompus
   phalene: Phalene, noye: Noye, meduse: Meduse, reflet: Reflet,         // créatures abyssales
   veilleur: Veilleur,                                                   // gardiens anciens
+  milan: Milan, girouette: Girouette,                                   // la treizième heure : les Hauts Vents
+  remontoir: Remontoir, mouche: Mouche,                                 // le Grand Rouage
+  ombre: Ombre, reverbere: Reverbere,                                   // la Ville sans Fenêtres
+  pantin: Pantin, masque: Masque,                                       // le Théâtre des Ombres
 };
 
 /** Fait naître un ennemi décrit par la salle : [espèce, x, y] en tuiles. */

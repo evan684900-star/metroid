@@ -104,10 +104,10 @@ export class Fall {
   destroy() { this.mark.destroy(); this.stone?.destroy(); }
 }
 
-/** Racine ou os qui jaillit du sol, après l'avoir fait trembler. */
+/** Ce qui jaillit du sol après l'avoir fait trembler : racine, os, mousse, flamme. */
 export class Spike {
-  constructor(scene, x, y, { key = 'racine', delay = 0.55, damage = 16, stay = 0.4 } = {}) {
-    Object.assign(this, { scene, x, y, delay, damage, stay, dust: 0 });
+  constructor(scene, x, y, { key = 'racine', delay = 0.55, damage = 16, stay = 0.4, sound = 'racine', hue } = {}) {
+    Object.assign(this, { scene, x, y, delay, damage, stay, sound, hue, dust: 0 });
     this.sprite = scene.add.sprite(x, y + 2, key, 0).setOrigin(0.5, 1).setDepth(DEPTH.propsFront).setVisible(false).setFlipX(Math.random() < 0.5);
     this.key = key;
     this.mark = scene.add.image(x, y - 1, 'glow-menace').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(1.3, 0.45).setAlpha(0);
@@ -123,7 +123,8 @@ export class Spike {
       this.sprite.setVisible(true).play(this.key);
       this.mark.setVisible(false);
       this.clock = 0;
-      audio.play('racine', { near: near(scene, x, y) });
+      if (this.sound) audio.play(this.sound, { near: near(scene, x, y) });
+      if (this.hue) this.light = scene.lighting.add({ x, y: y - 26, radius: 84, power: 0.9, hue: this.hue, flicker: 0.1 });
       return true;
     }
     this.clock += dt;
@@ -132,7 +133,7 @@ export class Spike {
     return this.clock < this.stay + 0.22;
   }
 
-  destroy() { this.sprite.destroy(); this.mark.destroy(); }
+  destroy() { this.sprite.destroy(); this.mark.destroy(); this.scene.lighting.remove(this.light); }
 }
 
 /**

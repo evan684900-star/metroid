@@ -2,6 +2,7 @@ import { DEPTH } from '../../data/constants.js';
 import { place } from '../../art/kit.js';
 import { late, letters } from '../../data/acts.js';
 import { audio } from '../../core/audio.js';
+import { HUE } from '../../data/hues.js';
 import { Barrier } from './Barrier.js';
 
 /** Porte peinte sur un mur. Elle attend une heure qui n'existe pas : la treizième. */
@@ -10,7 +11,7 @@ export class HourDoor extends Barrier {
     super(scene, data);
     this.image = place(scene, 'porte-heure', this.x, this.bottom + 1, DEPTH.props);
     this.halo = scene.add.image(this.x, this.bottom - 30, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0);
-    this.light = scene.lighting.add({ x: this.x, y: this.bottom - 30, radius: 80, power: 0 });
+    this.light = scene.lighting.add({ hue: HUE.or, x: this.x, y: this.bottom - 30, radius: 80, power: 0 });
     this.shown = this.opened ? 1 : 0;
     this.image.setAlpha(1 - this.shown * 0.85);
   }

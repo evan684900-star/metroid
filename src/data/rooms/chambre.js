@@ -56,7 +56,7 @@ export const chambre = {
   hints: [],
   props: [
     ['lit', 14, 46], ['cheval-bois', 28, 46], ['dessin-escalier', 21, 41], ['cerf-volant', 25, 37], ['berceau', 31, 46], ['tabouret', 18, 46],
-    ['lustre', 59, 23], ['chandelier', 42, 46], ['chandelier', 76, 46], ['statue-1', 144, 24], ['urns', 104, 24], ['chandelier', 121.6, 24],
+    ['lustre', 59, 23], ['candelabre', 42, 46], ['candelabre', 76, 46], ['statue-1', 144, 24], ['urns', 104, 24], ['candelabre', 121.6, 24],
   ],
-  scatter: { floor: { 'rubble-0': 1, 'candles': 1 }, gap: [7, 13] },
+  scatter: { floor: { 'rubble-0': 1, 'candles-0': 1, 'candles-1': 1 }, gap: [7, 13] },
 };

@@ -6,7 +6,7 @@ import { TAU, range, keyed, even, step, stand, K } from './poses.js';
 
 // ------------------------------------------------------------------ Milan : un cerf-volant dont on a lâché la ficelle
 const milan = {
-  name: 'milan', yaw: 0.66, pitch: 0.5,
+  name: 'milan', yaw: 0.6, pitch: 0.95,
   glsl: /* glsl */`
 #define HATE 29.
 #define BANK uP[0]

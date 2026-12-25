@@ -22,6 +22,11 @@ const SHADES = {
   lac: [['roseaux-0', 'foreground-3', 'cristaux-2', 'roseaux-0', 'foreground-1'], 0x1a2648],
   royaume: [['foreground-0', 'urns', 'foreground-2', 'garde-or', 'foreground-0'], 0x2a2220],
   coeur: [['cote-0', 'oeuf-0', 'cote-1', 'cote-0', 'foreground-1'], 0x381420],
+  vents: [['foreground-3', 'girouette-morte', 'foreground-1', 'panier', 'foreground-3'], 0x22304a],
+  rouage: [['roue', 'engrenage', 'foreground-2', 'caisse-horloges', 'engrenage'], 0x2a1e16],
+  ville: [['reverbere-mort', 'foreground-0', 'tonneaux', 'reverbere-mort', 'foreground-2'], 0x1a2030],
+  theatre: [['portemanteau', 'siege', 'lutrin', 'siege', 'cheval-bois'], 0x2a121e],
+  chambre: [['cheval-bois', 'foreground-1', 'tabouret', 'berceau', 'foreground-2'], 0x1c2440],
 };
 const FRONT = /^(rubble|remains|urns|candles|fougere|champi|cristaux-[13]|minerai|roseaux|oeuf|cote-2|banc|glowcaps)/;
 
@@ -38,7 +43,7 @@ export class Decor {
     for (const wall of room.walls) for (const w of wall.windows ?? []) this.#window(w);
     for (const [x, y, wide = 1, tall = 1] of room.shafts ?? []) this.#shaft(x * TILE, y * TILE, wide, tall, x, room.theme?.fog);
     this.#silhouettes(room);
-    this.birds = room.birds.map(([x, y]) => new Bird(scene, x * TILE, y * TILE + 1));
+    this.birds = (room.birds ?? []).map(([x, y]) => new Bird(scene, x * TILE, y * TILE + 1));
   }
 
   /** Petite source chaude : bougies, encensoirs. */

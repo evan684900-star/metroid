@@ -21,14 +21,14 @@ export class Movers {
       zone.body.setImmovable(true).setAllowGravity(false);
       return Object.assign(zone, { ride: { image, zone, from, goal, time, boat, clock: 0, light: scene.lighting.add({ x: from.x, y: from.y - 10, radius: 54, power: 0.6 }) } });
     });
-    this.wheels = [...new Map(this.rides.filter((z) => z.ride.turn).map(({ ride: r }) => [`${r.cx},${r.cy}`, r])).values()].map((r) => ({ r, image: place(scene, r.radius > 70 ? 'roue-grande' : 'roue', r.cx, r.cy, DEPTH.propsBack).setOrigin(0.5) }));
+    this.wheels = [...new Map(this.rides.filter((z) => z.ride.turn).map(({ ride: r }) => [`${r.cx},${r.cy}`, r])).values()].map((r) => ({ r, image: place(scene, `roue-${Math.round(r.radius / TILE)}`, r.cx, r.cy, DEPTH.propsBack).setOrigin(0.5) }));
     this.springs = springs.map(([x, y]) => ({ x: x * TILE, y: y * TILE, image: place(scene, 'tremplin', x * TILE, y * TILE + 1, DEPTH.props), press: 0, light: scene.lighting.add({ hue: HUE.rose, x: x * TILE, y: y * TILE - 12, radius: 60, power: 0.8 }) }));
   }
 
   /** Une dent de grande roue : `orbit` = [rayon, phase de 0 à 1], en tuiles. Un temps négatif tourne à l'envers. */
   #spoke(x, y, w, time, [radius, phase]) {
     const { scene } = this, cx = x * TILE, cy = y * TILE;
-    const image = place(scene, 'dent', cx, cy, DEPTH.propsFront), zone = scene.add.zone(cx, cy, w * TILE, 8);
+    const image = place(scene, `dent-${w}`, cx, cy, DEPTH.propsFront), zone = scene.add.zone(cx, cy, w * TILE, 8);
     scene.physics.add.existing(zone);
     zone.body.setImmovable(true).setAllowGravity(false);
     return Object.assign(zone, { ride: { image, zone, cx, cy, radius: radius * TILE, turn: (Math.PI * 2) / time, angle: phase * Math.PI * 2, light: scene.lighting.add({ x: cx, y: cy, radius: 40, power: 0.5 }) } });

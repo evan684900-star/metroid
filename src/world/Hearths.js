@@ -5,6 +5,7 @@ import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
 import { POWERS } from '../data/powers.js';
 import { perk } from '../systems/Perks.js';
+import { HUE } from '../data/hues.js';
 
 const REACH = 118;            // rayon où un feu rend les ombres solides
 const OWN = 96;
@@ -23,7 +24,7 @@ export class Hearths {
       h.image = place(scene, 'brasero', h.px, h.py + 1, DEPTH.props);
       h.fire = scene.add.sprite(h.px, h.py - 27, 'flame').setOrigin(0.5, 1).setDepth(DEPTH.props + 1).setScale(1.5).play('flame-burn').setVisible(h.burning);
       h.glow = scene.add.image(h.px, h.py - 34, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setVisible(h.burning).setAlpha(0.8);
-      h.light = scene.lighting.add({ x: h.px, y: h.py - 30, radius: h.burning ? 150 : 26, power: h.burning ? 1 : 0.4, flicker: 0.08 });
+      h.light = scene.lighting.add({ hue: HUE.flamme, x: h.px, y: h.py - 30, radius: h.burning ? 150 : 26, power: h.burning ? 1 : 0.4, flicker: 0.08 });
       return h;
     });
     this.rain = showers.map(([x, y, w, h]) => ({ area: new Phaser.Geom.Rectangle(x * TILE, y * TILE, w * TILE, h * TILE), owed: 0, sheet: scene.add.tileSprite(x * TILE, y * TILE, w * TILE, h * TILE, 'pluie').setOrigin(0).setDepth(DEPTH.propsFront).setAlpha(0.6) }));
@@ -54,6 +55,21 @@ export class Hearths {
     bus.emit('flame', 0);
   }
 
+  /** Quelqu'un souffle dessus. Il se rallumera à la main ; la sauvegarde, elle, s'en souvient allumé. */
+  snuff(h) {
+    if (!h.burning) return;
+    const { scene } = this;
+    h.burning = false;
+    h.fire.setVisible(false);
+    h.glow.setVisible(false);
+    scene.tweens.add({ targets: h.light, radius: 26, power: 0.4, duration: 260 });
+    for (let i = 0; i < 12; i++) scene.effects.puffs.emitParticleAt(h.px + (Math.random() - 0.5) * 16, h.py - 30 - Math.random() * 12, 1);
+    audio.play('eteint');
+  }
+
+  /** Une braise s'est souvenue toute seule. */
+  rekindle(h) { if (!h.burning) this.#kindle(h, false); }
+
   update(dt, time, player) {
     const { scene } = this, { effects, story } = scene, total = this.full;
     if (this.burning) {
@@ -80,12 +96,10 @@ export class Hearths {
     if (this.burning && Math.random() < dt * 16) effects.sparks.emitParticleAt(player.x + (Math.random() - 0.5) * 8, player.y - 44, 1);
   }
 
-  #kindle(h) {
+  #kindle(h, mine = true) {
     const { scene } = this, { effects } = scene;
     h.burning = true;
-    save.data.flags[h.id] = true;
-    save.commit();
-    this.flame = this.full;
+    if (mine) { save.data.flags[h.id] = true; save.commit(); this.flame = this.full; }
     h.fire.setVisible(true).setScale(0.2);
     h.glow.setVisible(true);
     scene.tweens.add({ targets: h.fire, scale: 1.5, duration: 420, ease: 'Back.Out' });

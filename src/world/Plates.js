@@ -2,6 +2,7 @@ import { TILE, DEPTH } from '../data/constants.js';
 import { place } from '../art/kit.js';
 import { audio } from '../core/audio.js';
 import { snap } from '../core/viewport.js';
+import { HUE } from '../data/hues.js';
 
 /** Dalles qui s'enfoncent : elles ne tiennent que tant que quelqu'un est dessus, Eon ou son double. */
 export class Plates {
@@ -10,7 +11,7 @@ export class Plates {
     this.list = list.map(({ id, x, y, w = 2 }) => ({
       id, left: x * TILE, right: (x + w) * TILE, y: y * TILE, sink: 0, down: false,
       image: place(scene, 'dalle', (x + w / 2) * TILE, y * TILE + 1, DEPTH.props),
-      light: scene.lighting.add({ x: (x + w / 2) * TILE, y: y * TILE - 6, radius: 40, power: 0.4 }),
+      light: scene.lighting.add({ hue: HUE.lune, x: (x + w / 2) * TILE, y: y * TILE - 6, radius: 40, power: 0.4 }),
     }));
   }
 
