@@ -149,7 +149,7 @@ def main(tmp):
     info = json.loads((tmp / 'fiche.json').read_text(encoding='utf-8'))
     art = info['art']
     doc = (ROOT / 'docs/ANIMOTION.md').read_text(encoding='utf-8')
-    names = {key: title.strip('* ') for title, key in re.findall(r'^\| (.+?), `(\w+)\.png` \|', doc, re.M)}
+    names = {key: title.strip('* ') for title, key in re.findall(r'^\| (.+?), `([\w-]+)\.png` \|', doc, re.M)}
     if OUT.exists(): shutil.rmtree(OUT)
     for d in ('planches', 'personnages', 'garde-robe', 'ennemis', 'boss', 'decor', 'fonds', 'salles', 'effets', 'icones'): (OUT / d).mkdir(parents=True)
 
