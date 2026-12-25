@@ -62,9 +62,10 @@ jobs:
       - name: Installer, comme un joueur
         run: |
           Start-Process -Wait pc\dist\Netherion-Setup.exe -ArgumentList '/S'
-          $jeu = "$env:LOCALAPPDATA\Programs\Netherion\Netherion.exe"
-          if (-not (Test-Path $jeu)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2; throw 'Le jeu ne s’est pas installé.' }
+          $jeu = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter Netherion.exe | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $jeu) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2; throw "Jeu introuvable" }
           "JEU=$jeu" >> $env:GITHUB_ENV
+          echo $jeu
       - name: Jouer
         run: node tests/pc.mjs $env:JEU
       - name: Se mettre à jour tout seul
