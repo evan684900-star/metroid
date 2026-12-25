@@ -3,6 +3,7 @@
 // (voir bindings.js pour savoir laquelle fait quoi).
 import { actionOf, bindings } from './bindings.js';
 import { bus } from './bus.js';
+import { settings } from './settings.js';
 
 const AZERTY = { KeyA: 'Q', KeyQ: 'A', KeyW: 'Z', KeyZ: 'W' };
 const NAMES = {
@@ -16,7 +17,11 @@ const TILTS = { 'A0-': 'left', 'A0+': 'right', 'A1-': 'up', 'A1+': 'down' };
 const BUTTONS = {
   xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Vue', 'Menu', 'Stick G', 'Stick D', '↑', '↓', '←', '→', 'Xbox'],
   sony: ['Croix', 'Rond', 'Carré', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→', 'PS'],
+  nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'Stick G', 'Stick D', '↑', '↓', '←', '→', 'Home'],
 };
+const MAKERS = { sony: /sony|dualsense|dualshock|playstation|054c/i, nintendo: /nintendo|switch|joy-?con|057e/i };
+const DEAD = { petite: 0.2, normale: 0.35, grande: 0.5 };        // jeu du stick avant qu'Eon bouge
+const SPRINT = 0.86;             // stick penché à fond : courir
 const TAP = 190;                 // millisecondes : en dessous, un appui est « bref »
 
 const keysDown = new Set();
@@ -38,7 +43,7 @@ const depth = (pad, axis) => pad.axes[axis] ?? 0;
 export function pushed(pad, code) {
   const n = Number(code[1] + (code[0] === 'B' ? code.slice(2) : ''));
   if (code[0] === 'B') return !!pad.buttons[n]?.pressed;
-  return (code[2] === '-' ? -1 : 1) * depth(pad, n) > (n % 2 ? 0.55 : 0.35);
+  return (code[2] === '-' ? -1 : 1) * depth(pad, n) > (n % 2 ? 0.55 : DEAD[settings.get('stick')]);
 }
 
 export const input = {
@@ -66,6 +71,8 @@ export const input = {
       e.preventDefault();
       keysDown.add(code); begin(actionOf.get(code));
     });
+    // La souris bouge pour de bon : c'est elle qu'on a en main, plus la manette.
+    window.addEventListener('pointermove', (e) => { if (this.device === 'manette' && e.pointerType === 'mouse' && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) this.hold('clavier'); });
     window.addEventListener('pointerup', (e) => { const code = `Mouse${e.button}`; if (keysDown.delete(code)) end(actionOf.get(code)); });
     window.addEventListener('contextmenu', (e) => { if (this.enabled) e.preventDefault(); });
     let wheelAt = 0;
@@ -91,7 +98,19 @@ export const input = {
     bus.emit('device', device);
   },
 
-  get pads() { return [...(navigator.getGamepads?.() ?? [])].filter((p) => p?.connected); },
+  /** Manettes branchées ; certains systèmes en montrent de fausses, sans boutons. */
+  get pads() { return [...(navigator.getGamepads?.() ?? [])].filter((p) => p?.connected && p.buttons.length > 3); },
+  /** Celle qu'on tient : la dernière dont un bouton a bougé. */
+  get pad() {
+    const { pads } = this, awake = pads.find((p) => p.buttons.some((b) => b.pressed) || p.axes.some((a, i) => i < 4 && Math.abs(a) > 0.6));
+    if (awake) this.gripped = awake.index;
+    return pads.find((p) => p.index === this.gripped) ?? pads[0] ?? null;
+  },
+  /** 'xbox', 'sony' ou 'nintendo' : d'après la manette, ou le choix du joueur. */
+  get maker() {
+    const chosen = settings.get('buttons'), id = this.pad?.id ?? '';
+    return chosen !== 'auto' ? chosen : MAKERS.sony.test(id) ? 'sony' : MAKERS.nintendo.test(id) ? 'nintendo' : 'xbox';
+  },
 
   clear() { for (const set of [keysDown, touchDown, queued, pressed, taps, tapsQueued, since]) set.clear(); },
 
@@ -104,9 +123,12 @@ export const input = {
   /** À appeler une fois au début de chaque image de jeu. */
   poll() {
     const now = new Set();
-    for (const pad of this.pads) for (const [action, codes] of Object.entries(bindings.pad)) if (codes.some((c) => pushed(pad, c))) now.add(action);
+    for (const pad of this.pads) {
+      for (const [action, codes] of Object.entries(bindings.pad)) if (codes.some((c) => pushed(pad, c))) now.add(action);
+      if (Math.abs(depth(pad, 0)) > SPRINT && (now.has('left') || now.has('right'))) now.add('run');
+    }
     if (now.size) this.hold('manette');
-    if (this.enabled) for (const action of now) if (!padDown.has(action)) begin(action);
+    if (this.enabled) for (const action of now) if (!padDown.has(action) && action !== 'run') begin(action);
     padDown = now;
     pressed = queued; queued = new Set();
     taps = tapsQueued; tapsQueued = new Set();
@@ -119,8 +141,9 @@ export const input = {
 
   /** Fait vibrer la manette, si elle sait le faire. */
   rumble(ms, strong = 0.5, weak = 0.5) {
-    if (this.device !== 'manette') return;
-    for (const pad of this.pads) pad.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
+    if (this.device !== 'manette' || settings.is('buzz', 'off')) return;
+    const { pad } = this;
+    pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
   },
 
   // --- Comment montrer une touche ------------------------------------------------------
@@ -131,7 +154,7 @@ export const input = {
   tilt: (code) => TILTS[code] ?? null,
 
   name(code) {
-    if (/^B\d/.test(code)) return BUTTONS[/sony|dualsense|dualshock|playstation|054c/i.test(this.pads[0]?.id ?? '') ? 'sony' : 'xbox'][code.slice(1)] ?? `Bouton ${code.slice(1)}`;
+    if (/^B\d/.test(code)) return BUTTONS[this.maker][code.slice(1)] ?? `Bouton ${code.slice(1)}`;
     return NAMES[code] ?? learned.get(code) ?? AZERTY[code] ?? code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Pavé ');
   },
 };

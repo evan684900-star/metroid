@@ -2,6 +2,7 @@ import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { pc } from '../core/platform.js';
 import { wait } from '../ui/dom.js';
 
 /** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du chapitre. */
@@ -24,6 +25,7 @@ export class Flow {
       lantern: () => this.#askLantern(),
       quit: () => this.quitToMenu(),
       keepExploring: () => this.keepExploring(),
+      leave: () => ui.ask({ title: 'Quitter le jeu ?', text: 'Ta partie est rangée. Eon gardera la lanterne allumée.', no: 'Rester', yes: 'Quitter' }, () => pc?.quit()),
     };
     this.roaming = false;    // la salle suivante se charge
 
@@ -34,6 +36,7 @@ export class Flow {
     bus.on('intro-end', () => this.#afterIntro());
     bus.on('cinema', (on) => { if (this.state === 'playing') { input.clear(); input.enabled = !on; } });
     window.addEventListener('blur', () => this.pause());
+    window.addEventListener('gamepaddisconnected', () => { if (input.device === 'manette') this.pause(); });       // piles vides, fil arraché
     document.addEventListener('visibilitychange', () => document.hidden && this.pause());
     // Onglet fermé en pleine partie : on range ce qu'on peut.
     window.addEventListener('pagehide', () => { if (['playing', 'paused'].includes(this.state)) save.commit(); });

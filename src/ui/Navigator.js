@@ -73,10 +73,10 @@ export class Navigator {
     let before = {}, since = 0, next = 0;
     const loop = () => {
       requestAnimationFrame(loop);
-      const pad = input.pads[0], { ui } = this;
-      if (!pad) return;
+      const { pad } = input, { ui } = this;
+      if (!pad) { before = {}; return; }
       const on = (n) => !!pad.buttons[n]?.pressed;
-      const now = {
+      const now = {        // sur une manette Switch aussi, le bouton du bas valide
         up: on(12) || pad.axes[1] < -0.5, down: on(13) || pad.axes[1] > 0.5, left: on(14) || pad.axes[0] < -0.5, right: on(15) || pad.axes[0] > 0.5,
         ok: on(0), back: on(1), chart: on(8), start: on(9), prev: on(4), next: on(5), out: on(6), in: on(7),
       };

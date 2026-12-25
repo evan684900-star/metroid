@@ -26,6 +26,7 @@ body {
 }
 #game { position: fixed; inset: 0; overflow: hidden; }
 #game canvas { display: block; image-rendering: pixelated; }
+.gamepad, .gamepad * { cursor: none !important; }
 #game::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgb(3 3 14 / 0.62)); }
 #ui, .screen, .hud, .veil, .loading { position: fixed; inset: 0; }
 
@@ -120,6 +121,7 @@ input[type='range']::-moz-range-thumb { width: 12px; height: 24px; border: 0; bo
 .keys div { display: flex; justify-content: space-between; align-items: center; gap: 0.6em; }
 .keys dd { display: flex; align-items: center; gap: 0.25em; }
 kbd.button { border-radius: 1em; }
+kbd.sign { background: #12163a; box-shadow: inset 0 0 0 2px #4a5688; } kbd.sign svg { display: block; width: 0.95em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 3; }
 kbd.a { background: #8fd39a; } kbd.b { background: #f08a78; } kbd.x { background: #8fb4f0; } kbd.y { background: #f2d06a; }
 kbd {
   display: inline-block; font: inherit; font-size: 0.86em; line-height: 1.2; padding: 0.06em 0.45em; min-width: 1.6em; text-align: center; white-space: nowrap;

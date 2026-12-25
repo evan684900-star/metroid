@@ -44,11 +44,25 @@ function thumb(action) {
   return action in POWERS ? mini(POWERS[action].name, badge(action)) : mini(DRAWN[action][1], badge(DRAWN[action][0]));
 }
 
+const SIGNS = {
+  Croix: ['M6 6L18 18M18 6L6 18', '#9db8ff'], Rond: ['M12 5.5a6.5 6.5 0 1 0 .01 0Z', '#ff9a8f'], 'Carré': ['M6 6H18V18H6Z', '#f0a8dc'], Triangle: ['M12 5L19 18H5Z', '#8fe0b8'],
+};
+/** Les quatre signes d'une manette PlayStation, dessinés plutôt qu'écrits. */
+function sign(name) {
+  const [d, color] = SIGNS[name], svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS(svg.namespaceURI, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return h('kbd', { class: 'button sign', role: 'img', 'aria-label': name, style: `color: ${color}` }, svg);
+}
+
 /** Une touche ou un bouton précis. */
 export function capOf(code) {
   if (input.mouse(code)) return mouse(input.mouse(code));
   if (input.tilt(code)) return tilted(input.tilt(code));
   const name = input.name(code);
+  if (/^B\d/.test(code) && name in SIGNS) return sign(name);
+  if (/^B\d/.test(code) && input.maker === 'nintendo') return h('kbd', { class: 'button' }, name);
   return /^B\d/.test(code) ? h('kbd', { class: `button ${{ A: 'a', B: 'b', X: 'x', Y: 'y' }[name] ?? ''}` }, name) : kbd(name);
 }
 

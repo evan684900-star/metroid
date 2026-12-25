@@ -1,10 +1,13 @@
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { CHOICES, RANGES, settings } from '../core/settings.js';
+import { fullscreen } from '../core/platform.js';
+import { bus } from '../core/bus.js';
 import { DIFFICULTY } from '../data/difficulty.js';
 import { h } from './dom.js';
 import { KeyTable } from './KeyTable.js';
 
+const held = () => input.pads.length > 0;
 // Chaque réglage : son nom, ses choix en toutes lettres, et ce qu'il change vraiment.
 const CATEGORIES = [
   ['jeu', 'Jeu', [
@@ -12,7 +15,9 @@ const CATEGORIES = [
     { key: 'hints', label: 'Conseils à l’écran', names: { on: 'Affichés', off: 'Masqués' }, about: 'Les rappels de touches, au moment où ils servent.' },
     { key: 'text', label: 'Taille du texte', names: { petit: 'Petite', normal: 'Normale', grand: 'Grande' }, about: 'Dialogues, menus et jauges.' },
     { key: 'pads', label: 'Taille des boutons', names: { petits: 'Petits', normaux: 'Normaux', grands: 'Grands' }, about: 'Les boutons du jeu sur l’écran tactile.', when: (touch) => touch },
-    { key: 'buzz', label: 'Vibrations', names: { on: 'Activées', off: 'Coupées' }, about: 'Le téléphone ou la manette tremble quand un coup porte.', when: (touch) => (touch && !!navigator.vibrate) || input.pads.length > 0 },
+    { key: 'buzz', label: 'Vibrations', names: { on: 'Activées', off: 'Coupées' }, about: 'Le téléphone ou la manette tremble quand un coup porte.', when: (touch) => (touch && !!navigator.vibrate) || held() },
+    { key: 'stick', label: 'Sensibilité du stick', names: { petite: 'Vive', normale: 'Normale', grande: 'Douce' }, about: { petite: 'Eon part au moindre geste.', normale: 'Un peu pour marcher, à fond pour courir.', grande: 'Pour un stick fatigué, qui bouge tout seul.' }, when: held },
+    { key: 'buttons', label: 'Dessin des boutons', names: { auto: 'Automatique', xbox: 'Xbox', sony: 'PlayStation', nintendo: 'Switch' }, about: 'Ce que montrent les conseils. Automatique suit la manette branchée.', when: held },
   ]],
   ['son', 'Son', [
     { key: 'volume', label: 'Volume général', about: 'Tout, d’un seul geste.' },
@@ -45,11 +50,17 @@ export class Options {
     for (const b of root.querySelectorAll('[data-flip]')) b.addEventListener('click', () => this.flip(Number(b.dataset.flip)));
     this.category = 'jeu';
     root.addEventListener('focusin', (e) => this.#explain(e.target));
-    document.addEventListener('fullscreenchange', () => { if (this.category === 'image') this.show('image'); });
-    window.addEventListener('gamepadconnected', () => { if (this.category === 'commandes' && !root.hidden) this.show('commandes'); });
+    bus.on('fullscreen', () => { if (this.category === 'image') this.#again(); });
+    for (const change of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(change, () => { if (['commandes', 'jeu'].includes(this.category) && !root.hidden) this.#again(); });
   }
 
   refresh() { this.show(this.category); }
+  /** Redessine sans perdre la ligne où l'on était. */
+  #again() {
+    const at = [...this.box.querySelectorAll('button, input')].indexOf(document.activeElement);
+    this.show(this.category);
+    if (at >= 0) (this.box.querySelectorAll('button, input')[at] ?? this.box.querySelector('button, input'))?.focus({ preventScroll: true });
+  }
   focus() { this.box.querySelector('button, input')?.focus({ preventScroll: true }); }
 
   flip(step) {
@@ -104,11 +115,8 @@ export class Options {
   }
 
   #fullscreen(row) {
-    if (!document.fullscreenEnabled) return null;
-    const said = h('span', {}, document.fullscreenElement ? 'Activé' : 'Désactivé');
-    return h('button', { type: 'button', 'data-row': 'fullscreen', onclick: () => {
-      const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-      Promise.resolve(change).catch(() => { said.textContent = 'Refusé par le navigateur'; });
-    } }, row.label, said);
+    if (!fullscreen.possible) return null;
+    const said = h('span', {}, fullscreen.on ? 'Activé' : 'Désactivé');
+    return h('button', { type: 'button', 'data-row': 'fullscreen', onclick: async () => { if (!await fullscreen.toggle()) said.textContent = 'Refusé : essaie au clavier'; } }, row.label, said);
   }
 }

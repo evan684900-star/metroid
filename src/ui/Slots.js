@@ -76,6 +76,8 @@ export class Slots {
   }
 
   async #paste() {
+    // Bouton pressé sans rien coller, à la manette surtout : on regarde le presse-papiers.
+    if (!this.code.value.trim()) try { this.code.value = await navigator.clipboard.readText(); } catch { /* le navigateur refuse : reste le collage à la main */ }
     const data = await decode(this.code.value);
     if (!data) { this.say.textContent = 'Ce texte n’est pas une partie de Nétherion, ou il en manque un morceau.'; audio.play('vide'); this.code.focus(); return; }
     save.adopt(this.target, data);

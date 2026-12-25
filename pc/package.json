@@ -1,0 +1,18 @@
+{
+  "name": "netherion-pc",
+  "productName": "Netherion",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Nétherion, version PC",
+  "author": "Nétherion",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "node build.mjs --try",
+    "build": "node build.mjs win32-x64",
+    "build:linux": "node build.mjs linux-x64"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}

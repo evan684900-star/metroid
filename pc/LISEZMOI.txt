@@ -1,0 +1,16 @@
+NÉTHERION, version PC
+
+Lancer      Dézippe tout le dossier, puis double-clique sur Netherion.exe.
+            Windows peut afficher « Windows a protégé votre ordinateur », parce que
+            le jeu n'est pas signé : clique sur « Informations complémentaires »,
+            puis « Exécuter quand même ».
+
+Manette     Branche-la quand tu veux, même en pleine partie. Xbox, PlayStation et
+            Switch Pro sont reconnues, et tous les boutons se changent dans
+            Options, Commandes.
+
+Plein écran F11, ou Alt + Entrée, ou Options, Image.
+
+Parties     Elles sont rangées dans %APPDATA%\Netherion\parties.
+            Pour reprendre une partie commencée dans le navigateur : là-bas,
+            Charger une partie, Emporter ; ici, Coller une partie.

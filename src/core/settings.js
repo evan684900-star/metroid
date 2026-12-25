@@ -18,6 +18,8 @@ export const CHOICES = {
   fps: ['off', 'on'],
   pads: ['normaux', 'grands', 'petits'],
   buzz: ['on', 'off'],
+  buttons: ['auto', 'xbox', 'sony', 'nintendo'],
+  stick: ['normale', 'petite', 'grande'],
 };
 
 const stored = storage.read(KEY) ?? {};

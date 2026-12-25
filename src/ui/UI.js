@@ -3,6 +3,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { settings } from '../core/settings.js';
+import { pc } from '../core/platform.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { SHARD_ORDER, SHARDS, beaten, objective } from '../data/story.js';
 import { completion, explored } from '../data/completion.js';
@@ -50,6 +51,7 @@ export class UI {
     this.navigator = new Navigator(this);
     this.#buttons();
     this.#comfort();
+    if (pc) { document.documentElement.classList.add('pc'); this.$('[data-leave]').hidden = false; }
     bus.on('loading', (ratio) => this.$('.loading').style.setProperty('--done', ratio));
     bus.on('ready', () => this.$('.loading').classList.add('done'));
     // Entre deux régions, un cadran tourne si le chargement se fait attendre.
@@ -185,6 +187,7 @@ export class UI {
     const flips = () => { for (const b of this.root.querySelectorAll('[data-flip]')) { const back = b.dataset.flip === '-1'; b.replaceChildren(capOf(input.device === 'manette' ? (back ? 'B4' : 'B5') : back ? 'KeyQ' : 'KeyE')); } };
     flips();
     bus.on('device', () => { page.classList.toggle('gamepad', input.device === 'manette'); this.hud.refresh(); flips(); });
+    bus.on('settings', ({ key }) => { if (key === 'buttons') { flips(); this.hud.refresh(); } });
     bus.on('fps', (n) => { this.$('.fps').textContent = `${n} i/s`; });
   }
 
