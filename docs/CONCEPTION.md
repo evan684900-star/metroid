@@ -175,6 +175,9 @@ barque les quais déjà vus. Chaque région a ses lanternes (points de
 sauvegarde), ses coffres, ses souvenirs, un raccourci et des recoins réservés à un pouvoir trouvé
 plus loin.
 
+La lanterne et la stèle changent d'allure à chaque région (`tools/art/props-regions.js`). Aucun ennemi
+n'attend à moins de neuf cases d'une lanterne : c'est là qu'on revient à soi.
+
 `tests/world.mjs` le vérifie sans jouer : à partir des plans et de la vraie hauteur de saut d'Eon
 (`tools/monde/explorer.mjs`), il calcule que tout est accessible, qu'on ne reste jamais coincé, et
 que rien ne s'ouvre sans le pouvoir prévu. À relancer dès qu'un plan change.

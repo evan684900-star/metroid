@@ -173,7 +173,9 @@ chacun est `ox`, `oy` dans `src/art/manifest.js` : le modèle doit rester posé 
 | Groupe | Modèles |
 |---|---|
 | Statues | `statue-0` 62×116 · `statue-1` 66×112 · `statue-2` 96×136 |
-| Lanterne et stèle | `lantern` 48×68 · `stele` 46×56 |
+| Lanterne et stèle du Seuil | `lantern` 48×68 · `stele` 46×56 |
+| Lanternes des régions | `lantern-vents` 52×82 · `lantern-cathedrale` 52×80 · `lantern-envers` 52×80 · `lantern-fosse` 52×80 · `lantern-mines` 52×80 · `lantern-ville` 52×80 · `lantern-remontee` 52×76 · `lantern-clocher` 58×74 · `lantern-coeur` 52×74 · `lantern-corons` 52×74 · `lantern-foret` 52×74 · `lantern-lac` 52×74 · `lantern-mer` 52×74 · `lantern-mure` 52×74 · `lantern-reliquaire` 52×74 · `lantern-rouage` 52×74 · `lantern-royaume` 52×74 · `lantern-chambre` 52×68 · `lantern-theatre` 52×68 |
+| Stèles des régions | `stele-royaume` 46×60 · `stele-cathedrale` 46×58 · `stele-envers` 46×58 · `stele-theatre` 46×58 · `stele-chambre` 46×56 · `stele-clocher` 46×56 · `stele-coeur` 46×56 · `stele-corons` 46×56 · `stele-corons-jadis` 46×56 · `stele-foret` 46×56 · `stele-fosse` 46×56 · `stele-lac` 46×56 · `stele-mer` 46×56 · `stele-mines` 46×56 · `stele-mure` 46×56 · `stele-reliquaire` 46×56 · `stele-remontee` 46×56 · `stele-rouage` 46×56 · `stele-vents` 46×56 · `stele-ville` 46×56 |
 | Grande Porte | `door-frame` 220×262 · `door-leaf` 84×160 · `door-leaf-half` 84×160 · `door-leaf-open` 84×160 |
 | Architecture | `arch-0` 132×184 · `arch-1` 132×184 · `column-base` 52×48 · `column-shaft-0` 52×64 · `column-shaft-1` 52×64 · `column-shaft-2` 52×64 · `column-shaft-3` 52×64 · `column-cap` 56×46 · `column-broken-0` 52×56 · `column-broken-1` 52×56 · `column-broken-2` 52×56 |
 | Plateformes | `platform-3-0` 52×34 · `platform-3-1` 52×34 · `platform-4-0` 68×34 · `platform-4-1` 68×34 · `platform-5-0` 84×34 · `platform-5-1` 84×34 · `platform-9-0` 148×34 · `platform-9-1` 148×34 |
@@ -199,7 +201,8 @@ chacun est `ox`, `oy` dans `src/art/manifest.js` : le modèle doit rester posé 
 
 À savoir :
 - `column-shaft-*` s'empilent : le haut doit se raccorder au bas. Même chose pour `chain-link`.
-- `lantern` : une statue agenouillée tend une cage **vide**, le jeu y ajoute la flamme.
+- `lantern` et `lantern-<région>` : la cage est **vide**, le jeu y ajoute la flamme. Elle est au même
+  endroit sur les vingt : son centre reste à 11 px à droite et 40 px au-dessus du point d'appui.
 - `door-leaf`, `-half` et `-open` sont la même porte, œil fermé, entrouvert puis ouvert.
 - `platform-*` : on marche à 4 px du haut de l'image.
 - `tremplin` et `tremplin-bas` sont le même champignon, au repos puis écrasé.
