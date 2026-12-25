@@ -156,10 +156,11 @@ export class UI {
   }
 
   ending({ ending, playTime, kills, deaths, items }) {
+    const { name } = save.data;
     const { title, text, true: real } = ENDINGS[ending], screen = this.screens.get('ending');
     screen.querySelector('.real').hidden = !real;
     screen.querySelector('h2').textContent = title;
-    screen.querySelector('.tale').textContent = text;
+    screen.querySelector('.tale').textContent = name && real ? `${text} Merci, ${name}.` : text;
     this.$('.stats').textContent = `Temps de jeu : ${formatTime(playTime)}. ${plural(kills, 'créature')} vaincue${kills > 1 ? 's' : ''}, ${deaths ? plural(deaths, 'chute') : 'aucune chute'}. ${plural(items, 'trésor')}, ${completion(save.data)} % accompli.`;
     this.open('ending');
     screen.scrollTop = 0;                            // on commence par le début, pas par les boutons

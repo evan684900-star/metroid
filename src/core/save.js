@@ -19,6 +19,7 @@ const keyOf = (slot) => (slot === 1 ? 'save' : `save-${slot}`), twinOf = (slot) 
 function blank() {
   return {
     version: VERSION,
+    name: null,            // prénom du joueur, demandé par l'Enfant ; '' = il préfère le garder pour lui
     playTime: 0,
     room: 'seuil',
     position: null,        // null = point de départ de la salle
@@ -46,12 +47,17 @@ function blank() {
     zones: [],
     explored: {},          // salle → numéros des pièces déjà vues, pour la carte
     talks: [],             // répliques déjà entendues, voir data/dialogues.js
+    said: {},              // réplique → geste choisi, voir data/replies.js
     docks: [],             // quais où la barque sait revenir
     quests: {},            // quête → nombre d'étapes faites, voir data/quests.js
     ending: '',            // dernier choix fait au fond de l'Abîme
     encores: [],           // gardiens revaincus de mémoire, au Théâtre
   };
 }
+
+export const NAME = 16;    // lettres d'un prénom, au plus
+/** Un prénom propre : des lettres, des chiffres, et ce qui les relie. */
+export const tidy = (text) => String(text ?? '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} '’.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME).trim();
 
 const finite = (o, keys) => !!o && keys.every((k) => Number.isFinite(o[k]));
 
@@ -86,6 +92,7 @@ export function normalize(raw) {
   }
   if (!finite(clean.position, ['x', 'y'])) clean.position = null;
   if (!finite(clean.spot, ['x', 'y', 'hp', 'echo'])) clean.spot = null;
+  clean.name = typeof clean.name === 'string' ? tidy(clean.name) : null;
   for (const k of ['vie', 'echo']) if (!Number.isInteger(clean.vessels[k])) clean.vessels[k] = 0;
   // Parties commencées avant les armes : l'épée est déjà en main et la voie ouverte.
   if (!clean.weapons.length && clean.lanterns.length) {

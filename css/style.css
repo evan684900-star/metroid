@@ -531,6 +531,14 @@ div.touch.grands { --k: 1.18; }
 .talk:has(nav button) p { min-height: 0; }
 .talk nav button { min-height: 40px; }
 .talk nav button:disabled small { color: #8b95b0; }
+.gesture { font-style: normal; color: var(--flame); }
+/* La ligne où l'on écrit son prénom ; au doigt, tout remonte pour laisser la place au clavier. */
+.talk.naming nav { flex-flow: row wrap; align-items: center; gap: 0.2em 1.4em; }
+.talk input { width: min(100%, 13em); min-height: 44px; padding: 0.1em 0.5em; font: 400 max(1.5em, 18px)/1.2 var(--title); color: var(--bone); caret-color: var(--flame); background: rgb(16 20 44 / 0.9); border: 0; border-bottom: 3px solid var(--flame); border-radius: 0; user-select: text; -webkit-user-select: text; }
+.talk input:focus { outline: 2px solid var(--flame); outline-offset: 3px; }
+.talk .wheel { display: none; flex-basis: 100%; color: var(--mist); }
+[data-device=manette] .talk .wheel { display: block; }
+.touch:not([data-device=manette]) .talk.naming { top: max(1.5vh, env(safe-area-inset-top)); bottom: auto; }
 
 /* Un cadran tourne quand la région suivante se fait attendre. */
 .travel { position: fixed; right: 1.4em; bottom: 1.4em; width: 2.2em; height: 2.2em; border-radius: 50%; opacity: 0; transition: opacity 0.3s; pointer-events: none; background: conic-gradient(from 200deg, var(--flame) 0 78%, transparent 78%); mask: repeating-conic-gradient(#000 0 22deg, transparent 22deg 30deg), radial-gradient(closest-side, transparent 72%, #000 75%); mask-composite: intersect; }

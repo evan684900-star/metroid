@@ -42,7 +42,7 @@ export class Slots {
     const room = ROOMS[data.room] ?? ROOMS.seuil;
     return h('article', {},
       h('button', { type: 'button', class: 'party', 'data-slot': slot, onclick: act(() => (mode === 'new' ? this.#replace(slot) : ui.actions.play(slot))) },
-        h('small', {}, NAMES[slot - 1]), h('strong', {}, room.title),
+        h('small', {}, data.name ? `${NAMES[slot - 1]}, ${data.name}` : NAMES[slot - 1]), h('strong', {}, room.title),
         h('span', {}, `${completion(data)} %, ${formatTime(data.playTime)}, ${plural(data.lanterns.length, 'lanterne')}`),
         broken ? h('span', { class: 'mended' }, 'Son sceau était brisé : voici la dernière version intacte.') : null,
         h('div', { class: 'tokens' }, ...data.weapons.map(badge), ...data.abilities.map(badge)),

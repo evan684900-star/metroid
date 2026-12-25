@@ -1,6 +1,6 @@
 import { TILE } from '../data/constants.js';
 import { ROOMS } from '../data/rooms/index.js';
-import { RoomGrid } from './RoomGrid.js';
+import { RoomGrid, fence } from './RoomGrid.js';
 import { mirror } from './mirror.js';
 import { turn } from '../cinema/turn.js';
 import { audio } from '../core/audio.js';
@@ -37,7 +37,7 @@ export class Twin {
   }
 
   get other() { const { room } = this; return room.twin ? ROOMS[room.twin] : room.upside ? ROOMS[room.id] : mirror(room); }
-  get #grid() { return (this.grid ??= new RoomGrid(this.other)); }
+  get #grid() { return (this.grid ??= fence(new RoomGrid(this.other), this.other)); }
 
   /** Les pieds d'Eon, de l'autre côté. */
   #image({ x, y }) { return this.kind === 'temps' ? { x, y } : { x, y: this.room.height * TILE - y + TALL }; }

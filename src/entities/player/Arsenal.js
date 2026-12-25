@@ -3,9 +3,11 @@ import { ARMS } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
 import { perk } from '../../systems/Perks.js';
 
-const BUFFER = 0.24;        // un clic un peu en avance compte quand même
+const BUFFER = 0.3;         // un clic un peu en avance compte quand même
 const CHAIN = 0.34;         // temps laissé pour continuer un combo
 const CROSS = 0.17;         // après le début du tranchant, temps où la lame pare encore
+// La lame se repose : à peine entre deux coups d'un enchaînement, un peu après un coup isolé, vraiment après le dernier.
+const LINK = 0.05, LOOSE = 0.15, REST = 0.3;
 const HOLD = 0.2;           // garder le bouton appuyé au-delà prépare un coup chargé
 
 /**
@@ -17,6 +19,7 @@ export class Arsenal {
     this.player = player;
     this.id = '';
     this.image = 0;
+    this.tired = 0;             // secondes de repos avant le coup suivant
     this.reset();
   }
 
@@ -47,14 +50,23 @@ export class Arsenal {
     this.ask = c.attack ? BUFFER : this.ask - dt;
     this.held = c.attackHeld ? this.held + dt : 0;
     this.window -= dt;
+    this.tired -= dt;
     if (this.move) this.#swing(c, dt);
     else if (this.charging) this.#charge(c, dt);
-    else if (this.ask > 0) this.#begin(this.#choose(c));
+    else if (this.ask > 0 && this.tired <= 0) this.#begin(this.#choose(c));
     if (this.active) this.#frame();
   }
 
   /** Pendant une esquive ou une glissade, on retient seulement l'intention. */
-  wait(c, dt) { this.ask = c.attack ? BUFFER : this.ask - dt; this.held = 0; }
+  wait(c, dt) { this.ask = c.attack ? BUFFER : this.ask - dt; this.held = 0; this.tired -= dt; }
+
+  /** Repos que demande un coup. Le plongeon n'en demande pas : on y rebondit d'un ennemi à l'autre. */
+  #rest(move) {
+    const { chain, down, heavy } = this.weapon;
+    if (move === down) return 0;
+    if (move === heavy || move === chain.at(-1)) return REST;
+    return chain.includes(move) ? LINK : LOOSE;
+  }
 
   #choose(c) {
     const { weapon, player } = this;
@@ -79,6 +91,7 @@ export class Arsenal {
     this.window = this.span / this.pace + CHAIN; // cliquer vite pendant le coup continue aussi le combo
     this.drawn = false;
     this.crossed = false;
+    this.tired = (this.span * move.next + this.#rest(move)) / this.pace;
     if (axis) player.face(axis);
     audio.play(weapon.sound);
   }
@@ -96,7 +109,7 @@ export class Arsenal {
     if (t >= from && this.last <= to) player.emit('strike', move, this.weapon, this.struck);
     this.last = t;
     if (move === this.weapon.down && player.grounded && t > 0.2) { this.#end(); return; }
-    if (t >= move.next && this.ask > 0) { this.#begin(this.#choose(c), c.axis); return; }
+    if (t >= move.next && this.ask > 0 && this.tired <= 0) { this.#begin(this.#choose(c), c.axis); return; }
     if (t < 1) return;
     if (!this.held || move === this.weapon.heavy) { this.#end(); return; }
     if (this.held < HOLD) return;                // bouton encore appuyé : on attend de savoir

@@ -154,10 +154,14 @@ on cherche vraiment, la partie continue. Si les treize y sont, personne ne part 
 restait un **quatorzième**, que personne n'avait compté, et qui appelait tous les soirs. C'est l'Abîme. On lui ouvre.
 
 ## Le compte des heures, sans se mentir
-Personne n'a encore chronométré une vraie partie. Ces durées sont des estimations.
+Personne n'a encore chronométré une vraie partie : ce sont des estimations. L'écran de fin affiche le temps joué.
 | | Histoire | Tout trouver |
 |---|---|---|
 | Acte I | 3 à 4 h | 8 à 10 h |
 | Acte II | 5 à 7 h | 10 à 13 h |
-| Acte III (à écrire) | 7 h | 14 h |
-| Acte IV (à écrire) | 5 h | 10 h |
+| Acte III | 6 à 7 h | 12 à 14 h |
+| Acte IV | 5 h | 9 à 10 h |
+| **Aujourd'hui** | **19 à 23 h** | **39 à 47 h** |
+| Demandé par le joueur | 45 h | 60 h |
+
+L'écart ne se comble pas en gonflant les vies ou les prix : il faut des chapitres neufs, chacun avec son idée.

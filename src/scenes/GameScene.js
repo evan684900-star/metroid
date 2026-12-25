@@ -12,7 +12,7 @@ import { loadRoom, settleRoom, foresee } from '../art/roomset.js';
 import { repaint, sharpen, sparksOf, fetchArm, fetchSheet, armed } from '../art/outfit.js';
 import { pace } from '../core/pace.js';
 import { HUE } from '../data/hues.js';
-import { RoomGrid } from '../world/RoomGrid.js';
+import { RoomGrid, fence } from '../world/RoomGrid.js';
 import { Terrain } from '../world/Terrain.js';
 import { Backdrop } from '../world/Backdrop.js';
 import { Lighting } from '../world/light/Lighting.js';
@@ -60,6 +60,7 @@ import { Director } from '../cinema/Director.js';
 import { wake, arrive, reborn } from '../cinema/cutscenes.js';
 
 const MAX_STEP = 0.05;
+const RETURN = 3;                // secondes où rien ne peut toucher Eon quand il revient à la lanterne
 const WEAPON_KEYS = ['weapon1', 'weapon2', 'weapon3', 'weapon4'];
 
 /**
@@ -100,7 +101,7 @@ export class GameScene extends Phaser.Scene {
 
     // Le monde
     this.backdrop = new Backdrop(this, size.height, { tint: theme?.backdrop, scenery: room.scenery, fog: theme?.fog });
-    const grid = new RoomGrid(room);
+    const grid = fence(new RoomGrid(room), room);
     this.lighting = new Lighting(this, { color: dream ? 0x1c0614 : theme?.veil, alpha: theme?.dark, sky: theme?.backdrop, room, grid });
     this.terrain = new Terrain(this, room, grid);
     this.water = new Water(this, room.water ?? []);
@@ -167,7 +168,7 @@ export class GameScene extends Phaser.Scene {
     else if (waking) this.story.film(wake).then(() => this.story.announce());
     else if (dream) this.story.pass(arrive, arriving);
     else if (arriving) (arriving.first ? this.story.film(arrive, arriving) : this.story.pass(arrive, arriving)).then(() => this.story.announce());
-    else if (back) this.story.film(reborn);
+    else if (back) this.story.film(reborn).then(() => this.player.shield(RETURN, 'retour'));
     else this.time.delayedCall(900, () => this.story.announce());
     this.events.once('create', () => bus.emit('entered'));
     this.time.delayedCall(2500, () => foresee(room));

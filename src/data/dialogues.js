@@ -1,10 +1,12 @@
-// Les rencontres. Eon ne répond jamais : il n'a plus de voix, et tout le monde
-// finit par le remarquer. Chaque réplique a une condition ; une fois dites, les
+// Les rencontres. Eon ne parle jamais : il n'a plus de voix, et tout le monde
+// finit par le remarquer. Il répond par gestes (data/replies.js). Une ligne peut contenir
+// {nom}, le prénom du joueur : sans prénom, elle ne se dit pas. Chaque réplique a une condition ; une fois dites, les
 // scènes ne reviennent pas, et `again` prend le relais.
 import { save } from '../core/save.js';
 import { OBJECTS, shards, has, can, beaten } from './story.js';
 import { TALKS as LATE_TALKS, READINGS as LATE_READINGS } from './treize/talks.js';
 import { MAIL } from './treize/mail.js';
+import { REPLIES } from './replies.js';
 import { TALKS as SAGA_TALKS, PEOPLE as SAGA_PEOPLE } from './saga/talks.js';
 
 export const PEOPLE = {
@@ -25,7 +27,7 @@ const TALKS = {
     { id: 'scribe-1', lines: ['Ah. Un visiteur. Ne dites rien, surtout. C’est encore interdit, je crois.', 'Je suis le Scribe. J’écris tout ce que les gens ne disent pas. En ce moment, je suis débordé.', 'Vous avez une encoche, là, au-dessus de la tête. Ça me rappelle quelque chose. Je vais le noter avant que ça me revienne.'] },
     { id: 'scribe-2', when: () => can('dash'), lines: ['Quatre personnes ont emporté un morceau du même objet. Une vers la forêt, une vers la mine, une au lac, une là-haut.', 'Le roi leur a demandé de ne jamais se revoir. Drôle d’idée, quand on les avait choisis parce qu’ils s’aimaient bien.', 'Et si vous trouvez des affaires qui traînent, montrez-les-moi. Les objets parlent mieux que les gens, et ils n’interrompent pas.'] },
     { id: 'scribe-3', when: () => shards().length === 4, lines: ['Vous les avez tous. Je n’ose pas demander comment ils vont.', 'Il y a un mur, au fond de ce puits, qui n’a jamais été bâti. Si vous vous en souvenez assez fort, il s’excusera.'] },
-    { id: 'scribe-9', when: () => beaten('coeur'), lines: ['J’ai fini mon livre. Il me manquait la dernière page, et vous étiez dessus.', 'Je l’ai laissée blanche. Je crois que c’est la première fois que je me tais exprès.'] },
+    { id: 'scribe-9', when: () => beaten('coeur'), lines: ['J’ai fini mon livre. Il me manquait la dernière page, et vous étiez dessus.', 'Je l’ai laissée blanche. Je crois que c’est la première fois que je me tais exprès.', 'Le petit m’a soufflé quelque chose pour la couverture. Je l’ai mis au crayon, tout en bas : « Avec {nom}. »'] },
     { again: ['Hm ? J’écris. « Le visiteur est revenu. Il a l’air fatigué. » Continuez, c’est très bien.'] },
   ],
   'scribe-foret': [
@@ -51,14 +53,14 @@ const TALKS = {
   // ------------------------------------------------------------------ L'Enfant
   'enfant-seuil': [
     { id: 'enfant-1', lines: ['Tu es réveillé ! J’ai soufflé sur tes paupières, j’ai fait « bouh ». Ça a mis longtemps.', 'Moi, je n’ai pas de prénom. Toi tu en as un. C’est lourd ? Ça se range où ?'] },
-    { again: ['Va voir la porte. Elle fait semblant de dormir.'] },
+    { again: ['Va voir la porte. Elle fait semblant de dormir.', '{nom}. {nom}. … Rien. Je m’entraîne.'] },
   ],
   'enfant-reliquaire': [
-    { id: 'enfant-2', lines: ['Tu as deux mains. Moi aussi, regarde. J’ai mis cinq doigts. C’est bien cinq ?', 'J’ai demandé à une dame dans une tombe, mais il n’y avait personne dedans.'] },
+    { id: 'enfant-2', lines: ['Tu as deux mains. Moi aussi, regarde. J’ai mis cinq doigts. C’est bien cinq ?', 'J’ai demandé à une dame dans une tombe, mais il n’y avait personne dedans.', 'Et j’ai dit « {nom} » dans l’escalier. C’est redescendu tout seul, marche par marche.'] },
     { again: ['Un, deux, trois, quatre, cinq. Oui. Je crois que c’est bon.'] },
   ],
   'enfant-foret': [
-    { id: 'enfant-3', lines: ['Les arbres répètent. Moi aussi, je sais répéter. « Eon. Réveille-toi. » Tu vois ? Je le fais bien.', 'La reine, elle dit toujours la même phrase. J’ai essayé de lui en apprendre une autre. Elle a pleuré. C’est normal, l’eau ?'] },
+    { id: 'enfant-3', lines: ['Les arbres répètent. Moi aussi, je sais répéter. « Eon. Réveille-toi. » Tu vois ? Je le fais bien.', 'Je leur ai appris « {nom} », aussi. Celui-là, ils le gardent pour quand il n’y a personne.', 'La reine, elle dit toujours la même phrase. J’ai essayé de lui en apprendre une autre. Elle a pleuré. C’est normal, l’eau ?'] },
     { again: ['« Eon. Réveille-toi. » Je m’entraîne.'] },
   ],
   'enfant-mines': [
@@ -70,7 +72,7 @@ const TALKS = {
     { again: ['J’ai chanté tout doucement, pourtant.'] },
   ],
   'enfant-coeur': [
-    { id: 'enfant-6', lines: ['Tu es venu. Je t’avais dit que ce n’était pas loin.', 'J’ai gardé ta voix. Je ne l’ai pas abîmée. Je m’en suis servie un peu, pour t’appeler, parce que tu ne serais pas venu pour la mienne.', 'En bas, je suis plus grande. Et je ne sais pas toujours m’arrêter. Il faudra me tenir, d’accord ?'] },
+    { id: 'enfant-6', lines: ['Tu es venu. Je t’avais dit que ce n’était pas loin.', 'J’ai gardé ta voix. Je ne l’ai pas abîmée. Je m’en suis servie un peu, pour t’appeler, parce que tu ne serais pas venu pour la mienne.', 'Et « {nom} », je l’ai toujours. Il est un peu usé. Je l’ai beaucoup dit.', 'En bas, je suis plus grande. Et je ne sais pas toujours m’arrêter. Il faudra me tenir, d’accord ?'] },
     { again: ['Vas-y. Je suis déjà là.'] },
   ],
   // ------------------------------------------------------------------ Dame Mitaine
@@ -101,6 +103,9 @@ const TALKS = {
 
 for (const added of [LATE_TALKS, SAGA_TALKS]) for (const [key, scenes] of Object.entries(added)) TALKS[key] = [...(TALKS[key] ?? []), ...scenes];
 
+/** Toutes les répliques qui se retiennent. */
+export const DIALOGUE_IDS = new Set(Object.values(TALKS).flat().map((s) => s.id).filter(Boolean));
+
 /** Ce que Dame Mitaine marmonne en tenant sa boutique. */
 export const BARKS = {
   hello: ['Touchez, touchez. Mais avec les yeux.', 'Tout est propre. Tout est presque entier.', 'Vous avez les pieds froids. Je le vois à votre façon de regarder les chapeaux.', 'Prenez votre temps. J’ai mangé avant de venir.', 'Les grelots, c’est lourd. Laissez-m’en un peu, je vous rends service.'],
@@ -127,8 +132,16 @@ const READINGS = {
 const SHOWN = Object.keys(READINGS).map((key) => ({ key, item: key === 'liste' ? 'o-listes' : `o-${key}`, id: `lu-${key}`, late: !!OBJECTS[key].late }));
 const read = (late) => SHOWN.filter((o) => o.late === late).every((o) => save.data.talks.includes(o.id));
 
-/** Ce que `who` a à dire ici, maintenant : { id, lines, gift }. */
+/** Une ligne telle qu'elle se dit : avec le prénom du joueur, ou pas du tout s'il l'a gardé pour lui. */
+export const spoken = (lines) => { const { name } = save.data; return lines.filter((l) => name || !l.includes('{nom}')).map((l) => l.replaceAll('{nom}', name)); };
+
+/** Ce que `who` a à dire ici, maintenant : { id, lines, gift, replies }. */
 export function conversation(who, place) {
+  const talk = scene(who, place), asks = who === 'enfant' && save.data.name === null;
+  return { ...talk, lines: spoken(talk.lines), replies: REPLIES[talk.id] ?? null, asks: asks && (talk.id === 'enfant-1' ? 'first' : 'late') };
+}
+
+function scene(who, place) {
   const told = (id) => save.data.talks.includes(id);
   const scenes = TALKS[`${who}-${place}`] ?? [];
   const fresh = scenes.find((s) => s.id && !told(s.id) && (!s.when || s.when()));
@@ -144,9 +157,9 @@ export function conversation(who, place) {
   return { lines: scenes.find((s) => s.again)?.again ?? ['…'] };
 }
 
-/** Tout ce qu'on a déjà dit à Eon, à relire : { who, place, lines }. */
+/** Tout ce qu'on a déjà dit à Eon, à relire : { who, place, lines, reply }. */
 export function heard() {
-  const known = Object.entries(TALKS).flatMap(([key, scenes]) => { const [who, place] = key.split('-'); return scenes.filter((s) => save.data.talks.includes(s.id)).map((s) => ({ who, place, lines: s.lines })); });
+  const known = Object.entries(TALKS).flatMap(([key, scenes]) => { const [who, place] = key.split('-'); return scenes.filter((s) => save.data.talks.includes(s.id)).map((s) => ({ who, place, lines: spoken(s.lines), reply: REPLIES[s.id]?.[save.data.said[s.id]] })); });
   const shown = SHOWN.filter((o) => save.data.talks.includes(o.id)).map((o) => ({ who: 'scribe', object: o.key, lines: READINGS[o.key] }));
   const mail = Object.keys(MAIL).filter((id) => save.data.talks.includes(`remis-${id}`)).map((id) => ({ who: id, letter: true, lines: MAIL[id].read }));
   return [...known, ...shown, ...mail];

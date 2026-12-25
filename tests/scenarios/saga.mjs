@@ -8,9 +8,10 @@ const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 
 const KEEPERS = ['gardien', 'reine', 'devoreur', 'silence', 'coeur', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'porion', 'terril', 'compagnie', 'colere', 'grisou', 'mains', 'grand-silence'];
 const ZONES = [...new Set(Object.values(ROOMS).map((r) => r.zone))];          // déjà vues : sinon chaque arrivée joue son film
 /** Une partie arrivée là-haut, juste avant le gardien `id` (ou après tout le monde). */
+const LIT = Object.values(ROOMS).flatMap((r) => r.lanterns.map((l) => l.id));       // une lanterne neuve s'allume dès qu'on arrive, et retient le robot
 export const upstairs = (id = 'grand-silence', more = {}) => ({
   abilities: POWERS, vessels: { vie: 16, echo: 16 }, bosses: KEEPERS.slice(0, KEEPERS.indexOf(id)), ending: 'chanter', weapons: ['epee', 'spectrale', 'lance', 'faux'],
-  items: ['epee', 'aube'], zones: ZONES, ...more,
+  items: ['epee', 'aube'], zones: ZONES, lanterns: LIT, ...more,
   flags: { 'ronces-seuil': true, treize: true, eveil: true, fosse: true, mure: true, ...more.flags },
 });
 const keeper = (id, room, x, y, gift, then, fall) => duel(id, { at: [room, x, y], gift }, () => resume(game(room, x, y, upstairs(id, { flags: { [`met-${id}`]: true } })), { peace: false }), null, then, fall);
@@ -20,6 +21,9 @@ const freed = async (page) => check('on peut repartir', await scene(page, (s) =>
 const press = (page, key, wait = 120) => page.keyboard.press(key, { delay: 60 }).then(() => page.waitForTimeout(wait));
 const side = (page) => page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); return s.player?.body && !s.busy && s.twin && !s.twin.leaving; }, null, { timeout: 8000 });
 const where = (page) => scene(page, ({ player, room }) => ({ room: room.id, up: !!room.upside, x: +(player.x / 16).toFixed(1), y: +(player.y / 16).toFixed(1), dead: !!player.dead, ground: !!player.grounded }));
+
+/** Passe le film en cours, et attend que la main soit rendue. */
+const skim = (page) => page.evaluate(() => new Promise((done) => { const start = performance.now(), id = setInterval(() => { const s = netherion.game.scene.getScene('Game'); if (netherion.ui.cinema) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true })); if ((!s.busy && !netherion.ui.cinema) || performance.now() - start > 20000) { clearInterval(id); done(); } }, 260); }));
 
 /** Passe un film jusqu'à la carte de fin. */
 async function card(page, title, facts = true) {
@@ -97,6 +101,8 @@ async pouvoirsFosse() {
   await put(page, 'reliquaire', 11.5, 40);
   await page.waitForTimeout(1200);
   await calm(page);
+  await scene(page, (s) => s.player.placeAt(11.5 * 16, 40 * 16));
+  await page.waitForTimeout(150);
   await page.keyboard.down('KeyS'); await page.waitForTimeout(60);
   await page.keyboard.down('ShiftLeft'); await page.waitForTimeout(80); await page.keyboard.up('ShiftLeft');
   await page.waitForTimeout(260); await shot(page, 's-plongee');
@@ -106,7 +112,8 @@ async pouvoirsFosse() {
 
   const { barriers } = ROOMS.vents, bell = barriers.find((b) => b.type === 'sonnette');
   await put(page, 'vents', bell.bell.x + 0.1, bell.y);
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(700); await calm(page);
+  await scene(page, (s, x) => { s.player.placeAt(x * 16, s.player.y); s.rig.snap(); }, bell.bell.x + 0.1);
   const door = () => scene(page, (s, id) => { const b = s.barriers.list.find((b) => b.data.id === id); return !!b.opened; }, bell.id);
   const before = await door();
   await page.keyboard.down('KeyW'); await page.waitForTimeout(60); await press(page, 'KeyB', 60); await page.keyboard.up('KeyW');
@@ -126,7 +133,7 @@ async bascules() {
   await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(500);
   check('et retour', (await where(page)).room === 'corons', JSON.stringify(await where(page)));
 
-  await put(page, 'mure', 197, 36);
+  await put(page, 'mure', 190, 36);
   await page.waitForTimeout(1200);
   await calm(page);
   await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(900);
@@ -141,6 +148,43 @@ async bascules() {
   await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(700);
   const back = await where(page);
   check('et l’on retombe sur ses pieds', !back.up && !back.dead && back.room === 'mure', JSON.stringify(back));
+
+  // Là-haut, une porte ne mène nulle part : on s'y cogne, on n'en tombe pas.
+  await scene(page, (s) => { s.player.placeAt(196.5 * 16, 36 * 16); s.rig.snap(); });
+  await page.waitForTimeout(300);
+  await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(700);
+  await page.keyboard.down('KeyD'); await page.waitForTimeout(1400); await page.keyboard.up('KeyD');
+  const edge = await where(page);
+  check('à l’Envers, une porte n’est qu’un creux', edge.up && edge.ground && edge.x < 199.2 && edge.x > 197, JSON.stringify(edge));
+},
+
+// Trois coups contre un mur qui sonne creux : celui de la Chambre, puis celui de la Fosse.
+async mursCreux() {
+  const page = await resume(game('chambre', 9, 46, upstairs('porion', { flags: { fosse: false, mure: false } })));
+  for (const [room, type, flag] of [['chambre', 'creux', 'fosse'], ['fosse', 'scelle', 'mure']]) {
+    const wall = ROOMS[room].barriers.find((b) => b.type === type), side = 1;
+    await scene(page, (s, flag) => { if (flag === 'mure') netherion.save.data.flags.mure = true; }, flag);
+    await put(page, room, wall.x + wall.w / 2 + side * 2.2, wall.y);
+    await page.waitForTimeout(500);
+    await scene(page, (s, side) => s.player.face(-side), side);
+    for (let n = 0; n < 9 && !(await scene(page, (s) => s.busy)); n++) await press(page, 'KeyJ', 420);
+    await page.waitForTimeout(2600);
+    await shot(page, `s-mur-${type}`);
+    await skim(page);
+    const open = await scene(page, (s, id) => !!s.barriers.list.find((b) => b.data.id === id).opened, wall.id);
+    check(`le mur ${type} tombe au troisième coup`, open && !!(await saved(page)).flags[flag], JSON.stringify(await where(page)));
+  }
+},
+
+// Le râtelier de la Fosse 13 : douze jetons à raccrocher.
+async jetons() {
+  const { racks: [rack] } = ROOMS.fosse, page = await resume(game('fosse', rack.x, rack.y, upstairs('grand-silence', { items: ['epee', 'aube', ...Array.from({ length: 12 }, (_, i) => `jeton-${i + 1}`)] })));
+  for (let n = 0; n < 6 && !(await scene(page, (s) => s.busy)); n++) await press(page, 'KeyE', 400);
+  await page.waitForTimeout(6500);
+  await shot(page, 's-jetons');
+  await skim(page);
+  const data = await saved(page);
+  check('les douze jetons sont raccrochés', data.talks.includes('jetons-rendus') && data.charms.includes('equipe'), JSON.stringify([data.talks, data.charms]));
 },
 
 lampes1: lamps(0, 4), lampes2: lamps(4, 8), lampes3: lamps(8, 13),

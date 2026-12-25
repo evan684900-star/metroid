@@ -96,7 +96,7 @@ export class Navigator {
         else if (step) this.move(way[1] ? 0 : way[0], way[1]);
         else if (hit('ok') && ['BUTTON', 'A'].includes(document.activeElement?.tagName)) document.activeElement.click();
       }
-      if (ui.talk.on && !ui.current && !ui.locked) { if (hit('ok')) ui.talk.confirm(); else if (hit('down') || hit('up')) ui.talk.move(hit('down') ? 1 : -1); } else if (hit('ok')) ui.film.ask();
+      if (ui.talk.on && !ui.current && !ui.locked) { if (hit('ok')) ui.talk.confirm(); else if (step && ui.talk.spin(way[1] ? 0 : way[0], way[1])) { /* la roue des lettres a tourné */ } else if (hit('down') || hit('up')) ui.talk.move(hit('down') ? 1 : -1); } else if (hit('ok')) ui.film.ask();
       before = now;
     };
     loop();

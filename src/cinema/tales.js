@@ -1,6 +1,8 @@
 // Les scènes où l'on raconte : souvenirs, rencontres, la descente du trône et les deux fins.
 import { DEPTH } from '../data/constants.js';
-import { PEOPLE } from '../data/dialogues.js';
+import { PEOPLE, spoken } from '../data/dialogues.js';
+import { NAMING } from '../data/replies.js';
+import { save, tidy } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { view } from '../core/viewport.js';
 import { Choir } from '../life/Choir.js';
@@ -46,8 +48,21 @@ export const meet = (s, person, talk, offers, choose, stay = 'Rester ici') => as
   await camera;
   person.speak(true);
   audio.duck(1, 0.6);
-  const choices = offers.length ? [...offers, stay] : null;
-  const pick = await d.talk({ who: person.who, speaker: name, lines: talk.lines, choices });
+  const base = { who: person.who, speaker: name }, choices = offers.length ? [...offers, stay] : null;
+  let { lines, replies } = talk;
+  if (talk.asks) {                                       // l'Enfant demande le prénom de celui qui joue
+    const given = tidy(await d.talk({ ...base, lines: [...lines, ...NAMING[talk.asks]], entry: { label: 'Ton prénom', yes: 'Le lui dire', no: 'Garder le secret' } }));
+    save.data.name = given;
+    save.commit();
+    lines = spoken(given ? NAMING.given : NAMING.kept);
+    replies = given ? NAMING.lend : null;
+  }
+  if (replies) {
+    const i = await d.talk({ ...base, lines, choices: replies.map(([gesture]) => gesture) });
+    if (talk.id && !talk.asks) save.data.said[talk.id] = i;
+    lines = spoken(replies[i].slice(1));
+  }
+  const pick = await d.talk({ ...base, lines, choices });
   person.speak(false);
   if (choices && pick !== null) choose(pick);
   await d.to(rig.cine, { mix: 0 }, 0.6);

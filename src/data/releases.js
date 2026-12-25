@@ -17,6 +17,9 @@ export const RELEASES = [
       'Treize lampes cachées dans tout le royaume, anciennes régions comprises. Tant qu’il en manque une, on cherche.',
       'Dix-huit musiques jouées avec de vrais instruments, autour de deux chansons qui existent pour de bon.',
       'Une histoire bâtie sur des faits réels. La dernière page dit lesquels.',
+      'L’Enfant te demande ton prénom. Il ne l’oubliera pas.',
+      'Eon n’a toujours pas de voix, mais il répond : par gestes, dans une soixantaine de conversations.',
+      'La lame souffle un instant après chaque enchaînement, et rien ne peut toucher Eon pendant trois secondes quand il revient à la lanterne.',
     ],
   },
   {

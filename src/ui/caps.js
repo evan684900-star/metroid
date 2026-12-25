@@ -29,7 +29,7 @@ export function mouse(part) {
 }
 
 const STICK = { left: [-1, 0, 'à gauche'], right: [1, 0, 'à droite'], up: [0, -1, 'en haut'], down: [0, 1, 'en bas'], run: [1.5, 0, 'à fond'] };
-const DRAWN = { jump: ['bond', 'Sauter'], dodge: ['esquive', 'Esquiver'], interact: ['agir', 'Agir'], heal: ['soin', 'Se recueillir'] };
+const DRAWN = { jump: ['bond', 'Sauter'], dodge: ['esquive', 'Esquiver'], interact: ['agir', 'Agir'], heal: ['soin', 'Se recueillir'], bascule: ['autrefois', 'Basculer'] };
 const mini = (label, inside, more = {}) => h('span', { class: 'mini', role: 'img', 'aria-label': label, ...more }, inside);
 const tilted = (way) => { const [dx, dy, where] = STICK[way]; return mini(`Stick ${where}`, h('i'), { class: `mini tilt ${way}`, style: `--dx: ${dx}; --dy: ${dy}` }); };
 

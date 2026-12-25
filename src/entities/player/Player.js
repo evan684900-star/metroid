@@ -211,8 +211,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   #flicker() {
-    const blink = this.guard === 'hurt' && this.safe > 0 && !this.dead && !this.script;
-    const alpha = blink && Math.floor(this.safe * 16) % 2 ? 0.35 : 1;
+    // Blessé : il clignote. De retour à la lanterne : il respire, de plus en plus vite, jusqu'à ce que ça s'arrête.
+    const back = this.guard === 'retour', blink = (back || this.guard === 'hurt') && this.safe > 0 && !this.dead && !this.script;
+    const alpha = !blink ? 1 : back ? 0.7 + 0.3 * Math.cos((3.4 - this.safe) ** 2 * 4.4) : Math.floor(this.safe * 16) % 2 ? 0.35 : 1;
     if (this.blinking || blink) super.setAlpha(this.fade * alpha), this.arms.setAlpha(this.fade * alpha), this.hat.sprite.setAlpha(this.fade * alpha);
     this.blinking = blink;
   }

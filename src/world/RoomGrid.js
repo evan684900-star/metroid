@@ -44,3 +44,15 @@ export class RoomGrid {
   stone(x, y) { return this.at(x, y) === SOLID; }
   loose(x, y) { return this.at(x, y) === SLAG; }
 }
+
+/**
+ * Ferme le bord du monde partout où il n'y a pas de sortie. À l'Envers, aucune porte ne mène
+ * nulle part : sans ça, on marcherait dans l'embrasure et l'on tomberait de la carte.
+ */
+export function fence(grid, { exits = [] }) {
+  const { width, height, rows } = grid, way = (x, y) => exits.some((e) => x >= e.x - 1 && x <= e.x + e.w && y >= e.y - 1 && y <= e.y + e.h);
+  const shut = (x, y) => { if (rows[y][x] !== SOLID && !way(x, y)) rows[y][x] = SOLID; };
+  for (let y = 0; y < height; y++) { shut(0, y); shut(width - 1, y); }
+  for (let x = 0; x < width; x++) { shut(x, 0); shut(x, height - 1); }
+  return grid;
+}

@@ -18,12 +18,12 @@ export class LorePage extends Folio {
     this.fill([
       section('Souvenirs', [mine.length, memories.length]), ...(mine.length ? mine : [none('Certaines lueurs, par terre, se souviennent encore.')]),
       voices.length ? section('Voix') : null,
-      ...voices.map((v) => line({ title: `${PEOPLE[v.who].name}, ${v.object ? OBJECTS[v.object].name.toLowerCase() : v.letter ? 'une lettre en retard' : ROOMS[v.place].title}`, lines: v.lines, spoken: true })),
+      ...voices.map((v) => line({ title: `${PEOPLE[v.who].name}, ${v.object ? OBJECTS[v.object].name.toLowerCase() : v.letter ? 'une lettre en retard' : ROOMS[v.place].title}`, lines: v.lines, reply: v.reply, spoken: true })),
       section('Inscriptions', [read.length, verses.length]), ...(read.length ? read.map((v) => line({ title: `« ${v.text.split(/[.:?!,]/)[0]}… »`, lines: [v.text], where: v.room.title })) : [none('Les murs parlent à ceux qui s’arrêtent devant.')]),
     ], null, 'Tu ne te souviens de rien. C’est reposant, ça ne durera pas.');
   }
 
-  show({ title, lines, where, spoken }) {
-    return [h('strong', {}, title), ...lines.map((l) => h('p', {}, spoken ? `« ${l} »` : l)), where ? h('small', {}, where) : null];
+  show({ title, lines, where, spoken, reply }) {
+    return [h('strong', {}, title), ...lines.map((l) => h('p', {}, spoken ? `« ${l} »` : l)), ...(reply ? [h('p', { class: 'gesture' }, reply[0]), ...reply.slice(1).map((l) => h('p', {}, `« ${l} »`))] : []), where ? h('small', {}, where) : null];
   }
 }

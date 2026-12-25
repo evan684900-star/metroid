@@ -322,7 +322,15 @@ export const fourteenth = (s, rack) => async (d) => {
   await rise;
   await d.say('Quatorze.', 3);
   await d.say('Il a demandé s’il pouvait avoir un prénom, maintenant. Un court, qu’on puisse crier dans un escalier.', 4.8);
-  await d.say('Il l’a dit à l’oreille d’Aube. Elle a ri. Les autres l’ont su le lendemain matin, à l’appel.', 5);
+  const { name } = save.data;
+  if (name) {                                            // celui du joueur, prêté au tout début
+    await d.say('Il en a déjà essayé un. On le lui avait prêté, il y a très longtemps, au tout début. Il l’a gardé au chaud. Il demande s’il faut le rendre.', 6.4);
+    await d.say(`Aube regarde derrière les yeux de son père. « Je crois que non. »`, 4.2);
+    await d.wait(0.8);
+    await d.say('Le lendemain matin, à l’appel, le Porion dit un prénom de plus.', 4.2);
+    await d.say(`« ${name}. »`, 3.4);
+    await d.say('« Présent », dit l’Enfant.', 3.6);
+  } else await d.say('Il l’a dit à l’oreille d’Aube. Elle a ri. Les autres l’ont su le lendemain matin, à l’appel.', 5);
   if (aube) aube.speak(true);
   await d.say('« Et maintenant ? » demande quelqu’un.', 3);
   await d.say('Eon regarde le jour. Il a des cheveux blancs. Il n’a pas l’air pressé.', 4);

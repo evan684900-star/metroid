@@ -99,6 +99,7 @@ src/core/           moteur : entrées, son, sauvegarde, options, affichage, flui
 src/data/           tout l'équilibrage : Eon, armes, pouvoirs, ennemis, difficulté, quêtes, air des régions
   rooms/              le plan et le contenu de chaque salle
   dialogues.js, story.js   tout ce qui se lit
+  replies.js               ce qu'Eon répond par gestes, et la scène du prénom
   treize/             l'acte II : ennemis, gardiens, rencontres, courrier, petites voix
   saga/               les actes III et IV : ennemis, gardiens, rencontres, jetons, lampes
   talismans.js, wardrobe.js, dyes.js   ce que vend Dame Mitaine

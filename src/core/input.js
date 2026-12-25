@@ -96,6 +96,7 @@ export const input = {
   hold(device) {
     if (this.device === device) return;
     this.device = device;
+    document.documentElement.dataset.device = device;
     bus.emit('device', device);
   },
 

@@ -10,6 +10,10 @@ car un jeu de ce nom existe déjà sur Steam) et des décisions prises depuis.
   isolés pour cela. Rien de ce qui est réservé au PC ne doit alourdir le site.
 - **Maj maintenu = courir**, Maj en appui bref = esquiver.
 - Le combat est **rapide** : esquive, enchaînements, frappes en l'air, rebonds sur l'ennemi.
+  L'enchaînement coule, puis la lame se repose un tiers de seconde : marteler le clic ne suffit pas.
+- Eon n'a pas de voix. L'Enfant demande **le prénom du joueur**, le garde, et s'en sert jusqu'à la vraie fin ;
+  Eon, lui, répond par gestes. Aucune réponse ne ferme quoi que ce soit.
+- Revenir à une lanterne protège trois secondes : on a le temps de comprendre où l'on est.
 - La difficulté vient **des pouvoirs à enchaîner** autant que des ennemis, avec trois niveaux au choix.
 - La **police est dessinée pour le jeu** (`tools/font`). Les boutons de souris sont montrés par une icône.
 - Les modèles seront **revus à la fin avec Animotion** ; la fiche prête à l'emploi est `docs/ANIMOTION.md`.
