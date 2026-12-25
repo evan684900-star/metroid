@@ -154,6 +154,12 @@ export class Combat {
     if (player.grounded) player.body.velocity.x = -dir * 150;
   }
 
+  /** L'écho d'Eon refait un coup déjà donné, de là où il est ; il frappe un peu moins fort. */
+  echo({ move, weapon, id }, { x, y }, facing, struck) {
+    const [back, front, up, down] = move.box;
+    this.strike(rect(x, y, facing, [back, front, up, down]), { damage: weapon.damage * move.power * edgeOf(id) * 0.7, crit: weapon.crit, critPower: weapon.critPower, push: move.push, stagger: move.stagger, kind: 'arme' }, struck);
+  }
+
   mend(amount) { this.player.vitals.heal(amount); this.effects.mend(this.player, amount > 10); }
 
   /** Braises lâchées par un ennemi abattu. */
@@ -248,7 +254,8 @@ export class Combat {
 
   // --- À chaque image --------------------------------------------------------------------
 
-  update(dt, time) {
+  /** `world` : le temps des autres, nul pendant le Suspens. */
+  update(dt, time, world = dt) {
     const { player } = this, { scrollX, scrollY } = this.scene.cameras.main, { width, height } = view;
     const near = (o, m) => o.x > scrollX - m && o.x < scrollX + width + m && o.y > scrollY - m && o.y < scrollY + height + m;
     const body = bounds(player.body), slipping = player.safe > 0 && ['dodge', 'dash', 'parfaite'].includes(player.guard);
@@ -260,12 +267,15 @@ export class Combat {
         foe.sleep();
         return true;
       }
+      if (!foe.dead && this.scene.still.holds(foe)) { foe.freeze(dt); return true; }
+      if (foe.stopped) foe.thaw();
       foe.step(dt, player);
       if (!foe.dead && !foe.buried && foe.touch && overlap(swell(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking, foe });
       if (slipping && perk('graze') && !foe.dead && !foe.buried && !this.grazed.has(foe) && overlap(bounds(foe.body), body)) { this.grazed.add(foe); this.#wound(foe, { damage: perk('graze'), critPower: 1.5, push: 30, stagger: 1 }); }
       return true;
     });
     this.shots = this.shots.filter((shot) => {
+      if (!world) return true;
       if (!shot.update(dt, player, this.scene.terrain.grid)) return false;
       if (shot.owner === 'eon') {
         const foe = this.foes.find((f) => !f.dead && !f.buried && !shot.struck?.has(f) && overlap(shot.area, bounds(f.body)));
@@ -281,7 +291,7 @@ export class Combat {
       }
       return true;
     });
-    this.threats = this.threats.filter((t) => t.update(dt, player, this) || (t.destroy(), false));
+    this.threats = this.threats.filter((t) => !world || t.update(dt, player, this) || (t.destroy(), false));
     this.motes = this.motes.filter((m) => {
       if (!m.update(dt, time, player)) return true;
       if (m.kind === 'vie') this.mend(10); else player.vitals.gain(5);

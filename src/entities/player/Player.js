@@ -6,6 +6,7 @@ import { piece } from '../../data/wardrobe.js';
 import { Scarf } from '../../life/Scarf.js';
 import { Hat } from '../../life/Hat.js';
 import { Aura } from '../../life/Aura.js';
+import { Sail } from '../../life/Sail.js';
 import { input } from '../../core/input.js';
 import { save } from '../../core/save.js';
 import { audio } from '../../core/audio.js';
@@ -36,6 +37,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.scarf = new Scarf(scene, x, y - 26, DEPTH.player - 1);
     this.hat = new Hat(scene, DEPTH.player);
     this.aura = new Aura(scene);
+    this.sail = new Sail(scene, DEPTH.player - 1);
+    this.wind = { lift: 0, side: 0 };
     this.facing = 1;
     this.shown = true;
     this.fade = 1;
@@ -126,6 +129,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.scarf.life = this.vitals.hp / this.vitals.maxHp;
     this.scarf.update(time, dt, { x: this.x + (nx - sheet.ox) * side, y: this.y + ny - sheet.oy }, this.facing);
     this.hat.update(dt, this.x, this.y, head, side, this.body.velocity.x * side);
+    this.sail.update(dt, this.movement.sailing && this.shown, this.x + side * 3, this.y - 36, this.body.velocity.x, this.scarf.style, time);
+    this.scarf.setVisible(this.shown && this.sail.open < 0.5);
     this.aura.update(time, this.x + (head?.[0] ?? 0) * side, this.y + (head?.[1] ?? -34));
   }
 

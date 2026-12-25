@@ -2,6 +2,7 @@ import { TILE } from '../data/constants.js';
 import { BOSSES } from '../data/bosses.js';
 import { SHARDS } from '../data/story.js';
 import { trophy, WARDROBE } from '../data/wardrobe.js';
+import { LOUDER } from '../data/treize/encores.js';
 import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
@@ -26,13 +27,16 @@ export class Arena {
     if (this.id === 'coeur') this.#keepVoice();
   }
 
-  get beaten() { return save.data.bosses.includes(this.id); }
+  /** Au Théâtre, on rejoue un combat déjà gagné. */
+  get dream() { return this.scene.dream?.id === this.id; }
+  get beaten() { return !this.dream && save.data.bosses.includes(this.id); }
   get fighting() { return this.state === 'fight'; }
 
   /** Place le boss endormi : à l'entrée de la salle, et après chaque repos. */
   enlist() {
     if (this.beaten) return;
     const boss = new TITANS[this.id](this.scene, this.data);
+    if (this.dream) boss.louder(LOUDER);
     this.scene.terrain.collideWith(boss);
     this.scene.combat.foes.push(boss);
     this.boss = boss;
@@ -54,8 +58,8 @@ export class Arena {
 
   async #open() {
     this.state = 'intro';
-    const { flags } = save.data, met = `met-${this.id}`, known = !!flags[met];
-    flags[met] = true;
+    const { flags } = save.data, met = `met-${this.id}`, known = !!flags[met] || this.dream;
+    if (!this.dream) flags[met] = true;
     await this.scene.story.film(challenge, this, known);
     this.lower(1);
     this.boss.unleash();
@@ -73,6 +77,7 @@ export class Arena {
   async win() {
     this.state = 'over';
     this.scene.rig.duel = null;
+    if (this.dream) { this.scene.player.shield(9, 'victoire'); audio.music(null, { fade: 1.6 }); this.scene.time.delayedCall(700, () => bus.emit('boss', null)); this.scene.time.delayedCall(1500, () => this.scene.story.endDream(true)); return; }
     const { scene } = this, { player, story } = scene, { data } = save;
     data.bosses.push(this.id);
     if (SHARDS[this.id]) data.items.push(`cadran-${this.id}`);

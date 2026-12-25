@@ -3,12 +3,18 @@
 // scènes ne reviennent pas, et `again` prend le relais.
 import { save } from '../core/save.js';
 import { OBJECTS, shards, has, can, beaten } from './story.js';
+import { TALKS as LATE_TALKS, READINGS as LATE_READINGS } from './treize/talks.js';
+import { MAIL } from './treize/mail.js';
 
 export const PEOPLE = {
   scribe: { name: 'Le Scribe', say: 'Parler' },
   enfant: { name: 'L’Enfant', say: 'Écouter' },
   passeur: { name: 'Le Passeur', say: 'Parler' },
   mitaine: { name: 'Dame Mitaine', say: 'Faire affaire' },
+  facteur: { name: 'Le Facteur', say: 'Signer' },
+  lampiste: { name: 'Le Lampiste', say: 'Parler bas' },
+  souffleur: { name: 'Le Souffleur', say: 'Tendre l’oreille' },
+  chef: { name: 'Le Maître de chœur', say: 'Parler' },
 };
 
 const TALKS = {
@@ -90,6 +96,8 @@ const TALKS = {
   ],
 };
 
+for (const [key, scenes] of Object.entries(LATE_TALKS)) TALKS[key] = [...(TALKS[key] ?? []), ...scenes];
+
 /** Ce que Dame Mitaine marmonne en tenant sa boutique. */
 export const BARKS = {
   hello: ['Touchez, touchez. Mais avec les yeux.', 'Tout est propre. Tout est presque entier.', 'Vous avez les pieds froids. Je le vois à votre façon de regarder les chapeaux.', 'Prenez votre temps. J’ai mangé avant de venir.', 'Les grelots, c’est lourd. Laissez-m’en un peu, je vous rends service.'],
@@ -109,9 +117,12 @@ const READINGS = {
   masque: ['Un masque d’obéissance. On le portait pour ne pas être tenté d’ouvrir la bouche.', '« Pardon », c’est l’écriture du chevalier. Il faisait des fautes, d’habitude. Pas là.'],
   diapason: ['Le diapason du petit. On lui a dit : « Avale tout, tu seras le plus grand des choristes. »', 'Il a six ans. Il a eu six ans pendant très longtemps.'],
   couronne: ['Ah. Celle-là, je préfère que vous la gardiez.', 'Le roi l’a posée sur la table le matin du Silence. Il a dit : « Je reviens. » Il n’a pas menti, notez bien.'],
+  ...LATE_READINGS,
 };
 
-const SHOWN = Object.keys(OBJECTS).map((key) => ({ key, item: { peigne: 'o-peigne', liste: 'o-listes', langue: 'o-langue', masque: 'o-masque', diapason: 'o-diapason', couronne: 'o-couronne' }[key], id: `lu-${key}` }));
+/** Les objets que le Scribe sait lire : les lettres et le dessin, il n’ose pas. */
+const SHOWN = Object.keys(READINGS).map((key) => ({ key, item: key === 'liste' ? 'o-listes' : `o-${key}`, id: `lu-${key}`, late: !!OBJECTS[key].late }));
+const read = (late) => SHOWN.filter((o) => o.late === late).every((o) => save.data.talks.includes(o.id));
 
 /** Ce que `who` a à dire ici, maintenant : { id, lines, gift }. */
 export function conversation(who, place) {
@@ -119,10 +130,13 @@ export function conversation(who, place) {
   const scenes = TALKS[`${who}-${place}`] ?? [];
   const fresh = scenes.find((s) => s.id && !told(s.id) && (!s.when || s.when()));
   if (fresh) return fresh;
+  // Le courrier passe après la conversation : Eon attend poliment qu'on ait fini.
+  if (MAIL[who]?.read && told(`pli-${who}`) && !told(`remis-${who}`)) return { id: `remis-${who}`, lines: MAIL[who].read, purse: MAIL[who].purse };
   if (who === 'scribe') {
     const shown = SHOWN.find((o) => has(o.item) && !told(o.id));
     if (shown) return { id: shown.id, lines: READINGS[shown.key] };
-    if (SHOWN.every((o) => told(o.id)) && !told('scribe-don')) return { id: 'scribe-don', lines: ['Six objets, six histoires. Vous m’avez rendu un chapitre entier.', 'Tenez. Ça brillait entre deux pages. Je m’en servais comme marque-page, vous en ferez meilleur usage.'], gift: { id: 'vie-9', gain: 'vie' } };
+    if (read(false) && !told('scribe-don')) return { id: 'scribe-don', lines: ['Six objets, six histoires. Vous m’avez rendu un chapitre entier.', 'Tenez. Ça brillait entre deux pages. Je m’en servais comme marque-page, vous en ferez meilleur usage.'], gift: { id: 'vie-9', gain: 'vie' } };
+    if (read(true) && !told('scribe-don-2')) return { id: 'scribe-don-2', lines: ['Dix objets. J’ai relu mes livres, tous. Il y avait un trou dedans, toujours le même, à hauteur de genou.', 'J’écris l’histoire de ce royaume depuis cent ans, et je n’avais pas remarqué qu’il y manquait quelqu’un de petit.', 'Tenez. C’est l’à-valoir de mon éditeur. Il est mort. Il aurait détesté que je le garde.'], purse: 900 };
   }
   return { lines: scenes.find((s) => s.again)?.again ?? ['…'] };
 }
@@ -130,8 +144,9 @@ export function conversation(who, place) {
 /** Tout ce qu'on a déjà dit à Eon, à relire : { who, place, lines }. */
 export function heard() {
   const known = Object.entries(TALKS).flatMap(([key, scenes]) => { const [who, place] = key.split('-'); return scenes.filter((s) => save.data.talks.includes(s.id)).map((s) => ({ who, place, lines: s.lines })); });
-  const read = SHOWN.filter((o) => save.data.talks.includes(o.id)).map((o) => ({ who: 'scribe', object: o.key, lines: READINGS[o.key] }));
-  return [...known, ...read];
+  const shown = SHOWN.filter((o) => save.data.talks.includes(o.id)).map((o) => ({ who: 'scribe', object: o.key, lines: READINGS[o.key] }));
+  const mail = Object.keys(MAIL).filter((id) => save.data.talks.includes(`remis-${id}`)).map((id) => ({ who: id, letter: true, lines: MAIL[id].read }));
+  return [...known, ...shown, ...mail];
 }
 
 /** Les quais où la barque peut accoster. */

@@ -1,9 +1,10 @@
-import { POWERS } from '../../data/powers.js';
+import { POWERS, CAST } from '../../data/powers.js';
 import { PLAYER } from '../../data/player.js';
 import { DEPTH } from '../../data/constants.js';
 import { input } from '../../core/input.js';
 import { audio } from '../../core/audio.js';
 import { perk, costOf } from '../../systems/Perks.js';
+import { Double } from './Double.js';
 
 const { focus: FOCUS } = PLAYER;
 
@@ -14,13 +15,14 @@ export class Powers {
     this.waves = [];
     this.cuts = null;          // griffe en cours
     this.focus = 0;
+    this.double = new Double(scene, player);
   }
 
   /** `free` : Eon n'est face à aucun objet, E peut servir à se recueillir. */
   step(dt, free) {
     const { player } = this;
     const ready = !player.script && !player.dead && !player.casting && !player.movement.busy;
-    if (ready) for (const id of ['onde', 'griffe', 'vision']) if (input.justPressed(id)) this.#use(id);
+    if (ready) for (const id of CAST) if (input.justPressed(id)) this.#use(id);
     this.#focus(dt, ready && free);
     this.#cutting(dt);
     this.waves = this.waves.filter((w) => this.#wave(w, dt));
@@ -29,6 +31,9 @@ export class Powers {
   #use(id) {
     const { player, scene } = this, power = POWERS[id];
     if (!player.can(id) || (id === 'vision' && scene.vision.active)) return;
+    // Couper la scène, ou relancer le temps, ne coûte rien.
+    if (id === 'double' && this.double.recording) { this.double.press(); return; }
+    if (id === 'suspens' && scene.still.active) { scene.still.stop(); return; }
     if (!player.vitals.spend(costOf(id))) { audio.play('vide'); return; }
     if (id === 'onde') {
       player.cast('cast', power.pause);
@@ -42,6 +47,12 @@ export class Powers {
       audio.play('griffe');
       scene.effects.once('rift', player.x + player.facing * 34, player.y - 24, { depth: DEPTH.player + 2, flip: player.facing < 0 });
       this.cuts = { clock: 0, done: 0, dir: player.facing };
+    } else if (id === 'suspens') {
+      player.cast('receive', power.pause);
+      scene.still.start(power.lasts + perk('still'));
+      scene.effects.ring(player.x, player.y - 20, 'glow-cold', 5);
+    } else if (id === 'double') {
+      this.double.press();
     } else {
       player.cast('receive', power.pause);
       scene.vision.start(power.lasts);

@@ -106,6 +106,11 @@ const COIFFES = {
   gueule: c('Petite gueule', 0, 'Elle ne mord que les compliments.', { boss: 'devoreur' }),
   heaume: c('Heaume du Silence', 0, 'De l’intérieur, on entend enfin quelque chose.', { boss: 'silence' }),
   couronne: c('Couronne de Nétherion', 0, 'Elle te va. Ne le dis à personne.', { boss: 'coeur' }),
+  cornette: c('Cornette', 0, 'Amidonnée. Par grand vent, tiens-la, ou elle te tiendra.', { boss: 'nourrice', late: true }),
+  horloge: c('Coucou', 0, 'L’oiseau sort quand il veut. Il dit « déjà ».', { boss: 'horloger', late: true }),
+  reverbere: c('Petit réverbère', 0, 'Le quarantième. Personne n’avait soufflé dessus.', { boss: 'allumeur', late: true }),
+  marotte: c('Bonnet à grelots', 0, 'Il rit avant toi. C’est vexant, au début.', { boss: 'maitre-fil', late: true }),
+  carton: c('Couronne en carton', 0, 'Peinte en jaune, à la main. Elle est à ta taille. Elle avait mesuré pendant que tu lisais.', { boss: 'hier', late: true }),
 };
 
 /** `colors` : du cœur au bord du tracé. `blade` : le métal des lames. */
@@ -164,6 +169,7 @@ const COMPAGNONS = {
   meduse: p('Méduse de poche', 225, 'Se range dans un verre d’eau. Ne pas boire.', { light: 0xe0a0ff, after: 2 }),
   oeil: p('L’Œil', 290, 'Il cligne quand tu dors.', { light: 0xff9080, after: 3 }),
   lune: p('Croissant de lune', 385, 'Elle a dit : « Je reviens. » Elle te suit.', { light: 0xfff0c0, after: 3 }),
+  'petite-voix': p('Petite voix', 0, 'Elle a rendu son bocal. Elle dit qu’elle voit mieux d’ici.', { light: 0xffe2a0, gift: true, late: true }),
 };
 
 export const WARDROBE = {

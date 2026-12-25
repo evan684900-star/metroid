@@ -2,6 +2,8 @@
 // et la quête en cours. L'histoire se découvre dans le désordre : chaque texte
 // doit tenir debout tout seul, et mentir un peu par omission.
 import { save } from '../core/save.js';
+import { late, letters, listed } from './acts.js';
+import * as treize from './treize/story.js';
 
 /** Première arrivée dans une région : [ce que la caméra regarde, en tuiles depuis Eon], puis les mots. */
 export const WELCOME = {
@@ -12,6 +14,7 @@ export const WELCOME = {
   lac: { look: [30, -4], lines: ['Une eau sans une ride.', 'Elle ne reflète ni les ruines, ni toi.'] },
   royaume: { look: [26, 0], lines: ['Les bougies sont neuves. La table est mise.', 'Tu connais le chemin. Tu aurais préféré que non.'] },
   coeur: { look: [0, 10], lines: ['Ce n’est pas de la pierre.', 'Et ce n’est pas le vent, qui respire.'] },
+  ...treize.WELCOME,
 };
 
 /** Les quatre éclats du cadran, un par gardien vaincu. */
@@ -43,6 +46,7 @@ export const MEMORIES = {
   'm-silence': { title: 'Le Grand Silence', lines: ['Le roi monte sur le balcon. Toute la ville retient son souffle.', 'Il ouvre la bouche. Il en sort quelque chose de vivant, qui tombe, qui tombe, et qui n’a pas fini de tomber.'] },
   'm-orchestre': { title: 'L’orchestre', lines: ['Trente musiciens posent leurs instruments en même temps.', 'Le plus jeune garde son archet dans sa manche. Tout le monde fait semblant de ne pas voir.'] },
   'm-voix': { title: 'La voix', lines: ['Quelque chose de petit tombe dans le noir, et le noir se penche dessus.', 'Il ne l’a pas mangée. Il lui a demandé son nom. Elle a dit : « Eon. »'] },
+  ...treize.MEMORIES,
 };
 
 /** Les objets que le Scribe cherche. */
@@ -53,6 +57,7 @@ export const OBJECTS = {
   masque: { name: 'Masque de cérémonie', text: 'À l’intérieur, à hauteur de bouche, quelqu’un a écrit « pardon ».' },
   diapason: { name: 'Diapason d’enfant', text: 'Il vibre tout seul quand on descend.' },
   couronne: { name: 'Couronne sans roi', text: 'Elle est à ta taille. Personne ne fera de commentaire.' },
+  ...treize.OBJECTS,
 };
 
 /** La note qui manquait. */
@@ -74,7 +79,18 @@ export const QUEST = [
   { text: 'Descendre jusqu’à la voix.', done: () => beaten('coeur') },
   { text: 'Il n’y a plus rien à faire. Il reste tout à regarder.', done: () => false },
 ];
-export const objective = () => QUEST.find((q) => !q.done());
+
+/** Seconde quête principale, une fois que la treizième heure a sonné. */
+const seen = (zone) => save.data.zones.includes(zone);
+export const HOUR = [
+  { text: 'Quelque chose a sonné une fois de trop. Trouver une des portes peintes qui se sont ouvertes.', done: () => ['vents', 'rouage', 'ville', 'theatre'].some(seen) },
+  { text: 'Retrouver les quatre lettres, chez ceux qui les cachent.', count: () => [letters().length, 4], done: () => letters().length === 4 },
+  { text: 'Retourner au Seuil, contre le mur où tu t’es réveillé.', done: () => seen('chambre') },
+  { text: 'Traverser la chambre. Quelqu’un t’y attend, et tu connais son visage.', done: () => beaten('hier') },
+  { text: 'Regarder ce qui reste sur le lit.', done: () => has('aube') },
+  { text: 'Quelqu’un, là-haut, sonne une cloche.', done: () => false },
+];
+export const objective = () => (late() ? HOUR : QUEST).find((q) => !q.done());
 
 /** Où chaque gardien se cache, pour le journal : une piste, pas une adresse. */
 export const TRAILS = {
@@ -85,4 +101,5 @@ export const TRAILS = {
 };
 export const TRAIL_NAMES = { gardien: 'Le Gardien Sans Visage', reine: 'La Reine des Murmures', devoreur: 'Le Dévoreur d’Échos', silence: 'Le Chevalier du Silence' };
 
-export { has, can, beaten };
+export const { KEEPERS, KEEPER_ORDER } = treize;
+export { has, can, beaten, listed };

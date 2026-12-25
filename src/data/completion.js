@@ -1,23 +1,24 @@
 // Ce qu'une partie a accompli, sur cent. Sert aux emplacements de sauvegarde, à la
 // pause et à l'écran de fin.
 import { ROOMS } from './rooms/index.js';
-import { RELICS, TOTAL } from './quests.js';
-import { POWER_ORDER } from './powers.js';
+import { RELICS, total } from './quests.js';
+import { POWERS, POWER_ORDER } from './powers.js';
+import { late, known, listed, isLate, pieces } from './acts.js';
 import { FOUND } from './weapons.js';
 
-const BOSSES = Object.values(ROOMS).flatMap((r) => r.bosses ?? []).length;
-const PIECES = Object.values(ROOMS).reduce((n, r) => n + r.walls.length, 0);
-const LANTERNS = Object.values(ROOMS).reduce((n, r) => n + r.lanterns.length, 0);
-const among = (data, test) => { const list = RELICS.filter(test); return list.filter((r) => data.items.includes(r.id)).length / list.length; };
+const rooms = (data) => Object.values(ROOMS).filter((r) => late(data) || !isLate(r));
+const sum = (list, value) => list.reduce((n, x) => n + value(x), 0);
 
 /** Part du monde déjà vue, de 0 à 1. */
-export const explored = (data) => Object.values(ROOMS).reduce((n, r) => n + Math.min(r.walls.length, (data.explored[r.id] ?? []).length), 0) / PIECES;
+export const explored = (data) => { const list = rooms(data); return sum(list, (r) => Math.min(pieces(r, data), (data.explored[r.id] ?? []).length)) / sum(list, (r) => pieces(r, data)); };
 
+/** Sur cent. À la treizième heure, le royaume s'agrandit d'un coup, et ce nombre redescend. */
 export function completion(data) {
-  const share = (have, all) => Math.min(1, have / all);
+  const share = (have, all) => Math.min(1, have / all), relics = known(RELICS, data);
+  const among = (test) => { const list = relics.filter(test); return share(list.filter((r) => data.items.includes(r.id)).length, list.length); };
   return Math.floor(
-    20 * share(data.bosses.length, BOSSES) + 18 * share(data.abilities.length, POWER_ORDER.length) + 8 * share(data.weapons.filter((id) => FOUND.includes(id)).length, FOUND.length)
-    + 17 * share(data.vessels.vie + data.vessels.echo, TOTAL.vie + TOTAL.echo) + 6 * among(data, (r) => r.object) + 8 * among(data, (r) => r.type === 'souvenir') + 5 * among(data, (r) => r.talisman)
-    + 13 * share(data.lanterns.length, LANTERNS) + 5 * explored(data) + 1e-6,
+    20 * share(data.bosses.length, sum(rooms(data), (r) => r.bosses?.length ?? 0)) + 18 * share(data.abilities.length, listed(POWER_ORDER, POWERS, data).length) + 8 * share(data.weapons.filter((id) => FOUND.includes(id)).length, FOUND.length)
+    + 17 * share(data.vessels.vie + data.vessels.echo, total('vie', data) + total('echo', data)) + 6 * among((r) => r.object || r.type === 'bocal') + 8 * among((r) => r.type === 'souvenir') + 5 * among((r) => r.talisman)
+    + 13 * share(data.lanterns.length, sum(rooms(data), (r) => r.lanterns.length)) + 5 * explored(data) + 1e-6,
   );
 }

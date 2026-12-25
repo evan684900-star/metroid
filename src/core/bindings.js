@@ -13,7 +13,7 @@ const START = {
     dodge: ['KeyL'],
     attack: ['Mouse0', 'KeyJ'],
     interact: ['KeyE'],
-    onde: ['Mouse2', 'KeyR', 'KeyK'], griffe: ['KeyF'], vision: ['KeyC'],
+    onde: ['Mouse2', 'KeyR', 'KeyK'], griffe: ['KeyF'], vision: ['KeyC'], suspens: ['KeyX'], double: ['KeyG'],
     swap: ['KeyQ'],                          // et la molette
     map: ['Tab'],                            // et la lettre M, où qu'elle soit
     bag: ['KeyI'],
@@ -24,6 +24,7 @@ const START = {
   pad: {
     left: ['A0-', 'B14'], right: ['A0+', 'B15'], up: ['A1-', 'B12'], down: ['A1+', 'B13'],
     jump: ['B0'], dodge: ['B1'], attack: ['B2'], interact: ['B3'], griffe: ['B4'], onde: ['B5'], vision: ['B6'], run: ['B7'],
+    suspens: ['A3-'], double: ['A3+'],       // stick droit, vers le haut et vers le bas
     map: ['B8'], pause: ['B9'], swap: ['B10', 'B11'], bag: [], weapon1: [], weapon2: [], weapon3: [], weapon4: [],
   },
 };

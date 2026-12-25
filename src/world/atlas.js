@@ -3,6 +3,7 @@
 import { ROOMS } from '../data/rooms/index.js';
 import { save } from '../core/save.js';
 import { explored } from '../data/completion.js';
+import { late, letters, pieces } from '../data/acts.js';
 import { perk } from '../systems/Perks.js';
 import { RoomGrid, PLATFORM } from './RoomGrid.js';
 
@@ -10,10 +11,11 @@ import { RoomGrid, PLATFORM } from './RoomGrid.js';
 const INK = {
   seuil: ['#1d4a5c', '#2f7f96', '#8fd8d4'], reliquaire: ['#2f3570', '#3f6aa8', '#a9b4f2'], foret: ['#234a35', '#2f7f7a', '#93cf8c'], mines: ['#573619', '#2c6f84', '#e0ab62'],
   cathedrale: ['#4d1a33', '#41527e', '#e58a92'], lac: ['#17406e', '#1d5f9e', '#86c8f0'], royaume: ['#584613', '#3c6a80', '#f0d274'], coeur: ['#5b1220', '#7a2433', '#ff8a6a'],
+  vents: ['#3a4a6e', '#5a8aa8', '#ffc9b8'], rouage: ['#4a3018', '#5a7a80', '#f0b860'], ville: ['#1c1c3e', '#2a4a78', '#ff9a4a'], theatre: ['#4a1228', '#41527e', '#f4b0a0'], chambre: ['#5a4a2a', '#5a8aa8', '#fff0b0'],
 };
-export const POWER_OF = { ronces: 'weapon', herse: 'onde', voile: 'dash', cicatrice: 'griffe', mur: 'vision' };
+export const POWER_OF = { ronces: 'weapon', herse: 'onde', voile: 'dash', cicatrice: 'griffe', mur: 'vision', hachoir: 'suspens', toile: 'braise', grille: 'double', heure: 'heure' };
 /** Couleur d'un passage fermé : celle du pouvoir qui l'ouvre. */
-export const LOCK = { weapon: '#f6eed8', onde: '#86ece0', dash: '#c49bff', griffe: '#ff7d9a', vision: '#ffc45a' };
+export const LOCK = { weapon: '#f6eed8', onde: '#86ece0', dash: '#c49bff', griffe: '#ff7d9a', vision: '#ffc45a', suspens: '#9fc4ff', braise: '#ff9a4a', double: '#8fd8ff', essor: '#f4a0b8', heure: '#ffe9a0' };
 
 const within = (w, x, y) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h;
 const seenIn = (room) => (save.data.explored[room.id] ?? []).map((i) => room.walls[i]).filter(Boolean);
@@ -48,13 +50,13 @@ export function survey() {
     if (!canvas) continue;
     const { x: ox, y: oy } = room.map, seen = seenIn(room);
     const mark = (kind, x, y, more = {}) => marks.push({ kind, x: ox + x, y: oy + y, room, ...more });
-    rooms.push({ room, canvas, x: ox, y: oy, share: seen.length / room.walls.length, lit: room.lanterns.filter((l) => data.lanterns.includes(l.id)).length });
-    for (const b of room.barriers ?? []) if (!data.flags[b.id] && (known(room, b.x - 1, b.y) || known(room, b.x + b.w + 1, b.y) || known(room, b.x, b.y - b.h - 1))) {
-      const power = POWER_OF[b.type], can = power === 'weapon' ? data.weapons.length > 0 : data.abilities.includes(power);
+    rooms.push({ room, canvas, x: ox, y: oy, share: Math.min(1, seen.length / pieces(room)), lit: room.lanterns.filter((l) => data.lanterns.includes(l.id)).length });
+    for (const b of room.barriers ?? []) if (!data.flags[b.id] && ((b.type === 'heure' && late()) || known(room, b.x - 1, b.y) || known(room, b.x + b.w + 1, b.y) || known(room, b.x, b.y - b.h - 1))) {
+      const power = b.by ?? POWER_OF[b.type], can = power === 'weapon' ? data.weapons.length > 0 : power === 'heure' ? late() && (!b.letters || letters().length === 4) : data.abilities.includes(power);
       // Un voile ou un mur du passé ne s'ouvre jamais pour de bon : une fois le pouvoir en poche, ce n'est plus une serrure.
-      if (!(can && ['voile', 'mur'].includes(b.type))) mark('lock', b.x + b.w / 2, b.y - b.h / 2, { w: b.w, h: b.h, power, can });
+      if (!(can && (b.hold || ['voile', 'mur', 'hachoir'].includes(b.type)))) mark('lock', b.x + b.w / 2, b.y - b.h / 2, { w: b.w, h: b.h, power, can });
     }
-    for (const r of room.relics ?? []) if (!data.items.includes(r.id) && !r.after && (nose || known(room, r.x, r.y))) mark('tresor', r.x, r.y - 1);
+    for (const r of room.relics ?? []) if (!data.items.includes(r.id) && !r.after && (r.type !== 'bocal' || late()) && (nose || known(room, r.x, r.y))) mark('tresor', r.x, r.y - 1);
     for (const p of room.people ?? []) if (p.dock && data.docks.includes(p.dock)) mark('barque', p.x, p.y - 1.5);
     for (const b of room.bosses ?? []) if (known(room, b.x, b.y)) mark(data.bosses.includes(b.id) ? 'vaincu' : 'boss', b.x, b.y - 3);
     for (const l of room.lanterns) if (known(room, l.x, l.y)) mark(data.lanterns.includes(l.id) ? 'lanterne' : 'eteinte', l.x, l.y - 1.5, { id: l.id });

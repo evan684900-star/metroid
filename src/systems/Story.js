@@ -1,7 +1,13 @@
 import { TILE } from '../data/constants.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { PEOPLE, DOCKS, conversation } from '../data/dialogues.js';
-import { MEMORIES, shards, has } from '../data/story.js';
+import { MEMORIES, shards, has, beaten } from '../data/story.js';
+import { VOICES, VOICE_COUNT } from '../data/treize/voices.js';
+import { ENCORES } from '../data/treize/encores.js';
+import { BOSSES } from '../data/bosses.js';
+import { late } from '../data/acts.js';
+import { WARDROBE } from '../data/wardrobe.js';
+import { TALISMANS } from '../data/talismans.js';
 import { FOE_SHEETS } from '../art/kit.js';
 import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
@@ -12,8 +18,10 @@ import { Lantern } from '../entities/props/Lantern.js';
 import { GreatDoor } from '../entities/props/GreatDoor.js';
 import { Person } from '../entities/people/Person.js';
 import { Progress } from './Progress.js';
+import { Purse } from './Purse.js';
 import * as films from '../cinema/cutscenes.js';
 import * as tales from '../cinema/tales.js';
+import * as hours from '../cinema/hours.js';
 
 const NIGHT = [3, 5, 14];
 
@@ -27,7 +35,7 @@ export class Story {
     this.sealed = room.id === 'seuil';        // seule la porte du Seuil réclame des lanternes
     this.door = room.door ? new GreatDoor(scene, scene.lighting, room.door, { litCount: this.sealed ? this.litCount : 3, open: !this.sealed || !!flags.greatDoorOpen }) : null;
     this.relics = (room.relics ?? []).map((r) => new Relic(scene, r));
-    this.people = (room.people ?? []).filter((p) => FOE_SHEETS[p.who]).map((p) => new Person(scene, p));
+    this.people = (room.people ?? []).filter((p) => FOE_SHEETS[p.who] && (!p.late || late())).map((p) => new Person(scene, p));
     const seat = room.throne ?? room.return;
     this.throne = seat ? new Throne(scene, seat, { drawn: !!room.throne }) : null;
     for (const p of this.people) if (p.dock && !save.data.docks.includes(p.dock)) p.far = true;      // quai encore inconnu
@@ -38,7 +46,7 @@ export class Story {
   /** Présente au guide tout ce qui réagit à E. */
   offerTo(guide) {
     for (const relic of this.relics) {
-      if (relic.data.type === 'eclat') continue;
+      if (relic.loose) continue;
       guide.offer({ x: relic.x, y: relic.ground ?? relic.y, reach: relic.reach, when: () => !relic.taken && !relic.hidden, label: () => relic.label, act: () => this.#claim(relic) });
     }
     for (const lantern of this.lanterns) guide.offer({ x: lantern.x, y: lantern.y, reach: 30, when: () => lantern.lit && !this.#threatened(), label: () => 'Se reposer', act: () => this.#rest(lantern) });
@@ -58,6 +66,12 @@ export class Story {
     scene.busy = true;
     await scene.director.play(script(scene, ...args), options);
     scene.busy = false;
+  }
+
+  /** Le treizième coup : une fois le royaume fini, un repos, et il sonne. */
+  async strike() {
+    await this.film(hours.thirteenth);
+    bus.emit('message', { text: [{ key: 'map' }, ' Sur ta carte, cinq portes que tu n’avais jamais vues.'], seconds: 6 });
   }
 
   announce() { bus.emit('zone', { title: this.room.title, subtitle: this.room.subtitle }); }
@@ -129,20 +143,40 @@ export class Story {
     const { player } = this.scene, { type, weapon, id } = relic.data;
     if (weapon) this.scene.arm(weapon);              // ses images arrivent pendant la scène
     if (type === 'souvenir') { await this.film(tales.remember, relic, MEMORIES[id]); return; }
+    if (relic.data.object === 'aube') { await this.#awaken(relic); return; }
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
     if (weapon) player.arsenal.equip(weapon);        // pas avant : elle est encore dans la pierre ou le coffre
     player.vitals.tell();
   }
 
+  /** Le dessin sur le lit : l'acte se termine là, mais pas la partie. */
+  async #awaken(relic) {
+    await this.film(hours.drawing, relic);
+    this.scene.busy = true;
+    this.#close('aube');
+  }
+
   #gather(shard) {
-    const { effects, player } = this.scene, { gain } = shard.data;
+    const { effects, player } = this.scene, { gain, type, id } = shard.data;
     Progress.collect(shard.data);
     shard.empty();
+    if (type === 'bocal') { this.#sing(shard, id); return; }
     player.vitals.fill();
     effects.ring(shard.x, shard.y, gain === 'vie' ? 'glow-warm' : 'glow-cold');
     effects.sparks.emitParticleAt(shard.x, shard.y, 26);
     audio.play('cristal');
     bus.emit('message', { text: gain === 'vie' ? 'Éclat de vie. Ta vie maximale augmente.' : 'Éclat d’Echo. Ton Echo maximal augmente.', seconds: 3.4 });
+  }
+
+  /** Une petite voix s'échappe, dit sa phrase et file vers la Cathédrale. */
+  #sing({ x, y }, id) {
+    const { scene } = this, count = Object.keys(VOICES).filter(has).length;
+    scene.effects.ring(x, y, 'glow-warm', 1.6);
+    scene.effects.release(x, y, [0xffe2b0, 0xffffff, 0xffc45a], 22, 14);
+    for (let i = 1; i < 7; i++) scene.time.delayedCall(i * 90, () => scene.effects.wisps.emitParticleAt(x + Math.sin(i) * 10, y - i * 12, 2));
+    scene.player.vitals.gain(30);
+    audio.play('cristal', { rate: 1.1 + (count % 8) * 0.07 });
+    bus.emit('message', { text: `« ${VOICES[id]} » ${count === VOICE_COUNT ? 'C’était la dernière.' : `(${count} sur ${VOICE_COUNT})`}`, seconds: 4.6 });
   }
 
   // --- Rencontres -----------------------------------------------------------------------
@@ -154,21 +188,51 @@ export class Story {
     if (person.dock && !data.docks.includes(person.dock)) data.docks.push(person.dock);
     if (talk.id) data.talks.push(talk.id);
     const docks = person.dock ? data.docks.filter((d) => d !== person.dock) : [];
-    await this.film(tales.meet, person, talk, docks.map((d) => DOCKS[d].name), (i) => { goal = docks[i] ?? null; });
+    const plays = person.who === 'souffleur' && !talk.id && data.talks.includes('souffleur-2') ? ENCORES.filter((e) => beaten(e.id)) : [];
+    const offers = plays.length ? plays.map((e) => e.title) : docks.map((d) => DOCKS[d].name);
+    await this.film(tales.meet, person, talk, offers, (i) => { goal = (plays.length ? plays : docks)[i] ?? null; }, plays.length ? 'Pas ce soir' : 'Rester ici');
     person.told = true;
     if (talk.gift) this.#give(talk.gift);
+    if (talk.purse) Purse.add(talk.purse);
+    if (talk.letter && talk.letter !== 'eon') bus.emit('message', { text: 'Tu ranges la lettre dans ta manche. Elle ne pèse rien, et tu la sens tout le temps.', seconds: 4 });
     save.commit();
-    if (goal) this.#sail(goal);
+    if (goal) if (plays.length) this.#dream(goal); else this.#sail(goal);
     if (shop) bus.emit('pause-request', 'shop');
   }
 
   #give(gift) {
-    const { player, effects } = this.scene;
+    const { player, effects } = this.scene, { wear, gain, talisman } = gift;
     Progress.collect(gift);
+    if (wear) { Progress.grant(...wear); Progress.wear(...wear); }
     player.vitals.fill();
     effects.ring(player.x, player.y - 20, 'glow-warm', 2);
     audio.play('cristal');
-    bus.emit('message', { text: 'Éclat de vie. Ta vie maximale augmente.', seconds: 3.4 });
+    const text = wear ? `${WARDROBE[wear[0]].items[wear[1]].name}. Quelqu’un te suit, et fredonne.` : talisman ? `${TALISMANS[talisman].name}. Il y a de la place dans ta doublure, non ?` : gain === 'vie' ? 'Éclat de vie. Ta vie maximale augmente.' : 'Éclat d’Echo. Ton Echo maximal augmente.';
+    bus.emit('message', { text, seconds: 3.4 });
+  }
+
+  // --- De mémoire, au Théâtre -----------------------------------------------------------
+
+  /** Le rideau se lève sur un combat déjà gagné. Rien de ce qui s'y passe ne se sauvegarde, sauf la victoire. */
+  async #dream(play) {
+    await this.film(hours.curtain, BOSSES[play.id].name);
+    this.#depart({ dream: play, arriving: { by: 'rêve', face: 1 } });
+  }
+
+  /** Fin de la représentation : Eon se retrouve devant le Souffleur. */
+  async endDream(won) {
+    const { scene } = this, { dream } = scene, { data } = save;
+    if (won && !data.encores.includes(dream.id)) { data.encores.push(dream.id); Purse.add(dream.purse); }
+    save.commit();
+    await this.film(won ? hours.bow : hours.blank);
+    this.#depart({ arriving: { by: 'rideau', face: 1 } });
+  }
+
+  #depart(data) {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.scene.busy = true;
+    this.scene.scene.restart(data);
   }
 
   async #sail(goal) {
@@ -252,8 +316,12 @@ export class Story {
     save.commit();
     await this.film(end === 'chanter' ? tales.sing : tales.hush);
     this.scene.busy = true;
+    this.#close(end);
+  }
+
+  #close(ending) {
     const { playTime, kills, deaths, items, explored } = save.data;
-    bus.emit('chapter-end', { ending: end, playTime, kills, deaths, items: items.length, explored });
+    bus.emit('chapter-end', { ending, playTime, kills, deaths, items: items.length, explored });
   }
 
   /** Reprend l'exploration à la dernière lanterne après l'écran de fin. */
@@ -267,6 +335,7 @@ export class Story {
   fall(delay = 1.7) {
     const { scene } = this, cam = scene.cameras.main;
     scene.busy = true;
+    if (scene.dream) { scene.time.delayedCall(delay * 700, () => this.endDream(false)); return; }
     const { safe } = scene.hazards;
     scene.combat.purse.drop(safe.x, safe.y);
     Object.assign(save.data, { deaths: save.data.deaths + 1, spot: null });

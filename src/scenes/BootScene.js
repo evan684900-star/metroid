@@ -68,13 +68,15 @@ export class BootScene extends Phaser.Scene {
     add('encre', fx.inkEdge());
     add('caillou', fx.pebble());
     add('veil', fx.veil());
+    add('pluie', fx.rain());
+    add('piston', fx.piston());
     add('mote-echo', fx.mote([0xffffff, 0xaef5e6, 0x4fd0c8, 0x1f7d92]));
     add('mote-vie', fx.mote([0xffffff, 0xffc9b0, 0xec5a50, 0x851d35]));
     for (const [kind, size] of Object.entries(BELL_SIZES)) add(`grelot-${kind}`, bellSheet(kind), size);
     add('baluchon', bundle());
     add('lame-air', airBlade());
     for (const shape of SHAPE_NAMES) add(`sillage-${shape}`, trinket(shape));
-    soften(this, [...HOME_BACKDROPS, 'fog', 'mist', 'water', 'glint', 'veil']);
+    soften(this, [...HOME_BACKDROPS, 'fog', 'mist', 'water', 'glint', 'veil', 'pluie']);
     this.#animations();
     bus.emit('loading', 1);
     bus.emit('ready');

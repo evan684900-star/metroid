@@ -2,9 +2,13 @@ import { Thorns } from '../entities/barriers/Thorns.js';
 import { Veil } from '../entities/barriers/Veil.js';
 import { Scar } from '../entities/barriers/Scar.js';
 import { Portcullis } from '../entities/barriers/Portcullis.js';
+import { Cobweb } from '../entities/barriers/Cobweb.js';
+import { Grate } from '../entities/barriers/Grate.js';
+import { Chopper } from '../entities/barriers/Chopper.js';
+import { HourDoor } from '../entities/barriers/HourDoor.js';
 import { MemoryWall } from '../entities/barriers/MemoryWall.js';
 
-const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall };
+const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor };
 
 /** Tous les obstacles d'une salle, et ce qui les fait céder. */
 export class Barriers {
@@ -37,5 +41,6 @@ export class Barriers {
 
   inVeil(player) { return this.list.some((b) => b instanceof Veil && b.holds(player)); }
 
-  update(dt, time) { for (const b of this.list) b.update(dt, time, this.scene.player, this.scene.effects); }
+  /** Les herses à minuterie attendent que le temps reprenne ; le reste vit sa vie. */
+  update(dt, time, world = dt) { for (const b of this.list) b.update(b instanceof Portcullis ? world : dt, time, this.scene.player, this.scene.effects); }
 }

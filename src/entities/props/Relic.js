@@ -1,16 +1,18 @@
 import { TILE, DEPTH } from '../../data/constants.js';
 import { WEAPONS } from '../../data/weapons.js';
 import { POWERS } from '../../data/powers.js';
-import { CHARMS } from '../../data/story.js';
+import { CHARMS, OBJECTS } from '../../data/story.js';
 import { place } from '../../art/kit.js';
 import { TALISMANS } from '../../data/talismans.js';
 import { save } from '../../core/save.js';
 import { Progress } from '../../systems/Progress.js';
 
 const COLD = 'glow-cold', WARM = 'glow-warm', RIFT = 'glow-rift';
-const BUILD = { rocher: 'rock', autel: 'altar', coffre: 'chest', eclat: 'shard', souvenir: 'memory' };
+const BUILD = { rocher: 'rock', autel: 'altar', coffre: 'chest', eclat: 'shard', souvenir: 'memory', bocal: 'jar' };
+/** Ce qui se prend en passant. */
+const LOOSE = ['eclat', 'bocal'];
 
-/** Trésor du monde : épée plantée, autel de pouvoir, coffre, éclat flottant ou souvenir. */
+/** Trésor du monde : épée plantée, autel, coffre, éclat flottant, souvenir ou petite voix en bocal. */
 export class Relic {
   constructor(scene, data) {
     this.scene = scene;
@@ -23,7 +25,8 @@ export class Relic {
     if (!this.hidden) this[BUILD[data.type]]();
   }
 
-  get label() { return { rocher: 'Prendre l’épée', autel: 'Toucher', coffre: 'Ouvrir', souvenir: 'Se souvenir' }[this.data.type]; }
+  get loose() { return LOOSE.includes(this.data.type); }
+  get label() { return { rocher: 'Prendre l’épée', autel: this.data.object === 'aube' ? 'Regarder' : this.data.object ? 'Prendre' : 'Toucher', coffre: 'Ouvrir', souvenir: 'Se souvenir' }[this.data.type]; }
   get reach() { return this.data.type === 'autel' ? 34 : 28; }
   /** L'image de ce qu'il contient, pour la montrer au-dessus d'Eon. */
   get icon() {
@@ -32,7 +35,7 @@ export class Relic {
     if (weapon) return WEAPONS[weapon].icon;
     if (power) return POWERS[power].icon;
     if (charm) return CHARMS[charm].icon;
-    return object ? `objet-${object}` : type === 'souvenir' ? 'souvenir' : `eclat-${gain}`;
+    return object ? `objet-${object}` : ['souvenir', 'bocal'].includes(type) ? type : `eclat-${gain}`;
   }
 
   #halo(x, y, key, radius, power = 0.85) {
@@ -52,7 +55,7 @@ export class Relic {
     if (this.taken) return;
     this.float = this.y - 50;
     this.item = place(this.scene, this.icon, this.x, this.float, DEPTH.props + 1);
-    this.#halo(this.x, this.float, ['griffe', 'dash'].includes(this.data.power) || this.data.charm ? RIFT : COLD, 110);
+    this.#halo(this.x, this.float, this.data.object in OBJECTS || this.data.power === 'braise' ? WARM : ['griffe', 'dash'].includes(this.data.power) || this.data.charm ? RIFT : COLD, 110);
   }
 
   chest() {
@@ -65,6 +68,14 @@ export class Relic {
     this.float = this.y;
     this.item = place(this.scene, this.icon, this.x, this.y, DEPTH.props);
     this.#halo(this.x, this.y, this.data.gain === 'vie' ? WARM : COLD, 58);
+  }
+
+  /** Une petite voix. Elle cogne au couvercle. */
+  jar() {
+    if (this.taken) return;
+    this.float = this.y;
+    this.item = place(this.scene, 'bocal', this.x, this.y, DEPTH.props);
+    this.#halo(this.x, this.y, WARM, 56, 0.75);
   }
 
   /** `y` : hauteur du flottement ; le sol est une tuile et demie plus bas. */
@@ -85,8 +96,8 @@ export class Relic {
     if (this.stand) { const { y } = this.stand; this.stand.y = y + 26; this.scene.tweens.add({ targets: this.stand, y, duration: 1600, ease: 'Cubic.Out' }); }
   }
 
-  /** Les éclats se prennent en passant, le reste avec E. */
-  touches(player) { return !this.taken && this.data.type === 'eclat' && Math.abs(player.x - this.x) < 15 && Math.abs(player.y - 14 - this.y) < 24; }
+  /** Les éclats et les bocaux se prennent en passant, le reste avec E. */
+  touches(player) { return !this.taken && this.loose && Math.abs(player.x - this.x) < 15 && Math.abs(player.y - 14 - this.y) < 24; }
 
   update(time) {
     if (this.taken || !this.glow) return;
@@ -94,6 +105,7 @@ export class Relic {
     if (this.data.type !== 'autel' || this.stand.alpha === 1) this.glow.setAlpha(0.55 + beat * 0.15);
     if (this.float) { this.item.y = this.float + beat * 3; this.glow.y = this.item.y; }
     if (this.data.type === 'souvenir') this.item.setScale(1 + beat * 0.06, 1);
+    if (this.data.type === 'bocal') this.item.setAngle(Math.sin(time * 0.02) * Math.max(0, Math.sin(time * 0.0016 + this.x)) * 7);
   }
 
   /** Vide le trésor de son contenu ; la cinématique s'occupe du reste. */

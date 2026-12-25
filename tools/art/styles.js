@@ -56,6 +56,34 @@ function flesh(x, y, s, size = 26) {
   return { h, L, m };
 }
 
+/** Écailles d'ardoise, posées en rangs décalés. */
+function scales(x, y, s, w, h) {
+  const wy = y + (vnoise(x / 60, y / 60, s) - 0.5) * 7, r = Math.floor(wy / h), ox = x + (r % 2) * w * 0.5, k = Math.floor(ox / w), dx = ox - k * w - w / 2, dy = wy - r * h, tone = hash(k, r, s), round = h * (0.62 + 0.3 * (1 - (dx / (w / 2)) ** 2));
+  const o = { h: 4 + dy / h * 3 + tone * 1.4 + (vnoise(x / 2.2, y / 5, s + 1) - 0.5), L: 0.8 + dy / h * 0.16 + (tone - 0.5) * 0.3, m: 1 };
+  if (dy > round) { o.h = 1.5; o.L = 0.46; } else if (Math.abs(dx) > w / 2 - 1) { o.h -= 2; o.L -= 0.2; } else if (dy > round - 1.4) o.L += 0.14;
+  if (tone > 0.95) { o.h = 1; o.L = 0.36; }
+  return o;
+}
+
+/** Plaques de métal rivetées, chacune à sa patine. */
+function plates(x, y, s, w, h) {
+  const r = Math.floor(y / h), ox = x + (hash(r, 1, s) * w | 0), k = Math.floor(ox / w), dx = ox - k * w, dy = y - r * h, e = Math.min(dx, w - 1 - dx, dy, h - 1 - dy), tone = hash(k, r, s);
+  const o = { h: e < 1 ? 1 : e < 3 ? 5 : 4.4 + fbm(x / 16, y / 16, s) * 1.2, L: 0.82 + (tone - 0.5) * 0.24 - (e < 1 ? 0.3 : 0) + (vnoise(x / 24, y / 1.6, s + 3) - 0.5) * 0.12, m: 1 };
+  const cx = Math.min(dx, w - 1 - dx) - 6, cy = Math.min(dy, h - 1 - dy) - 6; if (Math.hypot(cx, cy) < 2.4) { o.h += 3; o.L += 0.14; } else if (Math.hypot(cx, cy) < 3.4) o.L -= 0.14;
+  const run = vnoise(x / 3, y / 60, s + 5); if (run > 0.72) o.L -= (run - 0.72) * 1.1;
+  return o;
+}
+
+function bricks(x, y, s, w, h) {
+  const r = Math.floor(y / h), ox = x + (r % 2) * w / 2, k = Math.floor(ox / w), dx = ox - k * w, dy = y - r * h, e = Math.min(dx, w - 1 - dx, dy, h - 1 - dy), tone = hash(k, r, s);
+  const o = { h: e < 1 ? 1.4 : 4 + tone * 1.6 + fbm(x / 5, y / 5, s) * 1.2, L: e < 1 ? 0.5 : 0.82 + (tone - 0.5) * 0.34, m: 1 };
+  if (tone > 0.955) { o.h = 0.6; o.L = 0.34; }
+  return o;
+}
+
+/** Encadrement de pierre autour des fenêtres du fond. */
+const frame = (o, f, y) => { if (f < 8) { o.m = 2; o.h = 6 - Math.abs(f - 4) * 0.8; o.L = 0.9 - f * 0.02; if (y % 19 === 0) o.L -= 0.16; } else if (f < 10) o.L -= 0.2; return o; };
+
 const deepen = (o, d, x, y, s, force = 0.8) => { const k = step(12, 52, d + (fbm(x / 26, y / 26, s + 8) - 0.5) * 30); o.L *= 1 - k * force; o.h *= 1 - k * 0.35; if (o.m === 3 && k > 0.5) o.m = 1; return o; };
 
 /** Terrain : `u` pixels sous le sol, `above` pixels au-dessus du plafond, `d` distance au vide. */
@@ -128,6 +156,57 @@ export const GROUND = {
     if (u < 11) { const c = cell(x + vnoise(x / 23, 1, s) * 20, y * 0.8, 15, s + 60), swell = Math.sqrt(Math.max(0, 1 - c.near * c.near)); o.h = 4 + swell * 9; o.L = 0.72 + swell * 0.42 - u * 0.03 + (u === 0 ? 0.18 : 0); o.m = 1; if (c.edge < 1.4 && u > 1) { o.h -= 3; o.L -= 0.3; } if (hash(c.id, 5, s) > 0.9 && c.near < 0.26) { o.m = 3; o.L = 1; } }
     return deepen(o, d, x, y, s, 0.74);
   },
+
+  // Toits d'ardoise des Hauts Vents : des écailles, et de la bruyère qui s'accroche.
+  ardoise(x, y, { d, u, above, seed: s }) {
+    const o = scales(x, y, s, 17, 11), grow = 4 + (fbm(x / 60, y / 80, s + 30) - 0.34) * 22 + vnoise(x / 2.8, 0, s + 31) * 7;
+    if (u < 6) { o.h = 9 - Math.abs(u - 2.5) * 0.7; o.L = 1.12 - u * 0.05 + (u === 0 ? 0.14 : 0); if (((x % 34) + 34) % 34 < 1) { o.h -= 3; o.L -= 0.26; } } else if (u < 9) { o.h -= 3; o.L -= 0.26; }
+    if (above > 5 && u < grow && vnoise(x / 34, y / 200, s + 35) > 0.42) { const c = vnoise(x / 1.9, y / 1.7, s + 33); if (u < grow * 0.55 || c > 0.46) { o.m = 3; o.h += 2 + c * 4; o.L = 0.98 - u * 0.03 + (c - 0.5) * 0.4 + (u === 0 ? 0.14 : 0); } }
+    return deepen(o, d, x, y, s, 0.76);
+  },
+
+  // Le Rouage : plaques de laiton rivetées, tuyaux, vert-de-gris.
+  laiton(x, y, { d, u, above, seed: s }) {
+    const o = plates(x, y, s, 56, 40);
+    if (u < 10) { o.m = 1; o.h = u < 2 ? 9 : u < 8 ? 7.4 : 3; o.L = u < 2 ? 1.2 - u * 0.05 : u < 8 ? 0.9 - (u - 2) * 0.03 : 0.42; const r = ((x % 14) + 14) % 14; if (u > 2 && u < 8 && Math.hypot(r - 7, u - 5) < 2.2) { o.h += 2.6; o.L += 0.12; } }
+    else {
+      const pipe = Math.abs(vnoise(Math.floor(y / 88), 3, s + 60) * 88 - (((y % 88) + 88) % 88)), low = hash(Math.floor(y / 88), 7, s) > 0.45;
+      if (low && pipe < 6 && d > 9) { o.m = 3; o.h = 5 + Math.sqrt(36 - pipe * pipe) * 1.5; o.L = 0.9 - (((x % 70) + 70) % 70 < 5 ? -0.14 : 0); if (((x % 70) + 70) % 70 < 5) { o.h += 2; o.m = 1; } }
+      const damp = fbm(x / 22, y / 30, s + 44); if (o.m === 1 && damp > 0.62) { o.m = 3; o.L *= 0.92; }
+    }
+    if (above < 4) o.L -= 0.1;
+    return deepen(o, d, x, y, s, 0.82);
+  },
+
+  // La Ville : pavés dessus, briques dessous, et parfois une fenêtre murée.
+  pave(x, y, { d, u, above, seed: s }) {
+    let o;
+    if (u < 11) { const c = cell(x, y * 1.5, 11, s + 60), dome = Math.sqrt(Math.max(0, 1 - c.near * c.near)); o = { h: 3 + dome * 7, L: 0.72 + dome * 0.42 - u * 0.03 + (hash(c.id, 2, s) - 0.5) * 0.2 + (u === 0 ? 0.14 : 0), m: 1 }; if (c.edge < 1) { o.h -= 3; o.L -= 0.3; } }
+    else {
+      o = bricks(x, y, s, 16, 8);
+      const gx = Math.floor(x / 74), gy = Math.floor(y / 92), wx = x - gx * 74 - 37, wy = y - gy * 92 - 46;
+      if (d > 14 && hash(gx, gy, s + 5) > 0.5 && Math.abs(wx) < 17 && wy > -26 && wy < 28) {
+        const arch = wy < -8 ? Math.hypot(wx, wy + 8) : Math.abs(wx), rim = arch > 13;
+        if (arch < 18) { if (rim || wy > 23) { o.m = 1; o.h = 9; o.L = 1.02; } else { const b = bricks(x + 5, y + 3, s + 9, 13, 7); o = { ...b, h: b.h - 2.4, L: b.L * 0.7, m: hash(gx, gy, s + 6) > 0.72 ? 3 : 1 }; } }
+      }
+    }
+    if (above < 4) o.L -= 0.12;
+    return deepen(o, d, x, y, s, 0.84);
+  },
+
+  // Le Théâtre : un plancher de scène, des dorures, puis du velours qui tombe en plis.
+  velours(x, y, { d, u, above, seed: s }) {
+    const o = { h: 0, L: 1, m: 1 };
+    if (u < 6) { o.m = 3; const k = ((x + Math.floor(y / 400) * 13) % 38 + 38) % 38; o.h = 7 + (vnoise(x / 14, y / 1.3, s) - 0.5) * 1.6; o.L = 0.62 - u * 0.03 + (vnoise(x / 11, y / 1.2, s + 2) - 0.5) * 0.18 + (u === 0 ? 0.2 : 0); if (k < 1) { o.h -= 4; o.L -= 0.3; } }
+    else if (u < 14) { const b = ((x % 12) + 12) % 12 - 6, v = u - 10; o.m = 3; o.h = Math.hypot(b, v) < 3.4 ? 8 + Math.sqrt(11.6 - b * b - v * v) : u < 8 || u > 12 ? 9 : 3; o.L = Math.hypot(b, v) < 3.4 ? 0.95 : u < 8 || u > 12 ? 0.82 : 0.34; }
+    else {
+      const w = x + Math.sin(y / 50 + vnoise(x / 60, 0, s) * 6) * 3, fold = Math.sin(w / 5.4 + vnoise(x / 26, 1, s + 3) * 5), fine = Math.sin(w / 2.1 + y / 90);
+      o.h = 5 + fold * 4 + fine * 0.8; o.L = 0.84 + fold * 0.26 + fine * 0.05 + (vnoise(x / 3, y / 12, s + 4) - 0.5) * 0.08;
+      const hem = ((y % 128) + 128) % 128 + Math.cos(w / 5.4) * 1.6; if (hem < 5) { o.m = 3; o.h += 3; o.L = 0.7 + fold * 0.2; } else if (hem < 13 && x % 3) { o.m = 3; o.L = 0.44 + fold * 0.14; }
+      const worn = fbm(x / 20, y / 26, s + 44); if (worn > 0.68) { o.L -= 0.22; o.h -= 2; }
+    }
+    return deepen(o, d, x, y, s, 0.8);
+  },
 };
 
 /** Murs du fond, plus calmes que le terrain. `f` : distance au bord d'une fenêtre. */
@@ -153,5 +232,27 @@ export const WALL = {
     const p = Math.abs(((x + 120) % 240) - 120); if (f > 12 && p < 14) { o.m = 2; o.h = 6 + Math.abs(Math.sin(p * 0.9)) * 2.4; o.L = 0.84; if (y % 224 < 7) { o.m = 3; o.L = 0.7; } } else if (f > 12 && p < 17) o.L -= 0.2;
     const cr = Math.abs(vnoise(x / 40, y / 44, s + 44) - 0.5); if (cr < 0.008) { o.h -= 3; o.L -= 0.18; }
     return o;
+  },
+
+  ardoise(x, y, { f, seed: s }) { const o = scales(x, y, s + 80, 23, 15), moss = fbm(x / 26, y / 30, s + 90) > 0.63 && vnoise(x / 2.4, y / 2, s + 91) > 0.5; o.h *= 0.6; o.L = moss ? 0.5 : 0.16 + o.L * 0.46; o.m = moss ? 3 : 2; return frame(o, f, y); },
+  laiton(x, y, { f, seed: s }) {
+    const o = plates(x, y, s + 80, 74, 58), k = 210, gx = Math.floor(x / k), gy = Math.floor(y / k), cx = (hash(gx, gy, s) * 0.4 + 0.3) * k, cy = (hash(gx, gy, s + 1) * 0.4 + 0.3) * k, px = x - gx * k - cx, py = y - gy * k - cy, R = Math.hypot(px, py), r = 34 + hash(gx, gy, s + 2) * 26, a = Math.atan2(py, px), teeth = Math.round(r / 3.4);
+    o.h *= 0.6; o.L = 0.16 + o.L * 0.46; o.m = o.m === 3 ? 3 : 2;
+    // Des roues dorment dans l'épaisseur du mur.
+    const rim = r + (Math.sin(a * teeth) > 0 ? 6 : 0); if (R < rim) { const spoke = Math.abs(Math.sin(a * 3)) * R; if (R > r - 9 || R < 11 || spoke < 5) { o.h = 8 - (R < 5 ? 4 : 0); o.L = 0.72 + (R > r - 2 ? 0.08 : 0); o.m = 2; } else { o.h = 1; o.L = 0.24; } } else if (R < rim + 3) o.L -= 0.16;
+    return frame(o, f, y);
+  },
+  pave(x, y, { f, seed: s }) {
+    const o = bricks(x, y, s + 80, 20, 9), gx = Math.floor(x / 104), gy = Math.floor(y / 116), wx = x - gx * 104 - 52, wy = y - gy * 116 - 58;
+    o.h *= 0.7; o.L = 0.14 + o.L * 0.48; o.m = 2;
+    if (hash(gx, gy, s + 15) > 0.42 && Math.abs(wx) < 25 && wy > -40 && wy < 40) { const arch = wy < -16 ? Math.hypot(wx, wy + 16) : Math.abs(wx); if (arch < 24) { if (arch > 18 || wy > 34) { o.h = 7; o.L = 0.74; } else { const b = bricks(x + 4, y + 2, s + 88, 15, 8); o.h = b.h * 0.5; o.L = 0.08 + b.L * 0.36; const crack = hash(gx, gy, s + 16) > 0.8 && Math.abs(wx + Math.sin(wy / 6) * 4) < 1.6; if (crack) { o.m = 3; o.L = 0.9; } } } }
+    return frame(o, f, y);
+  },
+  velours(x, y, { f, seed: s }) {
+    const dy = ((y % 176) + 176) % 176, low = dy > 112, w = x + Math.sin(y / 70) * 3, o = { h: 3, L: 0.5, m: 2 };
+    if (low) { const dx = ((x % 64) + 64) % 64, e = Math.min(dx, 63 - dx, dy - 112, 175 - dy); o.h = e < 2 ? 6 : e < 7 ? 5 : e < 9 ? 2 : 4; o.L = 0.44 + (e < 2 ? 0.14 : e >= 7 && e < 9 ? -0.14 : 0) + (vnoise(x / 2, y / 24, s) - 0.5) * 0.1; if (e === 6) { o.m = 3; o.L = 0.6; } }
+    else { const fold = Math.sin(w / 9 + vnoise(x / 40, 0, s) * 4); o.h = 4 + fold * 2.6; o.L = 0.52 + fold * 0.15; const q = Math.hypot(((x % 48) + 48) % 48 - 24, (dy % 56) - 28); if (Math.abs(q - 9) < 1.2 || q < 2.6) { o.m = 3; o.L = 0.52 + fold * 0.12; } }
+    if (dy > 106 && dy < 113) { o.m = 3; o.h = 8; o.L = 0.74 - (dy - 106) * 0.03; }
+    return frame(o, f, y);
   },
 };

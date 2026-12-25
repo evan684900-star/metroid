@@ -110,6 +110,22 @@ const DRAWINGS = {
     [cut(almond(12, 12, 11.4, 7.6), almond(12, 12, 8.6, 5)), GOLD],
     [disc(12, 12, 3.6), CYAN],
   ],
+  essor: [
+    [(x, y) => Math.max(disc(12, 11, 10.6, 9)(x, y), y - 10.4 + Math.abs(Math.sin((x - 1.4) / 21.2 * Math.PI * 2)) * 2), RED],
+    [join(line([2.6, 11.4], [10.6, 21], 0.6), line([21.4, 11.4], [13.4, 21], 0.6), disc(12, 21.2, 2)), BONE],
+  ],
+  suspens: [
+    [join(line([5, 2.6], [19, 2.6], 1.7), line([5, 21.4], [19, 21.4], 1.7)), GOLD],
+    [(x, y) => Math.max(Math.abs(x - 12) - Math.abs(y - 12) * 0.78 - 0.9, Math.abs(y - 12) - 7.6), CYAN],
+  ],
+  braise: [
+    [ring(12, 16, 6.2, 1.5), GOLD],
+    [cut(both(join(disc(12, 12, 4.4), stroke([[9.4, 11], [13, 1.2]], [3.2, 0.2], 1))), disc(12, 13.4, 1.9)), RED],
+  ],
+  double: [
+    [disc(8.6, 7.4, 4.4), CYAN], [line([8.6, 16], [8.6, 21], 5, 5.6), CYAN],
+    [cut(disc(16.4, 7.4, 4.4), disc(8.6, 7.4, 5.6)), BONE], [cut(line([16.4, 16], [16.4, 21], 5, 5.6), line([8.6, 16], [8.6, 21], 6.2, 6.8)), BONE],
+  ],
   // --- gestes
   bond: wings(BONE),
   esquive: spirit(BONE),

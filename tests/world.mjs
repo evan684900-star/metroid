@@ -26,6 +26,12 @@ const LOCKS = {
   griffe: { shut: ['silence', 'coeur', 'vie-6'], open: ['gardien', 'reine', 'lance'] },
   vision: { shut: ['coeur', 'faux', 'm-bal', 'vie-7'], open: ['silence', 'reine', 'devoreur'] },
   onde: { shut: ['spectrale', 'dash', 'reine'], open: ['epee'] },
+  // La treizième heure : avant le Cœur, tout l'acte II reste derrière ses portes peintes.
+  heure: { shut: ['essor', 'suspens', 'braise', 'double', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'v-seuil-1'], open: ['coeur', 'faux', 'vie-8', 'echo-10'] },
+  essor: { shut: ['v-reliquaire-2', 'v-cathedrale-1', 'v-mines-2'], open: ['horloger', 'allumeur', 'maitre-fil'] },
+  suspens: { shut: ['horloger', 'hier', 'v-seuil-2', 'v-foret-2', 'v-mines-1', 'v-royaume-2', 'v-coeur-2', 'sortie vents.rouage'], open: ['nourrice', 'allumeur', 'maitre-fil'] },
+  braise: { shut: ['allumeur', 'hier', 'v-seuil-1', 'v-foret-1', 'v-lac-1', 'v-royaume-1'], open: ['nourrice', 'horloger', 'maitre-fil'] },
+  double: { shut: ['maitre-fil', 'hier', 'v-reliquaire-1', 'v-cathedrale-2', 'v-lac-2', 'v-coeur-1'], open: ['nourrice', 'horloger', 'allumeur'] },
 };
 
 const QUESTIONS = {
@@ -61,7 +67,8 @@ const QUESTIONS = {
 if (process.send) {
   process.on('message', (name) => { process.send(QUESTIONS[name]()); process.disconnect(); });
 } else {
-  const names = Object.keys(QUESTIONS), start = Date.now(); let bad = 0;
+  // node tests/world.mjs [mot…] : seulement les questions qui contiennent un de ces mots
+  const words = process.argv.slice(2), names = Object.keys(QUESTIONS).filter((n) => !words.length || words.some((w) => n.includes(w))), start = Date.now(); let bad = 0;
   const ask = (name) => new Promise((done) => {
     const child = fork(fileURLToPath(import.meta.url)); let answer = ['le calcul s’est arrêté'];
     child.on('message', (a) => { answer = a; });

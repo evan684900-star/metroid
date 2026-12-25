@@ -2,6 +2,7 @@ import { Folio, section } from './Folio.js';
 import { save } from '../../core/save.js';
 import { audio } from '../../core/audio.js';
 import { TALISMANS, TALISMAN_ORDER } from '../../data/talismans.js';
+import { listed } from '../../data/acts.js';
 import { sew, fits, stitches, stitched } from '../../systems/Perks.js';
 import { h, badge } from '../dom.js';
 
@@ -22,7 +23,7 @@ export class CharmsPage extends Folio {
       section('La doublure', [stitched(), stitches()]),
       h('div', { class: 'lining' }, points(stitches(), stitched())),
       h('p', { class: 'note' }, 'Chaque gardien vaincu te laisse un point de plus. Dame Mitaine vend du fil.'),
-      section('Talismans', [known.length, TALISMAN_ORDER.length]),
+      section('Talismans', [known.length, listed(TALISMAN_ORDER, TALISMANS).length]),
       h('div', { class: 'slots charms' }, ...tiles.values()),
     ], tiles.get(focus), 'La doublure est vide. On dit que certains coffres, et une certaine couturière, ont de quoi la remplir.');
     if (focus) tiles.get(focus)?.focus();

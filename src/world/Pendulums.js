@@ -30,7 +30,7 @@ export class Pendulums {
       if (side !== p.side && p.side) { const far = Math.hypot(x - player.x, y - player.y); if (far < 260) audio.play('balancier', { near: 1 - far / 280 }); }
       p.side = side;
       const near = Math.max(player.body.x, Math.min(x, player.body.right)), tall = Math.max(player.body.y, Math.min(y, player.body.bottom));
-      if (Math.hypot(x - near, y - tall) < BLADE.radius) combat.harm(BLADE.damage, x);
+      if (dt && Math.hypot(x - near, y - tall) < BLADE.radius) combat.harm(BLADE.damage, x);
     }
   }
 }

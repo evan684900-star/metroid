@@ -21,7 +21,13 @@ export class Place {
     if (caps.has('vision')) for (const [x, y, w] of room.memories ?? []) put(x, y, w, 1, PLATFORM);
     for (const [x, y, w] of room.crumbles ?? []) put(x, y, w, 1, PLATFORM);
     // Un plateau mobile finit toujours par passer : on le pose partout sur son trajet.
-    for (const m of room.movers ?? []) { const n = Math.max(Math.abs(m.to[0] - m.x), Math.abs(m.to[1] - m.y)); for (let i = 0; i <= n; i += 2) put(Math.round(m.x + (m.to[0] - m.x) * i / n), Math.round(m.y + (m.to[1] - m.y) * i / n), m.w, 1, PLATFORM); }
+    for (const m of room.movers ?? []) {
+      // Une roue trop vive ne porte que si le temps s'arrête.
+      if (m.orbit) { if (caps.has('suspens') || Math.abs(m.time) >= 6) for (let a = 0; a < 24; a++) put(Math.round(m.x + Math.cos(a / 24 * Math.PI * 2) * m.orbit[0] - m.w / 2), Math.round(m.y + Math.sin(a / 24 * Math.PI * 2) * m.orbit[0]), Math.max(1, Math.round(m.w)), 1, PLATFORM); continue; }
+      const n = Math.max(Math.abs(m.to[0] - m.x), Math.abs(m.to[1] - m.y)); for (let i = 0; i <= n; i += 2) put(Math.round(m.x + (m.to[0] - m.x) * i / n), Math.round(m.y + (m.to[1] - m.y) * i / n), m.w, 1, PLATFORM); }
+    // Une presse porte en haut de sa course ; figée, elle porte où elle s'est arrêtée.
+    for (const [x, y, w, to] of room.presses ?? []) { put(x, y, w, 1, PLATFORM); if (caps.has('suspens')) for (let q = y + 1; q <= to - 2; q++) put(x, q, w, 1, PLATFORM); }
+    this.drafts = caps.has('essor') ? (room.winds ?? []).filter((w) => w.lift) : [];
     this.deadly = new Set();
     const kill = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.deadly.add(j * this.w + i); };
     for (const a of room.water ?? []) if (a.deep) kill(a.x, a.y, a.w, a.h);
@@ -32,6 +38,7 @@ export class Place {
 
   at(x, y) { return this.cells[y]?.[x] ?? SOLID; }
   solid(x, y) { return this.at(x, y) === SOLID; }
+  draft(x, y) { return this.drafts.find((d) => x >= d.x && x < d.x + d.w && y >= d.y && y < d.y + d.h); }
   floor(x, y) { return this.at(x, y) >= 0; }
   stands(x, y) { return this.floor(x, y) && !this.solid(x, y - 1) && !this.solid(x, y - 2) && !this.deadly.has((y - 1) * this.w + x); }
 
@@ -52,17 +59,27 @@ export class Place {
 
   /** Tout ce qu'Eon peut faire depuis un appui. */
   *moves(n, caps) {
+    if (n.kind === 'a') {
+      // Porté par le vent : il glisse d'une case à l'autre, et quitte la colonne quand il veut.
+      const d = this.draft(n.x, n.y);
+      for (const [dx, dy] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) { const x = n.x + dx, y = n.y + dy; if (this.draft(x, y) && !this.solid(x, y) && !this.solid(x, y - 1)) yield { kind: 'a', x, y }; }
+      const top = n.y <= d.y + 1, edge = !this.draft(n.x + 1, n.y) || !this.draft(n.x - 1, n.y);
+      if (top || edge) for (const dir of [-1, 0, 1]) for (const sail of [0, 1]) for (const [dbl, dash] of this.#extras(caps, true)) yield* this.fly({ kind: 's', x: n.x, y: n.y }, { dir, run: 1, vy: top ? -Math.min(230, d.lift) : -40, dbl, dash, sail, off: d }, caps);
+      return;
+    }
+    const sails = caps.has('essor') ? [0, 1] : [0];
     if (n.kind === 's') {
+      if (sails[1] && this.draft(n.x, n.y - 1) && !this.solid(n.x, n.y - 2)) yield { kind: 'a', x: n.x, y: n.y - 1 };
       for (const d of [-1, 1]) {
         if (this.stands(n.x + d, n.y)) yield { kind: 's', x: n.x + d, y: n.y };
-        else if (!this.solid(n.x + d, n.y - 1) && !this.solid(n.x + d, n.y - 2)) for (const run of [0, 1]) for (const [dbl, dash] of this.#extras(caps, true)) yield* this.fly(n, { dir: d, run, vy: 0, step: true, dbl, dash }, caps);
+        else if (!this.solid(n.x + d, n.y - 1) && !this.solid(n.x + d, n.y - 2)) for (const run of [0, 1]) for (const sail of sails) for (const [dbl, dash] of this.#extras(caps, true)) yield* this.fly(n, { dir: d, run, vy: 0, step: true, dbl, dash, sail }, caps);
       }
       if (this.at(n.x, n.y) === PLATFORM) for (const dir of [-1, 0, 1]) yield* this.fly(n, { dir, run: 0, vy: 60, drop: n.y }, caps);
       const spring = this.springs.has(`${n.x},${n.y}`);
-      for (const dir of [-1, 0, 1]) for (const run of dir ? [0, 1] : [0]) for (const [dbl, dash] of this.#extras(caps)) {
-        yield* this.fly(n, { dir, run, vy: -P.jumpSpeed, dbl, dash }, caps);
+      for (const dir of [-1, 0, 1]) for (const run of dir ? [0, 1] : [0]) for (const sail of sails) for (const [dbl, dash] of this.#extras(caps, !!sail)) {
+        yield* this.fly(n, { dir, run, vy: -P.jumpSpeed, dbl, dash, sail }, caps);
         if (spring) yield* this.fly(n, { dir, run, vy: -BOUNCE, dbl, dash }, caps);
-        if (dir && !dbl && !dash) yield* this.fly(n, { dir, run, vy: -P.jumpSpeed, late: 0.3 }, caps);
+        if (dir && !dbl && !dash && !sail) yield* this.fly(n, { dir, run, vy: -P.jumpSpeed, late: 0.3 }, caps);
       }
     } else for (const back of [0, 1]) for (const run of [0, 1]) for (const [dbl, dash] of this.#extras(caps)) yield* this.fly(n, { dir: back ? n.side : -n.side, run, vy: -P.wall.jumpY, wall: n.side, dbl, dash }, caps);
   }
@@ -75,13 +92,13 @@ export class Place {
   }
 
   /** Un vol, image par image, jusqu'à l'appui suivant. */
-  *fly(from, { dir, run, vy, dbl = 0, dash = 0, drop = 0, wall = 0, step = false, late = 0 }, caps) {
+  *fly(from, { dir, run, vy, dbl = 0, dash = 0, drop = 0, wall = 0, step = false, late = 0, sail = 0, off = null }, caps) {
     let x = (from.x + 0.5) * T, y = from.y * T, vx = 0, t = 0, dashing = 0;
     if (from.kind === 'w') { x = from.side > 0 ? (from.x + 1) * T - HALF : from.x * T + HALF; y = from.y * T + 14; vx = -wall * P.wall.jumpX; } else if (dir && !late) vx = dir * (run ? P.runSpeed : P.walkSpeed);
     if (step) x += dir * 9;
     const top = run ? P.runSpeed : P.walkSpeed;
     let hands = y - P.ledge.hands;
-    for (; t < 5; t += DT) {
+    for (; t < (sail ? 11 : 5); t += DT) {
       const axis = wall && t < P.wall.lock ? -wall : late && t < late ? 0 : dir;
       if (dbl && t >= dbl && t < dbl + DT) vy = -P.doubleJumpSpeed;
       if (dash && t >= dash && t < dash + DT && (axis || dir)) dashing = P.dash.time;
@@ -89,7 +106,8 @@ export class Place {
       else {
         const goal = axis * top, rate = (axis ? P.airAccel * (Math.sign(vx) === -axis ? P.turnBoost : 1) : P.airDecel) * DT;
         vx = vx < goal ? Math.min(goal, vx + rate) : Math.max(goal, vx - rate);
-        vy = Math.min(P.maxFall, vy + (Math.abs(vy) < P.apexThreshold ? P.gravityApex : vy < 0 ? P.gravityUp : P.gravityDown) * DT);
+        if (sail && vy > 0 && t > dbl) vy = Math.min(vy + 9, P.glide);
+        else vy = Math.min(P.maxFall, vy + (Math.abs(vy) < P.apexThreshold ? P.gravityApex : vy < 0 ? P.gravityUp : P.gravityDown) * DT);
       }
       // Horizontal
       let touch = 0; const nx = x + vx * DT, s = Math.sign(vx);
@@ -111,6 +129,7 @@ export class Place {
       const cx = Math.floor(x / T), cy = Math.floor((y - 3) / T);
       if (y > this.h * T + 8 || this.deadly.has(cy * this.w + cx)) return;
       this.air.add(Math.floor((y - 11) / T) * this.w + cx);
+      if (sail && t > dbl) { const d = this.draft(cx, Math.floor((y - 16) / T)); if (d && d !== off) { yield { kind: 'a', x: cx, y: Math.floor((y - 16) / T) }; return; } }
       // Rebord, mur
       const now = y - P.ledge.hands;
       if (touch && touch === axis && vy > -30) {
@@ -127,7 +146,8 @@ export class Place {
 const near = (nodes, x, y, rx = 1.6, ry = 1.2) => { for (const n of nodes.values()) if (n.kind === 's' && Math.abs(n.x + 0.5 - x) <= rx && Math.abs(n.y - y) <= ry) return n; return null; };
 
 /** Obstacle ouvert avec ces pouvoirs ? Les herses attendent en plus que leur cristal soit à portée. */
-const NEEDS = { ronces: 'arme', voile: 'dash', cicatrice: 'griffe', mur: 'vision', herse: 'onde' };
+const NEEDS = { ronces: 'arme', voile: 'dash', cicatrice: 'griffe', mur: 'vision', herse: 'onde', toile: 'braise', hachoir: 'suspens', heure: 'heure' };
+export const LETTERS = ['lettre-a', 'lettre-u', 'lettre-b', 'lettre-e'];
 
 /**
  * Parcourt tout le monde. `without` : pouvoirs interdits. Renvoie ce qui a été
@@ -142,10 +162,12 @@ export function explore(ROOMS, { without = [], start = 'seuil', caps = [], shard
     again = false;
     for (const [id, points] of [...entries]) {
       const room = ROOMS[id];
-      const opened = (b) => (b.type === 'herse' ? rung.has(b.id) : have.has(NEEDS[b.type]));
+      const opened = (b) => (b.type === 'herse' ? rung.has(b.id) : b.type === 'grille' ? b.needs.every((k) => rung.has(k)) && (!b.by || have.has(b.by)) : have.has(NEEDS[b.type]) && (!b.letters || LETTERS.every((l) => found.has(l))));
       const place = new Place(room, have, opened);
       // Rien de neuf depuis la dernière visite : inutile de la refaire.
-      const state = [[...have], points.length, place.shut.map((b) => b.id), (room.relics ?? []).filter((r) => r.after && found.has(r.after)).map((r) => r.id)].join('|');
+      // (Seulement ce qui compte dans cette salle : refaire tout le monde à chaque trouvaille coûterait des minutes.)
+      const matters = ['arme', 'dash', 'saut', 'essor', ...(room.presses || room.movers?.some((m) => m.orbit) ? ['suspens'] : []), ...(room.barriers?.some((b) => b.type === 'herse') ? ['onde'] : []), ...(room.hearths ? ['braise'] : [])].filter((c) => have.has(c));
+      const state = [matters, points.length, place.shut.map((b) => b.id), (room.relics ?? []).filter((r) => r.after && found.has(r.after)).map((r) => r.id), room.throne ? ['reine', 'gardien', 'silence', 'devoreur'].filter((b) => found.has(b)) : ''].join('|');
       if (seenAs.get(id) === state) continue;
       seenAs.set(id, state);
       const nodes = place.flood(points.map((p) => place.settle(p.x, p.y - 1)), have);
@@ -158,14 +180,16 @@ export function explore(ROOMS, { without = [], start = 'seuil', caps = [], shard
         const side = Math.sign(b.crystal.x - b.x), n = [...nodes.values()].some((m) => m.kind === 's' && Math.abs(m.y - b.crystal.y) < 1.3 && Math.abs(m.x - b.crystal.x) < 9 && Math.sign(m.x - b.x) === side);
         if (n) { rung.add(b.id); take(b.id); again = true; }
       }
+      for (const p of room.plates ?? []) if (!rung.has(p.id) && near(nodes, p.x + (p.w ?? 2) / 2, p.y, 1.6, 0.6)) { rung.add(p.id); take(p.id); again = true; }
+      for (const f of room.hearths ?? []) if (!rung.has(f.id) && (f.lit || have.has('braise')) && near(nodes, f.x, f.y, 1.6, 0.6)) { rung.add(f.id); take(f.id); again = true; }
       for (const r of room.relics ?? []) {
         if (found.has(r.id) || (r.after && !found.has(r.after))) continue;
-        const floats = r.type === 'eclat' || r.type === 'souvenir';
+        const floats = ['eclat', 'souvenir', 'bocal'].includes(r.type);
         if (floats ? !place.brushes(r.x, r.y) && !near(nodes, r.x, r.y + 1, 1.2, 1) : !near(nodes, r.x, r.y, 1.8, 0.6)) continue;
         take(r.id); again = true;
         grant(r, r.weapon && 'arme'); grant(r, r.power);
       }
-      for (const b of room.bosses ?? []) if (!found.has(b.id) && near(nodes, b.x, b.y, 3, 1)) { take(b.id); again = true; }
+      for (const b of room.bosses ?? []) if (!found.has(b.id) && near(nodes, b.x, b.y, 3, 1)) { take(b.id); again = true; if (b.id === 'coeur' && !without.includes('heure')) have.add('heure'); }
       for (const l of room.lanterns ?? []) if (!found.has(`lanterne ${l.id}`) && near(nodes, l.x, l.y)) { take(`lanterne ${l.id}`); again = true; }
       for (const s of room.inscriptions ?? []) if (!found.has(`stèle ${s.id}`) && near(nodes, s.x, s.y)) take(`stèle ${s.id}`);
       for (const p of room.people ?? []) if (!found.has(`${p.who} ${id}`) && near(nodes, p.x, p.y, 3)) take(`${p.who} ${id}`);

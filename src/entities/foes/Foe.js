@@ -182,7 +182,26 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     return false;
   }
 
-  knocked(dir, push) { this.body.setVelocity(dir * push, this.stats.elite ? 0 : -60); }
+  /** Le temps est suspendu : il ne bouge plus, mais les coups marquent. L'élan reçu l'attend. */
+  freeze(dt) {
+    this.stopped ??= { x: this.body.velocity.x, y: this.body.velocity.y, g: this.body.gravity.y };
+    this.body.setVelocity(0, 0).setGravityY(0);
+    this.anims.pause();
+    if (this.flash > 0 && (this.flash -= dt) > 0) return;
+    this.setTint(0x9db8f0).setTintMode(Phaser.TintModes.MULTIPLY);
+  }
+  thaw() {
+    const { x, y, g } = this.stopped;
+    this.stopped = null;
+    this.body.setVelocity(x, y).setGravityY(g);
+    this.anims.resume();
+    this.setTint(WORN[this.ruin]).setTintMode(Phaser.TintModes.MULTIPLY);
+  }
+
+  knocked(dir, push) {
+    if (this.stopped) { Object.assign(this.stopped, { x: dir * Math.min(420, Math.abs(this.stopped.x) + push), y: this.stats.elite ? 0 : -90 }); return; }
+    this.body.setVelocity(dir * push, this.stats.elite ? 0 : -60);
+  }
 
   /** À appeler dans `think` : vrai tant qu'il est sonné. */
   reeling(dt) {

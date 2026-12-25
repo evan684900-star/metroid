@@ -9,6 +9,10 @@ const CRYSTAL = { 14: ramp('0a2733 145566 2a93a2 74dcd6 e2fff2', { glow: true })
 const BLACKSTONE = { 1: ramp('05050a 0d0e17 1b1d2d 30344a 4b526b 727b92 a5aebc e4e8ea') };
 const LAKE = { 1: ramp('060a18 0d1630 17264c 294470 456a94 7199b4 a9cbd4 e6f6ea'), 3: ramp('1a1238 2f1c56 54307c 8a4fa4 cc82c4 ffd0e4') };
 const MARBLE = { 1: ramp('100d12 241d22 3f3337 65544f 927a68 bda488 e2cda6 fff6d4') };
+const SLATE = { 1: ramp('0a0c18 151a2e 232c48 36446a 526590 7d91b8 b3c2da eef2f2'), 3: ramp('2a0f26 4c1c3c 7c3054 b0506a e08a88 ffd0b8') };
+const BRASS = { 1: ramp('0d0806 20140e 35221a 523628 7a5238 a87a4c d4a868 f6dca0'), 3: ramp('0a1416 16282c 26444a 3e686c 66948e a2c4b0') };
+const BRICK = { 1: ramp('07070f 10101e 1c1c30 2c2c46 424262 626284 9090ae ccccda'), 3: ramp('1a0a0c 341418 561e1e 843222 c05c2c f4a24a') };
+const VELVET = { 1: ramp('0c0510 1c0a1e 300f2c 4a183a 6e2648 98405a c4727a f0bca8'), 3: ramp('1a0c06 34200e 5a3a16 8c6220 c89a38 f8dc88') };
 const MEAT = { 28: ramp('1c0812 330e1e 541a2a 7e2c36 ac4c46 dc8a66 ffd8a8'), 22: ramp('7a1c10 c8401c ff8a34 ffe29a', { glow: true }) };
 
 const TREE = /* glsl */`
@@ -225,7 +229,7 @@ vec2 map(vec3 p){float W=uP[0]*.5,k=uP[1];vec2 r=vec2(1e3,0);
   float t=clamp(abs(p.x)/W,0.,1.);float w=5.2-t*1.2+sin(p.x*.38+uSeed)*.9;float d=max(length(vec2(p.y+w-.3,p.z*.6))-w,abs(p.x)-W);r=vec2(max(d,p.y)*.7,FLESH);for(float i=0.;i<5.;i++){float x=(hash(i+uSeed)-.5)*W*1.7;vec3 a=vec3(x,-6.,3.);r=S(r,vec2(cone2(p,a,a-vec3(sin(i*3.)*3.,6.+hash(i)*11.,0),2.2,.3),FLESH),1.5);}for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(cone2(p,vec3(z*W*.6,-2.,7.),vec3(z*(W-1.),-1.5,5.),1.9,.8),BONE));r=U(r,vec2(ell(p-vec3(W*.1,-6.,6.),vec3(2.8,2.2,2.)),AMBER));}
  return vec2(r.x*.86,r.y);}
 void surface(vec3 p,vec3 n,inout float m,inout float L){float k=uP[1];if(m==WOOD)L+=(noise(p*(k<.5?vec3(.14,.8,.8):vec3(.7,.5,.2)))-.5)*.34;if(m==MOSS)L=L*.9+.12;if(m==STONE)L+=.05+(noise(p*.4)-.5)*.14-smoothstep(.05,0.,crack(p*.09+uSeed))*.24;if(m==AMBER)L=.75;}`,
-  Object.fromEntries([['racine', { ...LEAVES, ...DARKWOOD }], ['roche', TIMBER], ['taille', BLACKSTONE], ['marbre', MARBLE], ['chair', MEAT]].flatMap(([style, ramps], k) => [3, 4, 5, 6, 7].flatMap((t) => [0, 1].map((v) => [`platform-${style}-${t}-${v}`, { w: t * 16 + 4, h: 32, oy: 4, params: [t * 16, k], seed: t * 3 + v * 11, pitch: 0.1, ramps }]))))),
+  Object.fromEntries([['racine', { ...LEAVES, ...DARKWOOD }], ['roche', TIMBER], ['taille', BLACKSTONE], ['marbre', MARBLE], ['chair', MEAT], ['ardoise', SLATE], ['laiton', BRASS], ['pave', BRICK], ['velours', VELVET]].flatMap(([style, ramps], k) => [3, 4, 5, 6, 7].flatMap((t) => [0, 1].map((v) => [`platform-${style}-${t}-${v}`, { w: t * 16 + 4, h: 32, oy: 4, params: [t * 16, k], seed: t * 3 + v * 11, pitch: 0.1, ramps }]))))),
 
   // ---------------------------------------------------------------- Grilles des arènes
   M('barreau', /* glsl */`

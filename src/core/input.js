@@ -10,6 +10,7 @@ const NAMES = {
   Space: 'Espace', Tab: 'Tab', ShiftLeft: 'Maj', ShiftRight: 'Maj', Escape: 'Échap', Enter: 'Entrée', Backspace: 'Retour', CapsLock: 'Verr. maj',
   ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Insert: 'Inser', Delete: 'Suppr', Home: 'Début', End: 'Fin', PageUp: 'Page préc.', PageDown: 'Page suiv.',
   Mouse0: 'Clic', Mouse1: 'Clic molette', Mouse2: 'Clic droit', Mouse3: 'Souris 4', Mouse4: 'Souris 5',
+  'A2-': 'Stick D ←', 'A2+': 'Stick D →', 'A3-': 'Stick D ↑', 'A3+': 'Stick D ↓',
   NumpadEnter: 'Pavé ⏎', NumpadAdd: 'Pavé +', NumpadSubtract: 'Pavé -', NumpadMultiply: 'Pavé *', NumpadDivide: 'Pavé /', NumpadDecimal: 'Pavé .',
 };
 const MOUSE = { Mouse0: 'gauche', Mouse1: 'molette', Mouse2: 'droit' };

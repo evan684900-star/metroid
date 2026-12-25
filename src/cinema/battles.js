@@ -60,8 +60,8 @@ export const victory = (s, arena) => async (d) => {
   await fall;
   player.pose = 'gaze';
   for (const line of sheet.falls) await d.say(line, 2.3 + line.length * 0.032);
-  // Le corps s'en va, l'éclat reste.
-  const shard = place(s, `cadran-${id}`, boss.x, boss.y - 40, DEPTH.fx + 1).setAlpha(0), halo = s.add.image(boss.x, boss.y - 40, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0).setScale(0.7);
+  // Le corps s'en va, l'éclat reste. Les gardiens de la treizième heure n'en ont pas : leur lettre sort du sol.
+  const piece = SHARDS[id], shard = place(s, piece ? `cadran-${id}` : 'souvenir', boss.x, boss.y - 40, DEPTH.fx + 1).setAlpha(0), halo = s.add.image(boss.x, boss.y - 40, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0).setScale(0.7);
   d.sound('choir');
   await d.run(2, (t) => {
     boss.setAlpha(1 - t);
@@ -75,7 +75,7 @@ export const victory = (s, arena) => async (d) => {
   effects.ring(player.x, player.y - 34, 'glow-warm', 2);
   player.vitals.fill();
   player.vitals.gain(999);
-  await present(s, d, `cadran-${id}`, { icon: `cadran-${id}`, title: SHARDS[id].name, text: SHARDS[id].text });
+  if (piece) await present(s, d, `cadran-${id}`, { icon: `cadran-${id}`, title: piece.name, text: piece.text }); else player.pose = null;
   d.sound('grille');
   await d.run(0.9, (t) => arena.lower(1 - t));
   arena.lower(0);

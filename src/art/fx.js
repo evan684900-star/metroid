@@ -342,3 +342,27 @@ export function inkEdge() {
     return Math.hypot(x - cx * 9 - 4.5, y - cy * 9 - 4.5) < r ? 0x040510 : -1;
   });
 }
+
+// --- L'acte de la treizième heure ----------------------------------------------------------
+
+/** Toile d'ombre tendue dans un passage : des fils qui rayonnent, et des ronds qui pendent. */
+export function web(w, h, seed) {
+  const cx = w / 2, cy = h * 0.42, arms = 13;
+  return paint(w, h, (x, y) => {
+    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy * 0.62), a = Math.atan2(dy * 0.62, dx), k = ((a / (Math.PI * 2) + 1) * arms) % 1, i = Math.floor(((a / (Math.PI * 2) + 1) * arms) % arms);
+    const off = Math.min(k, 1 - k) * (r * Math.PI * 2) / arms, sag = r + Math.sin(k * Math.PI) * 3.4, turn = (sag + hash(i, seed, 5) * 3) % 8;
+    if (off < 0.75) return r % 5 < 3.6 ? 0x6a5494 : 0x3a2a5e;
+    if (turn < 1.05 && hash(i, Math.floor(sag / 8), seed) > 0.16) return turn < 0.6 ? 0x4a3874 : 0x2c2048;
+    const n = hash(x, y, seed);
+    return n > 0.42 ? 0x0c0818 : n > 0.3 ? 0x150e28 : -1;          // et la nuit collée entre les fils
+  });
+}
+
+/** Rideau de pluie, qui se répète dans les deux sens. */
+export const rain = () => paint(48, 64, (x, y) => {
+  for (let i = 0; i < 7; i++) { const cx = Math.floor(hash(i, 1, 81) * 48), top = Math.floor(hash(i, 2, 81) * 64), long = 9 + Math.floor(hash(i, 3, 81) * 13), d = (y - top + 64) % 64; if (x === cx && d < long) return d > long - 4 ? 0xcfe6f2 : d > long / 2 ? 0x7fa6c0 : 0x476a88; }
+  return -1;
+});
+
+/** Tige d'une presse : fonte graissée, une bague tous les seize pixels. */
+export const piston = () => paint(10, 16, (x, y) => (y < 3 ? [0x140d0a, 0x4a3424, 0x8a6844, 0xd0a870, 0x8a6844, 0x6a4c30, 0x4a3424, 0x33241a, 0x20160f, 0x140d0a][x] : x < 2 || x > 7 ? -1 : [0, 0, 0x140d0a, 0x7c8698, 0xc2ccd8, 0x5c6678, 0x343c4c, 0x140d0a][x]));

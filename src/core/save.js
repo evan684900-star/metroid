@@ -45,6 +45,7 @@ function blank() {
     docks: [],             // quais où la barque sait revenir
     quests: {},            // quête → nombre d'étapes faites, voir data/quests.js
     ending: '',            // dernier choix fait au fond de l'Abîme
+    encores: [],           // gardiens revaincus de mémoire, au Théâtre
   };
 }
 

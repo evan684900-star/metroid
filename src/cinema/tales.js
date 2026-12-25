@@ -37,8 +37,8 @@ export const remember = (s, relic, memory) => async (d) => {
 /** Hauteur de caméra qui place les pieds au milieu de l'écran, au-dessus de la boîte de dialogue. */
 const aboveTalk = (feet) => feet + view.height * 0.02;
 
-/** Une rencontre. `quays` : destinations proposées par le Passeur. */
-export const meet = (s, person, talk, quays, choose) => async (d) => {
+/** Une rencontre. `offers` : destinations du Passeur, ou scènes du Souffleur ; `stay` : façon de refuser. */
+export const meet = (s, person, talk, offers, choose, stay = 'Rester ici') => async (d) => {
   const { player, rig } = s, side = player.x > person.x ? 1 : -1, name = PEOPLE[person.who].name;
   Object.assign(rig.cine, { x: person.x + side * 12, y: aboveTalk(person.y), mix: 0 });
   const camera = d.to(rig.cine, { mix: 1 }, 0.9);
@@ -46,7 +46,7 @@ export const meet = (s, person, talk, quays, choose) => async (d) => {
   await camera;
   person.speak(true);
   audio.duck(1, 0.6);
-  const choices = quays.length ? [...quays, 'Rester ici'] : null;
+  const choices = offers.length ? [...offers, stay] : null;
   const pick = await d.talk({ who: person.who, speaker: name, lines: talk.lines, choices });
   person.speak(false);
   if (choices && pick !== null) choose(pick);

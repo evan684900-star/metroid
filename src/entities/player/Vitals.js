@@ -34,9 +34,10 @@ export class Vitals {
   }
 
   step(dt) {
-    if (this.echo >= P.echoTrickleCap) return;
+    const hum = perk('hum'), cap = hum ? this.maxEcho : P.echoTrickleCap;      // le Point de chœur chante tout le temps
+    if (this.echo >= cap) return;
     const before = Math.floor(this.echo);
-    this.echo = Math.min(P.echoTrickleCap, this.echo + P.echoTrickle * dt);
+    this.echo = Math.min(cap, this.echo + (P.echoTrickle + hum) * dt);
     if (Math.floor(this.echo) !== before) this.tell();
   }
 }

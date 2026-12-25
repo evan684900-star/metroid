@@ -2,6 +2,7 @@
 import { sculpt } from './sculpt.js';
 import { PROPS } from './props-model.js';
 import { WORLD_PROPS } from './props-monde.js';
+import { LATE_PROPS } from './props-treize.js';
 import { BACKDROPS, SKIES } from './backdrop-model.js';
 import { eonModel, EON_ANIMS, EON_W, EON_H, EON_OX, EON_OY, ARM_IDS, swings, ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, ARM_ICONS, CARRY_W, CARRY_H, CARRY_OX, CARRY_OY, carried, paintEyes } from './eon-model.js';
 import { FOES } from './foes-model.js';
@@ -29,7 +30,7 @@ for (const name of ['eon', ...ARM_IDS.map((id) => `coups-${id}`)]) every(name).f
 for (const [id, h] of Object.entries(HAT_LIST)) SHEETS[`coiffe-${id}`] = sheet(HAT.size, HAT.size, HAT.ox, HAT.oy, { tout: { frames: hatPoses() } }, (f) => drawHat(sculpt, h, f));
 SHEETS.coiffes = sheet(HAT.size, HAT.size, HAT.ox, HAT.oy, { tout: { frames: Object.values(HAT_LIST).map((h) => ({ h, ...hatPoses()[1] })) } }, (f) => drawHat(sculpt, f.h, f));
 SHEETS.familiers = sheet(FAMILIAR.size, FAMILIAR.size, FAMILIAR.size / 2, FAMILIAR.size / 2, Object.fromEntries(Object.entries(PET_LIST).map(([id, p]) => [id, { fps: 9, loop: true, frames: petFrames().map((f) => ({ ...f, p })) }])), (f) => petFrame(sculpt, f.p, f));
-const models = [...PROPS, ...WORLD_PROPS, ARM_ICONS.model && { ...ARM_ICONS.model, bakes: ARM_ICONS.bakes }];
+const models = [...PROPS, ...WORLD_PROPS, ...LATE_PROPS, ARM_ICONS.model && { ...ARM_ICONS.model, bakes: ARM_ICONS.bakes }];
 
 globalThis.SHEETS = SHEETS;
 globalThis.bake = {

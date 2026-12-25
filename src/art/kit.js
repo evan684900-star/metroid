@@ -29,6 +29,11 @@ export const SCENERY = {
   lac: { sky: 'lac-sky', far: 'lac-far', mid: 'lac-mid', near: null, floors: [0x0e1638, 0x050818] },
   royaume: { sky: 'royaume-sky', far: 'royaume-far', mid: 'royaume-mid', near: null, floors: [0x7a5d4c, 0x140e12] },
   coeur: { sky: 'coeur-sky', far: 'coeur-far', mid: 'coeur-mid', near: 'coeur-near', floors: [0x120308, 0x0a0206] },
+  vents: { sky: 'vents-sky', far: 'vents-far', mid: 'vents-mid', near: null, floors: [0x92607a, 0x3c2e58] },
+  rouage: { sky: 'rouage-sky', far: 'rouage-far', mid: 'rouage-mid', near: 'rouage-near', floors: [0x5a3a20, 0x251711] },
+  ville: { sky: 'ville-sky', far: 'ville-far', mid: 'ville-mid', near: null, floors: [0x2e325a, 0x14152c] },
+  theatre: { sky: 'theatre-sky', far: 'theatre-far', mid: 'theatre-mid', near: 'theatre-near', floors: [0x30142c, 0x221026] },
+  chambre: { sky: 'chambre-sky', far: 'chambre-far', mid: 'chambre-mid', near: null, floors: [0x242a58, 0x0f1030] },
 };
 export const sceneryFiles = ({ sky, far, mid, near }) => [sky, far, mid, near].filter(Boolean);
 /** Toujours en mémoire : l'écran-titre et la cinématique d'ouverture s'en servent. */

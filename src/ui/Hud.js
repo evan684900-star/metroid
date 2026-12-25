@@ -2,11 +2,10 @@ import { bus } from '../core/bus.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { settings } from '../core/settings.js';
-import { POWERS } from '../data/powers.js';
+import { POWERS, CAST } from '../data/powers.js';
 import { h, badge } from './dom.js';
 import { cap } from './caps.js';
 
-const CAST = ['onde', 'griffe', 'vision'];     // pouvoirs qui coûtent de l'Echo
 
 /**
  * Ce qui s'affiche pendant le jeu : l'écharpe de vie, le fil d'Echo, l'arme en
@@ -61,8 +60,9 @@ export class Hud {
     });
     bus.on('hurt', () => { this.#pulse(hurt, 'on'); this.#pulse(box, 'shaken'); });
     bus.on('perfect', () => this.#pulse(box, 'perfect'));
-    bus.on('vision', ({ on, seconds }) => {
-      const el = this.$('[data-power="vision"]');
+    bus.on('vision', (v) => bus.emit('cast', { id: 'vision', ...v }));
+    bus.on('cast', ({ id, on, seconds }) => {
+      const el = this.$(`[data-power="${id}"]`);
       if (!el) return;
       el.classList.toggle('running', on);
       if (on) el.style.setProperty('--lasts', `${seconds}s`);

@@ -24,6 +24,7 @@ const PANELS = ['options', 'confirm', 'slots', 'transfer', ...NOTEBOOK];      //
 const ENDINGS = {
   chanter: { title: 'Le royaume s’éveille', text: 'Nétherion chante de nouveau. Un peu faux, un peu trop fort. Personne ne s’en plaint.' },
   taire: { title: 'Le roi se tait', text: 'Tout est calme. Tout en bas, quelqu’un répète un prénom pour ne pas l’oublier.' },
+  aube: { title: 'Fin de la treizième heure', text: 'Le lit est vide, et tiède. Le dessin montre un escalier qui monte. Là-haut, on attend une réponse.' },
 };
 
 /** L'interface HTML : ouvre et ferme les écrans, et compose les autres parties. */

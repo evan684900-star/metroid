@@ -1,5 +1,6 @@
 // Plans lointains, périodiques en x (ils défilent sans couture).
 import { ramp } from './ramps.js';
+import { LATE_BACKDROPS, LATE_SKIES } from './backdrop-treize.js';
 
 const CITY = /* glsl */`
 float ga(vec2 p,float w,float s){float c=w*.8;return p.y<s?abs(p.x)-w:length(vec2(abs(p.x)+c,p.y-s))-(w+c);}
@@ -226,6 +227,8 @@ Object.assign(nef.bakes, {
   'royaume-mid': { ...mid, seed: 19, ramps: { 26: ramp('0a070b 140e12 221a1c 35292a 503f3b 735c4f 9a7e68') } },
 });
 
+BACKDROPS.push(...LATE_BACKDROPS);
+
 /** Ciels de chaque région : couleurs, place et force de la lumière. */
 export const SKIES = {
   bg: {},
@@ -235,4 +238,5 @@ export const SKIES = {
   lac: { colors: '04061a 080c2a 0e173e 162656 223c72 36598e 5a82aa 8fb0c4 c4dcdc f4fbf0', at: [0.5, 0.52], size: [0.6, 0.3], beam: 0.16, power: 0.62, seed: 80 },
   royaume: { colors: '0c080c 181016 281c22 3e2c2e 5a433c 7c6050 a4846a ccae88 eed6ac fffae0', at: [0.6, 0.4], size: [0.5, 0.5], beam: 0.4, power: 0.62, seed: 100, roof: 0.8 },
   coeur: { colors: '080104 14030a 240712 3a0d1c 581826 7e2a30 aa463a d6704a f8a868 ffe6b0', at: [0.44, 0.46], size: [0.34, 0.46], beam: 0, power: 0.66, seed: 120, roof: 1.2 },
+  ...LATE_SKIES,
 };

@@ -20,7 +20,7 @@ export class Keeper {
 
   #calm() {
     const { busy, player, hazards, arena, barriers } = this.scene;
-    if (busy || player.dead || hazards.safe.time < 0.12 || ['intro', 'fight'].includes(arena?.state)) return false;
+    if (busy || this.scene.dream || player.dead || hazards.safe.time < 0.12 || ['intro', 'fight'].includes(arena?.state)) return false;
     return !barriers.list.some((b) => b.holds(player));
   }
 

@@ -1,4 +1,4 @@
-// PNG indexé sans perte (256 couleurs au plus) : 3 à 5 fois plus léger que la sortie du navigateur.
+// PNG indexé, sans perte jusqu'à 256 couleurs (au-delà, les plus rares rejoignent leur voisine) : 3 à 5 fois plus léger que la sortie du navigateur.
 import { deflateSync } from 'node:zlib';
 
 const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
@@ -9,15 +9,27 @@ const chunk = (type, data) => {
   return out;
 };
 
+/** Au-delà de 256 teintes, les moins employées prennent la plus proche de celles qui restent. */
+function merge(px) {
+  const counts = new Map();
+  for (const v of px) if (v >>> 24) counts.set(v, (counts.get(v) ?? 0) + 1);
+  const swap = new Map();
+  if (counts.size < 256) return swap;
+  const all = [...counts].sort((a, b) => b[1] - a[1]).map(([v]) => v), kept = all.slice(0, 255);
+  const far = (a, b) => [0, 8, 16, 24].reduce((sum, s) => sum + (((a >>> s) & 255) - ((b >>> s) & 255)) ** 2, 0);
+  for (const v of all.slice(255)) swap.set(v, kept.reduce((best, k) => (far(v, k) < far(v, best) ? k : best)));
+  return swap;
+}
+
 export function encodePng(rgba, w, h) {
-  const px = new Uint32Array(rgba.buffer, rgba.byteOffset, w * h), colors = new Map([[0, 0]]);
+  const px = new Uint32Array(rgba.buffer, rgba.byteOffset, w * h), colors = new Map([[0, 0]]), swap = merge(px);
   const rows = Buffer.alloc((w + 1) * h);
   for (let y = 0, i = 0, o = 0; y < h; y++) {
     rows[o++] = 0;
     for (let x = 0; x < w; x++, i++) {
-      const v = px[i] >>> 24 ? px[i] : 0;
+      const v = px[i] >>> 24 ? swap.get(px[i]) ?? px[i] : 0;
       let id = colors.get(v);
-      if (id === undefined) { id = colors.size; colors.set(v, id); if (id > 255) throw new Error('Plus de 256 couleurs'); }
+      if (id === undefined) { id = colors.size; colors.set(v, id); }
       rows[o++] = id;
     }
   }

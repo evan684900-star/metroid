@@ -13,6 +13,7 @@
 //   lull, spring                                 : temps ralenti, rebond du plongeon
 //   greed, purse, nose                           : grelots en plus, bourse gardée, trésors sur la carte
 //   blade, pet                                   : lame d'air à pleine vie, le compagnon se bat
+//   loft, still, wick, encore, hum               : Essor plus lent, Suspens, Braise et Double plus longs, Echo qui revient
 export const TALISMANS = {
   'gant-long': { name: 'Gant trop long', cost: 2, price: 220, text: 'Tricoté pour quelqu’un de plus grand. Tes coups portent plus loin.', does: 'Portée des armes +18 %', gives: { reach: 0.18 } },
   metronome: { name: 'Métronome', cost: 2, price: 300, after: 1, text: 'Il bat un peu trop vite, exprès. Tes bras suivent.', does: 'Vitesse des armes +14 %', gives: { haste: 0.14 } },
@@ -41,6 +42,13 @@ export const TALISMANS = {
   berceuse: { name: 'Berceuse', cost: 1, text: 'Six notes. Le temps s’endort toujours à la cinquième.', does: 'L’esquive parfaite ralentit le temps bien plus longtemps', gives: { lull: 0.5 } },
   'lame-d-air': { name: 'Souffle retenu', cost: 3, text: 'Quelqu’un a inspiré avant le Grand Silence, et n’a pas fini.', does: 'À pleine vie, tes coups lancent une lame d’air', gives: { blade: 0.55 } },
   lunette: { name: 'Lunette d’opéra', cost: 1, text: 'Pour voir ce que les autres avaient laissé tomber.', does: 'La carte montre les trésors des salles visitées', gives: { nose: 1 } },
+
+  // --- La treizième heure ------------------------------------------------------------
+  duvet: { name: 'Duvet d’oreiller', cost: 1, late: true, text: 'Échappé d’une bataille. Personne n’avait gagné.', does: 'Sous ton écharpe, tu descends deux fois moins vite', gives: { loft: 0.5 } },
+  cran: { name: 'Cran d’arrêt', cost: 2, late: true, text: 'La pièce qui empêche une montre de repartir trop tôt.', does: 'Le Suspens dure 1,6 seconde de plus', gives: { still: 1.6 } },
+  meche: { name: 'Mèche longue', cost: 1, late: true, text: 'Tressée pour une veilleuse qui devait durer toute une nuit d’enfant.', does: 'La Braise dure 8 secondes de plus', gives: { wick: 8 } },
+  souffleur: { name: 'Texte annoté', cost: 1, late: true, text: 'Tes répliques, au crayon. Dans la marge : « Il a peur, ici. »', does: 'Le Double joue des scènes 5 secondes plus longues', gives: { encore: 5 } },
+  choeur: { name: 'Point de chœur', cost: 3, late: true, text: 'Trente-deux petites voix, un seul fil. Il y a un faux pli, c’est le ténor.', does: 'Ton Echo revient tout seul, doucement', gives: { hum: 2.2 } },
 };
 export const TALISMAN_ORDER = Object.keys(TALISMANS);
 

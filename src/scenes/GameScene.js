@@ -22,6 +22,11 @@ import { Movers } from '../world/Movers.js';
 import { Pendulums } from '../world/Pendulums.js';
 import { Weather } from '../world/Weather.js';
 import { Vision } from '../world/Vision.js';
+import { Winds } from '../world/Winds.js';
+import { Stillness } from '../world/Stillness.js';
+import { Machines } from '../world/Machines.js';
+import { Hearths } from '../world/Hearths.js';
+import { Plates } from '../world/Plates.js';
 import { CameraRig } from '../world/CameraRig.js';
 import { Player } from '../entities/player/Player.js';
 import { Powers } from '../entities/player/Powers.js';
@@ -52,14 +57,18 @@ const WEAPON_KEYS = ['weapon1', 'weapon2', 'weapon3', 'weapon4'];
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
-  init() { this.room = ROOMS[save.data.room] ?? ROOMS.seuil; }
+  /** `dream` : une représentation du Souffleur. On joue ailleurs, mais Eon n'a pas bougé. */
+  init({ dream = null } = {}) { this.dream = dream; this.room = ROOMS[dream?.room ?? save.data.room] ?? ROOMS.seuil; }
 
   /** Les images d'une salle se chargent quand on y entre. */
   preload() { bus.emit('travelling'); loadRoom(this, this.room); }
 
   /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute ; `resumed` : partie reprise. */
   create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false } = {}) {
-    const { room } = this, { theme } = room;
+    const { room, dream } = this, { theme } = room, { data } = save;
+    // Le royaume est fini, dans un sens ou dans l'autre : la treizième heure peut sonner.
+    const struck = !dream && !!data.ending && data.bosses.includes('coeur') && !data.flags.treize;
+    if (struck) { data.flags.treize = true; save.commit(); }
     settleRoom(this, room);
     repaint(this.textures);
     this.arena = null;
@@ -69,12 +78,17 @@ export class GameScene extends Phaser.Scene {
 
     // Le monde
     this.backdrop = new Backdrop(this, size.height, { tint: theme?.backdrop, scenery: room.scenery, fog: theme?.fog });
-    this.lighting = new Lighting(this, { color: theme?.veil, alpha: theme?.dark });
+    this.lighting = new Lighting(this, { color: dream ? 0x1c0614 : theme?.veil, alpha: theme?.dark });
     this.terrain = new Terrain(this, room, new RoomGrid(room));
     this.water = new Water(this, room.water);
     this.decor = new Decor(this, room, this.terrain);
     this.weather = new Weather(this, room);
     this.vision = new Vision(this, room.memories, theme?.style);
+    this.still = new Stillness(this);
+    this.winds = new Winds(this, room.winds);
+    this.machines = new Machines(this, room);
+    this.hearths = new Hearths(this, room);
+    this.plates = new Plates(this, room.plates);
     this.barriers = new Barriers(this, room.barriers);
     this.traps = new Traps(this, room);
     this.movers = new Movers(this, room);
@@ -82,12 +96,12 @@ export class GameScene extends Phaser.Scene {
 
     // Eon
     const spot = resumed ? this.#spot() : null;
-    const start = this.#surface(spot ?? save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE });
+    const start = dream ? this.#wings() : this.#surface(spot ?? save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE });
     this.player = new Player(this, start.x, start.y, this.terrain.grid);
     this.player.inVeil = () => this.barriers.inVeil(this.player);
     if (vitals ?? spot) { const { hp, echo } = vitals ?? spot, v = this.player.vitals; v.hp = Math.min(hp, v.maxHp); v.echo = Math.min(echo, v.maxEcho); v.tell(); }
     if (spot) { this.player.face(spot.facing < 0 ? -1 : 1); this.player.shield(1.2, 'hurt'); }
-    for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers]) part.collideWith(this.player);
+    for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers, this.machines]) part.collideWith(this.player);
     this.eonLight = this.lighting.add({ radius: 112, power: 0.95 });
     this.trail = new Trail(this);
     this.companion = new Companion(this, this.player);
@@ -113,16 +127,21 @@ export class GameScene extends Phaser.Scene {
     this.#applyQuality();
     this.#attire();
 
-    if (!save.data.zones.includes(room.zone)) save.data.zones.push(room.zone);
+    if (!data.zones.includes(room.zone)) data.zones.push(room.zone);
     this.rig.snap();
     this.#syncCamera(this.time.now);
-    if (waking) this.story.film(wake).then(() => this.story.announce());
+    if (struck) this.story.strike().then(() => this.story.announce());
+    else if (waking) this.story.film(wake).then(() => this.story.announce());
+    else if (dream) this.story.pass(arrive, arriving);
     else if (arriving) (arriving.first ? this.story.film(arrive, arriving) : this.story.pass(arrive, arriving)).then(() => this.story.announce());
     else if (back) this.story.film(reborn);
     else this.time.delayedCall(900, () => this.story.announce());
     this.events.once('create', () => bus.emit('entered'));
     this.time.delayedCall(2500, () => foresee(room));
   }
+
+  /** Entrée en scène : au bord de l'arène, face au gardien. */
+  #wings() { const { arena: [x, , w], y, x: boss } = this.room.bosses[0]; return { x: (boss - x > w / 2 ? x + 6 : x + w - 6) * TILE, y: y * TILE }; }
 
   /** Un départ enfoui dans la pierre (vieille sauvegarde, plan modifié) remonte jusqu'à l'air libre. */
   #surface({ x, y }) {
@@ -145,7 +164,7 @@ export class GameScene extends Phaser.Scene {
     for (const foe of this.combat.foes) foe.destroy();
     this.combat.foes = [];
     if (this.registry.get('peace')) return;      // essais automatiques sans ennemis
-    this.combat.foes = this.room.foes.map((spec) => {
+    this.combat.foes = (this.dream ? [] : this.room.foes).map((spec) => {
       const foe = spawnFoe(this, spec);
       if (!foe.floats) { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
       return foe;
@@ -163,7 +182,8 @@ export class GameScene extends Phaser.Scene {
     save.data.playTime += dt;
     this.director.update(dt);
 
-    const { player } = this;
+    const { player, still } = this, world = still.flow(dt);      // le temps des autres
+    this.winds.update(world, player);
     this.hazards.update(dt);
     const facing = this.guide.update(player);
     if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); }
@@ -172,13 +192,17 @@ export class GameScene extends Phaser.Scene {
     const { velocity } = player.body;
     if (player.shown) this.trail.update(dt, player.x, player.y, Math.hypot(velocity.x, velocity.y));
     this.companion.update(dt);
-    this.combat.update(dt, time);
+    this.powers.double.update(dt);
+    this.combat.update(dt, time, world);
     this.story.update(time);
-    this.movers.update(dt, player, this.effects);
-    this.pendulums.update(dt, time, this);
+    this.hearths.update(dt, time, player);
+    this.plates.update(dt, player, this.powers.double.weight);
+    this.movers.update(world, player, this.effects);
+    this.machines.update(world, player, this);
+    this.pendulums.update(world, still.clock, this);
     this.arena?.update(dt, time);
-    this.barriers.update(dt, time);
-    this.traps.update(dt, this.effects);
+    this.barriers.update(dt, time, world);
+    this.traps.update(world, this.effects);
     this.vision.update(dt, time, this.effects);
     this.effects.update(dt);
     this.score.update(dt);

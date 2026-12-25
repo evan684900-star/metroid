@@ -70,6 +70,10 @@ export class Showcase {
       saut: () => [still, body('jump', 0.3, { hop: [0, 26] }), body('double', 0.4, { hop: [26, 52] }), body('fall', 0.42, { hop: [52, 0] }), body('land')],
       griffe: () => [still, body('claw', 0.6, { effect: 'rift' })],
       vision: () => [still, body('receive', 1.5, { effect: 'halo' })],
+      essor: () => [still, body('jump', 0.3, { hop: [0, 40] }), body('hang', 1.4, { hop: [40, 0] }), body('land')],
+      suspens: () => [still, body('receive', 1.5, { effect: 'halo' })],
+      braise: () => [still, body('gaze', 1.6, { effect: 'halo' })],
+      double: () => [still, body('dash', 0.32, { slide: 74, ghost: true }), body('idle', 0.7, { from: 74 }), still],
       soin: () => [still, body('focus', 1.8, { effect: 'halo' })],
     }[id]());
   }

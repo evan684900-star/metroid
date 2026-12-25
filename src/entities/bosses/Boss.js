@@ -26,6 +26,13 @@ export class Boss extends Walker {
   get phase() { return this.wear + 1; }
   get tired() { return this.stats.rest * [1, 0.8, 0.62, 0.5][this.wear]; }
 
+  /** Rejoué de mémoire : tout en plus fort. */
+  louder({ hp, power, rest }) {
+    this.maxHp = this.hp = Math.round(this.maxHp * hp);
+    const raise = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k === 'damage' ? Math.round(v * power) : v && typeof v === 'object' && !Array.isArray(v) ? raise(v) : v]));
+    this.stats = { ...raise(this.stats), touch: Math.round(this.stats.touch * power), rest: this.stats.rest * rest };
+  }
+
   /** L'arène lui rend sa liberté. */
   unleash() { this.asleep = false; this.noticed = true; this.touch = this.stats.touch; this.rest = 0.5; this.enter('patrol', this.calm); }
   get calm() { return 'idle'; }

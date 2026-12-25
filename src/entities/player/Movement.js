@@ -2,6 +2,7 @@ import { PLAYER as P } from '../../data/player.js';
 import { TILE } from '../../data/constants.js';
 import { PLATFORM } from '../../world/RoomGrid.js';
 import { audio } from '../../core/audio.js';
+import { perk } from '../../systems/Perks.js';
 
 export const approach = (value, target, step) => (value < target ? Math.min(value + step, target) : Math.max(value - step, target));
 const HALF = P.body.width / 2;
@@ -25,7 +26,8 @@ export class Movement {
     this.grounded = false;
     this.wading = false;
     this.jumping = false;
-    this.gliding = false;
+    this.gliding = false;       // sous l'Ombrelle
+    this.sailing = false;       // sous l'écharpe gonflée
     this.coyote = 0;
     this.jumpAsk = 0;
     this.dodgeAsk = 0;
@@ -66,6 +68,8 @@ export class Movement {
 
   step(c, dt) {
     const { body } = this;
+    this.dt = dt;
+    if (this.state !== 'free') this.sailing = false;
     const before = this.grounded, floor = this.#perch();
     this.clock += dt;
     this.grounded = !['hang', 'climb'].includes(this.state) && (body.blocked.down || !!floor) && body.velocity.y >= Math.min(0, floor?.velocity.y ?? 0) - 1;
@@ -200,7 +204,9 @@ export class Movement {
     if (axis !== 0 && Math.sign(body.velocity.x) === -axis) rate *= P.turnBoost;
     // Un élan plus rapide que la marche s'éteint doucement au lieu d'être coupé net.
     if (axis !== 0 && Math.abs(body.velocity.x) > top && Math.sign(body.velocity.x) === axis) rate *= 0.55;
-    body.setVelocityX(approach(body.velocity.x, axis * top, rate * dt));
+    // Le vent de côté : voile ouverte, il emporte ; les pieds au sol, il gêne seulement.
+    const blow = player.wind.side * (this.sailing ? 1 : this.grounded ? 0.3 : 0.55);
+    body.setVelocityX(approach(body.velocity.x, axis * top + blow, (rate + Math.abs(blow) * 2) * dt));
     if (axis !== 0 && !player.committed) player.face(axis);
   }
 
@@ -257,7 +263,15 @@ export class Movement {
   }
 
   #gravity(c) {
-    const vy = this.body.velocity.y;
+    const vy = this.body.velocity.y, { player } = this, { lift } = player.wind;
+    // L'Essor : l'écharpe se gonfle dès qu'il retombe, ou dès que l'air monte plus vite que lui.
+    this.sailing = !!c?.jumpHeld && !this.grounded && !this.wall && player.can('essor') && !player.arsenal.active && !player.committed && (vy > 0 || (lift > 0 && vy > -lift));
+    if (this.sailing) {
+      this.body.setGravityY(0).setVelocityY(lift ? approach(vy, -lift, 1100 * this.dt) : Math.min(vy + 9, P.glide * (1 - perk('loft'))));
+      this.gliding = false;
+      if (lift) this.refreshAir();
+      return;
+    }
     // L'Ombrelle ouverte au-dessus de la tête : on ne tombe plus, on descend.
     this.gliding = !!c?.jumpHeld && !this.grounded && !this.wall && vy > 0 && !this.player.arsenal.active && !!this.player.arsenal.weapon?.canopy;
     if (this.gliding) { this.body.setGravityY(0).setVelocityY(Math.min(vy + 9, P.glide)); return; }
@@ -398,6 +412,7 @@ export class Movement {
     this.#rest(c, vx, dt);
     if (this.show && (this.show.time -= dt) <= 0) this.show = null;
     if (this.state !== 'free') return { hang: 'hang', climb: 'climb', dodge: 'dodge', dash: 'dash', hurt: 'hurt', dead: 'death' }[this.state];
+    if (this.sailing) return 'hang';
     if (!this.grounded) return this.wall ? 'wall' : this.show?.key ?? (vy < -70 ? 'jump' : vy < 90 ? 'apex' : 'fall');
     if (this.gesture) return this.gesture.key;
     if (vx > P.walkSpeed + 12) return 'run';

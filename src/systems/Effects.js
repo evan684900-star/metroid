@@ -44,6 +44,7 @@ export class Effects {
     this.sparks = manual('dot2', { lifespan: { min: 700, max: 1900 }, speed: { min: 15, max: 95 }, gravityY: -34, alpha: { start: 1, end: 0 }, tint: [0xffc45a, 0xef7d31, 0xfff4c8], blendMode: 'ADD' }, DEPTH.glow);
     this.shards = manual('dot2', { lifespan: { min: 260, max: 620 }, speed: { min: 60, max: 230 }, gravityY: 420, alpha: { start: 1, end: 0.2 }, tint: ink }, DEPTH.propsFront);
     this.wisps = manual('dot2', { lifespan: { min: 500, max: 1200 }, speed: { min: 8, max: 46 }, gravityY: -26, alpha: { start: 0.9, end: 0 }, tint: [0xb07cf0, 0x5a2a9a, 0x7fe3d8], blendMode: 'ADD' }, DEPTH.glow);
+    this.vapor = manual('dot2', { lifespan: { min: 260, max: 520 }, speedX: { min: -14, max: 14 }, speedY: { min: -200, max: -120 }, scale: { start: 1, end: 3.4 }, alpha: { start: 0.6, end: 0 }, tint: [0xdfe6ee, 0xaab6c6] }, DEPTH.propsFront);
     this.souls = manual('dot2', { lifespan: { min: 600, max: 1700 }, speed: { min: 12, max: 90 }, gravityY: -70, alpha: { start: 1, end: 0 }, tint: ink, blendMode: 'ADD' }, DEPTH.glow);
   }
 
@@ -135,6 +136,9 @@ export class Effects {
     // Le tracé suit Eon pendant qu'il se dessine.
     this.flying.push({ life: SLASH_FRAMES / 24, tick: () => s.active && s.setPosition(player.x + x * player.facing, player.y - y) });
   }
+
+  /** Un souffle de vapeur, qui monte de `height` pixels. */
+  steam(x, y, height) { if (this.rise !== height) { this.rise = height; this.vapor.setParticleSpeed({ min: -14, max: 14 }, { min: -height * 2.2, max: -height * 1.3 }); } this.vapor.emitParticleAt(x, y, 1); }
 
   impact(x, y, scale = 1) { this.once('impact', x, y, { depth: DEPTH.glow, scale, angle: Math.floor(Math.random() * 4) * 90 }); }
 

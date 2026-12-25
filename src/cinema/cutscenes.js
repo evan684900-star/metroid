@@ -4,7 +4,9 @@ import { Curtain } from './Curtain.js';
 import { DEPTH } from '../data/constants.js';
 import { WEAPONS } from '../data/weapons.js';
 import { POWERS } from '../data/powers.js';
-import { WELCOME, OBJECTS, CHARMS } from '../data/story.js';
+import { WELCOME, OBJECTS, CHARMS, KEEPERS, KEEPER_ORDER } from '../data/story.js';
+import { letters } from '../data/acts.js';
+import { spell } from './hours.js';
 import { place } from '../art/kit.js';
 import { charmImage } from '../art/charms.js';
 import { TALISMANS } from '../data/talismans.js';
@@ -95,9 +97,9 @@ export const drawSword = (s, relic) => async (d) => {
   release(s);
 };
 
-/** Un pouvoir se donne. */
+/** Un pouvoir se donne, ou une lettre. */
 export const receive = (s, relic) => async (d) => {
-  const { player, rig, effects } = s, id = relic.data.power, gift = id ? POWERS[id] : CHARMS[relic.data.charm];
+  const { player, rig, effects } = s, { power: id, charm, object } = relic.data, gift = id ? POWERS[id] : charm ? CHARMS[charm] : OBJECTS[object];
   Object.assign(rig.cine, { x: relic.x, y: relic.y - 50, mix: 0 });
   const camera = d.to(rig.cine, { mix: 1 }, 1.3);
   await stand(s, d, relic.x + (player.x > relic.x ? 33 : -33), player.x > relic.x ? -1 : 1);
@@ -125,8 +127,14 @@ export const receive = (s, relic) => async (d) => {
     saut: [['jump', 'Encore une fois, en l’air']],
     griffe: [['griffe', 'Déchirer']],
     vision: [['vision', 'Se souvenir']],
+    essor: [['jump…', 'Garder le saut appuyé, en tombant']],
+    suspens: [['suspens', 'Retenir le temps']],
+    double: [['double', 'Commencer la scène'], ['double', 'La couper, et la rejouer à deux']],
   }[id];
-  await present(s, d, null, { icon: id ?? gift.icon, title: gift.name, text: gift.text, keys });
+  await present(s, d, null, { icon: id ?? gift.icon ?? relic.icon, title: gift.name, text: gift.text, keys });
+  const keeper = KEEPER_ORDER.find((k) => KEEPERS[k].letter === object);
+  if (keeper) await d.say(KEEPERS[keeper].found, 3.4);
+  if (keeper && letters().length === 4) await spell(s, d);
   await d.to(rig.cine, { mix: 0 }, 0.7);
   release(s);
 };
@@ -312,7 +320,7 @@ export const leave = (s, side) => async (d) => {
 
 /** De l'autre côté. La première fois, on prend le temps de regarder. */
 export const arrive = (s, { by, face, first }) => async (d) => {
-  const { player, rig, room } = s, light = by === 'porte' ? [255, 226, 176] : NIGHT, words = WELCOME[room.id];
+  const { player, rig, room } = s, light = by === 'porte' ? [255, 226, 176] : ['rêve', 'rideau'].includes(by) ? [46, 6, 18] : NIGHT, words = WELCOME[room.id];
   player.face(face);
   rig.snap();
   player.script = {};
