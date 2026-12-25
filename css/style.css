@@ -164,7 +164,8 @@ kbd {
 .zone { top: 17%; }
 .zone strong { display: block; font: 400 3.1em/1.05 var(--title); }
 .zone span { color: var(--mist); }
-.hud > .toast { top: max(5%, env(safe-area-inset-top)); color: var(--flame); }
+.hud > .toast { top: 19%; color: var(--flame); }          /* sous les jauges, même quand la vie est longue */
+.zone.show ~ .toast { top: 34%; }
 /* Le journal de quêtes tourne une page. */
 .hud > .news { left: auto; right: max(1.3em, env(safe-area-inset-right)); top: max(1.1em, env(safe-area-inset-top)); width: auto; max-width: min(56vw, 17em); transform: translateX(1.2em); transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); text-align: end; padding: 0.35em 0.8em 0.45em 1.4em; border-right: 4px solid var(--scarf); background: linear-gradient(270deg, rgb(4 5 15 / 0.82), rgb(4 5 15 / 0.5) 70%, transparent); }
 .hud > .news.show { transform: none; }
@@ -203,7 +204,7 @@ kbd {
 }
 .dial::after { content: ''; position: absolute; inset: 0.32em; border-radius: 50%; background: rgb(4 5 15 / 0.66); z-index: -1; }
 .dial .icon { width: 62%; height: 62%; }
-.life { position: relative; width: min(var(--max, 100) * 0.115em, var(--room, 60vw)); height: 1.25em; filter: drop-shadow(0 2px 0 var(--night)); }
+.life { position: relative; width: min(var(--max, 100) * 0.115em, var(--room, 42vw)); height: 1.25em; filter: drop-shadow(0 2px 0 var(--night)); }
 .life::before, .life i, .life b { content: ''; position: absolute; inset: 0 auto 0 0; width: 100%; clip-path: polygon(0 14%, 50% 0, 100% 10%, calc(100% - 0.55em) 50%, 100% 92%, 50% 84%, 0 100%); }
 .life::before { background: rgb(10 8 26 / 0.8); }
 .life i, .life b { width: calc(var(--now, 1) * 100%); }
@@ -213,7 +214,7 @@ kbd {
 .low .life b { animation: breathe 0.9s ease-in-out infinite; }
 .life.healed { animation: healed 0.6s; }
 @keyframes healed { from { filter: brightness(2.2); } }
-.echo { width: calc(var(--max, 100) * 0.09em); height: 0.42em; background: rgb(10 8 26 / 0.8); box-shadow: 0 2px 0 var(--night); clip-path: polygon(0 0, 100% 0, calc(100% - 0.42em) 100%, 0 100%); }
+.echo { width: min(var(--max, 100) * 0.09em, var(--room, 42vw) * 0.8); height: 0.42em; background: rgb(10 8 26 / 0.8); box-shadow: 0 2px 0 var(--night); clip-path: polygon(0 0, 100% 0, calc(100% - 0.42em) 100%, 0 100%); }
 .echo.off { visibility: hidden; }
 .echo b { display: block; height: 100%; width: calc(var(--now, 0) * 100%); background: linear-gradient(#aef5e6 0 34%, #4fd0c8 34%); transition: width 0.15s; }
 .casts { display: flex; gap: 0.5em; padding-top: 0.1em; }
