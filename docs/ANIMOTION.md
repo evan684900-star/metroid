@@ -4,6 +4,11 @@ Animotion tourne sur le PC, en serveur MCP local : il faut donc une session Clau
 **ouverte sur ce PC** (application de bureau), avec ce dépôt cloné. Une session dans
 le cloud n'y a pas accès.
 
+## L'atlas des textures
+`python3 tools/art/atlas.py` rassemble tout dans `atlas/` et `netherion-atlas.zip` : les PNG du jeu,
+chaque objet du décor dans son fichier, les effets et les icônes, des planches annotées, les fiches
+au format Aseprite et la palette. À relancer après chaque nouveau modèle.
+
 ## Message à coller dans cette session
 
 > Lis `docs/ANIMOTION.md`, puis regarde `assets/art/eon.png` et `assets/art/props.png` :

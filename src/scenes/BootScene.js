@@ -83,7 +83,7 @@ export class BootScene extends Phaser.Scene {
     for (const [id, w] of Object.entries(WEAPONS)) {
       for (const move of [...w.chain, w.up, w.air, w.down, w.heavy]) {
         const [shape, , , size] = move.slash, key = `slash-${id}-${shape}-${size}`;
-        if (this.textures.exists(key)) continue;
+        if (this.anims.exists(key)) continue;
         add(key, slashSheet(shape, size, w.colors), [size * 2 + 4, size * 2 + 4]);
         this.anims.create({ key, frameRate: 24, frames: this.anims.generateFrameNumbers(key, { start: 0, end: SLASH_FRAMES - 1 }) });
       }
