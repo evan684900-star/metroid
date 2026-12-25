@@ -124,6 +124,9 @@ async rencontres() {
   await shot(page, '21-passeur');
   // Marteler la touche tourne les pages, mais ne choisit pas à sa place.
   for (let n = 0; n < 40 && !(await page.locator('.talk nav button').count()); n++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(90); }
+  check('il attend d’abord un geste', !(await page.locator('.talk nav button').allInnerTexts()).includes('Rester ici'));
+  await page.waitForTimeout(400); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  for (let n = 0; n < 40 && !(await page.locator('.talk nav button').count()); n++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(90); }
   const quays = await page.locator('.talk nav button').allInnerTexts();
   check('le Passeur propose ses quais', quays.length === 3 && quays[2] === 'Rester ici', quays.join());
   await page.waitForTimeout(400);

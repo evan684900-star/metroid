@@ -1,4 +1,5 @@
 // L'acte II : les régions de la treizième heure, leurs pouvoirs, leurs ennemis et leurs gardiens.
+import { REPLIES } from '../../src/data/replies.js';
 import { ROOMS } from '../../src/data/rooms/index.js';
 import { VOICES } from '../../src/data/treize/voices.js';
 import { calm, check, game, landed, resume, route, saved, scene, shot } from '../robot.mjs';
@@ -34,6 +35,7 @@ async function dawn(page) {
 }
 
 const LETTERS = ['lettre-a', 'lettre-u', 'lettre-b', 'lettre-e'];
+const GESTURES = new Set(Object.values(REPLIES).flat().map((r) => r[0]));
 /** Va parler à quelqu'un et passe toutes ses pages. */
 async function talk(page, room, who) {
   const p = ROOMS[room].people.find((p) => p.who === who);
@@ -42,7 +44,9 @@ async function talk(page, room, who) {
   await page.keyboard.press('KeyE');
   for (let n = 0; n < 90; n++) {
     await page.waitForTimeout(130);
-    if (await page.locator('.talk nav button').count()) return true;
+    const choices = await page.locator('.talk nav button').allInnerTexts();
+    if (choices.length && !GESTURES.has(choices[0])) return true;
+    if (choices.length) await page.waitForTimeout(300);          // Eon répond par le premier geste
     if (n > 3 && !(await scene(page, (s) => s.busy))) return true;
     await page.keyboard.press('Enter');
   }
