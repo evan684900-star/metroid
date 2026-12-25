@@ -33,7 +33,7 @@ import { Rings } from '../world/Rings.js';
 import { Slag } from '../world/Slag.js';
 import { Gas } from '../world/Gas.js';
 import { Tolls } from '../world/Tolls.js';
-import { Twin, footingNear, homeward } from '../world/Twin.js';
+import { Twin, footingNear } from '../world/Twin.js';
 import { mirror } from '../world/mirror.js';
 import { Canary } from '../entities/player/Canary.js';
 import { turn } from '../cinema/turn.js';
@@ -55,6 +55,7 @@ import { Story } from '../systems/Story.js';
 import { Progress } from '../systems/Progress.js';
 import { Keeper } from '../systems/Keeper.js';
 import { Quests } from '../systems/Quests.js';
+import { perk } from '../systems/Perks.js';
 import { Director } from '../cinema/Director.js';
 import { wake, arrive, reborn } from '../cinema/cutscenes.js';
 

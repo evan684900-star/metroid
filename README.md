@@ -4,12 +4,16 @@ Metroidvania 2D en pixel art, jouable [dans le navigateur](https://netherion.ver
 [installé sur PC](https://github.com/evan684900-star/metroid/releases/latest). Tu incarnes **Eon**,
 qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 
-État du projet : **deux actes jouables**. Le premier : sept régions reliées entre elles, cinq boss, une
-histoire à deux fins. Le second, *La Treizième Heure*, commence après : cinq régions, quatre pouvoirs,
-cinq gardiens. Autour : une marchande, huit armes, une trentaine de talismans, une garde-robe de plus
-de cent pièces, un carnet, trois parties sauvegardées et des commandes réglables. La version PC a ses
-propres lumières et se met à jour toute seule : voir [docs/PC.md](docs/PC.md). Restent les actes III et
-IV et la revue des modèles.
+État du projet : **quatre actes jouables, du réveil à la vraie fin**. *Le Grand Silence* : sept régions,
+cinq boss, deux fins. *La Treizième Heure* : cinq régions, quatre pouvoirs, cinq gardiens. *Là-haut* :
+quatre régions, trois pouvoirs, quatre gardiens. *La chanson entière* : trois régions, deux pouvoirs, trois
+gardiens et treize lampes à retrouver. Autour : une marchande, huit armes, une quarantaine de talismans, une
+garde-robe de plus de cent pièces, un carnet, trois parties sauvegardées et des commandes réglables. La
+version PC a ses propres lumières et se met à jour toute seule : voir [docs/PC.md](docs/PC.md). Reste la
+revue des modèles.
+
+L'histoire s'appuie sur des faits réels : la catastrophe de Courrières (1906), et les plus vieilles voix
+jamais enregistrées (1860). Les sources sont dans [docs/SAGA.md](docs/SAGA.md#ce-que-lhistoire-raconte-vraiment).
 Le cahier des charges est dans [docs/CONCEPTION.md](docs/CONCEPTION.md), l'histoire entière dans
 [docs/SAGA.md](docs/SAGA.md) (elle gâche tout), les protections dans [docs/TRICHE.md](docs/TRICHE.md).
 
@@ -59,6 +63,10 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Suspens, qui arrête le temps (acte II) | X | stick droit vers le haut | son icône |
 | Double (acte II) | G | stick droit vers le bas | son icône |
 | Planer (acte II) | Espace maintenu en tombant | A maintenu | bouton ailes maintenu |
+| S'accrocher à un anneau (acte III) | E, en l'air | Y | main |
+| Plonger dans le schiste (acte III) | Maj en appui bref, vers lui | B, vers lui | bouton capuchon |
+| Basculer autrefois, ou à l'envers (actes III et IV) | V | stick droit vers la gauche | son icône |
+| Envoyer le canari (acte IV) | B (avec Z ou S : en haut, en bas) | stick droit vers la droite | son icône |
 | Carte | Tab ou M | Select (Vue) | bouton carte |
 | Carnet : quêtes, inventaire, armes, pouvoirs, talismans, garde-robe | I | menu pause | menu pause |
 | Voyager vers une autre lanterne | près d'une lanterne : la carte, puis « Voyager » | pareil | pareil |
@@ -92,11 +100,12 @@ src/data/           tout l'équilibrage : Eon, armes, pouvoirs, ennemis, difficu
   rooms/              le plan et le contenu de chaque salle
   dialogues.js, story.js   tout ce qui se lit
   treize/             l'acte II : ennemis, gardiens, rencontres, courrier, petites voix
+  saga/               les actes III et IV : ennemis, gardiens, rencontres, jetons, lampes
   talismans.js, wardrobe.js, dyes.js   ce que vend Dame Mitaine
 src/entities/       ce qui agit dans le monde
   player/             Eon : déplacements, armes, vie et Echo, pouvoirs
   foes/               ennemis et projectiles
-  bosses/             les dix gardiens, un fichier chacun
+  bosses/             les dix-sept gardiens, un fichier chacun (`saga/` : ceux des actes III et IV)
   people/             ceux à qui l'on parle
   barriers/           ronces, voiles, cicatrices, herses, murs oubliés, grilles d'arène
   props/              lanternes, reliques, Grande Porte, trône
@@ -118,7 +127,7 @@ vendor/             Phaser 4.2.1 (licence incluse)
 ## Tests
 
 ```sh
-npm run test:monde     # une trentaine de secondes : le monde est-il finissable ?
+npm run test:monde     # quelques minutes : le monde est-il finissable ? (un mot à la suite : cette question seulement)
 npm test               # le robot joue tout le jeu dans un vrai navigateur
 npm test -- gardien    # un ou plusieurs scénarios seulement
 npm run test:hasard    # un somnambule appuie sur tout, partout, en accéléré
@@ -127,7 +136,7 @@ node tests/sons.mjs    # chaque bruit demandé existe-t-il ?
 ```
 
 Le robot demande Playwright et Chromium. Ses scénarios sont rangés par thème dans
-`tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `heures` (l'acte II), `menus`,
+`tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `heures` (l'acte II), `saga` (III et IV), `menus`,
 `marchand`, `telephone`, `ordinateur`. `SHOTS=dossier npm test` garde des images, et
 `JEU=dossier npm test` joue une version préparée par `node tools/site.mjs dossier --atelier`.
 

@@ -8,6 +8,18 @@ export const DOWNLOADS = { windows: latest('Netherion-Setup.exe'), linux: latest
 
 export const RELEASES = [
   {
+    version: '4.0.0', title: 'La chanson entière',
+    news: [
+      'Les actes III et IV : la suite, et la vraie fin de l’histoire. Quelqu’un a répondu aux trois coups.',
+      'Sept régions neuves, dont une qui se visite à deux époques, et une autre la tête en bas.',
+      'Cinq pouvoirs : se balancer à un anneau, nager dans la pierre, passer d’aujourd’hui à autrefois, confier un message à un canari, et marcher au plafond.',
+      'Sept gardiens, douze ennemis, et des combats dont la musique change à chaque phase.',
+      'Treize lampes cachées dans tout le royaume, anciennes régions comprises. Tant qu’il en manque une, on cherche.',
+      'Dix-huit musiques jouées avec de vrais instruments, autour de deux chansons qui existent pour de bon.',
+      'Une histoire bâtie sur des faits réels. La dernière page dit lesquels.',
+    ],
+  },
+  {
     version: '3.0.0', title: 'La Treizième Heure',
     news: [
       'L’acte II : l’histoire continue après la fin. Le cadran a sonné un coup de trop.',

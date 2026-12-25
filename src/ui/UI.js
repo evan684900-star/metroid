@@ -162,6 +162,7 @@ export class UI {
     screen.querySelector('.tale').textContent = text;
     this.$('.stats').textContent = `Temps de jeu : ${formatTime(playTime)}. ${plural(kills, 'créature')} vaincue${kills > 1 ? 's' : ''}, ${deaths ? plural(deaths, 'chute') : 'aucune chute'}. ${plural(items, 'trésor')}, ${completion(save.data)} % accompli.`;
     this.open('ending');
+    screen.scrollTop = 0;                            // on commence par le début, pas par les boutons
     this.locked = true;                              // le temps de lire, même en martelant une touche
     setTimeout(() => { this.locked = false; }, 1500);
   }

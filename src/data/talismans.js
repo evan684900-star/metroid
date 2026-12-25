@@ -56,6 +56,7 @@ export const TALISMANS = {
   crible: { name: 'Bouton du triage', cost: 1, late: 3, text: 'Trouvé entre deux cailloux. Elle l’avait mis à droite, avec ce qui ne brûle pas.', does: 'Tu nages 30 % plus vite dans le schiste, et tu jaillis plus haut', gives: { swim: 0.3 } },
   quatorze: { name: 'Quatorze ans', cost: 2, late: 3, text: 'Un jeton sans numéro. Il disait quinze.', does: 'Chaque parade rend 9 points de vie', gives: { parry: 9 } },
   ratelier: { name: 'Crochet du râtelier', cost: 2, late: 3, text: 'Il manque quelque chose dessus. C’est exactement à ça qu’il sert.', does: 'Dégâts +2 % par lampe rapportée', gives: { lamps: 0.02 } },
+  equipe: { name: 'Équipe du matin', cost: 2, late: 3, text: 'Douze jetons rendus, un fil passé dans les trous. Ils cliquettent quand tu marches. On dirait qu’ils bavardent.', does: 'Chaque ennemi vaincu te rend 4 points de vie', gives: { crew: 4 } },
   cage: { name: 'Petite cage ouverte', cost: 1, late: 4, text: 'La porte a été enlevée, pas cassée. Quelqu’un a pris le temps de dévisser.', does: 'Le Canari repart deux fois plus vite, et pique plus fort', gives: { perch: 0.5 } },
   paume: { name: 'Paume ouverte', cost: 2, late: 4, text: 'Une main de pierre, grande comme un pouce. Elle tient très bien sans serrer.', does: 'Changer d’époque ou de sol te protège un instant', gives: { turn: 0.7 } },
 };

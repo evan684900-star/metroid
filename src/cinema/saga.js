@@ -260,6 +260,7 @@ export const threshold = (s, arena, all) => async (d) => {
   await parade;
   await d.say('Tout en bas, ceux qui restent chantent la question. Tout en haut, Aube chante la réponse. C’était ça, le deuxième couplet.', 5.4);
   await d.wait(1.4);
+  player.pose = 'kneel';
   await d.say('Quand le dernier est passé, Eon ne ferme pas la porte. Il s’assoit à côté.', 4.4);
   await d.say(all ? 'Il a treize lampes à raccrocher.' : 'Il manque encore des lampes au râtelier. Tant qu’il en manque une, on cherche.', 4.6);
   crowd.forEach((c) => c.destroy());

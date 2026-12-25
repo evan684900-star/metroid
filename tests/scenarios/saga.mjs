@@ -1,0 +1,157 @@
+// Les actes III et IV : leurs régions, leurs pouvoirs, leurs lampes, leurs gardiens et leurs deux fins.
+import { ROOMS } from '../../src/data/rooms/index.js';
+import { calm, check, game, landed, resume, route, saved, scene, shot } from '../robot.mjs';
+import { arena, duel } from './boss.mjs';
+import { put, tableau, trajet } from './regions.mjs';
+
+const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 'braise', 'double', 'filin', 'plongee', 'autrefois', 'canari', 'envers'];
+const KEEPERS = ['gardien', 'reine', 'devoreur', 'silence', 'coeur', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'porion', 'terril', 'compagnie', 'colere', 'grisou', 'mains', 'grand-silence'];
+const ZONES = [...new Set(Object.values(ROOMS).map((r) => r.zone))];          // déjà vues : sinon chaque arrivée joue son film
+/** Une partie arrivée là-haut, juste avant le gardien `id` (ou après tout le monde). */
+export const upstairs = (id = 'grand-silence', more = {}) => ({
+  abilities: POWERS, vessels: { vie: 16, echo: 16 }, bosses: KEEPERS.slice(0, KEEPERS.indexOf(id)), ending: 'chanter', weapons: ['epee', 'spectrale', 'lance', 'faux'],
+  items: ['epee', 'aube'], zones: ZONES, ...more,
+  flags: { 'ronces-seuil': true, treize: true, eveil: true, fosse: true, mure: true, ...more.flags },
+});
+const keeper = (id, room, x, y, gift, then, fall) => duel(id, { at: [room, x, y], gift }, () => resume(game(room, x, y, upstairs(id, { flags: { [`met-${id}`]: true } })), { peace: false }), null, then, fall);
+/** Après la chute : rien à ramasser, mais les grilles s'ouvrent et la salle a de nouveau sa musique. */
+const freed = async (page) => check('on peut repartir', await scene(page, (s) => !s.busy && s.arena.gates.every((g) => !g.body || g.body.enable === false || g.t === 0)));
+
+const press = (page, key, wait = 120) => page.keyboard.press(key, { delay: 60 }).then(() => page.waitForTimeout(wait));
+const side = (page) => page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); return s.player?.body && !s.busy && s.twin && !s.twin.leaving; }, null, { timeout: 8000 });
+const where = (page) => scene(page, ({ player, room }) => ({ room: room.id, up: !!room.upside, x: +(player.x / 16).toFixed(1), y: +(player.y / 16).toFixed(1), dead: !!player.dead, ground: !!player.grounded }));
+
+/** Passe un film jusqu'à la carte de fin. */
+async function card(page, title, facts = true) {
+  await page.evaluate(() => { const id = setInterval(() => { if (netherion.flow.state !== 'playing') clearInterval(id); else if (netherion.ui.cinema) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true })); }, 300); });
+  await page.waitForFunction(() => netherion.flow.state === 'ending', null, { timeout: 45000 });
+  await page.waitForTimeout(1700);
+  const seen = await page.evaluate(() => { const box = document.querySelector('[data-screen=ending]'); return { title: box.querySelector('h2').textContent, real: !box.querySelector('.real').hidden, text: box.querySelector('.real').textContent }; });
+  check(`la fin : ${title}`, seen.title === title, JSON.stringify(seen.title));
+  if (facts) check('elle dit ce qui a vraiment existé', seen.real && /Courrières/.test(seen.text) && /1906/.test(seen.text));
+}
+/** Le dernier combat, puis la porte. */
+async function explore(page) {
+  await page.locator('[data-action=keepExploring]').click();
+  await page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); return netherion.flow.state === 'playing' && !netherion.flow.moving && s.player && !s.busy; }, null, { timeout: 15000 });
+  check('on peut continuer à explorer', !(await where(page)).dead);
+}
+const finale = (lamps) => async () => {
+  const page = await resume(game('remontee', 18, 58, upstairs('grand-silence', { items: ['epee', 'aube', ...(lamps ? Array.from({ length: 13 }, (_, i) => `lampe-${i + 1}`) : [])], flags: { 'met-grand-silence': true } })), { peace: false });
+  check('le Grand Silence se lève', await arena(page, 'fight'));
+  await scene(page, (s) => { s.combat.harm = () => false; const { boss } = s.arena; boss.sacred = false; boss.wound(99999, { dir: 1, push: 0, stagger: 0 }); });
+  await card(page, 'La porte est ouverte');
+  await shot(page, 's-fin-porte');
+  const data = await saved(page);
+  check('la fin est gardée', data.bosses.includes('grand-silence') && !!data.flags.portes, JSON.stringify(data.flags));
+  await explore(page);
+  if (!lamps) return;
+  // Treize lampes en poche : on va les raccrocher.
+  const { racks: [rack] } = ROOMS.clocher;
+  await put(page, 'clocher', rack.x, rack.y);
+  await page.waitForTimeout(900);
+  for (let n = 0; n < 6 && !(await scene(page, (s) => s.busy)); n++) await press(page, 'KeyE', 400);
+  await card(page, 'La chanson entière');
+  await shot(page, 's-fin-quatorze');
+  check('la vraie fin est gardée', !!(await saved(page)).flags.quatorze);
+  await explore(page);
+};
+
+const LAMPS = Object.values(ROOMS).flatMap((r) => [...(r.relics ?? []), ...(r.envers?.relics ?? []).map((l) => ({ ...l, up: true }))].filter((l) => l.type === 'lampe').map((l) => ({ ...l, room: r.id })));
+/** Va prendre des lampes ; la tête en bas s'il le faut. */
+const lamps = (from, to) => async () => {
+  const list = LAMPS.slice(from, to), page = await resume(game(list[0].room, list[0].x, list[0].up ? ROOMS[list[0].room].spawn.y : list[0].y, upstairs()));
+  for (const l of list) {
+    if (l.up) {
+      await scene(page, (s, l) => { s.scene.restart({ flipped: { room: l.room, upside: true, kind: 'envers', x: l.x * 16, y: l.y * 16, vx: 0, vy: 0, facing: 1, soar: 0, safe: 0, fight: null, flame: null }, vitals: { hp: 90, echo: 50 } }); }, l);
+      await page.waitForTimeout(700);
+      await side(page);
+    } else await put(page, l.room, l.x - 0.6, l.y);
+    await page.waitForFunction(() => netherion.game.scene.getScene('Game').player.grounded, null, { timeout: 5000 }).catch(() => {});
+    for (let n = 0; n < 6 && !(await scene(page, (s) => s.busy)); n++) await press(page, 'KeyE', 400);
+    await page.evaluate(() => new Promise((done) => { const start = performance.now(), id = setInterval(() => { const s = netherion.game.scene.getScene('Game'); if (netherion.ui.cinema) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true })); if ((!s.busy && performance.now() - start > 800) || performance.now() - start > 20000) { clearInterval(id); done(); } }, 200); }));
+    check(`${l.id} se prend (${l.room}${l.up ? ', au plafond' : ''})`, (await saved(page)).items.includes(l.id), JSON.stringify(await where(page)));
+  }
+};
+
+export default {
+trajetLaHaut: trajet(upstairs(), 'chambre.fosse', 'fosse.mer', 'mer.corons', 'corons.clocher', 'clocher.corons'),
+trajetMure: trajet(upstairs(), 'fosse.mure', 'mure.envers', 'envers.remontee', 'remontee.envers'),
+bestiaireLaHaut: tableau(upstairs('porion'), 'berline', 'escarbille', 'cribleur', 'corneille', 'huissier'),
+bestiaireMure: tableau(upstairs('porion'), 'martelet', 'gargouille', 'meche', 'estoupee', 'index', 'chute'),
+
+// Le Filin, la Plongée, et le canari : trois façons de passer où l'on ne passait pas.
+async pouvoirsFosse() {
+  const page = await resume(game('mer', 20, 76, upstairs()));
+  await scene(page, (s) => { const { player } = s; player.placeAt(20.5 * 16, 75.4 * 16); player.body.setVelocity(0, -120); s.rig.snap(); });
+  const held = await scene(page, async (s) => {
+    const { player } = s; let held = 0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e', bubbles: true }));
+    const t = performance.now(); while (performance.now() - t < 1500) { await new Promise(requestAnimationFrame); if (player.movement.state === 'swing' && s.rings.held) held++; }
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e', bubbles: true }));
+    return held;
+  });
+  await shot(page, 's-filin');
+  check('le Filin s’accroche à l’anneau', held > 5 && !(await where(page)).ground, JSON.stringify([held, await where(page)]));
+
+  await put(page, 'reliquaire', 11.5, 40);
+  await page.waitForTimeout(1200);
+  await calm(page);
+  await page.keyboard.down('KeyS'); await page.waitForTimeout(60);
+  await page.keyboard.down('ShiftLeft'); await page.waitForTimeout(80); await page.keyboard.up('ShiftLeft');
+  await page.waitForTimeout(260); await shot(page, 's-plongee');
+  await page.waitForTimeout(900); await page.keyboard.up('KeyS');
+  const below = await where(page);
+  check('la Plongée traverse le schiste', below.y > 45 && !below.dead, JSON.stringify(below));
+
+  const { barriers } = ROOMS.vents, bell = barriers.find((b) => b.type === 'sonnette');
+  await put(page, 'vents', bell.bell.x + 0.1, bell.y);
+  await page.waitForTimeout(700);
+  const door = () => scene(page, (s, id) => { const b = s.barriers.list.find((b) => b.data.id === id); return !!b.opened; }, bell.id);
+  const before = await door();
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(60); await press(page, 'KeyB', 60); await page.keyboard.up('KeyW');
+  await page.waitForTimeout(2400);
+  await shot(page, 's-canari');
+  check('le canari sonne la clochette, et la porte s’ouvre', !before && await door(), JSON.stringify(await where(page)));
+},
+
+// Basculer : le même endroit cent ans plus tôt, puis le même la tête en bas.
+async bascules() {
+  const { spawn } = ROOMS.corons, page = await resume(game('corons', spawn.x, spawn.y, upstairs()));
+  const from = await where(page);
+  await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(500);
+  const past = await where(page);
+  await shot(page, 's-autrefois');
+  check('Autrefois : même place, cent ans plus tôt', past.room === 'corons-jadis' && Math.abs(past.x - from.x) < 2 && !past.dead, JSON.stringify([from, past]));
+  await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(500);
+  check('et retour', (await where(page)).room === 'corons', JSON.stringify(await where(page)));
+
+  await put(page, 'mure', 197, 36);
+  await page.waitForTimeout(1200);
+  await calm(page);
+  await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(900);
+  const roof = await where(page);
+  await shot(page, 's-envers');
+  check('l’Envers : le plafond devient le sol', roof.up && !roof.dead, JSON.stringify(roof));
+  const x = roof.x;
+  await page.keyboard.down('KeyD'); await page.waitForTimeout(450); await page.keyboard.up('KeyD');
+  check('on y marche', (await where(page)).x - x > 1, JSON.stringify([x, await where(page)]));
+  await page.keyboard.down('KeyA'); await page.waitForTimeout(450); await page.keyboard.up('KeyA');
+  await page.waitForTimeout(300);
+  await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(700);
+  const back = await where(page);
+  check('et l’on retombe sur ses pieds', !back.up && !back.dead && back.room === 'mure', JSON.stringify(back));
+},
+
+lampes1: lamps(0, 4), lampes2: lamps(4, 8), lampes3: lamps(8, 13),
+
+porion: keeper('porion', 'fosse', 56, 42, 'jeton-13'),
+terril: keeper('terril', 'mer', 176, 30, null, freed),
+compagnie: keeper('compagnie', 'corons', 174, 30, 'o-registre'),
+// Elle ne tombe que si l'on reste près d'elle sans rien faire ; puis l'aube, et la carte de l'acte III.
+colere: keeper('colere', 'clocher', 32, 40, null, explore, (page) => card(page, 'Là-haut', false)),
+grisou: keeper('grisou', 'mure', 57, 62, null, freed),
+mains: keeper('mains', 'envers', 30, 48, null, freed),
+finPorte: finale(false),
+finQuatorze: finale(true),
+};

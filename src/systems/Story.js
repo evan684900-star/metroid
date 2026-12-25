@@ -207,7 +207,7 @@ export class Story {
       if (found < total) { say(found ? `${found} jeton${found > 1 ? 's' : ''} sur ${total}. Les autres sont encore dehors.` : 'Douze crochets vides. On reprend son jeton en remontant ; ceux-là ne sont pas remontés.'); return; }
       save.data.talks.push('jetons-rendus');
       await this.film(saga.tokens, rack);
-      this.#give({ id: 'don-jetons', talisman: 'ratelier' });
+      this.#give({ id: 'don-jetons', talisman: 'equipe' });
       return;
     }
     if (found < total) { say(found ? `${found} lampe${found > 1 ? 's' : ''} sur ${total}. Tant qu’il en manque une, on cherche.` : 'Un râtelier vide. Aube l’a cloué elle-même. Elle a compté quatorze crochets, et elle n’a pas voulu dire pourquoi.'); return; }

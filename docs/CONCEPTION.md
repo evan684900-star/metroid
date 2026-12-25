@@ -144,7 +144,9 @@ au-dessus des épines, dalles qui s'effondrent, cicatrice.
 ## Le monde
 Pour l'acte I : huit salles, sept régions, seize passages. Le plan n'est pas une ligne : après le Dash,
 on choisit. L'acte II y ajoute cinq salles, accrochées à la Forêt, à la Cathédrale, au Reliquaire, au
-Royaume et au Seuil par des portes qu'on croyait peintes : voir `docs/SAGA.md`.
+Royaume et au Seuil par des portes qu'on croyait peintes. L'acte III monte, depuis la Chambre : Fosse 13, Mer
+Noire, Corons (à deux époques), Clocher. L'acte IV redescend, depuis la Fosse : Quartier Muré, Envers (la tête
+en bas), Remontée. Voir `docs/SAGA.md`.
 
 ```
                          Cathédrale Noire
@@ -181,6 +183,10 @@ que rien ne s'ouvre sans le pouvoir prévu. À relancer dès qu'un plan change.
 | Le Dévoreur d'Échos | Lac des Âmes | la dernière note |
 | Le Chevalier du Silence | Cathédrale Noire | la Vision |
 | Le Cœur de l'Abîme | tout en bas | un choix |
+
+Ceux des actes II à IV sont dans `docs/SAGA.md`. Le dernier, le Grand Silence, est plus haut que l'écran : la
+caméra lève les yeux (`crown`, dans `CameraRig`). Sa musique perd un instrument par phase, puis se tait tout
+à fait, avant que le chœur de ceux qu'Eon a aidés ne vienne frapper avec lui.
 
 Les quatre premiers laissent aussi un éclat du cadran. Trois phases chacun. Eux seuls ont une barre :
 un nom, un trait d'or, un cran par phase, jamais de chiffre. L'Onde fait s'étrangler le Dévoreur

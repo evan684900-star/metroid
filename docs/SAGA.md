@@ -13,8 +13,8 @@ Un pouvoir trouvé doit rouvrir quelque chose dans au moins trois régions plus 
 |---|---|---|---|
 | I | Le Grand Silence | Seuil, Reliquaire, Forêt, Mines, Cathédrale, Lac, Royaume, Cœur | fait |
 | II | La Treizième Heure | Hauts Vents, Grand Rouage, Ville sans Fenêtres, Théâtre des Ombres, la Chambre | fait |
-| III | Là-haut | Fosse 13, Mer Noire, Corons, Clocher | en chantier |
-| IV | La chanson entière | Quartier Muré, Envers, Remontée, et treize lampes partout | en chantier |
+| III | Là-haut | Fosse 13, Mer Noire, Corons, Clocher | fait |
+| IV | La chanson entière | Quartier Muré, Envers, Remontée, et treize lampes partout | fait |
 
 ## Acte I, rappel
 Voir CONCEPTION.md. Le roi Eon a ordonné le Silence, jeté sa voix dans le noir et tout oublié.
@@ -90,8 +90,12 @@ Tout Nétherion est bâti sur trois choses vraies. Le jeu ne les dit qu'à la to
 
 **Règles.** Nétherion est une fable : aucun nom de vraie victime, aucun lieu réel dans la bouche d'un
 personnage, aucune plaisanterie sur le vrai drame. Le carton de fin dit ce qui est inventé et ce qui ne l'est pas.
-Sources : Wikipédia (fr) « Catastrophe de Courrières », Annales des Mines n° 42 (2006), Hérodote,
-Wikipédia « Fet-Mats », Library of Congress (phonautogrammes).
+
+**Sources.** [Catastrophe de Courrières](https://fr.wikipedia.org/wiki/Catastrophe_de_Courri%C3%A8res) (Wikipédia) ·
+[10 mars 1906](https://www.herodote.net/10_mars_1906-evenement-19060310.php) (Hérodote) ·
+[Annales des Mines, n° 42, 2006](https://www.annales.org/re/2006/re42/saintraymond.pdf) ·
+[Fet-Mats](https://en.wikipedia.org/wiki/Fet-Mats) (Wikipédia) ·
+[Phonautogrammes, 1853-1861](https://blogs.loc.gov/now-see-hear/2021/08/from-the-recording-registry-phonautograms-c-1853-61/) (Library of Congress).
 
 **Le thème, en une phrase :** *fermer une porte, c'est décider qu'il n'y a plus personne derrière.*
 **La règle du fond :** *tant qu'une lampe manque au râtelier, on cherche.*

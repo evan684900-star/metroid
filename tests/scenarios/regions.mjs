@@ -38,6 +38,7 @@ export const tableau = (more, ...kinds) => async () => {
     const seen = await page.evaluate(async (kind) => {
       const s = netherion.game.scene.getScene('Game'), grid = s.terrain.grid, foe = s.combat.foes.find((f) => f.kind === kind && !f.dead), states = new Set(), poses = new Set();
       s.combat.harm = () => { hits++; return false; }; let hits = 0;
+      let aloft = null;
       const stand = () => {
         // Au-dessus de l'eau, il n'y a que les barques.
         const boat = kind === 'meduse' && s.movers.rides.reduce((a, b) => (Math.abs(a.x - foe.x) < Math.abs(b.x - foe.x) ? a : b));
@@ -48,10 +49,13 @@ export const tableau = (more, ...kinds) => async () => {
           while (n++ < 12 && grid.at(tx, ty + 1) < 0) ty++;
           if (n < 12) { s.player.placeAt((tx + 0.5) * 16, (ty + 1) * 16); s.rig.snap(); return; }
         }
+        // Rien où poser le pied près de lui : on tient Eon en l'air, juste dessous.
+        const x = foe.x + 24, y = foe.y + 66;
+        aloft = () => s.player.placeAt(x, y); aloft(); s.rig.snap();
       };
       stand();
       const start = performance.now();
-      while (performance.now() - start < 9000 && !(states.has('strike') || hits)) { await new Promise(requestAnimationFrame); if (s.busy) continue; states.add(foe.state); poses.add(foe.anims.currentAnim?.key); if (Math.hypot(foe.x - s.player.x, foe.y - s.player.y) > 260) stand(); }
+      while (performance.now() - start < 9000 && !(states.has('strike') || hits)) { await new Promise(requestAnimationFrame); if (s.busy) continue; aloft?.(); states.add(foe.state); poses.add(foe.anims.currentAnim?.key); if (Math.hypot(foe.x - s.player.x, foe.y - s.player.y) > 260) stand(); }
       const hp = foe.hp; foe.buried = false;
       foe.wound(12, { dir: 1, push: 120, stagger: 99, kind: 'lame' });
       const felt = foe.hp < hp && foe.state;
@@ -60,6 +64,7 @@ export const tableau = (more, ...kinds) => async () => {
       for (let n = 0; n < 60 && s.combat.foes.includes(foe); n++) await bot.until(60);
       return { states: [...states], hits, felt, dead, left: s.combat.foes.includes(foe) };
     }, kind);
+    if (kind === 'meche' && seen.states.includes('dead')) { check('meche se consume toute seule', !seen.left, JSON.stringify(seen)); continue; }      // elle court, elle explose : c'est son métier
     check(`${kind} attaque, bronche et disparaît`, (seen.states.includes('strike') || seen.hits > 0) && seen.felt === 'stunned' && seen.dead && !seen.left, JSON.stringify(seen));
   }
 };

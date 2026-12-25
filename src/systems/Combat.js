@@ -130,6 +130,7 @@ export class Combat {
     if (!died) return;
     audio.play(foe.stats.deathSound);
     if (blow.weapon?.leech) this.mend(blow.weapon.leech);
+    if (perk('crew')) this.mend(perk('crew'));
     save.data.kills++;
     this.#spill(foe);
   }

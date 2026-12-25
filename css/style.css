@@ -617,3 +617,8 @@ div.touch.grands { --k: 1.18; }
 .ending .real p { color: #c4bfb2; }
 .ending .real p:first-child { color: #f0dcae; }
 .ending .real .from { color: #8f8a80; font-size: 0.88em; }
+@media (max-height: 500px) {
+  .ending:has(.real:not([hidden])) .box { width: min(62em, 88vw); gap: 0.35em; font-size: 0.86em; }
+  .ending .real:not([hidden]) { display: block; columns: 2; column-gap: 1.6em; padding-block: 0.2em; }
+  .ending .real p { break-inside: avoid; margin-bottom: 0.4em; }
+}

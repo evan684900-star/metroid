@@ -20,7 +20,7 @@ export const arena = (page, state, timeout = 15000) => page.evaluate(([state, ti
 }), [state, timeout]);
 
 /** Un combat entier : à chaque phase il doit attaquer ; ensuite il tombe et laisse son éclat. */
-export const duel = (id, { gift, at } = ARENAS[id], open = () => start(id), prize = `cadran-${id}`, then = null) => async () => {
+export const duel = (id, { gift, at } = ARENAS[id], open = () => start(id), prize = `cadran-${id}`, then = null, fall = (page) => arena(page, 'over', 20000)) => async () => {
   const page = await open();
   check(`${id} se réveille et ferme l’arène`, await arena(page, 'fight') && await scene(page, (s) => s.arena.gates.every((g) => g.body?.enable !== false)));
   check('sa barre apparaît', await page.locator('.boss.show').count() === 1);
@@ -35,7 +35,7 @@ export const duel = (id, { gift, at } = ARENAS[id], open = () => start(id), priz
         near = Math.max(near, Math.abs(boss.x - s.cameras.main.midPoint.x) - s.cameras.main.displayWidth / 2);
       }
       out.push({ phase: boss.phase, attacks: [...done], offscreen: Math.round(near) });
-      if (phase < 3) { boss.sacred = false; boss.wound(boss.hp - boss.maxHp * (phase === 1 ? 0.55 : 0.25), { dir: 1, push: 0, stagger: 0 }); await bot.until(1500); }
+      if (phase < 3) { const goal = boss.maxHp * (phase === 1 ? 0.55 : 0.25); for (let n = 0; n < 30 && boss.hp > goal; n++) { boss.sacred = false; boss.wound(boss.hp - goal, { dir: 1, push: 0, stagger: 0, kind: 'coeur' }); } await bot.until(1500); }
     }
     return { out, hits, hp: boss.hp / boss.maxHp };
   });
@@ -44,7 +44,7 @@ export const duel = (id, { gift, at } = ARENAS[id], open = () => start(id), priz
   await shot(page, `30-${id}`);
   await scene(page, (s) => { const { boss } = s.arena; boss.sacred = false; boss.wound(99999, { dir: 1, push: 0, stagger: 0 }); });
   if (id === 'coeur') return;
-  check(`${id} tombe`, await arena(page, 'over', 20000));
+  check(`${id} tombe`, await fall(page) !== false);
   await page.locator('.boss.show').waitFor({ state: 'detached', timeout: 5000 });
   let data = await saved(page);
   check(prize ? 'son éclat du cadran est gagné' : 'sa défaite est notée', data.bosses.includes(id) && (!prize || data.items.includes(prize)), JSON.stringify(data.items));
