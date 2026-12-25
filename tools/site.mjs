@@ -15,7 +15,7 @@ const ENTRY = '<script type="module" src="src/main.js"></script>';
 export async function site(out, { atelier = false } = {}) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'css'), { recursive: true });
-  for (const part of ['assets', 'vendor']) cpSync(join(ROOT, part), join(out, part), { recursive: true, filter: (from) => !from.endsWith('.md') || from.endsWith('CREDITS.md') });
+  for (const part of ['assets', 'vendor']) cpSync(join(ROOT, part), join(out, part), { recursive: true, filter: (from) => !from.endsWith(join('sprites', 'README.md')) });      // les licences et les crédits partent avec le jeu
 
   const page = readFileSync(join(ROOT, 'index.html'), 'utf8');
   if (!page.includes(ENTRY)) throw new Error('index.html ne charge plus src/main.js comme prévu.');
