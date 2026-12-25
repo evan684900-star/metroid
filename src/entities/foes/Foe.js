@@ -17,6 +17,7 @@ const WORN = [0xffffff, 0xe6c6cc, 0xb88c9a];      // la couleur le quitte peu à
  *
  * Aucune barre n'indique sa vie. Elle se lit sur lui (`wear`) : 0, il est
  * intact ; 1, il saigne et change de façon de se battre ; 2, il est à bout.
+ * Un boss peut avoir plus de caps (`stats.worn`) ; `ruin` dit où il en est, de 0 à 2.
  */
 export class Foe extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, kind, tx, ty) {
@@ -57,6 +58,9 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   get grid() { return this.scene.terrain.grid; }
   get attacking() { return ['wind', 'strike'].includes(this.state); }
   get stunned() { return this.state === 'stunned'; }
+  get ruin() { return Math.round((this.wear * 2) / this.stats.worn.length); }
+  /** Hors d'atteinte même pour ce qui brise les gardes. */
+  get sealed() { return false; }
 
   face(dir) { this.facing = dir; this.setFlipX(dir < 0); }
   enter(state, anim) { this.state = state; this.clock = 0; if (anim) this.show(anim, true); }
@@ -123,7 +127,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   step(dt, player) {
     this.dt = dt;
     this.clock += dt;
-    if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(WORN[this.wear]).setTintMode(Phaser.TintModes.MULTIPLY);
+    if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(WORN[this.ruin]).setTintMode(Phaser.TintModes.MULTIPLY);
     if (this.dead) { this.rot(dt); return; }
     if (this.wear || this.stunned) this.#bleed(dt);
     if (this.state !== 'stunned' && this.poise < this.stats.poise) this.poise = Math.min(this.stats.poise, this.poise + dt * this.stats.poise * 0.16);
@@ -164,7 +168,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.flash = this.hp > 0 ? 0.09 : 0.16;
     this.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     if (this.hp <= 0) { this.#die(dir); return true; }
-    const [torn, spent] = this.stats.worn, left = this.hp / this.maxHp, wear = left > torn ? 0 : left > spent ? 1 : 2;
+    const left = this.hp / this.maxHp, wear = this.stats.worn.filter((step) => left <= step).length;
     if (wear > this.wear) { this.wear = wear; this.#weaken(); }
     this.poise -= stagger;
     if (this.poise <= 0 && this.state !== 'stunned') {
@@ -207,7 +211,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   #bleed(dt) {
     if ((this.leak -= dt) > 0) return;
     const { effects } = this.scene, { body, stats, stunned } = this, w = stats.body[0];
-    this.leak = (stunned ? 0.05 : [0, 0.34, 0.1][this.wear]) * (0.6 + Math.random() * 0.8);
+    this.leak = (stunned ? 0.05 : [0, 0.34, 0.1][this.wear && Math.max(1, this.ruin)]) * (0.6 + Math.random() * 0.8);
     const x = this.x + (Math.random() - 0.5) * w;
     if (stunned && stats.elite) effects.release(this.x, body.y + 4, [0xffc45a, 0xfff4c8], 1, 26);
     else if (stats.glows) effects.release(x, body.y + Math.random() * body.height, stats.ichor, 1);

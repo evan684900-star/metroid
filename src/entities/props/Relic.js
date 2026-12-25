@@ -3,6 +3,7 @@ import { WEAPONS } from '../../data/weapons.js';
 import { POWERS } from '../../data/powers.js';
 import { CHARMS } from '../../data/story.js';
 import { place } from '../../art/kit.js';
+import { TALISMANS } from '../../data/talismans.js';
 import { save } from '../../core/save.js';
 import { Progress } from '../../systems/Progress.js';
 
@@ -26,7 +27,8 @@ export class Relic {
   get reach() { return this.data.type === 'autel' ? 34 : 28; }
   /** L'image de ce qu'il contient, pour la montrer au-dessus d'Eon. */
   get icon() {
-    const { weapon, power, gain, object, charm, type } = this.data;
+    const { weapon, power, gain, object, charm, talisman, type } = this.data;
+    if (talisman in TALISMANS) return `talisman-${talisman}`;
     if (weapon) return WEAPONS[weapon].icon;
     if (power) return POWERS[power].icon;
     if (charm) return CHARMS[charm].icon;

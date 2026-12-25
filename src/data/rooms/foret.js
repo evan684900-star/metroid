@@ -89,6 +89,7 @@ export const foret = {
     { id: 'm-bal', type: 'souvenir', x: 12, y: 28.6 },
     { id: 'm-table', type: 'souvenir', x: 190, y: 40.4 },
     { id: 'o-peigne', type: 'coffre', object: 'peigne', x: 188, y: 13 },
+    { id: 't-frolement', type: 'coffre', talisman: 'frolement', x: 192, y: 58 },
   ],
   barriers: [
     { id: 'voile-clairiere', type: 'voile', x: 63, y: 47, w: 2, h: 41 },

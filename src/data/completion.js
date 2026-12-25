@@ -3,7 +3,7 @@
 import { ROOMS } from './rooms/index.js';
 import { RELICS, TOTAL } from './quests.js';
 import { POWER_ORDER } from './powers.js';
-import { WEAPON_ORDER } from './weapons.js';
+import { FOUND } from './weapons.js';
 
 const BOSSES = Object.values(ROOMS).flatMap((r) => r.bosses ?? []).length;
 const PIECES = Object.values(ROOMS).reduce((n, r) => n + r.walls.length, 0);
@@ -16,8 +16,8 @@ export const explored = (data) => Object.values(ROOMS).reduce((n, r) => n + Math
 export function completion(data) {
   const share = (have, all) => Math.min(1, have / all);
   return Math.floor(
-    20 * share(data.bosses.length, BOSSES) + 20 * share(data.abilities.length, POWER_ORDER.length) + 8 * share(data.weapons.length, WEAPON_ORDER.length)
-    + 19 * share(data.vessels.vie + data.vessels.echo, TOTAL.vie + TOTAL.echo) + 6 * among(data, (r) => r.object) + 9 * among(data, (r) => r.type === 'souvenir')
+    20 * share(data.bosses.length, BOSSES) + 18 * share(data.abilities.length, POWER_ORDER.length) + 8 * share(data.weapons.filter((id) => FOUND.includes(id)).length, FOUND.length)
+    + 17 * share(data.vessels.vie + data.vessels.echo, TOTAL.vie + TOTAL.echo) + 6 * among(data, (r) => r.object) + 8 * among(data, (r) => r.type === 'souvenir') + 5 * among(data, (r) => r.talisman)
     + 13 * share(data.lanterns.length, LANTERNS) + 5 * explored(data) + 1e-6,
   );
 }

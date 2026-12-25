@@ -68,6 +68,7 @@ export const lac = {
     { id: 'm-barque', type: 'souvenir', x: 169, y: 44.4 },
     { id: 'm-prenoms', type: 'souvenir', x: 9, y: 78.4 },
     { id: 'o-diapason', type: 'coffre', object: 'diapason', x: 5, y: 80 },
+    { id: 't-ecaille', type: 'coffre', talisman: 'ecaille', x: 48, y: 80 },
   ],
   barriers: [
     { id: 'cicatrice-gosier', type: 'cicatrice', x: 34, y: 80, w: 2, h: 12 },

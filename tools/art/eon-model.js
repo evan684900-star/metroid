@@ -20,30 +20,62 @@ vec3 J(int i){return vec3(uP[i*3],uP[i*3+1],uP[i*3+2]);}
 #define CHARGE uP[50]
 // Où l'arme est tenue : la main, l'autre main ou le dos.
 #define GRIP vec3(uP[51],uP[52],uP[53])
+// Ciseaux et ombrelle : 0 fermés, 1 grands ouverts.
+#define OPEN uP[54]
+#define STEEL 40.
+#define SPECTRE 41.
+#define IVORY 42.
+#define VENOM 43.
+#define THREAD 44.
+#define BELL 45.
+#define VANE 46.
+#define CANVAS 47.
 // Armes : x le long de la lame depuis la main, y le tranchant, z l'épaisseur.
 vec2 arm(vec3 p){
  vec3 q=p-GRIP;q.xy=rot(WANG)*q.xy;q.xz=rot(WTILT)*q.xz;vec2 r=vec2(1e3,0);
  if(WEAPON<1.5){ // Épée ancienne : lame large, ébréchée, gouttière et garde de bronze
   float t=clamp((q.x-3.)/30.,0.,1.);float w=mix(3.3,2.4,t)*(1.-smoothstep(.82,1.,t)*.95);w-=max(0.,noise(vec3(q.x*.45,sign(q.y)*9.,2.))-.6)*3.6;
-  float d=max(max(abs(q.y)-w,abs(q.z)-1.1+abs(q.y)*.2),max(3.-q.x,q.x-33.));r=vec2(d*.8,IRON);
+  float d=max(max(abs(q.y)-w,abs(q.z)-1.1+abs(q.y)*.2),max(3.-q.x,q.x-33.));r=vec2(d*.8,STEEL);
   r=U(r,vec2(caps(q,vec3(-4,0,0),vec3(3,0,0),.95),BOOT));r=U(r,vec2(length(q-vec3(-5,0,0))-1.5,GOLD));
   vec3 g=q-vec3(3.4-abs(q.y)*.18,0,0);r=U(r,vec2(rbox(g,vec3(1.,5.2,1.3),.4),GOLD));}
  else if(WEAPON<2.5){ // Lame spectrale : un trait de lumière courbe
   float t=clamp((q.x-3.)/28.,0.,1.);vec3 b=q;b.y+=t*t*4.6;float w=mix(1.9,.3,t*t)+.3;
-  r=vec2(max(max(abs(b.y)-w,abs(b.z)-.8),max(2.6-q.x,q.x-31.))*.75,RUNE);
+  r=vec2(max(max(abs(b.y)-w,abs(b.z)-.8),max(2.6-q.x,q.x-31.))*.75,SPECTRE);
   r=U(r,vec2(caps(q,vec3(-5,.4,0),vec3(2,0,0),.85),IRON));r=U(r,vec2(torus(q.zyx-vec3(0,0,2.6),1.9,.55),GOLD));}
  else if(WEAPON<3.5){ // Lance abyssale : hampe de fer, fer barbelé au cœur violet
   r=vec2(caps(q,vec3(-20,0,0),vec3(25,0,0),.85),IRON);
-  float t=clamp((q.x-24.)/16.,0.,1.);float w=3.3*sin(PI*pow(t,.62))+.3;float d=max(max(abs(q.y)-w,abs(q.z)-.9),max(24.-q.x,q.x-40.));r=U(r,vec2(d*.7,BONE));
-  r=U(r,vec2(max(max(abs(q.y)-w*.42,abs(q.z)-1.3),max(26.-q.x,q.x-37.))*.7,FUNGUS));
-  for(float k=-1.;k<2.;k+=2.)r=U(r,vec2(cone2(q,vec3(26,k*1.5,0),vec3(20.5,k*6.2,0),1.15,.25),BONE));
+  float t=clamp((q.x-24.)/16.,0.,1.);float w=3.3*sin(PI*pow(t,.62))+.3;float d=max(max(abs(q.y)-w,abs(q.z)-.9),max(24.-q.x,q.x-40.));r=U(r,vec2(d*.7,IVORY));
+  r=U(r,vec2(max(max(abs(q.y)-w*.42,abs(q.z)-1.3),max(26.-q.x,q.x-37.))*.7,VENOM));
+  for(float k=-1.;k<2.;k+=2.)r=U(r,vec2(cone2(q,vec3(26,k*1.5,0),vec3(20.5,k*6.2,0),1.15,.25),IVORY));
   r=U(r,vec2(torus(q.zyx-vec3(0,0,23.),1.5,.7),GOLD));r=U(r,vec2(cone2(q,vec3(-20,0,0),vec3(-25,0,0),1.3,.2),BRONZE));}
- else{ // Faux maudite : manche noueux, croissant d'os au fil rouge
+ else if(WEAPON<4.5){ // Faux maudite : manche noueux, croissant d'os au fil rouge
   vec3 h=q;h.y+=sin(q.x*.12)*1.1;r=vec2(caps(h,vec3(-17,0,0),vec3(24,0,0),1.05)+(noise(q*.7)-.5)*.5,WOOD);
   vec2 c=q.xy-vec2(8.,-1.);float a=atan(c.y,c.x),u=clamp((.30-a)/2.05,0.,1.);float w=mix(3.1,.3,pow(u,1.3))+.2;float R=length(c)-18.+w*.4;
-  float d=max(max(abs(R)-w,abs(q.z)-.9),max(a-.30,-1.75-a)*12.);d=max(d,-q.x*0.-100.);r=U(r,vec2(d*.7,BONE));
-  r=U(r,vec2(max(max(abs(R-w*.62)-w*.42,abs(q.z)-1.05),max(a-.22,-1.72-a)*12.)*.7,RED));
+  float d=max(max(abs(R)-w,abs(q.z)-.9),max(a-.30,-1.75-a)*12.);d=max(d,-q.x*0.-100.);r=U(r,vec2(d*.7,IVORY));
+  r=U(r,vec2(max(max(abs(R-w*.62)-w*.42,abs(q.z)-1.05),max(a-.22,-1.72-a)*12.)*.7,THREAD));
   r=U(r,vec2(ell(q-vec3(24,.4,0),vec3(3.2,2.6,2.2)),IRON));r=U(r,vec2(length(q-vec3(24.5,.6,1.8))-1.1,GOLD));}
+ else if(WEAPON<5.5){ // Grands ciseaux : deux lames, un clou doré, et deux anneaux trop petits pour des doigts normaux
+  float o=.07+OPEN*.52;for(float k=-1.;k<2.;k+=2.){vec3 b=q-vec3(8.,0,k*.55);b.xy=rot(k*o)*b.xy;
+   float t=clamp(b.x/25.,0.,1.),w=mix(2.5,.3,pow(t,1.4));float d=max(max(abs(b.y-k*w*.25)-w,abs(b.z)-.7),max(-2.-b.x,b.x-25.));r=U(r,vec2(d*.75,STEEL));
+   r=U(r,vec2(cone2(b,vec3(-1.,0,0),vec3(-7.,-k*1.6,0),1.3,1.),STEEL));r=U(r,vec2(torus((b-vec3(-10.4,-k*2.8,0))*vec3(.8,1.,1.),2.7,.95),GOLD));}
+  r=U(r,vec2(cyl((q-vec3(8.,0,0)).xzy,1.7,1.7),GOLD));}
+ else if(WEAPON<6.5){ // Marteau du carillonneur : une cloche emmanchée, encore accordée
+  vec3 h=q;h.y+=sin(q.x*.14)*.7;r=vec2(caps(h,vec3(-15.,0,0),vec3(24.,0,0),1.15)+(noise(q*.7)-.5)*.4,WOOD);
+  vec3 b=q-vec3(26.,0,0);float t=clamp((6.-b.y)/14.,0.,1.);float w=4.2+3.8*t*t+1.5*smoothstep(.82,1.,t);float l=length(b.xz);
+  float d=max(l-w,abs(b.y+1.)-7.);d=max(d,-max(l-w+1.7,b.y+3.5));r=U(r,vec2(d*.7,BELL));
+  r=U(r,vec2(max(abs(l-w-.1)-.55,abs(b.y-1.4)-.7)*.8,GOLD));r=U(r,vec2(max(abs(l-w-.1)-.55,abs(b.y+6.6)-.8)*.8,GOLD));
+  r=U(r,vec2(ell(b-vec3(0,6.6,0),vec3(3.4,2.2,3.4)),BELL));r=U(r,vec2(torus(b-vec3(0,9.6,0),1.9,.75),GOLD));r=U(r,vec2(length(b-vec3(0,-8.,0))-2.1,IRON));
+  r=U(r,vec2(caps(q,vec3(-16.,0,0),vec3(-13.,0,0),1.8),BRONZE));}
+ else if(WEAPON<7.5){ // Plume du Scribe : la pointe trempe encore dans l'encre
+  vec3 b=q;b.y-=pow(max(0.,q.x-4.)/32.,2.)*5.;r=vec2(caps(b,vec3(-7.,0,0),vec3(33.,0,0),.62),IVORY);
+  float t=clamp((b.x-5.)/32.,0.,1.);float side=b.y<0.?1.:.62;float w=6.4*pow(sin(PI*pow(t,.72)),.75)*side+.1;
+  float slit=max(0.,sin(b.x*1.05-abs(b.y)*1.3+(b.y<0.?0.:2.))-.84)*13.;float d=max(max(abs(b.y)-w+slit*step(1.6,abs(b.y)),abs(b.z)-.55),max(5.-b.x,b.x-37.));r=U(r,vec2(d*.55,VANE));
+  r=U(r,vec2(cone2(b,vec3(-7.,0,0),vec3(-12.,0,0),1.1,.15),GOLD));}
+ else{ // Ombrelle : une canne le reste du temps
+  r=vec2(caps(q,vec3(-9.,0,0),vec3(33.,0,0),.7),WOOD);vec3 k=q-vec3(-9.,-3.,0);r=U(r,vec2(max(torus(k,3.,.95),k.x-.2),WOOD));r=U(r,vec2(length(q-vec3(-9.2,-6.,0))-1.2,GOLD));
+  float a=atan(q.z,q.y),phi=.12+OPEN*1.05;vec2 c=vec2(31.-q.x,length(q.yz));vec2 u=vec2(cos(phi),sin(phi));float along=dot(c,u),off=c.y*u.x-c.x*u.y;off-=OPEN*sin(clamp(along/20.,0.,1.)*PI)*2.2;
+  float d=max(abs(off)-.55-(1.-OPEN)*.9*(.6+.4*cos(a*8.)),max(along-19.5-cos(a*8.)*1.3,-along));r=U(r,vec2(d*.6,CANVAS));
+  r=U(r,vec2(max(abs(off)-.8,abs(along-18.6-cos(a*8.)*1.3)-.7)*.6,GOLD));r=U(r,vec2(cone2(q,vec3(30.,0,0),vec3(37.,0,0),1.2,.25),GOLD));}
  return r;}
 vec2 map(vec3 p){
  if(ROLL!=0.){p.xy-=vec2(0,13);p.xy=rot(ROLL)*p.xy;p.xy+=vec2(0,13);}
@@ -102,10 +134,14 @@ void surface(vec3 p,vec3 n,inout float m,inout float L){
  if(m==CLOAK||m==CLOAK2)L+=(noise(p*.9)-.5)*.10;
  if(m==GOLD)L=L*.75+.32;
  if(WEAPON>.5){vec3 q=p-GRIP;q.xy=rot(WANG)*q.xy;
-  if(m==IRON){if(WEAPON<1.5){L=L*.3+.70;if(abs(q.y)<.8&&q.x<22.)L-=.30;L-=max(0.,noise(p*.8)-.6)*.7;}else L=L*.7+.16;}
-  if(m==RUNE)L=.35+.6*noise(vec3(q.x*.25,PHASE,0))+CHARGE*.4;
-  if(m==FUNGUS)L=.45+.5*noise(vec3(q.x*.3,PHASE,1.))+CHARGE*.4;
-  if(m==BONE&&length(q)>9.)L=L*.7+.24;if(m==RED&&length(q)>9.)L=L*.5+.42+CHARGE*.3;}
+  if(m==STEEL){L=L*.3+.70;if(WEAPON<1.5&&abs(q.y)<.8&&q.x<22.)L-=.30;L-=max(0.,noise(p*.8)-.6)*.7;}
+  if(m==IRON&&length(q)>4.)L=L*.7+.16;
+  if(m==SPECTRE)L=.35+.6*noise(vec3(q.x*.25,PHASE,0))+CHARGE*.4;
+  if(m==VENOM)L=.45+.5*noise(vec3(q.x*.3,PHASE,1.))+CHARGE*.4;
+  if(m==IVORY)L=L*.7+.24;if(m==THREAD)L=L*.5+.42+CHARGE*.3;
+  if(m==BELL)L=L*.85+.2-max(0.,noise(p*.6)-.62)*.6;
+  if(m==VANE){L=L*.4+.62-smoothstep(25.,33.,q.x+noise(p*.5)*5.)*.75;if(fract(q.x*.5-abs(q.y)*.55)<.3)L-=.12;}
+  if(m==CANVAS){float a=atan(q.z,q.y);L=L*.7+.22+(cos(a*4.)>0.?.16:-.12);}}
  if(m==CLOAK&&p.y<11.)L-=.05*(11.-p.y)*.35;}
 `,
 };
@@ -143,7 +179,7 @@ export function paintEyes(canvas, { head, nod, blink, roll = 0, yaw = eonModel.y
 }
 
 function pose(o) {
-  const { x = 0, y = 0, lean = 0, headX = 0, headY = 0, feet, hands, sway = 0, flare = 0, lift = 0, phase = 0, blink = 0, nod = 0, weapon = 0, ang = 0, tilt = 0, grip = null, roll = 0, charge = 0, yaw } = o;
+  const { x = 0, y = 0, lean = 0, headX = 0, headY = 0, feet, hands, sway = 0, flare = 0, lift = 0, phase = 0, blink = 0, nod = 0, weapon = 0, ang = 0, tilt = 0, grip = null, roll = 0, charge = 0, open = 0, yaw } = o;
   const pel = [x, 15.2 + y, 0];
   const che = [x + lean * 0.62, 23 + y, 0];
   const head = [che[0] + 1 + lean * 0.45 + headX, 31.2 + y + headY, 0];
@@ -165,6 +201,7 @@ function pose(o) {
   params[40] = sway; params[41] = flare; params[42] = lift; params[43] = phase; params[44] = blink; params[45] = nod;
   params[46] = weapon; params[47] = ang; params[48] = tilt; params[49] = roll; params[50] = charge;
   params.splice(51, 3, ...J[8]);
+  params[54] = open;
   const at = (v) => { const c = Math.cos(roll), s = Math.sin(roll), y0 = v[1] - 13; return [v[0] * c - y0 * s, v[0] * s + y0 * c + 13, v[2]]; };
   return { params, blink, nod, head: at(head), roll, yaw, neck: project(at([che[0] - 0.4, che[1] + 3.2, 0]), yaw) };
 }
@@ -286,7 +323,7 @@ Object.assign(EON_ANIMS, {
 export const ARMS_W = 144, ARMS_H = 118, ARMS_OX = 60, ARMS_OY = 90;
 const AIR = [[4.4, 5.4], [-3.6, 2.2]];
 // Coups : poses clés [instant, pose]. `ang` en degrés, 0 devant, 90 en l'air.
-const P0 = (o) => ({ y: 0, lean: 0, headX: 0, headY: 0, nod: 0, sway: 0, flare: 0, lift: 0, tilt: 0, charge: 0, feet: FEET, ...o, ang: (o.ang ?? 0) * deg });
+const P0 = (o) => ({ y: 0, lean: 0, headX: 0, headY: 0, nod: 0, sway: 0, flare: 0, lift: 0, tilt: 0, charge: 0, open: 0, feet: FEET, ...o, ang: (o.ang ?? 0) * deg });
 const fall = (o) => ({ ...o, y: 1.4, feet: AIR, lift: (o.lift ?? 0) + 2.4, flare: (o.flare ?? 0) + 1 });
 const airborne = (keys) => keys.map(([t, o]) => [t, fall(o)]);
 
@@ -343,13 +380,31 @@ const lunge = (keys, dx) => keys.map(([t, o]) => [t, t > 0.4 && t < 0.7 ? { ...o
 const kit = (w, moves) => Object.fromEntries(Object.entries(moves).map(([k, [keys, times, fps, loop]]) => [k, { fps, loop: !!loop, frames: typeof keys === 'function' ? keys(times) : Array.isArray(keys[0]) ? keyed(keys, times, { weapon: w }) : keys }]));
 const held = (w, o) => HOLD({ weapon: w, ...o });
 
-export const ARMS_ANIMS = Object.fromEntries(Object.entries({
+/** Ouvre puis referme (ciseaux) ou déploie (ombrelle) au fil du geste : [[instant, ouverture], …]. */
+const opens = (keys, at) => { const of = (t) => { let i = 0; while (i < at.length - 2 && t > at[i + 1][0]) i++; const [t0, a] = at[i], [t1, b] = at[i + 1]; return a + (b - a) * Math.max(0, Math.min(1, (t - t0) / (t1 - t0))); }; return keys.map(([t, o]) => [t, { ...o, open: of(t) }]); };
+const SNAP = [[0, 0.7], [0.3, 1], [0.44, 0], [1, 0.1]], BLOOM = [[0, 0], [0.3, 0], [0.46, 1], [0.7, 1], [1, 0.2]];
+/** Estoc à une main. */
+const poke = (keys) => keys.map(([t, o]) => [t, { ...o, grip: undefined, hands: [o.hands[0], [-4, -4, 1]] }]);
+
+export const ARMS_ANIMS = {
   epee: kit(1, { 1: [SWORD1, T6, 22], 2: [SWORD2, T6, 22], 3: [SWORD3, T8, 20], haut: [UP, T5, 22], air: [airborne(SWORD1), T6, 24], bas: [DOWN, [0, 0.4, 0.7, 1], 20], tenir: [held(1, {}), 0, 9, true], charge: [SPIN(1), 9, 24] }),
   spectrale: kit(2, { 1: [quick(SWORD1), T5, 30], 2: [quick(SWORD2), T5, 30], 3: [quick(tiltKeys(LANCE1.map(([t, o]) => [t, { ...o, grip: undefined, hands: [o.hands[0], [-4, -4, 1]] }]), 4)), T5, 30], 4: [quick(SWORD3), T6, 26],
     haut: [quick(UP), T5, 28], air: [airborne(quick(SWORD2)), T5, 30], bas: [DOWN, [0, 0.4, 0.7, 1], 24], tenir: [held(2, { y: -5, lean: 4, ang: 192, hands: [[-6, -5.6, 1], [2, -6, -1]] }), 0, 10, true], charge: [lunge(LANCE1.map(([t, o]) => [t, { ...o, grip: undefined, hands: [o.hands[0], [-6, -2, 2]], lift: (o.lift ?? 0) + 2 }]), 1.4), T6, 22] }),
   lance: kit(3, { 1: [LANCE1, T6, 20], 2: [tiltKeys(LANCE1, 16), T6, 20], 3: [LANCE3, T8, 20], haut: [both(UP).map(([t, o]) => [t, { ...o, ang: Math.min(o.ang, 96 * deg) }]), T5, 20], air: [airborne(LANCE1), T6, 22], bas: [both(DOWN), [0, 0.4, 0.7, 1], 20], tenir: [held(3, { grip: 13, ang: 0, hands: [[-8, -1, 0.6], [0, 0]] }), 0, 9, true], charge: [lunge(LANCE1, 2), T8, 20] }),
   faux: kit(4, { 1: [REAP1, T8, 17], 2: [REAP2, T8, 17], haut: [both(UP), T6, 18], air: [airborne(REAP1), T8, 19], bas: [both(DOWN), [0, 0.4, 0.7, 1], 17], tenir: [held(4, { grip: -10, ang: 150, hands: [[-5, 6.4, 0], [0, 0]] }), 0, 8, true], charge: [SPIN(4, { grip: -9 }), 11, 22] }),
-}).flatMap(([w, moves]) => Object.entries(moves).map(([k, a]) => [`${w}-${k}`, a])));
+  ciseaux: kit(5, { 1: [opens(quick(SWORD1), SNAP), T5, 32], 2: [opens(quick(SWORD2), SNAP), T5, 32], 3: [opens(quick(poke(LANCE1)), SNAP), T6, 30],
+    haut: [opens(quick(UP), SNAP), T5, 28], air: [opens(airborne(quick(SWORD1)), SNAP), T5, 32], bas: [opens(DOWN, [[0, 1], [0.4, 0.2], [1, 0]]), [0, 0.4, 0.7, 1], 24],
+    tenir: [held(5, { ang: 20, open: 1, hands: [[-5, 0.6, 1], [2, -4, -1]] }), 0, 10, true], charge: [opens(lunge(poke(LANCE1), 1.6), SNAP), T8, 26] }),
+  marteau: kit(6, { 1: [REAP1, T8, 16], 2: [both(SWORD3), T8, 16], haut: [both(UP), T6, 17], air: [airborne(REAP1), T8, 18], bas: [both(DOWN), [0, 0.4, 0.7, 1], 17],
+    tenir: [held(6, { grip: -9, ang: 138, hands: [[-4, 7.4, 0], [0, 0]] }), 0, 8, true], charge: [both(quick(SWORD3)), T8, 15] }),
+  plume: kit(7, { 1: [SWORD1, T6, 25], 2: [SWORD2, T6, 25], 3: [quick(SWORD3), T8, 24], haut: [UP, T5, 24], air: [airborne(SWORD2), T6, 25], bas: [DOWN, [0, 0.4, 0.7, 1], 21],
+    tenir: [held(7, { ang: 168 }), 0, 9, true], charge: [SPIN(7), 9, 25] }),
+  ombrelle: kit(8, { 1: [poke(LANCE1), T6, 25], 2: [SWORD2, T6, 25], 3: [opens(poke(LANCE1), BLOOM), T8, 21], haut: [opens(UP, BLOOM), T5, 21], air: [airborne(SWORD1), T6, 25],
+    bas: [opens(DOWN, [[0, 0], [0.4, 0], [1, 0.1]]), [0, 0.4, 0.7, 1], 21], tenir: [held(8, { ang: 8, open: 1, lean: -1.4, hands: [[5.4, -1, 0], [-3.4, -5, 1]] }), 0, 8, true], charge: [SPIN(8, { open: 1 }), 11, 24] }),
+};
+/** Les coups d'une arme, dans l'ordre de sa planche. */
+export const swings = (id) => Object.fromEntries(Object.entries(ARMS_ANIMS[id]).map(([k, a]) => [`${id}-${k}`, a]));
+export const ARM_IDS = Object.keys(ARMS_ANIMS);
 
 // ---------------------------------------------------------------- partie 6 : les petits gestes
 // Toujours à la fin : les autres planches comptent sur l'ordre des images.
@@ -393,6 +448,10 @@ const PORTS = {
   epee: { w: 1, rest: -24, walk: -20, run: 196, up: -38, air: 12, land: -6, trail: 186, back: { ang: -116 }, prayer: { ang: 90 } },
   spectrale: { w: 2, rest: 204, walk: 200, run: 190, up: 214, air: 176, land: 184, trail: 184, back: { ang: -118 }, prayer: { ang: 90 } },
   lance: { w: 3, rest: 80, slide: 11, walk: 66, run: 12, up: 30, air: 24, land: 34, trail: 178, back: { ang: 58, slide: -14 }, prayer: { ang: 90, slide: 12 }, sink: 5 },
+  ciseaux: { w: 5, rest: -30, walk: -24, run: 200, up: -40, air: 10, land: -8, trail: 188, back: { ang: -118 }, prayer: { ang: 90 } },
+  marteau: { w: 6, rest: 96, slide: 6, walk: 116, run: 146, up: 126, air: 138, land: 144, trail: 172, back: { ang: 62, slide: -12 }, prayer: { ang: 90, slide: 6 }, sink: 3 },
+  plume: { w: 7, rest: 206, walk: 202, run: 192, up: 216, air: 178, land: 186, trail: 186, back: { ang: 118, slide: -4 }, prayer: { ang: 90 } },
+  ombrelle: { w: 8, rest: -82, slide: -6, walk: -64, run: 194, up: -50, air: -30, land: -70, trail: 186, back: { ang: 116, slide: -8 }, prayer: { ang: 90 } },
   faux: { w: 4, rest: 97, slide: 8, walk: 118, run: 150, up: 128, air: 140, land: 146, trail: 170, back: { ang: 64, slide: -14 }, prayer: { ang: 90, slide: 7 }, sink: 3 },
 };
 /** Toute la planche `eon`, dans le même ordre, avec l'arme `id` : mêmes numéros d'images. */
@@ -409,7 +468,7 @@ export function carried(id) {
 
 /** Les armes seules, en diagonale : HUD, équipement, autels. */
 export const ARM_ICONS = { model: { name: 'armes', yaw: 0, pitch: 0, glsl: `${eonModel.glsl.replace('vec2 map(vec3 p){', 'vec2 body(vec3 p){')}`.replace('void surface(', 'vec2 map(vec3 p){return arm(p);}\nvoid surface(') },
-  bakes: Object.fromEntries([['epee', 1, 16, 38, 54], ['spectrale', 2, 15, 40, 54], ['lance', 3, 24, 32, 56], ['faux', 4, 20, 38, 56]].map(([k, w, ox, oy, size]) => {
-    const params = new Array(51).fill(0); params[46] = w; params[47] = (k === 'faux' ? 62 : 45) * deg; params[43] = 1; return [`arme-${k}`, { w: size, h: size, ox, oy, params }];
+  bakes: Object.fromEntries([['epee', 1, 16, 38, 54], ['spectrale', 2, 15, 40, 54], ['lance', 3, 24, 32, 56], ['faux', 4, 20, 38, 56], ['ciseaux', 5, 17, 38, 54], ['marteau', 6, 18, 40, 56], ['plume', 7, 15, 40, 56], ['ombrelle', 8, 17, 38, 56]].map(([k, w, ox, oy, size]) => {
+    const params = new Array(55).fill(0); params[46] = w; params[47] = ({ faux: 62, marteau: 50 }[k] ?? 45) * deg; params[43] = 1; if (k === 'ciseaux') params[54] = 0.5; if (k === 'ombrelle') params[54] = 0.22; return [`arme-${k}`, { w: size, h: size, ox, oy, params }];
   })) };
 { const params = new Array(51).fill(0); params[46] = 1; params[47] = -84 * deg; params[43] = 1; ARM_ICONS.bakes['epee-plantee'] = { w: 24, h: 54, ox: 12, oy: 16, params }; }

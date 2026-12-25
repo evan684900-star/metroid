@@ -35,7 +35,7 @@ export const SPRITE_OVERRIDES = {
 
 4. Relance le jeu. Pour revenir en arrière, efface la ligne.
 
-Deux pièges : si tu redessines `eon`, refais aussi `eon-armes` et les planches où il porte son arme,
+Deux pièges : si tu redessines `eon`, refais aussi ses planches de coups (`coups-…`) et celles où il porte son arme (`eon-…`),
 sinon il changera de tête en dégainant. Et les icônes ne se remplacent pas encore par un fichier :
 donne-les à Claude, qui les mettra dans le jeu.
 

@@ -2,8 +2,9 @@ import { Folio, section } from './Folio.js';
 import { save } from '../../core/save.js';
 import { PLAYER as P } from '../../data/player.js';
 import { SHARDS, SHARD_ORDER, OBJECTS, CHARMS, beaten, has } from '../../data/story.js';
+import { ROOMS } from '../../data/rooms/index.js';
 import { RELICS, TOTAL } from '../../data/quests.js';
-import { h, icon, formatTime, plural } from '../dom.js';
+import { h, icon, badge, formatTime, plural } from '../dom.js';
 
 /** L'inventaire : tout ce qu'Eon a ramassé, case par case. Une case vide est une promesse. */
 export class BagPage extends Folio {
@@ -11,7 +12,7 @@ export class BagPage extends Folio {
     this.entries.clear();
     const { data } = save, { vessels } = data;
     const slot = (known, entry) => (known
-      ? this.choice(entry, [icon(entry.picture), entry.amount !== undefined ? h('small', {}, String(entry.amount)) : null], { 'aria-label': entry.title })
+      ? this.choice(entry, [(entry.emblem ? badge : icon)(entry.picture), entry.amount !== undefined ? h('small', {}, String(entry.amount)) : null], { 'aria-label': entry.title })
       : h('button', { type: 'button', disabled: true, 'aria-label': 'Case vide' }));
     const row = (slots) => h('div', { class: 'slots' }, ...slots);
     const objects = RELICS.filter((r) => r.object);
@@ -20,8 +21,9 @@ export class BagPage extends Folio {
       row(SHARD_ORDER.map((id) => slot(beaten(id), { title: SHARDS[id].name, picture: `cadran-${id}`, lines: [SHARDS[id].text] }))),
       section('Objets', [objects.filter((r) => has(r.id)).length, objects.length]),
       row(objects.map((r) => slot(has(r.id), { title: OBJECTS[r.object].name, picture: `objet-${r.object}`, lines: [OBJECTS[r.object].text], where: r.room.title }))),
-      section('Éclats et relique'),
+      section('Bourse, éclats et relique'),
       row([
+        slot(true, { title: 'Grelots', emblem: true, picture: 'grelot', amount: data.grelots, lines: ['La monnaie du royaume. On l’avait interdite, elle sonnait.', 'Les créatures en ont plein les poches. Si tu tombes, une partie reste sur place : reviens la chercher.'], where: data.bundle ? `${data.bundle.amount} t’attendent quelque part : ${ROOMS[data.bundle.room].title}` : null }),
         slot(vessels.vie > 0, { title: 'Éclats de vie', picture: 'eclat-vie', amount: vessels.vie, lines: [`Chacun ajoute ${P.healthStep} à ta vie maximale. Ton écharpe s’allonge d’autant.`], where: `${vessels.vie} sur ${TOTAL.vie} dans le royaume` }),
         slot(vessels.echo > 0, { title: 'Éclats d’Echo', picture: 'eclat-echo', amount: vessels.echo, lines: [`Chacun ajoute ${P.echoStep} à ton Echo maximal. Tes pouvoirs portent plus longtemps.`], where: `${vessels.echo} sur ${TOTAL.echo} dans le royaume` }),
         slot(has('derniere-note'), { title: CHARMS.note.name, picture: CHARMS.note.icon, lines: [CHARMS.note.text] }),
@@ -31,6 +33,6 @@ export class BagPage extends Folio {
   }
 
   show(entry) {
-    return [icon(entry.picture), h('strong', {}, entry.title), ...entry.lines.map((l) => h('p', {}, l)), entry.where ? h('small', {}, entry.where) : null];
+    return [(entry.emblem ? badge : icon)(entry.picture), h('strong', {}, entry.title), ...entry.lines.map((l) => h('p', {}, l)), entry.where ? h('small', {}, entry.where) : null];
   }
 }

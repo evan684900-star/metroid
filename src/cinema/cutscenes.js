@@ -6,6 +6,8 @@ import { WEAPONS } from '../data/weapons.js';
 import { POWERS } from '../data/powers.js';
 import { WELCOME, OBJECTS, CHARMS } from '../data/story.js';
 import { place } from '../art/kit.js';
+import { charmImage } from '../art/charms.js';
+import { TALISMANS } from '../data/talismans.js';
 import { audio } from '../core/audio.js';
 import { Choir } from '../life/Choir.js';
 
@@ -131,7 +133,7 @@ export const receive = (s, relic) => async (d) => {
 
 /** Un coffre s'ouvre. */
 export const openChest = (s, relic) => async (d) => {
-  const { player, rig, effects } = s, { weapon, gain, object } = relic.data;
+  const { player, rig, effects } = s, { weapon, gain, object, talisman } = relic.data, charm = TALISMANS[talisman];
   Object.assign(rig.cine, { x: relic.x, y: relic.y - 34, mix: 0 });
   const camera = d.to(rig.cine, { mix: 0.8 }, 0.9);
   const side = player.x > relic.x ? 1 : -1;
@@ -145,6 +147,7 @@ export const openChest = (s, relic) => async (d) => {
   const w = WEAPONS[weapon];
   await present(s, d, relic.icon, w
     ? { icon: weapon, title: w.name, text: w.text, keys: [['swap', 'Changer d’arme']] }
+    : charm ? { icon: talisman, title: charm.name, text: `${charm.text} ${charm.does}.`, keys: [['bag', 'Le coudre dans ton manteau']] }
     : object ? { icon: relic.icon, title: OBJECTS[object].name, text: OBJECTS[object].text }
       : gain === 'vie' ? { icon: 'eclat-vie', title: 'Éclat de vie', text: 'Quelqu’un l’avait mis de côté pour toi. Ta vie maximale augmente.' }
       : { icon: 'eclat-echo', title: 'Éclat d’Echo', text: 'Il chante encore un peu. Ton Echo maximal augmente.' });
@@ -157,7 +160,7 @@ export const openChest = (s, relic) => async (d) => {
 export async function present(s, d, key, card) {
   const { player } = s;
   player.pose = 'receive';
-  const held = key && place(s, key, player.x, player.y - 58, DEPTH.fx);
+  const held = key && (key.startsWith('talisman-') ? charmImage(s, key.slice(9), player.x, player.y - 58, DEPTH.fx) : place(s, key, player.x, player.y - 58, DEPTH.fx));
   if (held) held.setAlpha(0);
   d.sound('relique');
   if (held) await d.run(0.5, (t) => held.setAlpha(t).setY(player.y - 50 - 10 * t));
@@ -313,6 +316,7 @@ export const arrive = (s, { by, face, first }) => async (d) => {
   player.face(face);
   rig.snap();
   player.script = {};
+  if (by === 'lanterne') { await emerge(s, d); release(s); return; }
   if (by === 'passage' && !(first && words)) {
     const curtain = new Curtain(s, face);
     player.script = { axis: face };
@@ -338,6 +342,34 @@ export const arrive = (s, { by, face, first }) => async (d) => {
   await d.to(rig.cine, { mix: 0 }, 1.4);
   if (d.skipping) s.cameras.main.resetFX();
   release(s);
+};
+
+/** Eon se confie à la flamme : elle l'emporte vers une autre lanterne. */
+export const embark = (s, lantern) => async (d) => {
+  const { player, rig, effects } = s, { x, y } = lantern.fire;
+  Object.assign(rig.cine, { x: lantern.x, y: lantern.y - 46, mix: 0 });
+  d.to(rig.cine, { mix: 0.8 }, 0.8);
+  await stand(s, d, lantern.x - 18, 1, 0.35);
+  player.pose = 'reach';
+  d.sound('voyage');
+  await d.wait(0.3);
+  const from = { x: player.x, y: player.y - 18 };
+  s.cameras.main.fadeOut(1000, 255, 190, 96);
+  await d.run(0.95, (t) => {
+    player.setAlpha(1 - t); s.eonGlow.setAlpha(1 - t); s.companion.setAlpha(1 - t);
+    effects.sparks.emitParticleAt(from.x + (x - from.x) * t + (Math.random() - 0.5) * 22 * (1 - t), from.y + (y - from.y) * t + (Math.random() - 0.5) * 30 * (1 - t), 2);
+    lantern.light.radius = lantern.glow + t * 120;
+  }, 'in');
+  player.pose = null;
+};
+
+/** Il ressort de la flamme, un peu tiède. */
+const emerge = (s, d) => {
+  const { player, effects } = s;
+  s.cameras.main.fadeIn(700, 255, 190, 96);
+  player.pose = 'kneel';
+  effects.ring(player.x + 21, player.y - 40, 'glow-warm', 2.4);
+  return d.run(0.75, (t) => { player.setAlpha(t); s.companion.setAlpha(t); effects.sparks.emitParticleAt(player.x + 20 * (1 - t) + (Math.random() - 0.5) * 24, player.y - 6 - Math.random() * 34, 1); });
 };
 
 /** Retour près de la dernière lanterne. */

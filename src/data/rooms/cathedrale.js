@@ -76,6 +76,7 @@ export const cathedrale = {
     { id: 'm-office', type: 'souvenir', x: 92, y: 71.4 },
     { id: 'm-ordre', type: 'souvenir', x: 76, y: 18.4 },
     { id: 'o-langue', type: 'coffre', object: 'langue', x: 67, y: 20 },
+    { id: 't-berceuse', type: 'coffre', talisman: 'berceuse', x: 161, y: 50 },
   ],
   barriers: [
     { id: 'herse-cloitre', type: 'herse', x: 121, y: 76, w: 1, h: 10, crystal: { x: 117.4, y: 76 } },

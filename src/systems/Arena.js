@@ -1,9 +1,12 @@
 import { TILE } from '../data/constants.js';
 import { BOSSES } from '../data/bosses.js';
 import { SHARDS } from '../data/story.js';
+import { trophy, WARDROBE } from '../data/wardrobe.js';
 import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
+import { Progress } from './Progress.js';
+import { Purse } from './Purse.js';
 import { TITANS } from '../entities/bosses/index.js';
 import { Gate } from '../entities/barriers/Gate.js';
 import { challenge, victory, silenceTheHeart, summonVoice } from '../cinema/battles.js';
@@ -74,15 +77,20 @@ export class Arena {
     data.bosses.push(this.id);
     if (SHARDS[this.id]) data.items.push(`cadran-${this.id}`);
     Object.assign(data, { room: scene.room.id, position: { x: Phaser.Math.Clamp(player.x, this.field.left + 40, this.field.right - 40), y: this.field.floor } });
+    const hat = trophy(this.id), { purse } = this.boss.stats;
+    Progress.grant('coiffe', hat);
+    if (this.id === 'coeur') Purse.add(purse);       // plus personne ne ramassera rien ici avant un moment
     save.commit();
     audio.music(null, { fade: 1.6 });
     bus.emit('equipment');
     scene.time.delayedCall(900, () => bus.emit('boss', null));
     player.shield(4, 'victoire');
     if (this.id !== 'coeur') {
+      scene.combat.purse.spill(this.boss.x, this.field.floor - 40, purse);
       await story.film(victory, this);
       this.boss.gone = true;
       scene.score.stage(null);
+      bus.emit('quest', { kind: 'Nouvelle coiffe', title: WARDROBE.coiffe.items[hat].name });
       return;
     }
     await story.film(silenceTheHeart, this);

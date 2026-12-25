@@ -78,6 +78,23 @@ export class Story {
     if (this.room.throne && !scene.busy && this.#beside() && !save.data.flags.throneSeen) this.#discoverThrone();
   }
 
+  // --- D'une lanterne à l'autre --------------------------------------------------------
+
+  /** La lanterne allumée près d'Eon, si rien ne l'empêche de lui confier la suite du voyage. */
+  get harbor() {
+    const { scene } = this, { player } = scene;
+    if (scene.busy || player.dead || !player.grounded || scene.arena?.fighting || this.#threatened()) return null;
+    return this.lanterns.find((l) => l.lit && Math.abs(l.x - player.x) < 48 && Math.abs(l.y - player.y) < 24) ?? null;
+  }
+
+  /** La flamme emporte Eon vers la lanterne `id` de la salle `room`. */
+  async voyage({ room, id }) {
+    const from = this.harbor, goal = ROOMS[room]?.lanterns.find((l) => l.id === id);
+    if (!from || !goal || from.id === id || !save.data.lanterns.includes(id)) return;
+    await this.pass(films.embark, from);
+    this.travel(room, { x: goal.x - 21 / TILE, y: goal.y }, { by: 'lanterne', face: 1 });
+  }
+
   // --- Lanternes --------------------------------------------------------------------
 
   #lanterns(player) {
@@ -91,15 +108,18 @@ export class Story {
   }
 
   #checkpoint(lantern) {
+    save.data.flags.bougie = false;              // la bougie de secours se rallume à chaque flamme
     save.data.room = this.room.id;
     save.data.position = { x: lantern.x - 21, y: lantern.y };
+    save.data.spot = null;                       // reprendre tout de suite, c'est reprendre ici
     save.commit();
   }
 
   async #rest(lantern) {
     this.#checkpoint(lantern);
     await this.film(films.rest, lantern);
-    bus.emit('message', { text: save.persistent ? 'Partie sauvegardée. Dans l’ombre, tout s’est relevé aussi.' : 'Sauvegarde bloquée par le navigateur.', seconds: 3.2 });
+    const roads = save.data.lanterns.length > 1;
+    bus.emit('message', { text: !save.persistent ? 'Sauvegarde bloquée par le navigateur.' : roads ? ['Partie sauvegardée. D’ici, la carte ', { key: 'map' }, ' te mène aux autres lanternes.'] : 'Partie sauvegardée. Dans l’ombre, tout s’est relevé aussi.', seconds: roads ? 4.4 : 3.2 });
   }
 
   // --- Trésors ------------------------------------------------------------------------
@@ -107,6 +127,7 @@ export class Story {
   async #claim(relic) {
     Progress.collect(relic.data);
     const { player } = this.scene, { type, weapon, id } = relic.data;
+    if (weapon) this.scene.arm(weapon);              // ses images arrivent pendant la scène
     if (type === 'souvenir') { await this.film(tales.remember, relic, MEMORIES[id]); return; }
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
     if (weapon) player.arsenal.equip(weapon);        // pas avant : elle est encore dans la pierre ou le coffre
@@ -127,8 +148,9 @@ export class Story {
   // --- Rencontres -----------------------------------------------------------------------
 
   async #meet(person) {
-    const { data } = save, talk = conversation(person.who, person.talk);
+    const { data } = save, talk = conversation(person.who, person.talk), shop = person.who === 'mitaine';
     let goal = null;
+    if (shop && !talk.id && person.told) { bus.emit('pause-request', 'shop'); return; }      // les politesses, une fois suffit
     if (person.dock && !data.docks.includes(person.dock)) data.docks.push(person.dock);
     if (talk.id) data.talks.push(talk.id);
     const docks = person.dock ? data.docks.filter((d) => d !== person.dock) : [];
@@ -137,6 +159,7 @@ export class Story {
     if (talk.gift) this.#give(talk.gift);
     save.commit();
     if (goal) this.#sail(goal);
+    if (shop) bus.emit('pause-request', 'shop');
   }
 
   #give(gift) {
@@ -185,8 +208,10 @@ export class Story {
     this.travel(to, at, { by: 'porte', face: ROOMS[to].door.side });
   }
 
-  /** Change de salle. `by` : 'porte', 'passage', 'barque' ou 'trône' ; `face` : où regarder en arrivant. */
+  /** Change de salle. `by` : 'porte', 'passage', 'barque', 'lanterne' ou 'trône' ; `face` : où regarder en arrivant. */
   travel(room, at, { by = 'passage', face = 1 } = {}) {
+    if (this.leaving) return;                    // déjà en chemin : une salle ne se charge qu'une fois
+    this.leaving = true;
     const first = !save.data.zones.includes(ROOMS[room].zone) || (room === 'reliquaire' && !save.data.explored.reliquaire);
     save.data.room = room;
     save.data.position = { x: at.x * TILE, y: at.y * TILE };
@@ -242,8 +267,10 @@ export class Story {
   fall(delay = 1.7) {
     const { scene } = this, cam = scene.cameras.main;
     scene.busy = true;
-    save.data.deaths++;
-    save.data.spot = null;
+    const { safe } = scene.hazards;
+    scene.combat.purse.drop(safe.x, safe.y);
+    Object.assign(save.data, { deaths: save.data.deaths + 1, spot: null });
+    save.data.flags.bougie = false;
     save.commit();
     audio.music(null, { fade: 1.2 });
     bus.emit('fallen', true);

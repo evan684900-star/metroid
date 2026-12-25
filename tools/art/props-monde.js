@@ -17,6 +17,41 @@ float limb(vec3 p,vec3 a,vec3 b,vec3 c,float r0,float r1){vec3 m=(a+b)*.5;return
 `;
 
 export const WORLD_PROPS = [
+  // ---------------------------------------------------------------- L'étal de Dame Mitaine : tout y est à vendre, sauf la malle
+  M('etal', /* glsl */`
+#define SACK 30.
+#define TEAL 28.
+vec2 coat(vec2 r,vec3 p,vec3 at,float s,float m,float len){vec3 q=(p-at)/s;float t=clamp(-q.y/len,0.,1.);float a=atan(q.z,q.x);float w=mix(3.,6.6,t)+sin(a*5.)*.4*t;float d=max(length(q.xz*vec2(1.,1.7))-w,max(q.y,-len-q.y-sin(a*3.)*.8));for(float k=-1.;k<2.;k+=2.)d=min(d,cone2(q,vec3(k*2.,-1.6,0),vec3(k*7.4,-10.,0),1.8,2.));return U(r,vec2(d*.6*s,m));}
+vec2 map(vec3 p){vec2 r=vec2(1e3,0);
+ // montants et traverse
+ for(float s=-1.;s<2.;s+=2.){r=U(r,vec2(caps(p,vec3(s*50.,0,-10.),vec3(s*48.,84.,-10.),1.8)+(noise(p*vec3(.6,.1,.6))-.5)*.6,WOOD));r=U(r,vec2(caps(p,vec3(s*50.,0,14.),vec3(s*48.,66.,14.),1.6),WOOD));r=U(r,vec2(ell(p-vec3(s*50.,1.4,2.),vec3(3.6,2.,15.)),WOOD));}
+ r=U(r,vec2(caps(p,vec3(-49.,62.,2.),vec3(49.,62.,2.),1.),BRONZE));
+ // l'auvent, rapiécé, festonné
+ {vec3 q=p-vec3(0,78.,2.);float sag=cos(q.x*.063)*2.2;float y=q.y+sag+q.z*.62;float d=max(max(abs(y)-.8,abs(q.x)-54.),abs(q.z)-17.);r=U(r,vec2(d*.55,RED));
+  float e=abs(fract(q.x/9.)-.5)*9.;vec3 v=vec3(e,q.y+sag+10.6,q.z-17.);float f=max(max(abs(v.z)-.7,abs(q.x)-54.),max(v.y,-v.y-5.6-sqrt(max(0.,20.-e*e))*.7));r=U(r,vec2(f*.6,RED));
+  r=U(r,vec2(caps(p,vec3(-54.,88.6,-15.),vec3(54.,88.6,-15.),1.),WOOD));}
+ // vêtements pendus
+ r=coat(r,p,vec3(-36.,58.,2.),1.,CLOAK,24.);r=coat(r,p,vec3(-19.,58.,2.),.92,TEAL,27.);r=coat(r,p,vec3(-3.,58.,2.),.86,AMBER,20.);
+ for(float i=0.;i<3.;i++){vec3 a=vec3(i<1.?-36.:i<2.?-19.:-3.,59.,2.);r=U(r,vec2(torus(p-a-vec3(0,3.,0),1.7,.45),IRON));}
+ // écharpes
+ for(float i=0.;i<3.;i++){vec3 q=p-vec3(13.+i*7.4,61.,2.);float l=26.-i*5.;float d=max(max(abs(abs(q.z)-1.8)-.7,abs(q.x-sin(q.y*.2+i)*.6)-2.6),max(q.y-1.,-q.y-l));r=U(r,vec2(d*.7,i<1.?ROSE:i<2.?MOSS:SACK));r=U(r,vec2(max(max(abs(abs(q.z)-1.8)-.8,abs(fract(q.x*.7)-.5)-.2),max(abs(q.y+l+1.4)-1.6,abs(q.x)-2.8))*.7,WAX));}
+ // le comptoir, et ce qui déborde dessus
+ {vec3 q=p-vec3(24.,9.,8.);r=U(r,vec2(rbox(q,vec3(23.,9.,8.),.6)+(noise(p*vec3(.1,.8,.1))-.5)*.4,WOOD));r=U(r,vec2(rbox(q-vec3(0,9.6,0),vec3(25.,1.,9.6),.4),WOOD));float w=abs(fract(q.x/7.)-.5)*7.;vec3 c=q-vec3(2.,5.4,9.6);r=U(r,vec2(max(max(abs(c.z)-.6,abs(c.x)-13.),max(c.y-4.8,-c.y-1.+w*.9))*.7,FUNGUS));r=U(r,vec2(max(max(abs(q.y-10.8)-.5,abs(q.x-2.)-13.),abs(q.z)-10.)*.8,FUNGUS));}
+ // pile de chapeaux
+ {vec3 q=p-vec3(12.,20.6,8.);r=U(r,vec2(max(length(q.xz)-7.4,abs(q.y)-.6)*.8,WAX));r=U(r,vec2(max(ell(q,vec3(4.6,5.,4.6)),-q.y),WAX));q.y-=4.6;r=U(r,vec2(max(length(q.xz-vec2(.8,0))-6.,abs(q.y)-.5)*.8,RED));r=U(r,vec2(cyl(q-vec3(.8,3.4,0),3.7,3.4),RED));q.y-=8.;r=U(r,vec2(max(ell(q-vec3(0,-.6,0),vec3(4.8,4.4,4.8)),-q.y-.6),MOSS));r=U(r,vec2(length(q-vec3(0,4.4,0))-1.5,WAX));}
+ // bobines, bocal de boutons, petite caisse
+ for(float i=0.;i<3.;i++){vec3 q=p-vec3(25.+i*5.,22.4,11.-i*1.4);r=U(r,vec2(cyl(q,1.6,2.2),i<1.?RED:i<2.?VERDI:AMBER));r=U(r,vec2(max(length(q.xz)-2.1,abs(abs(q.y)-2.)-.4),WOOD));}
+ {vec3 q=p-vec3(40.6,23.6,7.);r=U(r,vec2(max(cyl(q,3.8,4.2),-cyl(q-vec3(0,2.,0),3.,5.)),GLASS));for(float i=0.;i<7.;i++)r=U(r,vec2(length(q-vec3(sin(i*2.4)*2.6,-2.6+i*.7,cos(i*2.4)*2.6))-1.2,mod(i,3.)<1.?RED:mod(i,3.)<2.?GOLD:WAX));r=U(r,vec2(cyl(q-vec3(0,4.8,0),3.4,.7),BRONZE));}
+ // la malle, bien fermée
+ {vec3 q=p-vec3(-34.,7.,10.);r=U(r,vec2(rbox(q,vec3(13.,7.,7.),.6),BOOT));r=U(r,vec2(max(length((q-vec3(0,6.6,0)).yz)-7.,abs(q.x)-13.),BOOT));for(float s=-1.;s<2.;s++)r=U(r,vec2(max(max(rbox(q,vec3(14.,7.4,7.4),.4),-9.),abs(q.x-s*9.6)-1.1),BRONZE));r=U(r,vec2(max(max(length((q-vec3(0,6.6,0)).yz)-7.4,-q.y+6.),abs(abs(q.x)-9.6)-1.1),BRONZE));r=U(r,vec2(rbox(q-vec3(0,5.4,7.4),vec3(2.,2.4,.8),.4),GOLD));}
+ // la lampe
+ {vec3 q=p-vec3(45.,52.,10.);r=U(r,vec2(caps(p,vec3(45.,64.,6.),vec3(45.,58.,10.),.4),IRON));r=U(r,vec2(ell(q,vec3(2.2,3.2,2.2)),FLAMEM));r=U(r,vec2(cyl(q-vec3(0,4.6,0),3.6,.7),BRONZE));r=U(r,vec2(cyl(q+vec3(0,4.4,0),3.4,.7),BRONZE));for(float i=0.;i<4.;i++){float a=i*1.571+.6;r=U(r,vec2(caps(q,vec3(cos(a)*3.,-4.,sin(a)*3.),vec3(cos(a)*3.,4.6,sin(a)*3.),.4),BRONZE));}}
+ return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){
+ if(m==RED&&p.y>58.){float k=fract(p.x/18.+.25);if(k<.5)m=WAX;L=L*.75+.18;if(noise(vec3(floor(p.x/7.),floor(p.z/7.),3.))>.86&&p.y>70.){m=VERDI;L-=.05;}}
+ if(m==WOOD)L+=(noise(p*vec3(.2,1.1,.6))-.5)*.3;if(m==CLOAK||m==TEAL||m==AMBER||m==ROSE||m==SACK||(m==MOSS&&p.y>34.))L=L*.85+.32+(noise(p*vec3(.9,.14,.9))-.5)*.24;
+ if(m==CLOAK&&abs(p.x+36.)<.9)m=GOLD;if(m==TEAL&&p.y<36.&&p.y>33.)m=WAX;if(m==AMBER&&fract(p.y*.22)<.3)L-=.25;if(m==FUNGUS)L=L*.8+.12;}`,
+    { etal: { w: 124, h: 104, ox: 62, oy: 97, yaw: 0.12, pitch: 0.2, ramps: { 11: ramp('140c14 2e1b22 553224 86552e b98548 e6bd78'), 28: ramp('0b2428 164a48 2a7a6a 5cb08a b4e0a8'), 30: ramp('1c1a40 3c3a7c 7a74bc b8b0e4'), 21: ramp('24103a 4a2060 8a3c84 cc74a0 ffc0b8'), 22: ramp('4a1c14 9c4a18 e09430 ffd868'), 23: ramp('5a1838 a83a5c ee7c84 ffc0b0') } } }),
   // ---------------------------------------------------------------- Forêt
   M('arbre', TREE + /* glsl */`
 vec2 map(vec3 p){float id=uP[0];p.x+=sin(p.y*.022+id*2.)*14.*smoothstep(0.,120.,p.y);float a=atan(p.z,p.x),foot=smoothstep(52.,0.,p.y),w=14.+id*2.;

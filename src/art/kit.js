@@ -3,7 +3,7 @@ import { ART } from './manifest.js';
 import { canvas, hash } from './pixels.js';
 
 export const EON = ART.eon;
-export const ARMS = ART.arms;            // Eon qui frappe : autre planche, mêmes pieds
+export const ARMS = ART.arms;            // Eon qui frappe : une planche par arme, mêmes pieds
 export const CARRY = ART.carry;          // Eon qui porte son arme : mêmes numéros d'images que EON
 export const FOE_SHEETS = ART.foes;
 export const COVERS = ART.covers;        // pans de mur posés par-dessus un passage
@@ -11,10 +11,13 @@ export const COVERS = ART.covers;        // pans de mur posés par-dessus un pas
 /** Planches d'images de même taille : clé de texture → fichier et fiche. */
 export const SPRITES = {
   eon: { file: 'assets/art/eon.png', sheet: EON },
-  'eon-armes': { file: 'assets/art/eon-armes.png', sheet: ARMS },
-  ...Object.fromEntries(['epee', 'spectrale', 'lance', 'faux'].map((id) => [`eon-${id}`, { file: `assets/art/eon-${id}.png`, sheet: CARRY }])),
+  ...Object.fromEntries(Object.entries(ARMS).flatMap(([id, sheet]) => [[`coups-${id}`, { file: `assets/art/coups-${id}.png`, sheet }], [`eon-${id}`, { file: `assets/art/eon-${id}.png`, sheet: CARRY }]])),
+  ...Object.fromEntries(ART.hats.order.map((id) => [`coiffe-${id}`, { file: `assets/art/coiffe-${id}.png`, sheet: { width: ART.hats.size, height: ART.hats.size } }])),
+  familiers: { file: 'assets/art/familiers.png', sheet: ART.pets },
   ...Object.fromEntries(Object.entries(FOE_SHEETS).map(([name, sheet]) => [name, { file: `assets/art/${name}.png`, sheet }])),
 };
+/** Ce qu'Eon porte ne se charge que s'il le porte : armes, coiffes. */
+export const ON_DEMAND = /^(coups-|coiffe-|eon-)/;
 export const PROPS_FILE = 'assets/art/props.png';
 
 /** Paysages : ciel, plan lointain, plan moyen, silhouettes proches, et la couleur sous chaque plan. */

@@ -66,6 +66,7 @@ export const royaume = {
     { id: 'm-orchestre', type: 'souvenir', x: 135.5, y: 39.4 },
     { id: 'o-couronne', type: 'coffre', object: 'couronne', x: 168, y: 26 },
     { id: 'echo-9', type: 'eclat', gain: 'echo', x: 34, y: 68 },
+    { id: 't-lame-d-air', type: 'coffre', talisman: 'lame-d-air', x: 5, y: 44 },
   ],
   barriers: [
     { id: 'voile-palais', type: 'voile', x: 112, y: 52, w: 2, h: 22 },

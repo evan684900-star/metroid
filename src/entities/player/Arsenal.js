@@ -1,6 +1,7 @@
 import { WEAPONS } from '../../data/weapons.js';
 import { ARMS } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
+import { perk } from '../../systems/Perks.js';
 
 const BUFFER = 0.24;        // un clic un peu en avance compte quand même
 const CHAIN = 0.34;         // temps laissé pour continuer un combo
@@ -64,9 +65,10 @@ export class Arsenal {
     this.clock = 0;
     this.last = 0;
     this.struck = new Set();
-    this.sheet = ARMS.anims[move.anim];
+    this.sheet = ARMS[this.id].anims[move.anim];
+    this.pace = 1 + perk('haste');
     this.span = this.sheet.count / this.sheet.fps;
-    this.window = this.span + CHAIN;             // cliquer vite pendant le coup continue aussi le combo
+    this.window = this.span / this.pace + CHAIN; // cliquer vite pendant le coup continue aussi le combo
     this.drawn = false;
     if (axis) player.face(axis);
     audio.play(weapon.sound);
@@ -74,7 +76,7 @@ export class Arsenal {
 
   #swing(c, dt) {
     const { move, player } = this;
-    this.clock += dt;
+    this.clock += dt * this.pace;
     const t = this.clock / this.span, [from, to] = move.hit;
     if (t >= from && !this.drawn) {
       this.drawn = true;
@@ -92,12 +94,12 @@ export class Arsenal {
     this.move = null;
     this.charging = true;
     this.clock = 0;
-    this.sheet = ARMS.anims[`${this.id}-tenir`];
+    this.sheet = ARMS[this.id].anims[`${this.id}-tenir`];
   }
 
   #charge(c, dt) {
     this.clock += dt;
-    if (!this.ready && this.clock >= this.weapon.charge) {
+    if (!this.ready && this.clock >= this.weapon.charge * (1 - perk('windup'))) {
       this.ready = true;
       audio.play('charge');
       this.player.emit('charged', this.weapon);

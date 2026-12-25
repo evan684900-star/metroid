@@ -1,7 +1,11 @@
 import { PLAYER as P } from '../../data/player.js';
 import { DEPTH } from '../../data/constants.js';
 import { EON, ARMS, CARRY } from '../../art/kit.js';
+import { armed } from '../../art/outfit.js';
+import { piece } from '../../data/wardrobe.js';
 import { Scarf } from '../../life/Scarf.js';
+import { Hat } from '../../life/Hat.js';
+import { Aura } from '../../life/Aura.js';
 import { input } from '../../core/input.js';
 import { save } from '../../core/save.js';
 import { audio } from '../../core/audio.js';
@@ -30,6 +34,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     this.arms = scene.add.sprite(x, y, 'eon', 0).setDepth(DEPTH.player).setVisible(false);
     this.scarf = new Scarf(scene, x, y - 26, DEPTH.player - 1);
+    this.hat = new Hat(scene, DEPTH.player);
+    this.aura = new Aura(scene);
     this.facing = 1;
     this.shown = true;
     this.fade = 1;
@@ -44,6 +50,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.arsenal.equip(save.data.weapon);
     this.vitals = new Vitals();
     this.play('eon-idle');
+    this.wear(save.data.worn);
+  }
+
+  /** Enfile une tenue ; les planches sont repeintes ailleurs, voir art/outfit.js. */
+  wear(worn) {
+    const hat = piece(worn, 'coiffe').id;
+    this.scarf.wear(worn);
+    this.hat.wear(hat === 'aucune' ? null : hat);
+    this.aura.wear(piece(worn, 'aureole').around);
   }
 
   get grounded() { return this.movement.grounded; }
@@ -70,19 +85,26 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.arsenal.cancel();
     this.casting = null;
     this.scarf.reset(x, y - 26);
+    this.scene.companion?.recall();
   }
 
+  // Les parties du corps qui changent de couleur avec lui.
+  get #skins() { return [this, this.arms, this.hat.sprite]; }
+
   // Trois planches se relaient sur les mêmes pieds : mains nues, arme portée, arme qui frappe.
-  setVisible(on) { this.shown = on; this.scarf?.setVisible(on); return this.#relay(); }
-  setAlpha(a) { this.fade = a; this.scarf?.setAlpha(a); this.arms?.setAlpha(a); return super.setAlpha(a); }
-  setDepth(d) { this.arms?.setDepth(d); return super.setDepth(d); }
+  setVisible(on) { this.shown = on; for (const part of [this.scarf, this.hat, this.aura]) part?.setVisible(on); return this.#relay(); }
+  setAlpha(a) { this.fade = a; for (const part of [this.scarf, this.arms, this.aura, this.hat?.sprite]) part?.setAlpha(a); return super.setAlpha(a); }
+  setDepth(d) { this.arms?.setDepth(d); this.hat?.sprite.setDepth(d); return super.setDepth(d); }
   /** L'image d'Eon réellement visible. */
   get figure() { return this.arms.visible ? this.arms : this; }
-  get #swinging() { return !!this.arsenal.active && !this.pose && !this.script; }
+  get #swinging() { return (!!this.arsenal.active || this.movement.gliding) && !this.pose && !this.script; }
+  /** Image de la planche d'armes à montrer. */
+  get #stroke() { return this.arsenal.active ? this.arsenal.image : this.arsenal.weapon.canopy; }
 
   #relay() {
-    const id = this.arsenal?.id;
-    if (id && this.#swinging) this.#hold('eon-armes', ARMS, this.arsenal.image);
+    // Une planche encore en route : il garde les mains vides un instant de plus.
+    const held = this.arsenal?.id, id = held && armed(this.scene.textures, held) ? held : null;
+    if (id && this.#swinging) this.#hold(`coups-${id}`, ARMS[id], this.#stroke);
     else if (id) this.#hold(`eon-${id}`, CARRY, this.frame.name);
     this.arms?.setVisible(this.shown && !!id);
     return super.setVisible(this.shown && !id);
@@ -94,25 +116,28 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     else if (arms.frame.name !== image) arms.setFrame(image);
   }
 
-  /** Après la physique : l'arme et l'écharpe rejoignent le corps. */
+  /** Après la physique : l'arme, l'écharpe et la coiffe rejoignent le corps. */
   dress(time, dt) {
     this.arms.setPosition(this.x, this.y);
     this.#relay();
-    const striking = this.arms.visible && this.#swinging, sheet = striking ? ARMS : EON;
-    const [nx, ny] = sheet.necks[striking ? this.arsenal.image : Number(this.frame.name)] ?? [sheet.ox, sheet.oy - 26];
+    const striking = this.arms.visible && this.#swinging, sheet = striking ? ARMS[this.arsenal.id] : EON;
+    const image = striking ? this.#stroke : Number(this.frame.name), side = this.flipX ? -1 : 1;
+    const [nx, ny] = sheet.necks[image] ?? [sheet.ox, sheet.oy - 26], head = sheet.heads[image];
     this.scarf.life = this.vitals.hp / this.vitals.maxHp;
-    this.scarf.update(time, dt, { x: this.x + (nx - sheet.ox) * (this.flipX ? -1 : 1), y: this.y + ny - sheet.oy }, this.facing);
+    this.scarf.update(time, dt, { x: this.x + (nx - sheet.ox) * side, y: this.y + ny - sheet.oy }, this.facing);
+    this.hat.update(dt, this.x, this.y, head, side, this.body.velocity.x * side);
+    this.aura.update(time, this.x + (head?.[0] ?? 0) * side, this.y + (head?.[1] ?? -34));
   }
 
   /** Une couleur le recouvre un instant : blessure ou soin. */
   glint(color, seconds) {
     this.shine = seconds;
-    for (const s of [this, this.arms]) s.setTint(color).setTintMode(Phaser.TintModes.FILL);
+    for (const s of this.#skins) s.setTint(color).setTintMode(Phaser.TintModes.FILL);
   }
 
   #fadeGlint(dt) {
     if (!(this.shine > 0) || (this.shine -= dt) > 0) return;
-    for (const s of [this, this.arms]) s.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    for (const s of this.#skins) s.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
   }
 
   readControls() {
@@ -170,7 +195,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   #flicker() {
     const blink = this.guard === 'hurt' && this.safe > 0 && !this.dead && !this.script;
     const alpha = blink && Math.floor(this.safe * 16) % 2 ? 0.35 : 1;
-    if (this.blinking || blink) super.setAlpha(this.fade * alpha), this.arms.setAlpha(this.fade * alpha);
+    if (this.blinking || blink) super.setAlpha(this.fade * alpha), this.arms.setAlpha(this.fade * alpha), this.hat.sprite.setAlpha(this.fade * alpha);
     this.blinking = blink;
   }
 }

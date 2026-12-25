@@ -177,6 +177,7 @@ export const reliquaire = {
   people: [
     { who: 'scribe', x: 107, y: 40, talk: 'reliquaire' },
     { who: 'enfant', x: 135, y: 19, talk: 'reliquaire' },
+    { who: 'mitaine', x: 32.8, y: 40, talk: 'reliquaire' },        // sa boutique est à deux pas de la première lanterne
   ],
 
   foes: [
@@ -198,7 +199,7 @@ export const reliquaire = {
   props: [
     // Vestibule
     ['chain', 18.6, 22, { h: 120, end: 0 }], ['column', 19.4, 40, { h: 280 }], ['candles-0', 21, 39], ['banner', 24.6, 22, { v: 0, drop: 30 }],
-    ['statue-1', 31.6, 40], ['candles-2', 33.8, 40], ['remains', 41.4, 40], ['chain', 38, 28, { h: 60, end: 2 }], ['urns', 41.8, 40, { flip: true }],
+    ['etal', 31, 40], ['remains', 41.4, 40], ['chain', 38, 28, { h: 60, end: 2 }], ['urns', 41.8, 40, { flip: true }],
     // Gisants
     ['sarcophagus', 50.4, 40], ['column', 46.6, 40, { h: 250 }], ['statue-0', 58.4, 40], ['sarcophagus', 63, 40, { flip: true }], ['rubble-1', 55.6, 40],
     ['banner', 58, 28, { v: 1 }], ['column', 69.6, 40, { h: 250 }], ['chain', 65, 24, { h: 80, end: 2 }], ['candles-1', 71.4, 40], ['candles-0', 75, 39], ['candles-2', 82.2, 39], ['banner', 72.6, 27, { v: 0 }], ['rubble-0', 66.6, 40],

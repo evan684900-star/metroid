@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Nétherion</title>
-  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge et à l'auréole brisée, dans les ruines englouties d'un royaume souterrain : sept régions reliées entre elles (ruines, forêt, mines, cathédrale, lac, palais, abîme), carte du monde, cinq boss, dialogues et souvenirs, deux fins. Cinématiques, musique d'orchestre, combats rapides, quatre armes, cinq pouvoirs, passages secrets. Ambiance sombre, bleu nuit et or.">
+  <meta name="claude:search" content="Nétherion est un jeu vidéo 2D de type metroidvania en pixel art, jouable au clavier, à la manette ou au doigt. On y dirige Eon, silhouette encapuchonnée à l'écharpe rouge et à l'auréole brisée, dans les ruines englouties d'un royaume souterrain : sept régions reliées entre elles (ruines, forêt, mines, cathédrale, lac, palais, abîme), carte du monde, cinq boss, dialogues et souvenirs, deux fins. Cinématiques, musique d'orchestre, combats rapides, huit armes, cinq pouvoirs, talismans, une boutique et cent dix-neuf parures, passages secrets. Ambiance sombre, bleu nuit et or.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#04050f">
   <meta name="description" content="Nétherion, un metroidvania en pixel art jouable dans le navigateur.">
@@ -24,6 +24,7 @@
       </div>
       <div class="zone" role="status"><strong></strong><span></span></div>
       <div class="boss" role="status"><strong></strong><div class="needle"></div></div>
+      <p class="purse" role="status"><b></b><small></small></p>
       <p class="toast" role="status"></p>
       <p class="news" role="status"><small></small><span></span></p>
       <p class="inscription" role="status"></p>
@@ -111,12 +112,13 @@
       </div>
     </section>
 
-    <!-- Le carnet : six pages et leurs onglets -->
+    <!-- Le carnet : huit pages et leurs onglets -->
     <section class="screen map" data-screen="map" aria-label="Carte du monde" hidden>
       <canvas role="img" aria-label="Carte des salles explorées"></canvas>
       <p class="where"></p>
       <ul class="legend"></ul>
       <div class="tools">
+        <button type="button" class="voyage" hidden>Voyager</button>
         <button type="button" data-zoom="1" aria-label="Approcher">+</button>
         <button type="button" data-zoom="-1" aria-label="Éloigner">−</button>
       </div>
@@ -125,12 +127,24 @@
     <section class="screen folio" data-screen="bag" aria-label="Inventaire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="arms" aria-label="Armes" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="powers" aria-label="Pouvoirs" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="charms" aria-label="Talismans" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="wardrobe" aria-label="Garde-robe" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="lore" aria-label="Mémoire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <header class="tabs notebook" hidden>
       <button type="button" class="flip" data-flip="-1" aria-label="Page précédente"></button>
       <div role="tablist"></div>
       <button type="button" class="flip" data-flip="1" aria-label="Page suivante"></button>
       <button type="button" class="shut" data-back aria-label="Fermer le carnet"></button>
+    </header>
+
+    <!-- La boutique de Dame Mitaine -->
+    <section class="screen folio shop" data-screen="shop" aria-label="Boutique de Dame Mitaine" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <header class="tabs notebook shop" hidden>
+      <p class="wealth" aria-label="Grelots"><span></span></p>
+      <button type="button" class="flip" data-flip="-1" aria-label="Étal précédent"></button>
+      <div role="tablist"></div>
+      <button type="button" class="flip" data-flip="1" aria-label="Étal suivant"></button>
+      <button type="button" class="shut" data-back aria-label="Quitter la boutique"></button>
     </header>
 
     <section class="screen panel" data-screen="options" aria-label="Options" hidden>

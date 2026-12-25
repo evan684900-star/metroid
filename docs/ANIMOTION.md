@@ -68,21 +68,34 @@ eon: { file: 'assets/sprites/eon.png', frame: [60, 60] },
 ```
 
 ## Eon et ses armes
-`assets/art/eon-armes.png` : images de **144 × 118 px**, pieds en x = 60, y = 90. Eon **et** son
-arme sont sur l'image ; le tracé lumineux du coup est ajouté par le jeu.
+Une planche par arme, `assets/art/coups-<arme>.png` : images de **144 × 118 px**, pieds en x = 60,
+y = 90. Eon **et** son arme sont sur l'image ; le tracé lumineux du coup est ajouté par le jeu.
 
-| Arme | Coups, images de début à fin |
-|---|---|
-| Épée ancienne | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-47 |
-| Lame spectrale | `1` 48-52 · `2` 53-57 · `3` 58-62 · `4` 63-68 · `haut` 69-73 · `air` 74-78 · `bas` 79-82 · `tenir` 83-86 · `charge` 87-92 |
-| Lance abyssale | `1` 93-98 · `2` 99-104 · `3` 105-112 · `haut` 113-117 · `air` 118-123 · `bas` 124-127 · `tenir` 128-131 · `charge` 132-139 |
-| Faux maudite | `1` 140-147 · `2` 148-155 · `haut` 156-161 · `air` 162-169 · `bas` 170-173 · `tenir` 174-177 · `charge` 178-188 |
+| Arme | Planche | Coups, images de début à fin |
+|---|---|---|
+| Épée ancienne | `coups-epee.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-47 |
+| Lame spectrale | `coups-spectrale.png` | `1` 0-4 · `2` 5-9 · `3` 10-14 · `4` 15-20 · `haut` 21-25 · `air` 26-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-44 |
+| Lance abyssale | `coups-lance.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-46 |
+| Faux maudite | `coups-faux.png` | `1` 0-7 · `2` 8-15 · `haut` 16-21 · `air` 22-29 · `bas` 30-33 · `tenir` 34-37 · `charge` 38-48 |
+| Ciseaux de Mitaine | `coups-ciseaux.png` | `1` 0-4 · `2` 5-9 · `3` 10-15 · `haut` 16-20 · `air` 21-25 · `bas` 26-29 · `tenir` 30-33 · `charge` 34-41 |
+| Marteau-cloche | `coups-marteau.png` | `1` 0-7 · `2` 8-15 · `haut` 16-21 · `air` 22-29 · `bas` 30-33 · `tenir` 34-37 · `charge` 38-45 |
+| Plume du Scribe | `coups-plume.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-47 |
+| Ombrelle | `coups-ombrelle.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-49 |
 
 ### Eon qui porte son arme
-`eon-epee.png`, `eon-spectrale.png`, `eon-lance.png` et `eon-faux.png` : images de **124 × 100 px**,
-pieds en x = 60, y = 82. Ce sont **les mêmes images, dans le même ordre**, que la planche `eon`, avec
-l'arme en main. Si tu redessines `eon.png`, refais donc aussi ces quatre planches : dès qu'Eon a une
-arme, ce sont elles qu'on voit.
+`eon-<arme>.png` (huit planches) : images de **124 × 100 px**, pieds en x = 60, y = 82. Ce sont **les
+mêmes images, dans le même ordre**, que la planche `eon`, avec l'arme en main. Si tu redessines
+`eon.png`, refais donc aussi ces huit planches : dès qu'Eon a une arme, ce sont elles qu'on voit.
+
+### La garde-robe
+- **Manteaux et écharpes ne sont pas des planches** : le jeu change les couleurs une par une, à partir
+  des palettes de `src/data/dyes.js`. Garde donc exactement les bleus du manteau d'origine, sinon les
+  teintures ne prendront plus.
+- **Coiffes**, `coiffe-<nom>.png` (28) : la coiffe seule, en **56 × 56 px**, posée sur la tête en
+  x = 28, y = 36, dans toutes les inclinaisons et avec trois temps de balancement.
+- **Compagnons**, `familiers.png` : images de **26 × 26 px**, centre en (13, 13), six images chacun :
+  `feufollet` 0-5 · `mite` 6-11 · `poisson` 12-17 · `grue` 18-23 · `crane` 24-29 · `cle` 30-35 ·
+  `theiere` 36-41 · `meduse` 42-47 · `boule` 48-53 · `oeil` 54-59 · `clochette` 60-65 · `lune` 66-71.
 
 ## Ennemis
 Tournés vers la **droite**, une planche chacun dans `assets/art/`.
@@ -107,6 +120,7 @@ Tournés vers la **droite**, une planche chacun dans `assets/art/`.
 | **Cœur de l’Abîme**, `coeur.png` | 176×182, pieds (88, 168) | `sleep` 0-7 · `idle` 8-17 · `gaze` 18-25 · `rage` 26-33 · `wind` 34-39 · `burst` 40-45 · `hurt` 46-47 · `death` 48-61 |
 | Le Scribe, `scribe.png` | 60×58, pieds (28, 52) | `idle` 0-9 · `talk` 10-15 |
 | L’Enfant, `enfant.png` | 40×58, pieds (19, 52) | `idle` 0-7 · `talk` 8-13 |
+| Dame Mitaine, `mitaine.png` | 84×86, pieds (36, 78) | `idle` 0-15 · `talk` 16-25 |
 | Le Passeur, `passeur.png` | 116×108, pieds (56, 98) | `idle` 0-9 · `talk` 10-17 |
 
 Les boss sont en gras. Le Reflet n’a pas de planche : c’est Eon, assombri par le jeu.
@@ -126,7 +140,8 @@ chacun est `ox`, `oy` dans `src/art/manifest.js` : le modèle doit rester posé 
 | Suspendus | `banner-0` 48×128 · `banner-1` 48×104 · `chain-link` 11×28 · `chain-end-0` 20×34 · `chain-end-1` 34×66 · `chain-end-2` 24×50 · `stalactite-0` 34×52 · `stalactite-1` 34×34 · `stalactite-2` 34×44 · `stalactite-3` 34×28 |
 | Reliquaire | `trone` 100×156 · `bourdon` 80×118 · `rocher` 60×30 · `coffre` 44×32 · `coffre-ouvert` 44×40 · `autel` 56×40 · `epee-plantee` 24×54 |
 | Obstacles | `herse` 26×96 · `ronces` 48×86 · `cristal` 40×44 · `cristal-vif` 40×44 |
-| Icônes d'armes | `arme-epee` 54×54 · `arme-spectrale` 54×54 · `arme-lance` 56×56 · `arme-faux` 56×56 |
+| Icônes d'armes | `arme-epee` 54×54 · `arme-spectrale` 54×54 · `arme-lance` 56×56 · `arme-faux` 56×56 · `arme-ciseaux` 54×54 · `arme-marteau` 56×56 · `arme-plume` 56×56 · `arme-ombrelle` 56×56 |
+| Boutique | `etal` 124×104 |
 | Reliques | `relique-onde` · `relique-dash` · `relique-saut` · `relique-griffe` · `relique-vision` 32×32 · `eclat-vie` · `eclat-echo` 18×22 |
 | Plantes | `glowcaps-0` 34×24 · `glowcaps-1` 26×18 · `lotus` 58×20 |
 | Premier plan | `foreground-0` 172×78 · `foreground-1` 92×106 · `foreground-2` 160×76 · `foreground-3` 132×62 |

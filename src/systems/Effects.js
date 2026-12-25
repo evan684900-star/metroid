@@ -1,6 +1,7 @@
 import { DEPTH } from '../data/constants.js';
 import { settings } from '../core/settings.js';
 import { SLASH_FRAMES } from '../art/slash.js';
+import { slashOf } from '../art/outfit.js';
 
 const GOLD = [0xffc45a, 0xfff4c8, 0xef7d31];
 const DARK = [0x0a0614, 0x2a1236, 0x851d35];
@@ -128,9 +129,9 @@ export class Effects {
     return s;
   }
 
-  slash(player, move, id) {
-    const [shape, x, y, size] = move.slash;
-    const s = this.once(`slash-${id}-${shape}-${size}`, player.x + x * player.facing, player.y - y, { depth: DEPTH.player + 1, flip: player.facing < 0 });
+  slash(player, move, id, scale = 1) {
+    const [, x, y] = move.slash;
+    const s = this.once(slashOf(this.scene, id, move), player.x + x * player.facing, player.y - y, { depth: DEPTH.player + 1, flip: player.facing < 0, scale });
     // Le tracé suit Eon pendant qu'il se dessine.
     this.flying.push({ life: SLASH_FRAMES / 24, tick: () => s.active && s.setPosition(player.x + x * player.facing, player.y - y) });
   }

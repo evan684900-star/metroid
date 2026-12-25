@@ -200,7 +200,7 @@ export function riftSheet() {
 
 /** Orbe que crachent les esprits ; quatre couleurs, du cœur au bord. */
 export const ORB = { size: 18, frames: 4 };
-export const ORB_COLORS = { orb: [0xffffff, 0xffd0c0, 0xe04a5a, 0x7a1840], 'orb-souffle': [0xffffff, 0xe6ffc4, 0x86c878, 0x24604a], 'orb-note': [0xffffff, 0xe6ccff, 0x9a62e0, 0x3d1c74], 'orb-eclair': [0xffffff, 0xc4f6ff, 0x52b4f0, 0x1c4a94] };
+export const ORB_COLORS = { orb: [0xffffff, 0xffd0c0, 0xe04a5a, 0x7a1840], 'orb-souffle': [0xffffff, 0xe6ffc4, 0x86c878, 0x24604a], 'orb-note': [0xffffff, 0xe6ccff, 0x9a62e0, 0x3d1c74], 'orb-eclair': [0xffffff, 0xc4f6ff, 0x52b4f0, 0x1c4a94], 'orb-encre': [0xc8c0ff, 0x7a6ad8, 0x2c2068, 0x0c0820], 'orb-ami': [0xffffff, 0xfff0c0, 0xf0c060, 0x7a5020] };
 export function orbSheet([core, inner, body, edge]) {
   const { size: S, frames } = ORB, c = canvas(S * frames, S), ctx = c.getContext('2d');
   for (let f = 0; f < frames; f++) {

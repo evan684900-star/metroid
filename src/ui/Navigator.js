@@ -57,7 +57,7 @@ export class Navigator {
       if (document.activeElement?.tagName === 'TEXTAREA') return;
       const flip = { KeyQ: -1, KeyE: 1 }[e.code];
       if (flip && ui.flip) { e.preventDefault(); if (!e.repeat) ui.flip(flip); return; }
-      if (ui.notebook.name) {
+      if (ui.notebook.name || ui.current === 'shop') {
         const action = input.actionFor(e);
         if (['map', 'bag', 'pause'].includes(action)) { e.preventDefault(); if (!e.repeat) ui.back(); return; }
         if (ui.current === 'map') return;                        // la carte a ses propres touches
@@ -86,12 +86,13 @@ export class Navigator {
       const fresh = ['up', 'down', 'left', 'right'].some(hit), step = fresh || (way.some(Boolean) && clock - since > HOLD && clock > next);
       if (fresh) since = clock;
       if (step) next = clock + REPEAT;
-      ui.notebook.map.push = ui.current === 'map' ? way : [0, 0];
+      const { map } = ui.notebook, look = [2, 3].map((i) => (Math.abs(pad.axes[i] ?? 0) > 0.3 ? pad.axes[i] : 0));
+      map.push = ui.current !== 'map' ? [0, 0] : map.ports ? look : way;
       if (ui.current && !ui.locked && !ui.listening) {
         if (ui.current === 'title') { if (hit('ok') || hit('start')) ui.actions.start(); }
-        else if (hit('back') || (ui.paused && (hit('start') || (hit('chart') && ui.notebook.name)))) ui.back();
+        else if (hit('back') || (ui.paused && (hit('start') || (hit('chart') && (ui.notebook.name || ui.current === 'shop'))))) ui.back();
         else if ((hit('prev') || hit('next')) && ui.flip) ui.flip(hit('next') ? 1 : -1);
-        else if (ui.current === 'map') { if (hit('in') || hit('out')) ui.notebook.map.zoom(hit('in') ? 1 : -1); }
+        else if (ui.current === 'map') { if (hit('in') || hit('out')) map.zoom(hit('in') ? 1 : -1); else if (map.ports && step) map.hop(...way); else if (map.ports && hit('ok')) map.go(); }
         else if (step) this.move(way[1] ? 0 : way[0], way[1]);
         else if (hit('ok') && document.activeElement?.tagName === 'BUTTON') document.activeElement.click();
       }

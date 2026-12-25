@@ -1,0 +1,49 @@
+// Les talismans : de petits sorts cousus dans la doublure du manteau. Chacun prend
+// `cost` points de couture ; ses effets s'additionnent (voir systems/Perks.js).
+//
+// `price` : chez Dame Mitaine, une fois `after` gardiens vaincus. Sans prix, il est
+// caché quelque part dans le royaume.
+//
+// Effets (parts : 0.2 = 20 %) :
+//   reach, haste, stagger, crit, windup            : portée, vitesse, déséquilibre, critiques, charge
+//   rage, pride                                  : dégâts quand la vie est basse, ou pleine
+//   sip, thorns, graze                           : vie par critique, dégâts rendus, dégâts d'esquive
+//   focus, balm, echo, thrift, wave              : vitesse et force du soin, Echo gagné, pouvoirs moins chers, Onde
+//   life, hide, spare                            : vie en plus, dégâts en moins, une chute évitée par repos
+//   lull, spring                                 : temps ralenti, rebond du plongeon
+//   greed, purse, nose                           : grelots en plus, bourse gardée, trésors sur la carte
+//   blade, pet                                   : lame d'air à pleine vie, le compagnon se bat
+export const TALISMANS = {
+  'gant-long': { name: 'Gant trop long', cost: 2, price: 220, text: 'Tricoté pour quelqu’un de plus grand. Tes coups portent plus loin.', does: 'Portée des armes +18 %', gives: { reach: 0.18 } },
+  metronome: { name: 'Métronome', cost: 2, price: 300, after: 1, text: 'Il bat un peu trop vite, exprès. Tes bras suivent.', does: 'Vitesse des armes +14 %', gives: { haste: 0.14 } },
+  enclume: { name: 'Enclume de poche', cost: 1, price: 150, text: 'Ridiculement petite. Ridiculement lourde.', does: 'Les ennemis chancellent 40 % plus vite', gives: { stagger: 0.4 } },
+  'dent-de-lait': { name: 'Dent de lait', cost: 1, price: 170, text: 'On la gardait sous l’oreiller. Elle sait où ça fait mal.', does: 'Coups critiques +10 %', gives: { crit: 0.1 } },
+  'dernier-carre': { name: 'Dernier carré', cost: 2, price: 260, after: 1, text: 'Un bout d’étendard. Les autres bouts n’ont pas été retrouvés.', does: 'Dégâts +45 % quand ta vie est basse', gives: { rage: 0.45 } },
+  'front-haut': { name: 'Front haut', cost: 1, price: 180, text: 'Une épingle de cérémonie. Elle tient le menton levé.', does: 'Dégâts +18 % à pleine vie', gives: { pride: 0.18 } },
+  chardon: { name: 'Chardon', cost: 1, price: 130, text: 'Il pique celui qui te touche. Toi aussi, un peu, mais on s’habitue.', does: 'Qui te blesse reçoit 18 dégâts', gives: { thorns: 18 } },
+  sangsue: { name: 'Sangsue de verre', cost: 3, price: 480, after: 2, text: 'Elle est en verre, alors elle est polie. Elle partage.', does: 'Chaque critique rend 3 points de vie', gives: { sip: 3 } },
+  sablier: { name: 'Sablier couché', cost: 2, price: 280, text: 'Posé sur le côté, il oublie de compter.', does: 'Tu te recueilles 40 % plus vite', gives: { focus: 0.4 } },
+  tisane: { name: 'Sachet de tisane', cost: 1, price: 160, text: 'Tilleul, menthe, et une feuille que personne ne reconnaît.', does: 'Le recueillement soigne 14 points de plus', gives: { balm: 14 } },
+  diapason: { name: 'Diapason fêlé', cost: 2, price: 240, text: 'Il vibre encore quand on frappe quelque chose. Il est content.', does: 'Chaque coup rend 40 % d’Echo en plus', gives: { echo: 0.4 } },
+  'fil-economie': { name: 'Bobine presque vide', cost: 1, price: 190, after: 1, text: 'On apprend à faire durer.', does: 'Les pouvoirs coûtent 25 % d’Echo en moins', gives: { thrift: 0.25 } },
+  coquillage: { name: 'Coquillage', cost: 2, price: 260, after: 1, text: 'Colle-le à ton oreille : on entend quelqu’un qui chante juste.', does: 'L’Onde est plus grande et frappe 50 % plus fort', gives: { wave: 0.5 } },
+  ressort: { name: 'Ressort de boîte à musique', cost: 1, price: 140, text: 'La danseuse a démissionné.', does: 'Le coup en plongeon te renvoie plus haut', gives: { spring: 0.22 } },
+  allumette: { name: 'Allumette', cost: 1, price: 150, text: 'Une seule. Elle ne s’éteint jamais, mais ça l’inquiète.', does: 'Les coups se chargent 35 % plus vite', gives: { windup: 0.35 } },
+  'bourse-trouee': { name: 'Bourse recousue', cost: 1, price: 200, text: 'Mitaine a refait le fond. Elle s’est vexée qu’on demande.', does: 'Tu ne perds plus de grelots en tombant', gives: { purse: 1 } },
+  pie: { name: 'Plume de pie', cost: 1, price: 250, after: 1, text: 'Volée, évidemment.', does: 'Grelots ramassés +40 %', gives: { greed: 0.4 } },
+  laisse: { name: 'Petite laisse', cost: 2, price: 380, after: 2, text: 'Personne ne tient l’autre bout. C’est une question de confiance.', does: 'Ton compagnon attaque les ennemis', gives: { pet: 9 } },
+
+  // --- Cachés dans le royaume --------------------------------------------------------
+  'coeur-de-rechange': { name: 'Cœur de rechange', cost: 3, text: 'Il est en tissu, rembourré de lettres. Il bat quand même.', does: 'Vie maximale +40', gives: { life: 40 } },
+  ecaille: { name: 'Écaille du fond', cost: 2, text: 'Quelque chose l’a perdue en se retournant. Quelque chose de grand.', does: 'Dégâts reçus −18 %', gives: { hide: 0.18 } },
+  'bougie-cire': { name: 'Bougie de secours', cost: 3, text: 'Elle brûle à ta place, une fois. Après, il faut une lanterne pour la rallumer.', does: 'Évite une chute mortelle entre deux repos', gives: { spare: 1 } },
+  frolement: { name: 'Aile de frôlement', cost: 2, text: 'Une phalène l’a laissée en gage.', does: 'Traverser un ennemi en esquive le blesse', gives: { graze: 16 } },
+  berceuse: { name: 'Berceuse', cost: 1, text: 'Six notes. Le temps s’endort toujours à la cinquième.', does: 'L’esquive parfaite ralentit le temps bien plus longtemps', gives: { lull: 0.5 } },
+  'lame-d-air': { name: 'Souffle retenu', cost: 3, text: 'Quelqu’un a inspiré avant le Grand Silence, et n’a pas fini.', does: 'À pleine vie, tes coups lancent une lame d’air', gives: { blade: 0.55 } },
+  lunette: { name: 'Lunette d’opéra', cost: 1, text: 'Pour voir ce que les autres avaient laissé tomber.', does: 'La carte montre les trésors des salles visitées', gives: { nose: 1 } },
+};
+export const TALISMAN_ORDER = Object.keys(TALISMANS);
+
+export const STITCHES = 3;               // points de couture au départ, + 1 par gardien vaincu
+/** Le fil que vend Dame Mitaine : un point de plus à chaque fois. */
+export const THREAD = [{ price: 240 }, { price: 480, after: 2 }, { price: 800, after: 4 }];

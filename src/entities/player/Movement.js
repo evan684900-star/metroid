@@ -25,6 +25,7 @@ export class Movement {
     this.grounded = false;
     this.wading = false;
     this.jumping = false;
+    this.gliding = false;
     this.coyote = 0;
     this.jumpAsk = 0;
     this.dodgeAsk = 0;
@@ -100,7 +101,7 @@ export class Movement {
     if (this.#catchLedge(c)) return;
     this.#slide(c);
     this.#jump(c);
-    this.#gravity();
+    this.#gravity(c);
     this.#footsteps(dt);
   }
 
@@ -255,8 +256,11 @@ export class Movement {
     this.player.face(-side);
   }
 
-  #gravity() {
+  #gravity(c) {
     const vy = this.body.velocity.y;
+    // L'Ombrelle ouverte au-dessus de la tête : on ne tombe plus, on descend.
+    this.gliding = !!c?.jumpHeld && !this.grounded && !this.wall && vy > 0 && !this.player.arsenal.active && !!this.player.arsenal.weapon?.canopy;
+    if (this.gliding) { this.body.setGravityY(0).setVelocityY(Math.min(vy + 9, P.glide)); return; }
     let g = vy < 0 ? P.gravityUp : P.gravityDown;
     if (!this.grounded && Math.abs(vy) < P.apexThreshold) g = P.gravityApex;
     this.body.setGravityY(g);

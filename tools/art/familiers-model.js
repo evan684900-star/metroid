@@ -1,0 +1,34 @@
+// Les compagnons de poche : de toutes petites sculptures, six images chacune.
+import { ramp } from './ramps.js';
+import { TAU, range } from './poses.js';
+
+export const FAMILIAR = { size: 26, frames: 6 };
+const pet = (name, glsl, ramps, o = {}) => ({ name, model: { name: `familier-${name}`, yaw: o.yaw ?? 0.55, pitch: o.pitch ?? 0.12, glsl: /* glsl */`
+#define A 48.
+#define B 49.
+#define C 50.
+#define D 51.
+#define T uP[0]
+#define W uP[1]
+vec2 map(vec3 p){vec2 r=vec2(1e3,0);${glsl} return r;}
+void surface(vec3 p,vec3 n,inout float m,inout float L){${o.light ?? ''}}` }, ramps: Object.fromEntries(ramps.map((c, i) => [48 + i, typeof c === 'string' ? ramp(c) : ramp(...c)])), glow: o.glow });
+const DARK = ['0a0616 0a0616'], SHINE = (c) => [c, { weight: 1.8, glow: true }];
+const eyes = (x, y, z, s = 0.9, m = 'B') => `for(float s=-1.;s<2.;s+=2.)r=U(r,vec2(ell(p-vec3(${x.toFixed(2)},${y.toFixed(2)},s*${z.toFixed(2)}),vec3(${s.toFixed(2)},${(s * 1.5).toFixed(2)},${s.toFixed(2)})),${m}));`;
+
+const PETS = [
+  pet('feufollet', `float d=ell(p-vec3(0,-1.4,0),vec3(4.4,4.6,4.4));d=smin(d,cone2(p,vec3(0,1.6,0),vec3(-1.4+T*1.2,8.6,0),2.8,.2),2.);d+=(noise(p*.6+vec3(0,-W*4.,0))-.5)*1.4;r=U(r,vec2(d*.7,A));${eyes(3.8, -0.8, 1.7)}`, [SHINE('1f6a8a 3fb8c8 8ff0e0 f0fff8'), DARK], { glow: 0x7fe3d8, light: 'if(m==A)L=.95-smoothstep(0.,9.,length(p-vec3(1.5,-1.5,1.5)))*.8;' }),
+  pet('mite', `r=U(r,vec2(ell(p-vec3(0,0,0),vec3(3.6,2.8,2.6))+(noise(p*1.4)-.5)*.6,A));${eyes(3, 0.4, 1.3, 0.8)}for(float s=-1.;s<2.;s+=2.){vec3 q=p-vec3(-.6,1.,s*1.2);q.yz=rot(-s*(.5+T*.8))*q.yz;r=U(r,vec2(max(ell(q-vec3(-.6,0,s*4.4),vec3(4.2,.6,4.6)),-9.)*.7,C));r=U(r,vec2(caps(p,vec3(3.,2.2,s*.8),vec3(5.4,5.6,s*2.6),.4),A));}`, ['5e4550 a48478 dcc09a fff4d8', DARK, '42203a 7c3648 c87840 ffd890']),
+  pet('poisson', `p.z+=sin(p.x*.4+W*6.283)*.9;float d=ell(p-vec3(.6,0,0),vec3(6.4,3.6,2.4));d=smin(d,max(cone2(p,vec3(-5.,0,0),vec3(-9.,0,0),.8,4.4),abs(p.z)-.7),1.);r=U(r,vec2(d*.8,A));r=U(r,vec2(max(cone2(p,vec3(0,3.,0),vec3(-3.,6.,0),1.8,.4),abs(p.z)-.6),C));${eyes(4.4, 0.8, 1.9, 0.9)}`, [['16243a 2c5a7a 5aa8b8 a8e8dc f0fff8', { glow: true }], DARK, ['3a2a7a 7a5ac8 c8a8f8', { glow: true }]], { glow: 0x7fb8e3 }),
+  pet('grue', `for(float s=-1.;s<2.;s+=2.){vec3 q=p;q.yz=rot(-s*(.55+T*.6))*q.yz;float t=clamp(s*q.z/8.6,0.,1.);r=U(r,vec2(max(max(abs(q.y)-.55,abs(q.x+t*2.)-3.8*(1.-t)-.2),max(-s*q.z,s*q.z-8.6))*.6,s>0.?A:C));}r=U(r,vec2(cone2(p,vec3(1.,-.4,0),vec3(6.4,4.6,0),1.5,.5),A));r=U(r,vec2(cone2(p,vec3(6.4,4.6,0),vec3(9.,3.,0),.8,.2),B));r=U(r,vec2(cone2(p,vec3(-1.,-.4,0),vec3(-7.,3.6,0),1.5,.2),C));`, ['6a6a98 a8a8cc dcdcec ffffff', 'a02638 e85a50', '5a5a8a 9090bc c8c8e0'], { yaw: 0.4, pitch: 0.3 }),
+  pet('crane', `float d=ell(p-vec3(0,.6,0),vec3(4.8,4.6,4.4));d=smin(d,rbox(p-vec3(2.2,-3.6-max(0.,T)*.9,0),vec3(1.8,1.2,2.2),.5),.9);r=U(r,vec2(d,A));for(float s=-1.;s<2.;s+=2.)r=U(r,vec2(ell(p-vec3(4.,.2,s*1.9),vec3(1.3,1.6,1.3)),B));r=U(r,vec2(ell(p-vec3(4.9,-1.7,0),vec3(.6,.7,.5)),B));r=U(r,vec2(caps(p,vec3(-.4,5.,0),vec3(-.4,7.,0),1.1),D));r=U(r,vec2(ell(p-vec3(-.4+T*.3,9.4,0),vec3(1.,1.8,1.)),C));`, ['3a3044 7a6c74 b8a898 f0e2c0 fffbe8', DARK, SHINE('ff8a2a ffd060 fff8d8'), '6a2030 b84848'], { glow: 0xffa040 }),
+  pet('cle', `vec3 q=p;q.xy=rot(.5)*q.xy;r=U(r,vec2(caps(q,vec3(0,-6.4,0),vec3(0,2.,0),.8),A));r=U(r,vec2(torus(q-vec3(0,4.6,0),2.4,.9),A));r=U(r,vec2(rbox(q-vec3(1.8,-5.6,0),vec3(1.4,.7,.6),.2),A));r=U(r,vec2(rbox(q-vec3(1.5,-3.4,0),vec3(1.1,.7,.6),.2),A));r=U(r,vec2(length(q-vec3(0,2.2,0))-1.4,B));for(float s=-1.;s<2.;s+=2.)for(int i=0;i<3;i++){float k=float(i);vec3 a=vec3(-.4,1.6,s*1.);r=U(r,vec2(cone2(p,a,a+vec3(-1.4-k*1.2,4.4-k*2.4+T*2.6,s*(6.4-k*1.2)),1.1,.4),C));}`, [['4a2a1a a0682a f0b840 fff0b0', { weight: 1.4 }], 'a02638 ff7060', '8a90b0 c8d0e0 ffffff']),
+  pet('theiere', `r=U(r,vec2(ell(p,vec3(4.6,3.8,4.4)),A));r=U(r,vec2(cone2(p,vec3(3.4,-.4,0),vec3(7.6,3.,0),1.5,.7),A));r=U(r,vec2(max(torus(p-vec3(-4.8,.4,0),2.1,.6),p.x+3.2),A));r=U(r,vec2(ell(p-vec3(0,3.4+max(0.,T)*1.,0),vec3(2.8,1.,2.8)),C));r=U(r,vec2(length(p-vec3(0,4.8+max(0.,T)*1.,0))-.9,C));${eyes(4, 0.8, 1.7, 0.75)}for(float s=-1.;s<2.;s+=2.)r=U(r,vec2(caps(p,vec3(-.4,-3.,s*1.8),vec3(T*s*1.4,-5.8,s*2.),.7),C));`, ['1c2450 3e62a4 86b4dc dcf0f4 ffffff', DARK, '7a3f24 c78430 f7c952 fff3b8']),
+  pet('meduse', `float d=max(ell(p-vec3(0,1.,0),vec3(5.2+T*.5,4.8-T*.6,5.2+T*.5)),-p.y+.2);r=U(r,vec2(d,A));for(int i=0;i<6;i++){float a=float(i)*1.047;vec3 u=vec3(cos(a)*3.2,.6,sin(a)*3.2);r=U(r,vec2(cone2(p,u,u+vec3(-1.+sin(W*6.28+a)*.9,-6.4+T,cos(W*6.28+a)*.8),.8,.25),C));}${eyes(4.4, 1.8, 1.7, 0.75)}`, [['3a1a5a 7a3a98 c878c8 ffc8e8', { glow: true }], DARK, ['5a2a7a a868c8 f0b8e8', { glow: true }]], { glow: 0xd88ae0 }),
+  pet('boule', `r=U(r,vec2(ell(p-vec3(0,-3.4,0),vec3(3.6,3.2,3.6))+(noise(p*1.6)-.5)*.7,A));${eyes(3.2, -3, 1.3, 0.8)}for(float s=-1.;s<2.;s+=2.)for(float k=-1.;k<2.;k++)r=U(r,vec2(caps(p,vec3(k*1.4,-5.4,s*2.),vec3(k*2.4+T*s*.8,-8.4,s*3.),.5),A));r=U(r,vec2(caps(p,vec3(0,-.6,0),vec3(-.4+T*.4,3.,0),.25),D));r=U(r,vec2(ell(p-vec3(-.4+T*.5,6.4,0),vec3(3.4,3.9,3.4)),C));`, ['0a0614 1a1030 3a2454 6a4a80', SHINE('ff8a4a ffe0a0'), '5f1029 b02a3c f06a58 ffc0a0', '8a90b0']),
+  pet('oeil', `r=U(r,vec2(length(p)-4.4,A));vec3 q=p-vec3(3.,.2,0);r=U(r,vec2(ell(q,vec3(1.9,2.3,2.3)),C));r=U(r,vec2(ell(q-vec3(1.4,0,0),vec3(1.,1.4,.9)),B));for(float s=-1.;s<2.;s+=2.){vec3 w=p-vec3(-1.,1.4,s*3.6);w.yz=rot(-s*(.35+T*.75))*w.yz;float t=clamp(s*w.z/7.,0.,1.);r=U(r,vec2(max(max(abs(w.y)-.5,abs(w.x+t)-3.4*(1.-t*t)-.4+abs(sin(w.z*1.1))*.5),max(-s*w.z,s*w.z-7.))*.6,D));}`, ['8a7a90 c8bcc4 f4ece8 ffffff', DARK, SHINE('a02a3a ff7a4a ffd890'), '1c1030 43285c 7a4a8a']),
+  pet('clochette', `vec3 q=p;q.xy=rot(T*.4)*q.xy;float t=clamp((4.-q.y)/9.,0.,1.);float w=1.6+3.*sqrt(t)+1.2*smoothstep(.7,1.,t);r=U(r,vec2(max(length(q.xz)-w,abs(q.y+.4)-4.4)*.8,A));r=U(r,vec2(max(abs(length(q.xz)-w)-.5,abs(q.y+4.)-.7)*.8,C));r=U(r,vec2(length(q-vec3(T*1.6,-5.6,0))-1.2,C));r=U(r,vec2(torus(q-vec3(0,5.4,0),1.3,.5),C));${eyes(4, -1, 1.4, 0.75).replaceAll('p-', 'q-')}`, [['4a2a1a a0682a f0b840 fff0b0', { weight: 1.4 }], DARK, '7a3f24 c78430 ffe08a']),
+  pet('lune', `float d=max(length(p)-6.,-(length(p-vec3(3.4,1.6,0))-4.6));r=U(r,vec2(max(d,abs(p.z)-2.2)*.8,A));r=U(r,vec2(ell(p-vec3(-2.2,-1.,2.),vec3(.7,1.1,.7)),B));r=U(r,vec2(cone2(p,vec3(-1.4,5.2,0),vec3(-5.4,8.4+T*.4,0),2.6,1.),C));r=U(r,vec2(length(p-vec3(-6.8,7.2+T,0))-1.3,D));`, [SHINE('b8a060 ffe88a fffbe0'), DARK, '1c2a6a 3e5ab0 86a8e8', '8f94bc fbfaf2'], { yaw: 0.15, glow: 0xffe88a }),
+];
+export const PET_LIST = Object.fromEntries(PETS.map((p) => [p.name, p]));
+export const petFrames = () => range(FAMILIAR.frames, (t) => ({ params: [Math.sin(t * TAU), t] }));
+export function petFrame(sculpt, p, f) { return sculpt(p.model, { w: FAMILIAR.size, h: FAMILIAR.size, ox: FAMILIAR.size / 2, oy: FAMILIAR.size / 2, params: f.params, ramps: p.ramps }); }

@@ -9,7 +9,7 @@ Composée pour le jeu (`tools/audio/compose.py` et `regions.py`) et jouée avec
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios
 (CC0) : violons, violon seul, altos, violoncelles, contrebasse, harpe, flûte, hautbois,
 cor, trombone, trompette, tuba, clarinette, basson, orgue, piano droit, glockenspiel, xylophone,
-marimba, cloches tubulaires, timbales et gong. Dans les combats, les cordes
+marimba, cloches tubulaires, timbales, gong et grelots de traîneau (la monnaie du jeu). Dans les combats, les cordes
 jouent en *spiccato* : une note, un coup d'archet sec.
 
 | Fichier | Moment |
@@ -82,3 +82,10 @@ Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises
 | pas sur la vase du lac | [Footsteps_Mountain_Boots_Mud_Mono.wav](https://freesound.org/people/Nox_Sound/sounds/548384/) | Nox_Sound |
 | pas dans le Cœur | [Squishy Sounds; Near .wav](https://freesound.org/people/Shamewap/sounds/389689/) | Shamewap |
 | pages du carnet | [Turn Page](https://freesound.org/people/KikeVilaplana/sounds/511402/) | KikeVilaplana |
+| ciseaux | [Scissors Snipping in Air 170427_1459.wav](https://freesound.org/people/megashroom/sounds/390167/) | megashroom |
+| affûtage | [knife sharpen whet stone](https://freesound.org/people/martian/sounds/759963/) | martian |
+| ombrelle | [opening the umbrella.wav](https://freesound.org/people/filipiwo/sounds/463843/) | filipiwo |
+| couture | [Clothes_1.wav](https://freesound.org/people/drewsimko/sounds/682871/) | drewsimko |
+| étoffes de la boutique | [Blanket Movement 6](https://freesound.org/people/OwlStorm/sounds/320144/) | OwlStorm |
+| plume, couture | [Ink Quill Writing on Parchment ASMR](https://freesound.org/people/brktkrgll/sounds/856167/) | brktkrgll |
+| bourse, achats | [Pouch ofGold Coins Place Down on Wood.wav](https://freesound.org/people/The_Frisbee_of_Peace/sounds/575583/) | The_Frisbee_of_Peace |

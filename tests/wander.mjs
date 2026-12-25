@@ -3,7 +3,7 @@
 // coincé, figé, ou une erreur JavaScript.
 //   npm run test:hasard                  toutes les régions, 4 minutes de jeu chacune
 //   npm run test:hasard -- mines lac     seulement celles-ci
-// `MINUTES` règle la durée simulée, `SEED` rejoue la même promenade.
+// `MINUTES` règle la durée simulée, `SEED` rejoue la même promenade, `WORKERS` limite les navigateurs ouverts.
 import { errors, game, openGame, opened, score, server, check, waitState } from './robot.mjs';
 import { ROOMS } from '../src/data/rooms/index.js';
 import { availableParallelism } from 'node:os';
@@ -79,7 +79,7 @@ async function wander({ home, seconds, seed }) {
   return { found, cells: cells.size, moves, rooms: [...rooms], anims: anims.size };
 }
 
-await Promise.all(Array.from({ length: Math.max(1, availableParallelism() - 1) }, async () => {
+await Promise.all(Array.from({ length: Number(process.env.WORKERS) || Math.max(1, availableParallelism() - 1) }, async () => {
   for (let id = queue.shift(); id; id = queue.shift()) {
     const browsers = [], start = Date.now(), { spawn } = ROOMS[id];
     await opened.run(browsers, async () => {

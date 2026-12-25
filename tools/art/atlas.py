@@ -14,8 +14,9 @@ ART = ROOT / 'assets/art'
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'atlas').resolve()
 CHECK, PAPER, INK, MIST, GOLD, LINE = ((70, 76, 100), (62, 68, 92)), (16, 18, 34), (244, 234, 208), (150, 162, 190), (255, 196, 90), (255, 106, 77)
 BOSSES = ('gardien', 'reine', 'silence', 'devoreur', 'coeur')
-PEOPLE = ('scribe', 'enfant', 'passeur')
-GEAR = {'epee': 'l’Épée ancienne', 'spectrale': 'la Lame spectrale', 'lance': 'la Lance abyssale', 'faux': 'la Faux maudite'}
+PEOPLE = ('scribe', 'enfant', 'passeur', 'mitaine')
+GEAR = {'epee': 'l’Épée ancienne', 'spectrale': 'la Lame spectrale', 'lance': 'la Lance abyssale', 'faux': 'la Faux maudite',
+        'ciseaux': 'les Ciseaux de Mitaine', 'marteau': 'le Marteau-cloche', 'plume': 'la Plume du Scribe', 'ombrelle': 'l’Ombrelle'}
 WORDS = {'bg': 'Les Ruines Englouties', 'foret': 'La Forêt des Murmures', 'mines': 'Les Mines Oubliées', 'cathedrale': 'La Cathédrale Noire', 'lac': 'Le Lac des Âmes', 'royaume': 'Le Royaume Déchu', 'coeur': 'Le Cœur de l’Abîme'}
 
 
@@ -150,7 +151,7 @@ def main(tmp):
     doc = (ROOT / 'docs/ANIMOTION.md').read_text(encoding='utf-8')
     names = {key: title.strip('* ') for title, key in re.findall(r'^\| (.+?), `(\w+)\.png` \|', doc, re.M)}
     if OUT.exists(): shutil.rmtree(OUT)
-    for d in ('planches', 'personnages', 'ennemis', 'boss', 'decor', 'fonds', 'salles', 'effets', 'icones'): (OUT / d).mkdir(parents=True)
+    for d in ('planches', 'personnages', 'garde-robe', 'ennemis', 'boss', 'decor', 'fonds', 'salles', 'effets', 'icones'): (OUT / d).mkdir(parents=True)
 
     # Personnages, ennemis et boss
     crew = []
@@ -163,8 +164,18 @@ def main(tmp):
     pose = lambda image, f, a: image.crop((lambda i, c: (i % c * f['width'], i // c * f['height'], i % c * f['width'] + f['width'], i // c * f['height'] + f['height']))(a['start'], image.width // f['width']))
     eon = art['eon']
     crew.append(('Eon', pose(sheet('personnages', 'eon', 'Eon', eon, eon['anims'], '01'), eon, eon['anims']['idle']), eon))
-    sheet('personnages', 'eon-armes', 'Eon qui frappe', art['arms'], art['arms']['anims'], '02')
-    for weapon, words in GEAR.items(): sheet('personnages', f'eon-{weapon}', f'Eon avec {words}', art['carry'], eon['anims'], '03')
+    for weapon, words in GEAR.items():
+        sheet('personnages', f'coups-{weapon}', f'Eon frappe avec {words}', art['arms'][weapon], art['arms'][weapon]['anims'], '02')
+        sheet('personnages', f'eon-{weapon}', f'Eon avec {words}', art['carry'], eon['anims'], '03')
+    sheet('garde-robe', 'familiers', 'Les compagnons', art['pets'], art['pets']['anims'], '03')
+    hats = art['hats']
+    for hat in hats['order']: shutil.copy(ART / f'coiffe-{hat}.png', OUT / 'garde-robe' / f'coiffe-{hat}.png')
+    rack = Image.open(ART / 'coiffes.png').convert('RGBA')
+    plate = Plate('Les coiffes', f"Une vue de chacune, agrandie × 4. La planche complète de chaque coiffe a {hats['attitudes']} inclinaisons et {hats['swings']} temps de balancement.", 2000)
+    side, cols = hats['size'], rack.width // hats['size']
+    spots = [(i % cols * side, i // cols * side) for i in range(len(hats['order']))]
+    shelf(plate, [(hat, rack.crop((x, y, x + side, y + side)), hats['oy']) for hat, (x, y) in zip(hats['order'], spots)], 4)
+    plate.save(OUT / 'planches/03-coiffes.png')
     for name, fiche in art['foes'].items():
         folder, number = ('boss', '06') if name in BOSSES else ('personnages', '04') if name in PEOPLE else ('ennemis', '05')
         image = sheet(folder, name, names.get(name, name), fiche, fiche['anims'], number)

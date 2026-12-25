@@ -15,6 +15,7 @@ import { BossBar } from './BossBar.js';
 import { Slots } from './Slots.js';
 import { Navigator } from './Navigator.js';
 import { Notebook, NOTEBOOK } from './notebook/Notebook.js';
+import { ShopScreen } from './shop/ShopScreen.js';
 import { capOf } from './caps.js';
 import { h, icon, wait, formatTime, plural } from './dom.js';
 
@@ -41,7 +42,8 @@ export class UI {
     this.pads = new TouchControls(this.$('.hud'));
     this.options = new Options(this.screens.get('options'), this.touch, this);
     this.slots = new Slots(this.screens.get('slots'), this.screens.get('transfer'), this);
-    this.notebook = new Notebook(this.screens, this.$('.tabs.notebook'), (name) => this.open(name), () => this.eon());
+    this.notebook = new Notebook(this.screens, this.$('.tabs.notebook'), (name) => this.open(name), () => this.eon(), (goal) => this.actions.voyage(goal));
+    this.shop = new ShopScreen(this.screens.get('shop'), this.$('.tabs.shop'));
     this.film = new Cinema(root, () => this.locked || !!this.current || this.talk.on);
     this.talk = new Dialogue(root, () => this.locked || !!this.current);
     this.boss = new BossBar(this.$('.hud'));
@@ -61,9 +63,9 @@ export class UI {
   get current() { return this.stack.at(-1) ?? null; }
   get cinema() { return this.film.on; }
   /** L'écran ouvert l'a été depuis le jeu. */
-  get paused() { return this.stack[0] === 'pause' || NOTEBOOK.includes(this.stack[0]); }
+  get paused() { return this.stack[0] === 'pause' || this.stack[0] === 'shop' || NOTEBOOK.includes(this.stack[0]); }
   /** Tourne les onglets de l'écran ouvert, s'il en a. */
-  get flip() { return this.notebook.name ? this.notebook.flip : this.current === 'options' ? (step) => this.options.flip(step) : null; }
+  get flip() { return this.notebook.name ? this.notebook.flip : this.current === 'shop' ? this.shop.flip : this.current === 'options' ? (step) => this.options.flip(step) : null; }
   /** Où se trouve Eon, et s'il reprendrait la partie à cet endroit ; branchés par main.js. */
   eon() { return { x: 0, y: 0 }; }
   restarts() { return false; }
@@ -104,13 +106,14 @@ export class UI {
     for (const [name, el] of this.screens) el.hidden = name !== current;
     this.pads.release();
     this.notebook.turn(current);
+    this.shop.turn(current === 'shop');
     if (!current) { document.activeElement?.blur?.(); return; }
     if (current === 'menu') this.#refreshMenu();
     if (current === 'options') this.options.refresh();
     if (current === 'pause') this.#refreshPause();
     if (current === 'slots') this.slots.refresh();
     if (current === 'options') this.options.focus();
-    else (this.notebook.first ?? this.navigator.items[0])?.focus({ preventScroll: true });
+    else ((current === 'shop' ? this.shop.first : this.notebook.first) ?? this.navigator.items[0])?.focus({ preventScroll: true });
   }
 
   #refreshMenu() {

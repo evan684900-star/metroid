@@ -4,21 +4,24 @@ import { QuestPage } from './QuestPage.js';
 import { BagPage } from './BagPage.js';
 import { ArmsPage } from './ArmsPage.js';
 import { PowersPage } from './PowersPage.js';
+import { CharmsPage } from './CharmsPage.js';
+import { WardrobePage } from './WardrobePage.js';
 import { LorePage } from './LorePage.js';
 import { h, badge } from '../dom.js';
 
-const PAGES = [['map', 'Carte', 'carte'], ['quests', 'Quêtes', 'quetes'], ['bag', 'Inventaire', 'sac'], ['arms', 'Armes', 'epee'], ['powers', 'Pouvoirs', 'onde'], ['lore', 'Mémoire', 'memoire']];
+const PAGES = [['map', 'Carte', 'carte'], ['quests', 'Quêtes', 'quetes'], ['bag', 'Inventaire', 'sac'], ['arms', 'Armes', 'epee'], ['powers', 'Pouvoirs', 'onde'], ['charms', 'Talismans', 'fil'], ['wardrobe', 'Garde-robe', 'habit'], ['lore', 'Mémoire', 'memoire']];
 export const NOTEBOOK = PAGES.map(([name]) => name);
 
-/** Le carnet d'Eon : six pages, des onglets en haut, et on tourne avec les gâchettes ou les touches voisines. */
+/** Le carnet d'Eon : huit pages, des onglets en haut, et on tourne avec les gâchettes ou les touches voisines. */
 export class Notebook {
-  constructor(screens, bar, open, where) {
+  constructor(screens, bar, open, where, voyage) {
     this.screens = screens;
     this.bar = bar;
     this.where = where;
     this.last = 'quests';
-    this.map = new MapScreen(screens.get('map'));
-    this.pages = { quests: new QuestPage(screens.get('quests')), bag: new BagPage(screens.get('bag')), arms: new ArmsPage(screens.get('arms')), powers: new PowersPage(screens.get('powers')), lore: new LorePage(screens.get('lore')) };
+    this.map = new MapScreen(screens.get('map'), voyage);
+    this.pages = { quests: new QuestPage(screens.get('quests')), bag: new BagPage(screens.get('bag')), arms: new ArmsPage(screens.get('arms')), powers: new PowersPage(screens.get('powers')),
+      charms: new CharmsPage(screens.get('charms'), () => where().dueling), wardrobe: new WardrobePage(screens.get('wardrobe')), lore: new LorePage(screens.get('lore')) };
     this.tabs = new Map(PAGES.map(([name, label, sign]) => [name, h('button', { type: 'button', 'data-tab': name, onclick: () => { if (this.name !== name) { audio.play('page'); open(name); } } }, badge(sign), h('span', {}, label))]));
     bar.querySelector('div').append(...this.tabs.values());
     this.flip = (step) => { const i = NOTEBOOK.indexOf(this.name); audio.play('page'); open(NOTEBOOK[(i + step + NOTEBOOK.length) % NOTEBOOK.length]); };
@@ -34,10 +37,10 @@ export class Notebook {
     if (name === 'map') this.map.show(this.where()); else this.map.hide();
     if (!mine) return;
     if (name !== 'map') this.last = name;
-    for (const [key, tab] of this.tabs) tab.setAttribute('aria-selected', String(key === name));
+    for (const [key, tab] of this.tabs) { tab.setAttribute('aria-selected', String(key === name)); if (key === name) tab.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     this.pages[name]?.refresh();
   }
 
   /** Ligne à choisir en arrivant. */
-  get first() { return this.pages[this.name]?.first ?? null; }
+  get first() { return this.name === 'map' ? this.map.first : this.pages[this.name]?.first ?? null; }
 }

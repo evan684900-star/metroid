@@ -3,7 +3,9 @@
 // seulement ce qui a déjà été annoncé au joueur.
 import { save } from '../core/save.js';
 import { ROOMS } from './rooms/index.js';
-import { WEAPONS, WEAPON_ORDER } from './weapons.js';
+import { WEAPONS, FOUND } from './weapons.js';
+import { TALISMANS, TALISMAN_ORDER } from './talismans.js';
+import { WARDROBE, SLOTS, FINERY } from './wardrobe.js';
 import { DOCKS } from './dialogues.js';
 import { QUEST, SHARDS, SHARD_ORDER, TRAILS, OBJECTS, has, can, beaten } from './story.js';
 
@@ -66,7 +68,19 @@ const QUESTS = [
   {
     id: 'lames', title: 'Les lames perdues', loud: true, hook: 'Quatre armes ont survécu au royaume. Aucune n’est restée au même endroit.',
     when: () => save.data.weapons.length > 0,
-    steps: () => WEAPON_ORDER.map((id) => { const mine = save.data.weapons.includes(id); return { text: mine ? `${WEAPONS[id].name}, à toi.` : WHERE[id], done: mine }; }),
+    steps: () => FOUND.map((id) => { const mine = save.data.weapons.includes(id); return { text: mine ? `${WEAPONS[id].name}, à toi.` : WHERE[id], done: mine }; }),
+  },
+  {
+    id: 'doublure', title: 'Tout ce qui tient dans une doublure', hook: 'Des sorts minuscules, cousus à l’envers du manteau. Dame Mitaine en vend, le royaume en cache.',
+    when: () => save.data.charms.length > 0,
+    steps: () => [['Achetés chez Dame Mitaine', (t) => t.price], ['Trouvés dans un coffre', (t) => !t.price]].map(([text, test]) => { const count = tally(TALISMAN_ORDER.filter((id) => test(TALISMANS[id])), (id) => save.data.charms.includes(id)); return { text, count, done: count[0] === count[1] }; }),
+    count: () => [save.data.charms.length, TALISMAN_ORDER.length],
+  },
+  {
+    id: 'garderobe', title: 'Sur mesure', hook: 'Le royaume est désert, il fait noir, et tu tiens à être bien habillé. Dame Mitaine trouve ça très sain.',
+    when: () => save.data.owned.length > 0,
+    steps: () => SLOTS.map((slot) => { const { name, items, start } = WARDROBE[slot], count = tally(Object.keys(items).filter((id) => id !== start), (id) => save.data.owned.includes(`${slot}:${id}`)); return { text: name, count, done: count[0] === count[1] }; }),
+    count: () => [save.data.owned.length, FINERY.length],
   },
   {
     id: 'lanternes', title: 'Rallumer le royaume', hook: 'Chaque flamme rallumée est un endroit où tu peux revenir.',

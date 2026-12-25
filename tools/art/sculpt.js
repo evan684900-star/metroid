@@ -101,7 +101,7 @@ function program(model) {
 
 
 /** Rend `model` dans une image w×h ; le point (0,0,0) tombe en (ox, oy) depuis le coin haut-gauche. */
-export function sculpt(model, { w, h, ox = w / 2, oy = h - 1, yaw = model.yaw ?? 0, pitch = model.pitch ?? 0.12, seed = 1, params = [], key = [-0.55, 0.75, 0.6], outline = true, gain = 1, lift = 0, rough = 0.55, ss: SS = 4, ramps }) {
+export function sculpt(model, { w, h, ox = w / 2, oy = h - 1, yaw = model.yaw ?? 0, pitch = model.pitch ?? 0.12, seed = 1, params = [], key = [-0.55, 0.75, 0.6], outline = true, gain = 1, lift = 0, rough = 0.55, ss: SS = 4, ramps, hole }) {
   const W = w * SS, H = h * SS;
   canvas.width = W; canvas.height = H;
   gl.viewport(0, 0, W, H);
@@ -122,7 +122,7 @@ export function sculpt(model, { w, h, ox = w / 2, oy = h - 1, yaw = model.yaw ??
   gl.disable(gl.SCISSOR_TEST);
   const raw = new Uint8Array(W * H * 4);
   gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, raw);
-  return pixelate(raw, w, h, { seed, outline, gain, lift, rough, SS, RAMPS: ramps ? { ...PALETTES, ...ramps } : PALETTES });
+  return pixelate(raw, w, h, { seed, outline, gain, lift, rough, SS, hole, RAMPS: ramps ? { ...PALETTES, ...ramps } : PALETTES });
 }
 
 export function vnoise(x, y, s) {
@@ -132,7 +132,7 @@ export function vnoise(x, y, s) {
   return (r(i, j) * (1 - a) + r(i + 1, j) * a) * (1 - b) + (r(i, j + 1) * (1 - a) + r(i + 1, j + 1) * a) * b;
 }
 
-function pixelate(raw, w, h, { seed, outline, gain, lift, rough, SS, RAMPS }) {
+function pixelate(raw, w, h, { seed, outline, gain, lift, rough, SS, hole, RAMPS }) {
   const W = w * SS;
   const mat = new Uint8Array(w * h), lum = new Float32Array(w * h), dep = new Float32Array(w * h);
   const votes = new Map();
@@ -154,6 +154,8 @@ function pixelate(raw, w, h, { seed, outline, gain, lift, rough, SS, RAMPS }) {
       mat[o] = id; lum[o] = best[1] / best[0]; dep[o] = depth / cover;
     }
   }
+  // Une matière « trou » cache ce qu'elle recouvre sans rien dessiner elle-même.
+  if (hole) for (let o = 0; o < mat.length; o++) if (mat[o] === hole) mat[o] = 0;
   // Tons : le seuil ondule doucement, ce qui dessine des aplats organiques.
   const tone = new Int8Array(w * h).fill(-1);
   for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {

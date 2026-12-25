@@ -112,6 +112,7 @@ export const seuil = {
     { id: 'echo-2', type: 'coffre', gain: 'echo', x: 33, y: 19 },
     { id: 'echo-3', type: 'coffre', gain: 'echo', x: 166.4, y: 40 },
     { id: 'm-horloger', type: 'souvenir', x: 113.8, y: 12.6 },
+    { id: 't-lunette', type: 'coffre', talisman: 'lunette', x: 210, y: 31 },
   ],
 
   barriers: [

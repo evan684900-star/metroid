@@ -1,34 +1,79 @@
 import { save } from '../core/save.js';
 import { bus } from '../core/bus.js';
+import { BELT } from '../data/weapons.js';
+import { WARDROBE } from '../data/wardrobe.js';
 
 /** Ce qu'Eon possède. Chaque gain est sauvegardé aussitôt et annoncé à l'interface. */
 export const Progress = {
   has: (id) => save.data.items.includes(id),
 
-  /** Range un trésor : { id, weapon } ou { id, power } ou { id, gain: 'vie' | 'echo' }. */
-  collect({ id, weapon, power, gain }) {
+  /** Range un trésor : { id, weapon }, { id, power }, { id, gain: 'vie' | 'echo' } ou { id, talisman }. */
+  collect({ id, weapon, power, gain, talisman }) {
     const { data } = save;
     if (data.items.includes(id)) return;
     data.items.push(id);
-    if (weapon && !data.weapons.includes(weapon)) data.weapons.push(weapon);
-    if (weapon) data.weapon = weapon;
+    if (weapon) this.arm(weapon);
     if (power && !data.abilities.includes(power)) data.abilities.push(power);
+    if (talisman && !data.charms.includes(talisman)) data.charms.push(talisman);
     if (gain) data.vessels[gain]++;
     save.commit();
     bus.emit('equipment');
   },
 
+  // --- Les armes : toutes au râtelier, quatre à la ceinture, une en main -----------------
+
+  /** Une nouvelle arme : elle va tout de suite en main. */
+  arm(weapon) {
+    const { data } = save;
+    if (!data.weapons.includes(weapon)) data.weapons.push(weapon);
+    this.hang(weapon);
+    data.weapon = weapon;
+  },
+
+  /** Passe une arme à la ceinture. Pleine, elle rend celle qu'Eon tenait. */
+  hang(weapon) {
+    const { data } = save, { belt } = data;
+    if (belt.includes(weapon)) return;
+    if (belt.length < BELT) belt.push(weapon); else belt[Math.max(0, belt.indexOf(data.weapon))] = weapon;
+    if (!belt.includes(data.weapon)) data.weapon = weapon;
+  },
+
   /** Prend une arme en main ; renvoie faux si Eon ne l'a pas. */
   wield(weapon) {
     if (!save.data.weapons.includes(weapon) || save.data.weapon === weapon) return false;
+    this.hang(weapon);
     save.data.weapon = weapon;
     bus.emit('equipment');
     return true;
   },
 
-  /** Arme suivante dans l'ordre où elles ont été trouvées. */
+  /** Arme suivante à la ceinture. */
   nextWeapon() {
-    const { weapons, weapon } = save.data;
-    return weapons[(weapons.indexOf(weapon) + 1) % weapons.length];
+    const { belt, weapon } = save.data;
+    return belt[(belt.indexOf(weapon) + 1) % belt.length];
+  },
+
+  // --- La bourse et l'atelier ------------------------------------------------------------
+
+  /** Paie `price` grelots ; renvoie faux si la bourse est trop légère. */
+  pay(price) {
+    if (save.data.grelots < price) return false;
+    save.data.grelots -= price;
+    bus.emit('purse', { total: save.data.grelots, change: -price });
+    return true;
+  },
+  /** Aiguise une arme d'un cran. */
+  hone(weapon) { save.data.edge = { ...save.data.edge, [weapon]: (save.data.edge[weapon] ?? 0) + 1 }; },
+
+  // --- La garde-robe ---------------------------------------------------------------------
+
+  owns: (slot, id) => id === WARDROBE[slot].start || save.data.owned.includes(`${slot}:${id}`),
+  grant(slot, id) { if (!this.owns(slot, id)) save.data.owned.push(`${slot}:${id}`); },
+  /** Enfile une pièce ; la scène de jeu rhabille Eon. */
+  wear(slot, id) {
+    if (!this.owns(slot, id)) return false;
+    save.data.worn = { ...save.data.worn, [slot]: id };
+    bus.emit('dress');
+    return true;
   },
 };

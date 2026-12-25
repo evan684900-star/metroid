@@ -18,6 +18,9 @@ car un jeu de ce nom existe déjà sur Steam) et des décisions prises depuis.
 - L'**arme se voit** dans la main d'Eon dès qu'il l'a, et l'accompagne dans tous ses gestes.
 - Les **icônes restent simples** : une forme franche, deux ou trois couleurs (`src/art/emblems.js`).
 - Le **fond bouge à 60 images par seconde**, surtout dans les cinématiques (voir plus bas).
+- Se battre **rapporte** : une monnaie, une marchande, des talismans à équiper, **énormément** de
+  cosmétiques et des armes à acheter.
+- Pas de longs retours à pied : on voyage **d'une lanterne à l'autre**.
 - Une partie à la fois, sans jamais retirer ce qui marche déjà.
 
 ## Univers
@@ -76,6 +79,27 @@ pardonne un peu plus les sauts en retard (`touchEase`).
 - Les touches se changent dans Options, Commandes : deux par action. Une touche prise change de
   main, et rien ne peut rester sans commande.
 
+## Dame Mitaine, les grelots et la garde-robe
+- **Les grelots** sont la monnaie : les ennemis en lâchent (`purse` dans `src/data/foes.js`), les
+  gardiens beaucoup plus. En tombant, Eon en laisse 30 % dans un baluchon, à reprendre sur place ;
+  tomber encore avant de l'avoir repris le perd. En Balade, on ne perd rien.
+- **Dame Mitaine** tient son étal près de la première lanterne du Reliquaire. Dix rayons, et ses
+  caisses s'ouvrent au fil des gardiens vaincus (`after`). On essaie tout avant d'acheter : Eon porte
+  l'article sous nos yeux.
+- **Les talismans** (`src/data/talismans.js`) se cousent dans la doublure : trois points au départ, un
+  de plus par gardien, trois à acheter. Dix-huit se vendent, sept sont cachés, un par région. On n'y
+  touche pas en plein duel.
+- **Les armes** : quatre à trouver, quatre à acheter (ciseaux, marteau-cloche, plume, ombrelle). Quatre
+  à la ceinture. L'affûtage a quatre crans et vaut pour une arme à la fois.
+- **La garde-robe** (`src/data/wardrobe.js`) ne donne **aucun avantage** : 119 pièces en sept rayons,
+  manteaux, écharpes, auréoles, coiffes, reflets de lame, sillages et compagnons. Chaque gardien
+  vaincu laisse une coiffe qui ne se vend pas.
+
+## L'équilibre des armes
+Dégâts par seconde sans affûtage, en frappant sans arrêt : toutes entre 78 et 96. Les plus fortes sont
+les plus lentes ou les plus courtes. Un gardien tient de 11 à 20 secondes de coups ininterrompus, le
+Cœur près de 30 : en vrai, trois fois plus, puisqu'il faut esquiver.
+
 ## L'air et les pas
 Chaque région a son air (`src/data/weather.js`) : spores qui s'allument dans la Forêt, cendre dans la
 Cathédrale, braises qui montent au Cœur… Eon l'écarte en courant. Chaque sol a son pas, enregistré.
@@ -131,7 +155,8 @@ Seuil ═ Grande Porte ═ Reliquaire ──── Forêt des Murmures
 | Trône du Reliquaire | Vision, puis les quatre éclats du cadran |
 | Royaume Déchu, puis le Cœur | descendre avec le trône |
 
-Le Passeur relie en barque les quais déjà vus. Chaque région a ses lanternes (points de
+Près d'une lanterne allumée, la carte sert à **voyager** vers toutes les autres. Le Passeur relie en
+barque les quais déjà vus. Chaque région a ses lanternes (points de
 sauvegarde), ses coffres, ses souvenirs, un raccourci et des recoins réservés à un pouvoir trouvé
 plus loin.
 

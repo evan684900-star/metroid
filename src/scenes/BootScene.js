@@ -1,11 +1,10 @@
-import { EON, SPRITES, FOE_SHEETS, PROPS_FILE, HOME_BACKDROPS, sliceProps, ivy } from '../art/kit.js';
+import { EON, SPRITES, FOE_SHEETS, ON_DEMAND, PROPS_FILE, HOME_BACKDROPS, sliceProps, ivy } from '../art/kit.js';
 import { animate } from '../art/roomset.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
 import * as fx from '../art/fx.js';
-import { slashSheet, SLASH_FRAMES } from '../art/slash.js';
+import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '../art/trinkets.js';
 import { canvas } from '../art/pixels.js';
 import { ROOMS } from '../data/rooms/index.js';
-import { WEAPONS } from '../data/weapons.js';
 import { bus } from '../core/bus.js';
 import { soften } from '../core/viewport.js';
 
@@ -22,7 +21,7 @@ export class BootScene extends Phaser.Scene {
     }
     this.load.image('sheet-props', PROPS_FILE);
     for (const [key, { file, sheet }] of Object.entries(SPRITES)) {
-      if (!SPRITE_OVERRIDES[key] && !FOE_SHEETS[key]) this.load.spritesheet(key, file, { frameWidth: sheet.width, frameHeight: sheet.height });
+      if (!SPRITE_OVERRIDES[key] && !FOE_SHEETS[key] && !ON_DEMAND.test(key)) this.load.spritesheet(key, file, { frameWidth: sheet.width, frameHeight: sheet.height });
     }
     for (const key of HOME_BACKDROPS) if (!SPRITE_OVERRIDES[key]) this.load.image(key, `assets/art/${key}.png`);
   }
@@ -71,29 +70,22 @@ export class BootScene extends Phaser.Scene {
     add('veil', fx.veil());
     add('mote-echo', fx.mote([0xffffff, 0xaef5e6, 0x4fd0c8, 0x1f7d92]));
     add('mote-vie', fx.mote([0xffffff, 0xffc9b0, 0xec5a50, 0x851d35]));
+    for (const [kind, size] of Object.entries(BELL_SIZES)) add(`grelot-${kind}`, bellSheet(kind), size);
+    add('baluchon', bundle());
+    add('lame-air', airBlade());
+    for (const shape of SHAPE_NAMES) add(`sillage-${shape}`, trinket(shape));
     soften(this, [...HOME_BACKDROPS, 'fog', 'mist', 'water', 'glint', 'veil']);
-    this.#slashes(add);
     this.#animations();
     bus.emit('loading', 1);
     bus.emit('ready');
-  }
-
-  /** Un tracé par forme, par taille et par arme. */
-  #slashes(add) {
-    for (const [id, w] of Object.entries(WEAPONS)) {
-      for (const move of [...w.chain, w.up, w.air, w.down, w.heavy]) {
-        const [shape, , , size] = move.slash, key = `slash-${id}-${shape}-${size}`;
-        if (this.anims.exists(key)) continue;
-        add(key, slashSheet(shape, size, w.colors), [size * 2 + 4, size * 2 + 4]);
-        this.anims.create({ key, frameRate: 24, frames: this.anims.generateFrameNumbers(key, { start: 0, end: SLASH_FRAMES - 1 }) });
-      }
-    }
   }
 
   #animations() {
     const make = (key, sheet, start, end, frameRate, repeat = -1) =>
       this.anims.create({ key, frameRate, repeat, frames: this.anims.generateFrameNumbers(sheet, { start, end }) });
     animate(this, 'eon');                        // ses planches armées suivent les mêmes numéros d'images, voir Player.js
+    animate(this, 'familiers');
+    for (const kind of Object.keys(BELL_SIZES)) make(`grelot-${kind}`, `grelot-${kind}`, 0, 3, 11);
     for (const name of ['idle', 'gaze']) { const a = EON.anims[name]; make(`ghost-${name}`, 'ghost', a.start, a.start + a.count - 1, a.fps); }
     make('flame-burn', 'flame', 0, fx.FLAME.frames - 1, 14);
     make('bird-fly', 'bird', 2, 3, 11);

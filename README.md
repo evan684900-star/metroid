@@ -5,7 +5,8 @@ qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 
 État du projet : **les six parties sont faites**. Déplacements, combat, armes et pouvoirs, sept régions
 reliées entre elles, cinq boss, une histoire à deux fins, une musique originale, un carnet, trois
-parties sauvegardées et des commandes réglables. Restent la version PC et la revue des modèles.
+parties sauvegardées et des commandes réglables. S'y ajoutent une marchande, huit armes, 25 talismans
+et une garde-robe de plus de cent pièces. Restent la version PC et la revue des modèles.
 Le cahier des charges complet est dans [docs/CONCEPTION.md](docs/CONCEPTION.md).
 
 ## Lancer le jeu
@@ -45,7 +46,8 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Griffe dimensionnelle | F | LB | son icône |
 | Vision des souvenirs | C | gâchette gauche | son icône |
 | Carte | Tab ou M | Select (Vue) | bouton carte |
-| Carnet : quêtes, inventaire, armes, pouvoirs | I | menu pause | menu pause |
+| Carnet : quêtes, inventaire, armes, pouvoirs, talismans, garde-robe | I | menu pause | menu pause |
+| Voyager vers une autre lanterne | près d'une lanterne : la carte, puis « Voyager » | pareil | pareil |
 | Regarder plus haut, plus bas | Z ou S maintenu, à l'arrêt | croix ou stick maintenu | stick maintenu |
 | Pause | Échap ou P | Start | bouton pause |
 | Passer une cinématique | n'importe quelle touche, deux fois | A, deux fois | deux touches sur l'écran |
@@ -75,6 +77,7 @@ src/core/           moteur : entrées, son, sauvegarde, options, affichage, flui
 src/data/           tout l'équilibrage : Eon, armes, pouvoirs, ennemis, difficulté, quêtes, air des régions
   rooms/              le plan et le contenu de chaque salle
   dialogues.js, story.js   tout ce qui se lit
+  talismans.js, wardrobe.js, dyes.js   ce que vend Dame Mitaine
 src/entities/       ce qui agit dans le monde
   player/             Eon : déplacements, armes, vie et Echo, pouvoirs
   foes/               ennemis et projectiles
@@ -89,6 +92,7 @@ src/cinema/         metteur en scène et cinématiques
 src/scenes/         scènes Phaser : chargement, titre, ouverture, jeu
 src/ui/             menus, options, parties, carte, dialogues, jauges, commandes tactiles
   notebook/           le carnet : une page par fichier
+  shop/               la boutique de Dame Mitaine
 src/art/            découpe et effets des images, emblèmes (et overrides.js pour remplacer une planche)
 assets/             images, musique, bruitages et polices
 tools/              ateliers qui fabriquent les images, les sons et les polices, et vérifient le monde
@@ -106,7 +110,7 @@ npm run test:hasard    # un somnambule appuie sur tout, partout, en accéléré
 ```
 
 Le robot demande Playwright et Chromium. Ses scénarios sont rangés par thème dans
-`tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `menus`, `telephone`.
+`tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `menus`, `marchand`, `telephone`.
 `SHOTS=dossier npm test` garde des images.
 
 ## Images et sons
@@ -115,8 +119,8 @@ Le jeu n'a besoin d'aucune fabrication : tout est déjà dans `assets/`. Pour mo
 
 - **images** : les modèles sont sculptés en volume dans `tools/art`, puis convertis en
   pixel art avec des palettes choisies à la main. `node tools/art/bake.mjs` les refabrique
-  (lots possibles : `eon`, `armes`, `port`, `ennemis`, `props`, `fonds`, `salles`, ou une partie :
-  `ennemis:reine`). Le plan d'une salle a changé ? Refabriquer `salles:son-nom`, puis lancer
+  (lots possibles : `eon`, `coups`, `port`, `coiffes`, `familiers`, `ennemis`, `props`, `fonds`,
+  `salles`, ou une partie : `ennemis:reine`). Le plan d'une salle a changé ? Refabriquer `salles:son-nom`, puis lancer
   `npm run test:monde` ;
 - **polices** : les lettres sont dessinées dans `tools/font/texte.txt` et `titre.txt`,
   puis assemblées par `python3 tools/font/build.py` ;

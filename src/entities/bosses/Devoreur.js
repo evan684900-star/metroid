@@ -5,8 +5,8 @@ import { SHOTS } from '../foes/Projectile.js';
 /** Le Dévoreur d'Échos : il avale les voix. Une Onde dans la gorge, et il s'étrangle. */
 export class Devoreur extends Boss {
   choose(player, { x }) {
-    if (x > 200) return this.pick({ inhale: 3, spit: 3, leap: 3 });
-    return this.pick({ bite: x < 90 ? 4 : 1, leap: 2.4, inhale: x > 70 ? 2 : 0.6, spit: x > 100 ? 2 : 0.6 });
+    if (x > 200) return this.pick({ inhale: 3, spit: 3, leap: 3, chorus: this.phase > 1 ? 2.6 : 0 });
+    return this.pick({ bite: x < 90 ? 4 : 1, leap: 2.4, inhale: x > 70 ? 2 : 0.6, spit: x > 100 ? 2 : 0.6, chorus: this.phase > 1 ? 1.8 : 0 });
   }
 
   stalk({ x, dir }) { this.face(dir); if (x > 90) this.tread(dir, this.stats.walk); else { this.body.setVelocityX(0); this.show('idle'); } }
@@ -71,6 +71,26 @@ export class Devoreur extends Boss {
       this.combat.shoot(this.x + this.facing * 30, this.y - 40, this.facing * (30 + reach * 1.9 * k), -150 - 90 * (1 - k), note.damage, SHOTS.note);
     }
     yield 0.6;
+  }
+
+  /** Il rend tout vers le haut. Les voix retombent sur toute l'arène, avec un silence quelque part. */
+  *chorus() {
+    const { field, scene, stats: { note } } = this, { fall } = SHOTS.note, waves = this.phase - 1;
+    yield* this.ready('crouch', 0.5, { glow: [0, -60], sound: 'devoreur' });
+    for (let k = 0; k < waves + 1; k++) {
+      this.enter('strike', 'spit');
+      yield 0.2;
+      this.sound('crache');
+      scene.effects.shake(2, 0.2);
+      const step = 46, hole = Math.floor(Math.random() * 3) - 1, at = Math.round((scene.player.x - field.left) / step) + hole;
+      for (let i = 1; i * step < field.right - field.left - 10; i++) {
+        if (i === at) continue;
+        const air = 1.5, up = -fall * air / 2 - 30;
+        this.combat.shoot(this.x, this.y - 44, (field.left + i * step - this.x) / air, up, note.damage, SHOTS.note);
+      }
+      yield 1.05;
+    }
+    yield 0.4;
   }
 
   /** Tout son poids, là où tu étais. */

@@ -21,6 +21,7 @@ export class Hud {
     this.last = {};
     this.#vitals();
     this.#equipment();
+    this.#purse();
     this.#texts();
   }
 
@@ -76,20 +77,38 @@ export class Hud {
   }
 
   refresh() {
-    const { weapon, weapons, abilities } = save.data;
+    const { weapon, belt, abilities } = save.data;
     const dial = this.$('.dial');
     dial.replaceChildren(...(weapon ? [badge(weapon)] : []));
-    dial.classList.toggle('many', weapons.length > 1);
+    dial.classList.toggle('many', belt.length > 1);
     this.$('.casts').replaceChildren(...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), this.touch && input.device !== 'manette' ? null : cap(id))));
     this.$('.vitals').classList.toggle('bare', !weapon && !abilities.length);
     this.$('.echo').classList.toggle('off', !abilities.some((a) => CAST.includes(a)));
+  }
+
+  // --- La bourse ---------------------------------------------------------------------------
+
+  /** Le compte n'apparaît que quand il change, et additionne ce qui tombe d'un coup. */
+  #purse() {
+    const box = this.$('.purse'), [total, change] = box.children;
+    box.prepend(badge('grelot'));
+    let sum = 0;
+    bus.on('purse', (now) => {
+      if (!box.classList.contains('show')) sum = 0;
+      sum += now.change;
+      total.textContent = now.total;
+      change.textContent = `${sum < 0 ? '−' : '+'}${Math.abs(sum)}`;
+      change.classList.toggle('lost', sum < 0);
+      this.#flash(box, 2.6);
+      if (now.change > 0) this.#pulse(box, 'rich');
+    });
   }
 
   // --- Textes ----------------------------------------------------------------------------
 
   #texts() {
     const toast = this.$('.toast'), inscription = this.$('.inscription'), hint = this.$('.hint'), prompt = this.$('.prompt'), zone = this.$('.zone');
-    bus.on('message', ({ text, seconds }) => { toast.textContent = text; this.#flash(toast, seconds); });
+    bus.on('message', ({ text, seconds }) => { toast.replaceChildren(...[text].flat().map((t) => (t.key ? cap(t.key) : t))); this.#flash(toast, seconds); });
     bus.on('lantern', ({ count, total, persistent }) => {
       toast.textContent = `Lanterne rallumée, ${count} sur ${total}. ${persistent ? 'Partie sauvegardée.' : 'Sauvegarde bloquée par le navigateur.'}`;
       this.#flash(toast, 3.6);

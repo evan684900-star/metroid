@@ -15,7 +15,7 @@ import numpy as np
 
 from compose import OUT, harp, glock, violins, viola, organ, bass, n, chord, write  # noqa: E402
 from compose import ROOT, gong, roll, bell, solo, cello, horn, timpani
-from regions import bassoon, cello_pizz, cello_trem, tuba, tubular, viola_trem, violin_trem
+from regions import bassoon, clarinet, cello_pizz, cello_trem, tuba, tubular, viola_trem, violin_trem
 from sampler import SR, Mix, band, hall, hermite
 
 TAKES = sys.argv[2]
@@ -23,8 +23,8 @@ ROOM = hall(2.6, seed=11, bright=4600)
 NAVE = hall(4.6)
 
 
-def take(ident, start=0.0, end=None):
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), *(['-t', str(end - start)] if end else []), '-i', os.path.join(TAKES, f'{ident}.mp3'),
+def take(ident, start=0.0, end=None, kind='.mp3'):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), *(['-t', str(end - start)] if end else []), '-i', os.path.join(TAKES, f'{ident}{kind}'),
                           '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, '<f4').reshape(-1, 2).copy()
 
@@ -67,7 +67,7 @@ def place(parts, seconds, wet=0.3, room=ROOM):
 
 
 SOUNDS = {}
-BEASTS = set()      # ce qui va sur la deuxième bande : créatures et boss
+BEASTS = set()      # ce qui va sur la deuxième bande : créatures, boss, boutique
 
 
 def sound(name, x, peak):
@@ -364,9 +364,51 @@ sound('skid', place([(cut(401345, 3.4, 3.72, 160, 4200, 0, 0.03, 0.2), 0, 1), (c
 for at, long in ((0.13, 0.46), (2.39, 0.43), (3.97, 0.39)):
     sound('page', place([(cut(511402, at - 0.02, at + long, 220, 7500, 0, 0.02, 0.14), 0, 1)], 0.8, 0.12), 0.22)
 
+# --- La boutique, la bourse, les armes de Dame Mitaine --------------------------------------
+shop = set(SOUNDS)
+# Les grelots sont de vrais grelots de traîneau (VSCO 2), pris un par un.
+def rattle(name, semi=0.0, a=0.0, b=None, peak=0.5, end=0.25):
+    """Une prise de grelots ; le silence du début est coupé."""
+    x = band(take(os.path.join(ROOT, 'Miscellania Raw/Misc 2', f'sleighbell{name}.wav'), a, b, ''), low=400, high=9500)
+    loud = np.abs(x).max(axis=1)
+    x = x[max(0, int(np.argmax(loud > loud.max() * 0.12)) - 60):]
+    return fades(level(pitch(x, semi), peak), 0.002, end)
+
+
+for hit, semi in (('1_hit_quiet', 2), ('1_hit_1', 4), ('1_hit_2', 0), ('1_hit_3', 5)):
+    sound('grelot-tombe', place([(rattle(hit, semi, 0, 0.5), 0, 1)], 0.5, 0.2), 0.13)
+for hit, semi in (('2_hit_1', 3), ('2_hit_2', 5), ('1_hit_loud_1', 4)):
+    sound('grelot', place([(rattle(hit, semi, 0, 0.7), 0, 1), (level(glock.note(n('E6') + semi, 0.4, attack=0.001, release=0.3), 0.14), 0.01, 0.5)], 0.8, 0.35), 0.2)
+sound('bourse', place([(cut(575583, 0.05, 0.6, 120, 8000, -2, 0.004, 0.2), 0, 0.8), (rattle('1_shake1', 0, 0.1, 1.2), 0.05, 0.9), (level(harp.note(n('D5'), 1.4), 0.3), 0.12, 0.5), (level(harp.note(n('A5'), 1.4), 0.3), 0.2, 0.5)], 2.0, 0.35), 0.4)
+sound('achat', place([(cut(575583, 0.05, 0.6, 120, 8000, 0, 0.004, 0.2), 0, 0.9), (rattle('2_hit_2', 0, 0, 0.8), 0.1, 0.8)] + [(level(harp.note(n(k), 1.6), 0.3), 0.16 + i * 0.08, 0.55) for i, k in enumerate(('G4', 'B4', 'D5', 'G5'))], 2.4, 0.4), 0.36)
+for a in (1.2, 4.9):
+    sound('couture', place([(cut(682871, 0.1, 0.8, 200, 6500, 2, 0.02, 0.2), 0, 0.8), (cut(856167, a, a + 0.35, 500, 9000, 4, 0.02, 0.1), 0.12, 0.6), (level(harp.note(n('D5'), 0.8), 0.25), 0.3, 0.45)], 1.3, 0.25), 0.26)
+sound('aiguise', place([(cut(759963, 14.15, 15.0, 300, 9000, 0, 0.02, 0.2), 0, 1), (cut(759963, 14.15, 15.0, 300, 9000, 2, 0.02, 0.2), 0.5, 0.8), (level(glock.note(n('A6'), 1.4, attack=0.001, release=1.0), 0.25), 1.15, 0.6)], 2.6, 0.4), 0.34)
+sound('boutique', place([(rattle('2_hit_loud', -1, 0, 1.2), 0, 0.8), (cut(320144, 0.1, 0.9, 120, 5000, 0, 0.05, 0.3), 0.05, 0.7), (level(clarinet.note(n('D4'), 0.22, attack=0.03, release=0.15), 0.3), 0.28, 0.6), (level(clarinet.note(n('A4'), 0.4, attack=0.03, release=0.3), 0.3), 0.48, 0.6)], 2.0, 0.4), 0.32)
+m = Mix(4.2, tail=0)
+m.add(fades(level(band(take(687010, 0.28), high=7500), 0.6), 0.25, 1.2), 0.1, 0.9, 0, 0.35, human=0)
+m.add(fades(level(rewind, 0.4), 0.3), 0, 0.6, 0, 0.6, human=0)
+for i, k in enumerate(chord('D4 F4 A4 D5 F5 A5 D6')):
+    m.add(harp.note(k, 3), 0.35 + i * 0.07, 0.42, -0.3 + i * 0.1, 0.7)
+for k in chord('D4 A4 F5'):
+    m.add((viola if k < 65 else violins).note(k, 1.4, attack=0.7, release=1.6), 0.2, 0.26, 0, 0.7)
+sound('voyage', fades(m.render(NAVE), 0.004, 1.6), 0.46)
+
+for at, semi in ((4.38, 0), (4.68, -1), (4.98, 1)):                       # ciseaux : ça claque
+    sound('swing-ciseaux', place([(cut(390167, at, at + 0.26, 500, 9000, semi, 0.004), 0, 0.9), (cut(263595, 0.62, 0.80, 300, 7000, semi + 4, 0.01), 0, 0.7)], 0.45, 0.2), 0.24)
+for semi in (-10, -12):                                                  # marteau : une cloche au bout d'un manche
+    sound('swing-marteau', place([(cut(840716, 0.05, 0.42, 70, 3600, semi, 0.06, 0.2), 0, 1), (cut(443466, 0.60, 0.98, 200, 4200, semi + 3, 0.08), 0.08, 0.5), (level(tubular.note(n('A3') + semi + 10, 0.6, attack=0.08, release=0.5), 0.2), 0.1, 0.35)], 1.0, 0.35), 0.34)
+for at, semi in ((0.75, 0), (1.5, 2), (4.9, -1)):                          # plume : un trait d'encre
+    sound('swing-plume', place([(cut(856167, at, at + 0.3, 400, 8000, semi + 2, 0.01, 0.1), 0, 0.9), (cut(263595, 1.04, 1.22, 400, 8000, semi + 5, 0.01), 0, 0.7)], 0.5, 0.25), 0.22)
+for semi in (0, -2):                                                     # ombrelle : elle s'ouvre à chaque coup
+    sound('swing-ombrelle', place([(cut(463843, 0.72, 1.15, 120, 6500, semi + 2, 0.01, 0.15), 0, 1), (cut(263595, 0.02, 0.22, 200, 6000, semi, 0.01), 0, 0.5)], 0.6, 0.2), 0.27)
+for a, b in (('E4', 'G4'), ('A4', 'E4'), ('D4', 'C#4')):                  # Dame Mitaine parle comme une clarinette pressée
+    sound('parle-mitaine', place([(level(clarinet.note(n(a), 0.10, attack=0.02, release=0.08), 0.4), 0, 1), (level(clarinet.note(n(a) + 2, 0.08, attack=0.02, release=0.08), 0.4), 0.12, 0.8), (level(clarinet.note(n(b), 0.18, attack=0.02, release=0.14), 0.4), 0.23, 0.9)], 0.8, 0.28), 0.18)
+BEASTS |= set(SOUNDS) - shop - {'voyage'}      # en mono aussi : ces sons viennent d'un point précis
+
 # --- Deux bandes ----------------------------------------------------------------
 # Un clic au tout début sert de repère : certains navigateurs décalent les MP3.
-# Eon et le monde en stéréo ; créatures et boss en mono, pour ménager la mémoire des téléphones.
+# Eon et le monde en stéréo ; créatures, boss et boutique en mono, pour ménager la mémoire des téléphones.
 MARK = 0.10
 index = {}
 for number, (file, rate) in enumerate((('effets', '128k'), ('betes', '80k'))):

@@ -27,11 +27,11 @@ export class Hazards {
     else this.#remember(dt);
   }
 
-  /** Un sol plein de chaque côté, tenu un instant, devient le point de retour. */
+  /** Un sol plein de chaque côté, tenu un instant, devient le point de retour ; un mur à côté ne gêne pas. */
   #remember(dt) {
     const { safe, scene: { player, terrain: { grid } } } = this;
     const tx = Math.floor(player.x / TILE), ty = Math.floor((player.y + 2) / TILE);
-    const firm = player.grounded && [-1, 0, 1].every((i) => grid.solid(tx + i, ty) && !grid.solid(tx + i, ty - 1));
+    const firm = player.grounded && [-1, 0, 1].every((i) => grid.solid(tx + i, ty)) && !grid.solid(tx, ty - 1);
     safe.time = firm ? safe.time + dt : 0;
     if (safe.time > 0.12) { safe.x = player.x; safe.y = player.y; }
   }

@@ -8,6 +8,10 @@ export const SHOTS = {
   caillou: { key: 'caillou', fall: 420, solid: true, spin: 6, debris: [0x8a6a58, 0x57413a, 0xc09a78], sound: 'terre' },
   etincelle: { key: 'orb-eclair', turn: 0, glow: 'glow-cold', debris: [0xffffff, 0x9ff0ff, 0x3a78c8], sound: 'decharge' },
   sang: { key: 'orb', turn: 0, glow: 'glow-menace', debris: [0xffd0c0, 0xe04a5a, 0x7a1840], sound: 'orbe' },
+  // Ceux d'Eon : la Plume, le Souffle retenu, son compagnon.
+  encre: { key: 'orb-encre', fall: 620, glow: 'glow-rift', debris: [0xc8c0ff, 0x7a6ad8, 0x2c2068], life: 1.6 },
+  lame: { key: 'lame-air', glow: 'glow-cold', debris: [0xffffff, 0xd8f4f0, 0x8cc8d0], life: 0.62, pierces: true, flips: true },
+  ami: { key: 'orb-ami', glow: 'glow-warm', debris: [0xffffff, 0xfff0c0, 0xf0c060], life: 1.2 },
 };
 
 /** Projectile d'un ennemi. Un coup de lame bien placé le renvoie, sauf s'il est en pierre. */
@@ -16,7 +20,7 @@ export class Projectile {
     Object.assign(this, { vx, vy, damage, look, solid: !!look.solid, owner: 'ennemi', life: look.life ?? 4.5 });
     this.sprite = scene.add.sprite(x, y, look.key).setDepth(DEPTH.fx + 1);
     if (scene.anims.exists(look.key)) this.sprite.play(look.key);
-    if (look.glow) this.halo = scene.add.image(x, y, look.glow).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(look.glow === 'glow-menace' ? 1.2 : 0.7);
+    if (look.glow) this.halo = scene.add.image(x, y, look.glow).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(look.glow === 'glow-menace' ? 1.2 : look.glow === 'glow-warm' ? 0.35 : 0.7);
   }
 
   get x() { return this.sprite.x; }

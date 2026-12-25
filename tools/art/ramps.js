@@ -34,6 +34,16 @@ export const RAMPS = {
   21: r('1a1238 3a2468 6b46a0 b07fd0 f4c8ec', { glow: true }),                   // champignons
   22: r('3a1a20 7d3b22 cf7b2c ffc45a', {}),                                      // vitrail ambre
   23: r('2a0f2c 5c1f48 a63f63 e87f86', {}),                                      // vitrail rose
+  // Lames : jumelles des matières ci-dessus à une nuance près, pour que la boutique puisse
+  // les teindre sans toucher au reste d'Eon (voir src/art/dyes.js).
+  40: r('08080e 151623 262a3c 414b5f 6f7f8f aebfc1'),                            // acier de l'épée et des ciseaux
+  41: r('2f8f94 7fe3d7 d5ffef', { weight: 1.6, glow: true }),                    // lame spectrale
+  42: r('241d32 4f4558 8f8287 cfc2ad fdf3d5'),                                    // os de la lance et de la faux
+  43: r('1a1237 3a2467 6b469f b07fcf f4c8eb', { glow: true }),                   // cœur de la lance
+  44: r('200817 470f26 851d34 c13a3e ec714f ffb67b'),                            // fil de la faux
+  45: r('110b18 27182b 4c2d32 7d4d37 b9834a e9c17b fff0b9'),                     // cloche du marteau
+  46: r('16122e 3b3560 7f7aa0 c4c0d0 f0ece8 fffdf4'),                            // barbes de la plume
+  47: r('1c0c24 3e173c 74295a a8456c dc7f86 ffcdb8'),                            // toile de l'ombrelle
   28: r('0a0614 1a1030 341d4a 5c3360 93536f d18e86'),                           // chair des abysses
   29: r('c1283a ff6a4d ffd9a0', { weight: 1.9, glow: true }),                    // regard hostile
   30: r('16243a 2c4a63 4f7f92 86b7b8 c9ebd9', { weight: 0.9 }),                  // voile d'esprit

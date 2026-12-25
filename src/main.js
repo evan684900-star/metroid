@@ -31,7 +31,7 @@ const game = new Phaser.Game({
 keepViewportFitted(game);
 const flow = new Flow(game, ui);
 bus.on('ready', () => flow.showTitle());
-ui.eon = () => { const { player } = game.scene.getScene('Game'); return player ?? { x: 0, y: 0 }; };
+ui.eon = () => { const { player, story, arena } = game.scene.getScene('Game'); return { x: player?.x ?? 0, y: player?.y ?? 0, harbor: story?.harbor ?? null, dueling: !!arena?.fighting }; };
 
 setInterval(() => { if (settings.is('fps', 'on')) bus.emit('fps', Math.round(game.loop.actualFps)); }, 500);
 ui.restarts = () => game.scene.getScene('Game').keeper?.here ?? false;

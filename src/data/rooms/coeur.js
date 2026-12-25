@@ -51,6 +51,7 @@ export const coeur = {
   relics: [
     { id: 'm-voix', type: 'souvenir', x: 114, y: 20.4 },
     { id: 'echo-10', type: 'eclat', gain: 'echo', x: 116, y: 42 },
+    { id: 't-coeur-de-rechange', type: 'coffre', talisman: 'coeur-de-rechange', x: 29, y: 44 },
   ],
   barriers: [{ id: 'voile-coeur', type: 'voile', x: 80, y: 48, w: 2, h: 18 }],
   bosses: [{ id: 'coeur', x: 88, y: 72, arena: [62, 51, 52, 21], gates: [[57, 68, 6]] }],

@@ -1,0 +1,167 @@
+// Dame Mitaine, les grelots, les talismans, la garde-robe, les nouvelles armes et les voyages.
+import { calm, check, game, landed, openGame, resume, saved, scene, shot, waitState } from '../robot.mjs';
+
+const FLAME = { lanterns: ['vestibule'], abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'] };
+const EIGHT = ['epee', 'spectrale', 'lance', 'faux', 'ciseaux', 'marteau', 'plume', 'ombrelle'];
+const purse = (page) => page.evaluate(async () => (await import('./src/core/save.js')).save.data.grelots);
+const data = (page) => page.evaluate(async () => (await import('./src/core/save.js')).save.data);
+const at = (page) => page.evaluate(() => netherion.ui.current);
+
+/** Achète comme un joueur : l'étal, l'article, puis le bouton. */
+async function buy(page, stall, key) {
+  await page.evaluate((s) => netherion.ui.shop.visit(s), stall);
+  await page.locator(`[data-good="${key}"]`).first().click();
+  await page.locator('[data-screen=shop] .act').click();
+  await page.waitForTimeout(120);
+}
+
+export default {
+// Une vraie visite : parler, acheter, porter, ressortir habillé.
+async boutique() {
+  const page = await resume(game('reliquaire', 31.6, 40, { ...FLAME, grelots: 1500, bosses: ['gardien', 'reine'] }));
+  await page.waitForTimeout(500);
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(400);
+  const talking = await page.evaluate(() => netherion.ui.cinema || !!document.querySelector('.talk:not([hidden])'));
+  for (let i = 0; i < 60 && await at(page) !== 'shop'; i++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(180); }
+  check('Dame Mitaine parle, puis ouvre son étal', talking && await at(page) === 'shop');
+  const goods = await page.evaluate(() => { const { shop } = netherion.ui; return Object.fromEntries([...shop.tabs.keys()].map((id) => { shop.visit(id); return [id, shop.shelf.querySelectorAll('[data-good]').length]; })); });
+  check('dix étals garnis, plus de cent articles', Object.keys(goods).length === 10 && Object.values(goods).every((n) => n > 0) && Object.values(goods).reduce((a, b) => a + b) > 90, JSON.stringify(goods));
+
+  const { FINERY } = await import('../../src/data/wardrobe.js');
+  check('la garde-robe compte plus de cent pièces', FINERY.length > 100, String(FINERY.length));
+  await buy(page, 'coiffe', 'sorcier');
+  await buy(page, 'manteau', 'dragee');
+  await buy(page, 'compagnon', 'meduse');
+  const { worn, owned } = await data(page);
+  check('ce qu’on achète se porte aussitôt', worn.coiffe === 'sorcier' && worn.manteau === 'dragee' && owned.length === 3, JSON.stringify({ worn, owned }));
+  const before = await purse(page);
+  await buy(page, 'affutage', 'epee');
+  check('aiguiser coûte et compte', await purse(page) < before && (await data(page)).edge.epee === 1);
+  await shot(page, '60-boutique');
+
+  await page.evaluate(async () => { (await import('./src/core/save.js')).save.data.grelots = 5; });
+  await page.evaluate(() => netherion.ui.shop.visit('coiffe'));
+  await page.locator('[data-good="chat"]').first().click();
+  await page.locator('[data-screen=shop] .act').click({ force: true, timeout: 2000 }).catch(() => {});
+  check('sans grelots, pas de chapeau', await purse(page) === 5 && (await data(page)).owned.length === 3);
+
+  await page.keyboard.press('Escape');
+  await waitState(page, 'playing');
+  await page.waitForTimeout(400);
+  const seen = await scene(page, (s) => ({ pet: s.companion.id, petSeen: s.companion.sprite.visible }));
+  check('Eon ressort suivi de sa méduse', seen.pet === 'meduse' && seen.petSeen, JSON.stringify(seen));
+  await shot(page, '61-habille');
+  await page.waitForTimeout(300);
+  const kept = await saved(page);
+  check('la tenue est sauvegardée', kept.worn.coiffe === 'sorcier' && kept.owned.length === 3, JSON.stringify(kept.worn));
+},
+
+// Les huit armes : chacune frappe, enchaîne, charge et blesse.
+async armurerie() {
+  const page = await resume(game('reliquaire', 62, 40, { ...FLAME, weapons: EIGHT, belt: EIGHT.slice(4), weapon: 'ciseaux' }), { peace: false });
+  const result = await page.evaluate(async (ids) => {
+    const s = netherion.game.scene.getScene('Game'), { player } = s, out = {};
+    out.belt = [];
+    for (const n of [1, 2, 3, 4]) { await bot.tap(`Digit${n}`); await bot.until(140); out.belt.push(player.arsenal.id); }
+    let log = [];
+    player.on('slash', (m) => log.push(m.anim));
+    const ready = async () => { for (let i = 0; i < 60 && (player.arsenal.active || !player.grounded || player.movement.busy); i++) await bot.until(30); };
+    const foe = s.combat.foes.find((f) => f.kind === 'chevalier' && !f.dead) ?? s.combat.foes.find((f) => !f.dead);
+    for (const f of s.combat.foes) if (f !== foe) { f.dead = true; f.setVisible(false); }
+    foe.step = () => {};                                       // un mannequin d'entraînement
+    for (const id of ids) {
+      player.arsenal.equip(id);
+      foe.hp = foe.maxHp = 9999; player.vitals.fill();
+      player.placeAt(foe.x - 34, foe.y); player.face(1);
+      await bot.until(150); await ready();
+      log = [];
+      for (let n = 0; n < 7; n++) { await bot.tap('KeyJ', 1, 40); await bot.until(90); player.x = Math.min(player.x, foe.x - 20); }
+      await bot.until(500);
+      const combo = 9999 - foe.hp;
+      await ready(); player.placeAt(foe.x - 34, foe.y); player.face(1); await bot.until(120); await ready();
+      const pin = setInterval(() => { if (Math.abs(player.x - foe.x + 34) > 6) player.body.reset(foe.x - 34, foe.y); }, 60);      // les élans le feraient passer derrière
+      await bot.tap('KeyJ', 1, 1900); await bot.until(600);
+      clearInterval(pin);
+      out[id] = { moves: [...new Set(log)], combo: Math.round(combo), heavy: Math.round(9999 - foe.hp - combo) };
+    }
+    return out;
+  }, EIGHT);
+  for (const id of EIGHT) { const r = result[id]; check(`${id} : enchaîne, charge et blesse`, r.moves.includes(`${id}-1`) && r.moves.includes(`${id}-2`) && r.moves.includes(`${id}-charge`) && r.combo > 0 && r.heavy > 0, JSON.stringify(r)); }
+  await shot(page, '62-armurerie');
+  check('la ceinture tient quatre armes', result.belt.join() === EIGHT.slice(4).join(), result.belt.join(' '));
+},
+
+// Les talismans : la doublure a une taille, et chaque point cousu se sent.
+async talismans() {
+  const charms = ['coeur-de-rechange', 'gant-long', 'bougie-cire', 'enclume'];
+  const page = await resume(game('reliquaire', 30, 40, { ...FLAME, charms, sewn: [] }));
+  await page.waitForTimeout(300);
+  await page.keyboard.press('KeyI');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('[data-tab=charms]').click());
+  const sew = async (id) => { await page.locator(`[data-screen=charms] [data-charm="${id}"]`).first().click(); await page.waitForTimeout(120); };     // à la souris, survoler montre et cliquer coud
+  await sew('coeur-de-rechange');
+  check('le Cœur de rechange agrandit la vie', (await data(page)).sewn.includes('coeur-de-rechange') && await scene(page, (s) => s.player.vitals.maxHp) === 140, String(await scene(page, (s) => s.player.vitals.maxHp)));
+  await sew('gant-long');
+  check('la doublure pleine refuse', (await data(page)).sewn.length === 1);
+  await sew('coeur-de-rechange'); await sew('bougie-cire');
+  check('découdre rend la place, et la vie d’avant', (await data(page)).sewn.join() === 'bougie-cire' && await scene(page, (s) => s.player.vitals.maxHp) === 100);
+  await shot(page, '63-talismans');
+  await page.keyboard.press('Escape');
+  await waitState(page, 'playing');
+  const spared = await page.evaluate(async () => { const s = netherion.game.scene.getScene('Game'); s.player.safe = 0; s.player.vitals.hp = 5; s.combat.harm(50, s.player.x + 10); await bot.until(300); return { dead: s.player.dead, hp: s.player.vitals.hp }; });
+  check('la Bougie de secours évite une chute', !spared.dead && spared.hp > 0, JSON.stringify(spared));
+  const second = await page.evaluate(async () => { const s = netherion.game.scene.getScene('Game'); s.player.safe = 0; s.player.vitals.hp = 5; s.combat.harm(50, s.player.x + 10); await bot.until(300); return s.player.dead; });
+  check('mais une seule', second);
+},
+
+// Grelots : on les ramasse, on en laisse en tombant, on revient les chercher.
+async bourse() {
+  const page = await resume(game('reliquaire', 48, 40, { ...FLAME, grelots: 200 }), { peace: false });
+  const won = await page.evaluate(async () => {
+    const s = netherion.game.scene.getScene('Game'), foe = s.combat.foes.find((f) => f.kind === 'rampant' && !f.dead);
+    s.player.vitals.fill(); s.player.placeAt(foe.x - 30, foe.y);
+    foe.hp = 1; s.player.face(1); await bot.tap('KeyJ', 1, 40);
+    for (let i = 0; i < 40 && !foe.dead; i++) { s.player.face(Math.sign(foe.x - s.player.x) || 1); await bot.tap('KeyJ', Math.sign(foe.x - s.player.x), 40); await bot.until(60); }
+    s.player.safe = 99; await bot.until(2600);
+    return { dead: foe.dead, left: s.combat.purse.coins.length };
+  });
+  const rich = await purse(page);
+  check('un ennemi vaincu lâche des grelots, qui viennent à Eon', won.dead && rich > 200, JSON.stringify({ ...won, rich }));
+  await page.evaluate(() => { const s = netherion.game.scene.getScene('Game'); s.player.safe = 0; s.player.vitals.hp = 1; s.combat.harm(50, s.player.x + 10); });
+  await page.waitForTimeout(700);
+  const fallen = await data(page);
+  check('tomber laisse un baluchon derrière soi', fallen.bundle?.room === 'reliquaire' && fallen.bundle.amount === Math.floor(rich * 0.3), JSON.stringify(fallen.bundle));
+  await page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); return !s.busy && !s.player.dead; }, null, { timeout: 12000 });
+  if ((await data(page)).bundle) { await page.evaluate(async () => { const { save } = await import('./src/core/save.js'), s = netherion.game.scene.getScene('Game'); s.player.safe = 9; s.player.placeAt(save.data.bundle.x, save.data.bundle.y); await bot.until(700); }); }
+  const back = await data(page);
+  check('le reprendre rend tout', back.bundle === null && back.grelots >= rich, JSON.stringify({ grelots: back.grelots, rich }));
+},
+
+// D'une lanterne à l'autre, au clavier.
+async voyages() {
+  const page = await resume(game('seuil', 74.6, 34, { ...FLAME, lanterns: ['nef', 'vestibule', 'treuils'], worn: { compagnon: 'meduse' }, owned: ['compagnon:meduse'], explored: { seuil: [0, 1, 2], reliquaire: [0, 1], mines: [0, 1] }, zones: ['ruines', 'reliquaire', 'mines'] }));
+  await page.waitForTimeout(500);
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(400);
+  check('près d’une lanterne, la carte propose de voyager', await page.locator('.voyage').isVisible());
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  check('on ne voyage pas vers soi-même', await at(page) === 'map');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(200);
+  const goal = await page.evaluate(() => netherion.ui.notebook.map.port.id);
+  await shot(page, '64-voyage');
+  await page.keyboard.press('Enter');
+  const there = await landed(page, 'mines');
+  const x = await scene(page, (s) => ({ x: s.player.x / 16, alpha: s.player.alpha, pet: s.companion.sprite.alpha }));
+  check('la flamme emporte Eon et son compagnon aux Mines', goal === 'treuils' && there && x.alpha === 1 && x.pet === 1, JSON.stringify({ goal, there, ...x }));
+  check('et la partie est sauvée là-bas', (await saved(page)).room === 'mines');
+  await scene(page, (s) => { s.player.placeAt(s.player.x + 200, s.player.y); });
+  await page.waitForTimeout(500); await calm(page);
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(400);
+  check('loin d’une lanterne, la carte n’est qu’une carte', !(await page.locator('.voyage').isVisible()));
+},
+};

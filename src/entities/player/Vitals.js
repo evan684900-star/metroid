@@ -1,12 +1,13 @@
 import { PLAYER as P } from '../../data/player.js';
 import { save } from '../../core/save.js';
 import { bus } from '../../core/bus.js';
+import { perk } from '../../systems/Perks.js';
 
 /** Vie et énergie Echo d'Eon. L'interface est prévenue à chaque changement. */
 export class Vitals {
   constructor() { this.fill(); }
 
-  get maxHp() { return P.health + P.healthStep * save.data.vessels.vie; }
+  get maxHp() { return P.health + P.healthStep * save.data.vessels.vie + perk('life'); }
   get maxEcho() { return P.echo + P.echoStep * save.data.vessels.echo; }
 
   fill() {
@@ -14,6 +15,9 @@ export class Vitals {
     this.echo = Math.max(this.echo ?? 0, 60);
     this.tell();
   }
+
+  /** Un talisman de vie vient d'être cousu, ou décousu. */
+  fit() { this.hp = Math.min(this.hp, this.maxHp); this.tell(); }
 
   tell() { bus.emit('vitals', { hp: this.hp, maxHp: this.maxHp, echo: this.echo, maxEcho: this.maxEcho }); }
 

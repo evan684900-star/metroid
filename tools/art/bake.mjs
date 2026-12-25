@@ -1,6 +1,6 @@
 // Fabrique les images du jeu dans assets/art et leur fiche src/art/manifest.js.
 //   node tools/art/bake.mjs            tout
-//   node tools/art/bake.mjs eon props  seulement ces lots (eon, armes, port, ennemis, props, fonds, salles)
+//   node tools/art/bake.mjs eon props  seulement ces lots (eon, coups, port, coiffes, familiers, ennemis, props, fonds, salles)
 //   node tools/art/bake.mjs salles:foret,lac  seulement une partie d'un lot
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -57,7 +57,7 @@ async function sheet(name) {
   const info = await run(`bake.info('${name}')`), frames = (await shares(`frames('${name}', `)).sort((a, b) => a.i - b.i);
   const cols = Math.min(12, Math.floor(2040 / info.width)), W = cols * info.width, H = Math.ceil(frames.length / cols) * info.height;
   await save(name, compose(W, H, frames.map((f) => ({ image: f.image, x: (f.i % cols) * info.width, y: Math.floor(f.i / cols) * info.height }))), W, H);
-  return frames[0].neck ? { ...info, necks: frames.map((f) => f.neck) } : info;
+  return frames[0].neck ? { ...info, necks: frames.map((f) => f.neck), heads: frames.map((f) => f.head) } : info;
 }
 
 try {
@@ -75,9 +75,12 @@ try {
     ]);
   }
   if (wants('eon')) manifest.eon = await sheet('eon');
-  if (wants('armes')) manifest.arms = await sheet('eon-armes');
+  // Eon qui frappe : une planche par arme, chargée seulement si on la porte.
+  if (wants('coups')) { if (manifest.arms?.anims) delete manifest.arms; manifest.arms ??= {}; for (const id of chosen('coups', await run('bake.arms'))) manifest.arms[id] = await sheet(`coups-${id}`); }
   // Eon l'arme en main : mêmes images, dans le même ordre, que la planche `eon`.
-  if (wants('port')) for (const id of ['epee', 'spectrale', 'lance', 'faux']) { const { width, height, ox, oy } = await sheet(`eon-${id}`); manifest.carry = { width, height, ox, oy }; }
+  if (wants('port')) for (const id of chosen('port', await run('bake.arms'))) { const { width, height, ox, oy } = await sheet(`eon-${id}`); manifest.carry = { width, height, ox, oy }; }
+  if (wants('coiffes')) { manifest.hats = await run('bake.hat'); for (const id of chosen('coiffes', await run('bake.hats'))) await sheet(`coiffe-${id}`); await sheet('coiffes'); manifest.hats.order = await run('bake.hats'); }
+  if (wants('familiers')) { const { width, height, ox, oy, anims } = await sheet('familiers'); manifest.pets = { width, height, ox, oy, anims, glows: await run('bake.pets') }; }
   if (wants('ennemis')) { manifest.foes ??= {}; for (const name of chosen('ennemis', await run('bake.foes'))) manifest.foes[name] = await sheet(name); }
   if (wants('props')) {
     const items = (await shares('props(')).sort((a, b) => b.image.h - a.image.h || a.key.localeCompare(b.key));

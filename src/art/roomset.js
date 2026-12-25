@@ -3,6 +3,7 @@
 // tousser un téléphone.
 import { SPRITES, FOE_SHEETS, COVERS, SCENERY, HOME_BACKDROPS, sceneryFiles } from './kit.js';
 import { SPRITE_OVERRIDES } from './overrides.js';
+import { gear } from './outfit.js';
 import { soften } from '../core/viewport.js';
 import { ROOMS } from '../data/rooms/index.js';
 
@@ -21,7 +22,7 @@ const file = (key) => `assets/art/${key}.png`;
 /** Met en file ce qui manque encore ; à appeler dans `preload`. */
 export function loadRoom(scene, room) {
   for (const key of [...pictures(room), ...sceneryFiles(scenery(room))]) if (!scene.textures.exists(key) && !SPRITE_OVERRIDES[key]) scene.load.image(key, file(key));
-  for (const key of casting(room)) {
+  for (const key of [...casting(room), ...gear()]) {
     const { sheet } = SPRITES[key];
     if (!scene.textures.exists(key)) scene.load.spritesheet(key, SPRITE_OVERRIDES[key]?.file ?? file(key), { frameWidth: sheet.width, frameHeight: sheet.height });
   }

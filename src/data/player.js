@@ -17,6 +17,7 @@ export const PLAYER = {
   apexThreshold: 38,
   jumpCutFactor: 0.42,  // relâcher Espace tôt = petit saut
   maxFall: 420,
+  glide: 88,                       // vitesse de chute, Ombrelle ouverte
   coyoteTime: 0.1,      // on peut encore sauter juste après le bord
   jumpBuffer: 0.13,     // saut demandé juste avant de toucher le sol
   touchEase: 1.5,       // au doigt, ces deux délais sont plus généreux

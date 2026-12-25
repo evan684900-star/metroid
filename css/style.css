@@ -151,6 +151,14 @@ kbd {
 .hud > .news.show { transform: none; }
 .news small { display: block; font-size: 0.84em; color: var(--flame); }
 .news span { display: block; line-height: 1.15; }
+/* La bourse : elle ne se montre que quand elle sonne. */
+.hud > .purse { left: max(1.3em, env(safe-area-inset-left)); top: calc(max(1.1em, env(safe-area-inset-top)) + 5.6em); width: auto; transform: none; display: flex; align-items: center; gap: 0.35em; font-size: 1.05em; transition: opacity 0.35s; }
+.purse .icon { width: 1.6em; height: 1.6em; }
+.purse b { font-weight: 400; min-width: 1.2em; text-align: start; }
+.purse small { color: var(--flame); font-size: 0.86em; }
+.purse small.lost { color: #f0907a; }
+.purse.rich .icon { animation: jingle 0.36s; }
+@keyframes jingle { 30% { rotate: -16deg; scale: 1.14; } 65% { rotate: 12deg; } }
 .fps { position: fixed; left: 50%; top: 2px; translate: -50% 0; font-size: 0.75em; color: var(--mist); pointer-events: none; text-shadow: 0 0 3px var(--night), 0 0 3px var(--night); }
 .hint, .prompt { bottom: 7%; }
 .prompt { font-size: 1.15em; transition-duration: 0.15s !important; }
@@ -273,6 +281,7 @@ textarea:focus { outline: none; border-color: var(--bone); }
 /* En filigrane, le cadran brisé. */
 .folio::before { content: ''; position: absolute; right: -7em; bottom: -9em; width: 34em; height: 34em; border-radius: 50%; opacity: 0.09; pointer-events: none; background: conic-gradient(from 200deg, var(--flame) 0 78%, transparent 78% 84%, var(--flame) 84% 91%, transparent 91%); mask: repeating-conic-gradient(#000 0 6deg, transparent 6deg 7.5deg), radial-gradient(closest-side, transparent 78%, #000 78.3% 84%, transparent 84.3% 94%, #000 94.3%); mask-composite: intersect; }
 .shelf, .page { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--stone) transparent; min-height: 0; padding-bottom: 1.4em; mask: linear-gradient(#000 calc(100% - 1.4em), transparent); }
+.page { padding-bottom: 0.5em; mask: linear-gradient(#000 calc(100% - 0.4em), transparent); }
 .shelf { padding-right: 0.6em; }
 .shelf h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 1.1em 0 0.35em; padding-bottom: 0.15em; border-bottom: 2px solid #232c50; }
 .shelf h3:first-child { margin-top: 0; }
@@ -297,6 +306,67 @@ textarea:focus { outline: none; border-color: var(--bone); }
 .slots button:focus { border-color: var(--bone); background: var(--stone); }
 .slots .icon { width: 76%; height: 76%; }
 .slots small { position: absolute; right: 0.35em; bottom: 0.1em; color: var(--bone) !important; text-shadow: 0 0 4px var(--night), 0 2px 0 var(--night); }
+/* Points de couture, crans d'affûtage */
+.points { display: inline-flex; flex-wrap: wrap; gap: 0.28em; vertical-align: middle; }
+.cost .points { margin-inline: 0.15em 0.4em; }
+.points i { width: 0.55em; height: 0.55em; rotate: 45deg; border: 2px solid #6b7b9c; }
+.points i.on { background: var(--scarf); border-color: var(--scarf); }
+.lining { padding: 0.35em 0.2em 0.15em; }
+.lining .points { gap: 0.5em; }
+.lining .points i { width: 0.8em; height: 0.8em; }
+.slots.charms button { padding-bottom: 0.7em; }
+.slots.charms .points { position: absolute; left: 0; right: 0; bottom: 0.32em; justify-content: center; gap: 0.2em; }
+.slots.charms .points i { width: 0.36em; height: 0.36em; border-width: 1px; }
+.slots.charms .icon { width: 66%; height: 66%; }
+.slots button[aria-pressed='true'] { border-color: var(--flame); box-shadow: inset 0 0 0 2px rgb(255 196 90 / 0.25); }
+.slots button:focus { border-color: var(--bone); }
+.notches { display: inline-flex; gap: 0.18em; flex: none !important; align-items: center; }
+.notches i { width: 0.22em; height: 0.85em; background: #34406e; transform: skewX(-18deg); }
+.notches i.on { background: var(--flame); }
+.rail { display: flex; flex-wrap: wrap; gap: 0.3em; margin-bottom: 0.9em; }
+.rail button { width: 3em; height: 3em; display: grid; place-items: center; border-bottom: 4px solid transparent; }
+.rail .icon { width: 2em; height: 2em; opacity: 0.6; }
+.rail [aria-pressed='true'] { border-color: var(--scarf); }
+.rail [aria-pressed='true'] .icon, .rail button:focus .icon { opacity: 1; }
+.rail button:focus { background: var(--stone); }
+.act { justify-self: start; min-height: 46px; padding: 0.2em 1.2em; margin-top: 0.2em; background: var(--stone); border-left: 4px solid var(--scarf); }
+.act:hover, .act:focus { background: #3d4e85; color: #fff; }
+.act:disabled { opacity: 0.45; }
+.page .does { color: var(--flame); }
+.page .refusal { color: #f0907a; }
+
+/* --- La boutique --- */
+@media (min-width: 641px) { .folio.shop { grid-template-columns: minmax(0, 27em) minmax(0, 1fr); } }
+.shop .slots.wares { gap: 0.45em; }
+.shop .wares button { width: 4.5em; height: 5em; padding-bottom: 1.15em; }
+.shop .wares .icon { width: 3em; height: 3em; }
+.shop .wares small { left: 0; right: 0; bottom: 0.12em; text-align: center; color: var(--flame) !important; }
+.shop .wares .dear { opacity: 0.62; }
+.shop .wares .dear:focus { opacity: 1; }
+.shop .wares .dear small { color: var(--mist) !important; }
+.shop .wares .owned { background: none; border-color: #232c50; }
+.shop .wares .sold { bottom: 0.45em; }
+.sold::before { content: ''; display: inline-block; width: 0.75em; height: 0.36em; rotate: -45deg; border: solid #8fd39a; border-width: 0 0 3px 3px; }
+/* De quoi agir reste sous la main, même quand la page défile. */
+.deal { position: sticky; bottom: 0.2em; z-index: 1; display: flex; align-items: center; gap: 0.3em 1.2em; padding: 0.3em 0; background: linear-gradient(transparent, #05060f 14%); }
+.deal .act { margin: 0; white-space: nowrap; }
+.deal > small { color: var(--mist); }
+.thumb { filter: drop-shadow(0 0 1px rgb(200 212 232 / 0.85)); }
+.bark { margin-bottom: 1em; padding: 0.6em 0.9em; background: rgb(18 22 58 / 0.7); border-left: 4px solid var(--scarf); }
+.bark strong { display: block; font: 400 1.15em/1.2 var(--title); color: var(--flame); }
+.price { display: flex; align-items: center; gap: 0.35em; font-size: 1.25em; }
+.price .icon { width: 1.5em; height: 1.5em; }
+.price small { font-size: 0.72em; color: var(--mist); }
+.price.dear { color: #f0907a; }
+.wealth { position: absolute; left: max(1.1em, env(safe-area-inset-left)); bottom: calc((var(--tabs) - 2em) / 2); height: 2em; display: flex; align-items: center; gap: 0.35em; font-size: 1.1em; color: var(--flame); }
+.wealth .icon { width: 1.6em; height: 1.6em; opacity: 1 !important; }
+.wealth.shaken { animation: shaken 0.24s steps(4) 2; }
+.tabs.notebook [role='tablist'] button { flex: none; }
+.tabs.notebook [role='tablist'] span { display: none; white-space: nowrap; }
+.tabs.notebook [aria-selected='true'] span { display: block; }
+.tabs.shop [role='tablist'] { overflow-x: auto; scrollbar-width: none; }
+.tabs.shop [role='tablist'] button { padding: 0 0.6em; }
+
 .page { position: relative; display: grid; align-content: start; gap: 0.6em; max-width: 31em; padding-right: 0.4em; }
 .page > .icon { height: 5.4em; width: auto; justify-self: start; }
 .page > strong { font: 400 2.1em/1.05 var(--title); color: var(--flame); }
@@ -333,6 +403,9 @@ textarea:focus { outline: none; border-color: var(--bone); }
 .legend i.you { width: 0.8em; height: 0.9em; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .tools { position: absolute; right: max(1.2em, env(safe-area-inset-right)); bottom: max(1em, env(safe-area-inset-bottom)); display: flex; gap: 0.5em; }
 .tools button { min-width: 48px; min-height: 48px; padding: 0 0.7em; text-align: center; background: rgb(18 22 58 / 0.9); border: 2px solid var(--stone); }
+.tools .voyage { padding: 0 1.3em; background: var(--scarf); border-color: var(--scarf); color: #fff; }
+.tools .voyage.idle { background: rgb(18 22 58 / 0.9); border-color: #232c50; color: #6b7b9c; }
+.tools .voyage:focus:not(.idle) { background: #ff8a6a; border-color: var(--bone); }
 .tools button:focus { border-color: var(--bone); background: var(--stone); }
 /* --- Tactile --- */
 html:not(.touch) [data-touch-only] { display: none; }
@@ -446,7 +519,8 @@ div.touch.grands { --k: 1.18; }
 .loading i { height: 4px; background: linear-gradient(var(--flame) 0 0) 0 / calc(var(--done, 0) * 100%) 100% no-repeat, var(--deep); }
 .loading.done { opacity: 0; visibility: hidden; }
 
-@media (max-width: 900px) { .tabs.notebook [role='tablist'] span { display: none; } .tabs.notebook [aria-selected='true'] span { display: block; } }
+/* Beaucoup d'onglets : seul celui qu'on lit dit son nom. */
+@media (max-width: 1040px) { .tabs.shop [aria-selected='true'] span { display: none; } }
 @media (max-width: 640px) {
   .touch .boss { bottom: auto; top: 6.2em; width: 86vw; }
   .legend { max-width: 92vw; bottom: 84px; }
@@ -458,6 +532,10 @@ div.touch.grands { --k: 1.18; }
   .card { right: 5vw; width: 90vw; top: auto; bottom: calc(var(--bar) + 2vh); transform: translate(0, 1em); }
   .card.show { transform: none; }
   .tabs.notebook { justify-content: flex-start; }
+  .tabs.notebook [role='tablist'] { overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 72px); }
+  .tabs.shop { padding-left: 6.2em; }
+  .tabs.shop [role='tablist'] { max-width: calc(100vw - 6.2em - 66px); }
+  .shop .wares button { width: 4.1em; height: 4.7em; }
   .tabs.notebook [aria-selected='true'] span { display: none; }
   .tabs [role='tablist'] button { padding: 0 0.6em; }
   /* Sur un écran étroit, ce qu'on lit est en haut, ce qu'on choisit sous le pouce. */
@@ -478,13 +556,23 @@ div.touch.grands { --k: 1.18; }
   .talk nav { flex-flow: row wrap; gap: 0 2.4em; }
   .where strong { font-size: 1.6em; }
   .slots button { width: 3.2em; height: 3.2em; }
+  .shop .wares button { width: 4em; height: 4.3em; }
+  .shop .wares .icon { width: 2.6em; height: 2.6em; }
+  .bark { padding: 0.35em 0.8em; margin-bottom: 0.6em; }
+  .hud > .toast { top: 62px; }
+  .bark strong { display: inline; margin-right: 0.6em; }
+  .page { gap: 0.4em; }
+  .page > strong { font-size: 1.7em; }
+  .page > .icon { height: 3.6em; }
   .card dl { display: none; }
   h1 { font-size: 92px; }
   h2 { font-size: 1.8em; }
   .menu nav { font-size: 1.15em; }
   .screen { padding-block: 14px; }
   .folio { padding-top: calc(var(--tabs) + 10px); }
-  .showcase { width: 13em; }
+  .showcase { width: 9em; }
+  .deal { gap: 0.3em 0.7em; }
+  .deal .act { padding-inline: 0.8em; min-height: 44px; }
   .box { gap: 0.5em; }
   .party { min-height: 0; padding: 0.5em 0.8em; }
   .box.pause nav { display: grid; }

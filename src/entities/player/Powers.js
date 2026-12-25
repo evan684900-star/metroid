@@ -3,6 +3,7 @@ import { PLAYER } from '../../data/player.js';
 import { DEPTH } from '../../data/constants.js';
 import { input } from '../../core/input.js';
 import { audio } from '../../core/audio.js';
+import { perk, costOf } from '../../systems/Perks.js';
 
 const { focus: FOCUS } = PLAYER;
 
@@ -28,7 +29,7 @@ export class Powers {
   #use(id) {
     const { player, scene } = this, power = POWERS[id];
     if (!player.can(id) || (id === 'vision' && scene.vision.active)) return;
-    if (!player.vitals.spend(power.cost)) { audio.play('vide'); return; }
+    if (!player.vitals.spend(costOf(id))) { audio.play('vide'); return; }
     if (id === 'onde') {
       player.cast('cast', power.pause);
       audio.play('onde');
@@ -49,13 +50,13 @@ export class Powers {
   }
 
   #wave(w, dt) {
-    const { combat, scene } = this, { speed, damage } = POWERS.onde, { sprite } = w;
+    const { combat, scene } = this, { speed, damage } = POWERS.onde, { sprite } = w, big = 1 + perk('wave');
     sprite.x += w.dir * speed * dt;
     w.light.x = sprite.x;
     w.life -= dt;
-    sprite.setScale(Math.min(1, sprite.scale + dt * 5)).setAlpha(Math.min(1, w.life * 5));
+    sprite.setScale(Math.min(big, sprite.scale + dt * 5)).setAlpha(Math.min(1, w.life * 5));
     if (Math.random() < dt * 40) scene.effects.wisps.emitParticleAt(sprite.x, sprite.y + (Math.random() - 0.5) * 44, 1);
-    combat.strike(new Phaser.Geom.Rectangle(sprite.x - 16, sprite.y - 24, 32, 46), { damage, critPower: 1.6, push: 80, stagger: 1.6, kind: 'onde' }, w.struck);
+    combat.strike(new Phaser.Geom.Rectangle(sprite.x - 16 * big, sprite.y - 24 * big, 32 * big, 46 * big), { damage: damage * big, critPower: 1.6, push: 80, stagger: 1.6, kind: 'onde' }, w.struck);
     scene.barriers.sing(sprite.x, sprite.y);
     const { grid } = scene.terrain, tx = Math.floor((sprite.x + w.dir * 12) / 16), ty = Math.floor(sprite.y / 16);
     if (w.life > 0 && !grid.solid(tx, ty) && !scene.barriers.stops(sprite.x + w.dir * 12, sprite.y)) return true;
@@ -89,10 +90,10 @@ export class Powers {
     this.focus += dt;
     player.pose = 'focus';
     if (Math.random() < dt * 34) { const a = Math.random() * 6.28; scene.effects.wisps.emitParticleAt(player.x + Math.cos(a) * 24, player.y - 18 + Math.sin(a) * 22, 1); }
-    if (this.focus < FOCUS.time) return;
+    if (this.focus < FOCUS.time / (1 + perk('focus'))) return;
     this.focus = 0.0001;
     if (!vitals.spend(FOCUS.cost)) return;
-    this.combat.mend(FOCUS.heal);
+    this.combat.mend(FOCUS.heal + perk('balm'));
     scene.effects.ring(player.x, player.y - 18);
     audio.play('repos', { near: 0.7 });
   }

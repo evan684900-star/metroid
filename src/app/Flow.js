@@ -20,6 +20,7 @@ export class Flow {
       begin: (slot) => this.newGame(slot),
       play: (slot) => this.play(slot),
       resume: () => this.resume(),
+      voyage: (goal) => { this.resume(); bus.emit('voyage', goal); },
       lantern: () => this.#askLantern(),
       quit: () => this.quitToMenu(),
       keepExploring: () => this.keepExploring(),
@@ -102,7 +103,7 @@ export class Flow {
     input.enabled = !this.ui.cinema;
   }
 
-  /** `screen` : 'pause', 'map' ou 'bag' (la dernière page ouverte du carnet). */
+  /** `screen` : 'pause', 'map', 'shop' ou 'bag' (la dernière page ouverte du carnet). */
   pause(screen = 'pause') {
     if (this.state !== 'playing' || this.moving || this.ui.cinema) return;
     if (this.roaming) { this.owed = true; return; }      // on ne fige pas une salle qui se charge
@@ -111,7 +112,7 @@ export class Flow {
     this.#world.keeper.write();
     input.enabled = false;
     input.clear();
-    audio.play(screen === 'pause' ? 'back' : 'page');
+    audio.play({ pause: 'back', shop: 'boutique' }[screen] ?? 'page');
     this.ui.open(screen === 'bag' ? this.ui.notebook.last : screen);
   }
 

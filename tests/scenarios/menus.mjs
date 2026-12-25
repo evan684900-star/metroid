@@ -8,7 +8,7 @@ const focus = (page) => page.evaluate(() => document.activeElement?.innerText ??
 const settings = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('netherion:settings') ?? '{}'));
 
 export default {
-// Les six pages du carnet, au clavier.
+// Les huit pages du carnet, au clavier.
 async carnet() {
   const page = await resume(game('reliquaire', 30, 40, { ...ALL, bosses: ['gardien'], items: ['epee', 'o-masque'], docks: ['seuil'] }));
   await page.waitForTimeout(400);
@@ -22,7 +22,8 @@ async carnet() {
   check('E tourne la page : inventaire', await at(page) === 'bag' && (await page.locator('[data-screen=bag] .page').innerText()).includes('Éclat du Gardien'));
   check('les cases vides le restent', await page.locator('[data-screen=bag] .slots button:disabled').count() >= 3);
   await press(page, 'KeyE');
-  check('armes : trois à toi, une qui manque', await at(page) === 'arms' && await page.locator('[data-weapon]').count() === 3);
+  const rack = await page.evaluate(() => [...document.querySelectorAll('[data-screen=arms] [data-weapon]')].map((b) => b.dataset.weapon));
+  check('armes : tes trois armes sont là', await at(page) === 'arms' && ['epee', 'spectrale', 'lance'].every((id) => rack.includes(id)), rack.join(' '));
   await press(page, 'ArrowDown', 'ArrowDown', 'Enter');
   await page.waitForTimeout(500);
   const shown = await page.evaluate(() => { const c = document.querySelector('[data-screen=arms] .showcase'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v).length; });
@@ -31,6 +32,10 @@ async carnet() {
   await shot(page, '24-armes');
   await press(page, 'KeyE');
   check('pouvoirs : tous là, avec le recueillement', await at(page) === 'powers' && await page.locator('[data-screen=powers] .rack button:not(:disabled)').count() === 6);
+  await press(page, 'KeyE');
+  check('talismans', await at(page) === 'charms');
+  await press(page, 'KeyE');
+  check('garde-robe', await at(page) === 'wardrobe');
   await press(page, 'KeyE', 'KeyE');
   check('le carnet fait le tour', await at(page) === 'map');
   await press(page, 'KeyQ');

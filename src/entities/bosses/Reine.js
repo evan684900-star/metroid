@@ -9,7 +9,7 @@ export class Reine extends Boss {
 
   choose(player, { x }) {
     const p = this.phase, moths = this.combat.foes.filter((f) => f.kind === 'phalene' && !f.dead).length;
-    return this.pick({ sweep: x < 110 ? 4 : 0, roots: 3, whispers: 3, call: moths < 2 ? 1.6 : 0, wander: x > 200 || x < 50 ? 3 : 1, grove: p > 1 ? 2 : 0 });
+    return this.pick({ sweep: x < 110 ? 4 : 0, roots: 3, whispers: 3, call: moths < 2 ? 1.6 : 0, wander: x > 200 || x < 50 ? 3 : 1, grove: p > 1 ? 2 : 0, clearing: p > 1 ? 1.8 : 0 });
   }
 
   *sweep() {
@@ -50,6 +50,21 @@ export class Reine extends Boss {
     }
   }
 
+  /** Tout le sol se hérisse, sauf une clairière. Elle la montre d'abord : elle est bien élevée. */
+  *clearing() {
+    const { scene, field, stats: { roots } } = this, { effects, player } = scene, times = this.phase;
+    yield* this.ready('call', 0.5, { glow: [0, -110], sound: 'reine' });
+    for (let k = 0; k < times; k++) {
+      const far = Math.min(170, 90 + k * 30), side = player.x < field.left + 190 ? 1 : player.x > field.right - 190 ? -1 : Math.random() < 0.5 ? 1 : -1;
+      const safe = Phaser.Math.Clamp(player.x + side * far, field.left + 40, field.right - 40);
+      effects.ring(safe, field.floor - 14, 'glow-warm', 3);
+      for (let i = 0; i < 12; i++) effects.release(safe + (Math.random() - 0.5) * 40, field.floor - Math.random() * 30, [0xf0ffd8, 0xb8f09a], 1);
+      const delay = 1.05 - this.wear * 0.09;
+      for (let x = field.left + 14; x < field.right - 8; x += 24) if (Math.abs(x - safe) > 36) this.combat.unleash(new Spike(scene, x, field.floor, { ...roots, delay }));
+      yield delay + 0.55;
+    }
+  }
+
   /** Des mots qui cherchent quelqu'un. La lame les renvoie. */
   *whispers() {
     const { scene, stats: { whisper } } = this, count = 2 + this.phase;
@@ -69,6 +84,7 @@ export class Reine extends Boss {
     yield* this.ready('call', 0.6, { glow: [0, -110], sound: 'reine' });
     for (const side of this.phase > 1 ? [-1, 0, 1] : [-1, 1]) {
       const moth = new Phalene(scene, Phaser.Math.Clamp(this.x + side * 120, field.left + 40, field.right - 40) / 16, (field.floor - 110) / 16);
+      moth.stats = { ...moth.stats, purse: 0 };
       moth.noticed = true;
       this.combat.foes.push(moth);
       scene.effects.ring(moth.x, moth.y, 'glow-cold', 1.2);
@@ -117,7 +133,7 @@ export class Reine extends Boss {
     this.scene.effects.release(this.x, this.y - 70, this.stats.ichor, 40, 60);
     this.enter('shift', 'call');
     yield 0.7;
-    if (wear === 1) yield* this.wander(); else yield* this.grove();
+    if (wear === 1) yield* this.wander(); else yield* this.clearing();
   }
 
   died() { for (const f of this.combat.foes) if (f.kind === 'phalene' && !f.dead) f.wound(999, { dir: 1, push: 0, stagger: 0 }); super.died(); }

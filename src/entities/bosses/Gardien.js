@@ -1,12 +1,13 @@
 import { Boss } from './Boss.js';
 import { Tremor } from '../foes/threats.js';
+import { SHOTS } from '../foes/Projectile.js';
 
 /** Le Gardien Sans Visage : il frappe la pierre depuis cent ans. Il sait où elle casse. */
 export class Gardien extends Boss {
   choose(player, { x }) {
     const p = this.phase;
-    if (x > 210) return this.pick({ charge: 4, quarry: p > 1 ? 2 : 0, slam: 1.5 });
-    return this.pick({ slam: 3, sweep: x < 130 ? 3 : 1, charge: x > 120 ? 1 : 0, quarry: p > 1 ? 1 : 0 });
+    if (x > 210) return this.pick({ charge: 3.4, hurl: 3, quarry: p > 1 ? 2 : 0, slam: 1.5 });
+    return this.pick({ slam: 3, sweep: x < 130 ? 3 : 1, charge: x > 120 ? 1 : 0, hurl: x > 150 ? 1.5 : 0, quarry: p > 1 ? 1 : 0, march: p > 2 ? 2.4 : 0 });
   }
 
   stalk({ x, dir }) {
@@ -64,6 +65,43 @@ export class Gardien extends Boss {
     this.rain(2 + this.phase, { ...stones, spread: 260 });
     this.enter('open', 'kneel');
     yield 1.15;
+  }
+
+  /** Un bloc arraché au sol, puis un autre : ils décrivent une cloche, il faut avancer dessous. */
+  *hurl() {
+    const { stones, sweep } = this.stats, count = 1 + this.phase;
+    yield* this.ready('draw', 0.5, { glow: [-36, -60], sound: 'pierre' });
+    yield* this.strike({ ...sweep, box: null, lunge: 0 }, { 0.3: () => {
+      this.sound('gardien-coup', 0.7);
+      this.scene.effects.shake(2.4, 0.2);
+      for (let i = 0; i < count; i++) {
+        const air = 0.95 + i * 0.16, aim = this.gap.dx + (i - (count - 1) / 2) * 62;
+        this.combat.shoot(this.x + this.facing * 40, this.y - 62, Phaser.Math.Clamp((aim - this.facing * 40) / air, -420, 420), -SHOTS.caillou.fall * air / 2 + 40, stones.damage, SHOTS.caillou);
+      }
+    } });
+    yield 0.3;
+  }
+
+  /** Trois pas, trois ondes, de plus en plus près. Personne ne lui a dit d'arrêter de compter. */
+  *march() {
+    const { scene, stats: { slam } } = this;
+    this.enter('wind', 'roar');
+    this.warn(0, -90);
+    this.sound('gardien');
+    yield 0.5;
+    for (let i = 0; i < 4; i++) {
+      this.face(this.gap.dir);
+      this.enter('strike', 'walk');
+      for (let t = 0; t < 0.34; t += this.dt) { this.tread(this.facing, 130); yield; }
+      this.body.setVelocityX(0);
+      scene.effects.shake(4, 0.25);
+      this.sound('gardien-coup');
+      scene.effects.puffs.emitParticleAt(this.x, this.y - 3, 14);
+      for (const dir of [-1, 1]) this.combat.unleash(new Tremor(scene, this.x + dir * 24, this.y, dir, { reach: 300, speed: 190 + i * 32, damage: slam.damage * 0.6 }));
+      yield 0.24;
+    }
+    this.enter('open', 'kneel');
+    yield 0.9;
   }
 
   /** Il hurle, et le plafond répond. */

@@ -24,13 +24,14 @@ export class Boss extends Walker {
   }
 
   get phase() { return this.wear + 1; }
-  get tired() { return this.stats.rest * [1, 0.8, 0.62][this.wear]; }
+  get tired() { return this.stats.rest * [1, 0.8, 0.62, 0.5][this.wear]; }
 
   /** L'arène lui rend sa liberté. */
   unleash() { this.asleep = false; this.noticed = true; this.touch = this.stats.touch; this.rest = 0.5; this.enter('patrol', this.calm); }
   get calm() { return 'idle'; }
 
-  guards() { return this.asleep || this.sacred || this.buried; }
+  guards() { return this.sealed; }
+  get sealed() { return this.asleep || this.sacred || this.buried; }
   knocked() {}
   /** Le bord de l'arène vaut un mur. */
   blockedAhead(dir) { const { left, right } = this.field, half = this.stats.body[0] / 2 + 6; return (dir > 0 ? this.x + half > right : this.x - half < left) || super.blockedAhead(dir); }

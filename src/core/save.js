@@ -1,6 +1,10 @@
 // La sauvegarde : trois parties, chacune dans son emplacement. La première garde la
 // clé d'origine, pour que les parties commencées avant les emplacements restent là.
 import { storage } from './storage.js';
+import { BELT, EDGE } from '../data/weapons.js';
+import { BOSS_STATS } from '../data/bosses.js';
+import { TALISMANS, STITCHES } from '../data/talismans.js';
+import { WARDROBE } from '../data/wardrobe.js';
 
 const VERSION = 1;
 export const SLOTS = [1, 2, 3];
@@ -21,6 +25,15 @@ function blank() {
     abilities: [],         // pouvoirs, voir data/powers.js
     weapons: [],           // armes trouvées, voir data/weapons.js
     weapon: '',            // arme en main
+    belt: [],              // armes à la ceinture, quatre au plus
+    edge: {},              // arme → niveau d'affûtage
+    grelots: 0,            // la monnaie
+    bundle: null,          // { room, x, y, amount } : grelots laissés là où Eon est tombé
+    charms: [],            // talismans possédés, voir data/talismans.js
+    sewn: [],              // talismans cousus
+    thread: 0,             // points de couture achetés
+    owned: [],             // garde-robe : 'rayon:pièce', voir data/wardrobe.js
+    worn: {},              // rayon → pièce portée
     items: [],             // trésors ramassés, par identifiant de relique
     vessels: { vie: 0, echo: 0 },
     kills: 0,
@@ -36,6 +49,24 @@ function blank() {
 }
 
 const finite = (o, keys) => !!o && keys.every((k) => Number.isFinite(o[k]));
+
+/** Bourse, ceinture, talismans et garde-robe : rien d'inconnu, rien en trop. */
+function trade(clean, raw) {
+  // Parties commencées avant les grelots : les gardiens déjà vaincus paient leur dette, et rendent leur coiffe.
+  if (raw.grelots === undefined) {
+    clean.grelots = clean.bosses.reduce((n, id) => n + (BOSS_STATS[id]?.purse ?? 0), 0);
+    for (const [id, hat] of Object.entries(WARDROBE.coiffe.items)) if (clean.bosses.includes(hat.boss)) clean.owned.push(`coiffe:${id}`);
+  }
+  if (!Number.isFinite(clean.grelots) || clean.grelots < 0) clean.grelots = 0;
+  if (!finite(clean.bundle, ['x', 'y', 'amount'])) clean.bundle = null;
+  clean.belt = [...new Set([...clean.belt, ...(raw.belt ? [] : clean.weapons)])].filter((id) => clean.weapons.includes(id)).slice(0, BELT);
+  if (clean.weapon && !clean.belt.includes(clean.weapon)) clean.belt = [clean.weapon, ...clean.belt].slice(0, BELT);
+  for (const [id, level] of Object.entries(clean.edge)) if (!EDGE[level]) delete clean.edge[id];
+  clean.charms = clean.charms.filter((id) => TALISMANS[id]);
+  let room = STITCHES + clean.bosses.length + clean.thread;
+  clean.sewn = [...new Set(clean.sewn)].filter((id) => clean.charms.includes(id) && (room -= TALISMANS[id].cost) >= 0);
+  for (const [slot, id] of Object.entries(clean.worn)) if (!WARDROBE[slot]?.items[id] || (id !== WARDROBE[slot].start && !clean.owned.includes(`${slot}:${id}`))) delete clean.worn[slot];
+}
 
 /** Rend une partie lisible, même ancienne ou abîmée ; `null` si ce n'en est pas une. */
 export function normalize(raw) {
@@ -58,6 +89,7 @@ export function normalize(raw) {
     clean.flags = { ...clean.flags, 'ronces-seuil': true };
   }
   if (!clean.weapons.includes(clean.weapon)) clean.weapon = clean.weapons[0] ?? '';
+  trade(clean, raw);
   return clean;
 }
 

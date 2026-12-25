@@ -2,7 +2,7 @@ import { TILE, DEPTH } from '../../data/constants.js';
 import { place } from '../../art/kit.js';
 import { Moths } from '../../life/Critters.js';
 
-const REACH = 26;
+const REACH = 26, GLOW = 170;
 const CAGE = { x: 11, y: -40 };     // centre de la cage de bronze
 
 /** Lanterne : une orante de pierre tend une cage vide. Eon rallume la flamme. */
@@ -13,6 +13,7 @@ export class Lantern {
     this.x = x * TILE;
     this.y = y * TILE;
     this.lit = false;
+    this.glow = GLOW;
     this.fire = { x: this.x + CAGE.x, y: this.y + CAGE.y };
     place(scene, 'lantern', this.x, this.y + 1, DEPTH.props);
     this.light = lighting.add({ x: this.fire.x, y: this.fire.y, radius: 52, power: 0.6, flicker: 0.05 });
@@ -37,7 +38,7 @@ export class Lantern {
     this.lit = true;
     this.moths = new Moths(this.scene, this.fire.x, this.fire.y - 4, 3);
     this.flame.setVisible(true).play('flame-burn');
-    const goal = { radius: 170, power: 1 };
+    const goal = { radius: GLOW, power: 1 };
     if (instant) {
       Object.assign(this.light, goal);
       this.halo.setAlpha(0.85);

@@ -84,6 +84,7 @@ export const mines = {
     { id: 'm-corde', type: 'souvenir', x: 168, y: 22.4 },
     { id: 'm-coups', type: 'souvenir', x: 48, y: 70.6 },
     { id: 'o-listes', type: 'coffre', object: 'liste', x: 28, y: 72 },
+    { id: 't-bougie-cire', type: 'coffre', talisman: 'bougie-cire', x: 161, y: 44 },
   ],
   barriers: [
     { id: 'herse-mines', type: 'herse', x: 110, y: 26, w: 1, h: 10, crystal: { x: 114, y: 26 } },

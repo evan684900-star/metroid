@@ -8,6 +8,7 @@ export const PEOPLE = {
   scribe: { name: 'Le Scribe', say: 'Parler' },
   enfant: { name: 'L’Enfant', say: 'Écouter' },
   passeur: { name: 'Le Passeur', say: 'Parler' },
+  mitaine: { name: 'Dame Mitaine', say: 'Faire affaire' },
 };
 
 const TALKS = {
@@ -63,6 +64,16 @@ const TALKS = {
     { id: 'enfant-6', lines: ['Tu es venu. Je t’avais dit que ce n’était pas loin.', 'J’ai gardé ta voix. Je ne l’ai pas abîmée. Je m’en suis servie un peu, pour t’appeler, parce que tu ne serais pas venu pour la mienne.', 'En bas, je suis plus grande. Et je ne sais pas toujours m’arrêter. Il faudra me tenir, d’accord ?'] },
     { again: ['Vas-y. Je suis déjà là.'] },
   ],
+  // ------------------------------------------------------------------ Dame Mitaine
+  'mitaine-reliquaire': [
+    { id: 'mitaine-1', lines: ['Entrez, entrez. Essuyez-vous les pieds. Pas là-dessus, c’est de la soie.', 'Dame Mitaine. Retouches, doublures, chapeaux. Je n’ai mangé aucun article. Presque aucun.', 'Je prends les grelots. Depuis que plus rien ne doit sonner, les gens s’en débarrassent. Les monstres en ont plein les poches, allez savoir pourquoi.'] },
+    { id: 'mitaine-2', when: () => shards().length >= 1, lines: ['On m’a livré une caisse ce matin. Personne pour la porter, remarquez. Elle était juste là.', 'Vous avez fait tomber quelqu’un de grand, non ? La poussière a changé de côté. Ça m’ouvre des routes.'] },
+    { id: 'mitaine-3', when: () => shards().length >= 2, lines: ['J’habillais la cour, avant. Le roi détestait les essayages. Il restait droit comme un i et il s’excusait auprès des épingles.', 'Vous savez ce qui se vend le mieux, depuis cent ans ? Les chapeaux. Les gens pleurent, mais ils veulent un chapeau.'] },
+    { id: 'mitaine-4', when: () => shards().length >= 3, lines: ['Cette écharpe. Approchez. Un rang à l’endroit, un rang à l’envers, et là, un rang sauté.', 'Je connais ce rang sauté. Quelqu’un me faisait rire. Je ne me rappelais plus qu’on m’avait fait rire.', 'Elle vous va mieux qu’à l’époque. Vous avez maigri. Je n’ai rien dit.'] },
+    { id: 'mitaine-5', when: () => shards().length === 4, lines: ['Il me reste une caisse, tout au fond. Du drap d’or. Je ne l’ouvre pas souvent, il se souvient de trop de choses.', 'Vous descendez, n’est-ce pas. Tout en bas. Couvrez-vous bien. Ce n’est pas un conseil de marchande.'] },
+    { id: 'mitaine-6', when: () => beaten('coeur'), lines: ['C’est vous qui avez fait ce bruit ? Ou ce silence. Je n’étais pas sûre.', 'Peu importe. Il fait meilleur. Je vais enfin pouvoir vendre des manteaux légers.'] },
+    { again: ['Regardez, touchez, payez. Dans cet ordre.'] },
+  ],
   // ------------------------------------------------------------------ Le Passeur
   'passeur-seuil': [
     { id: 'passeur-1', lines: ['Un client. Asseyez-vous. Non, restez debout, le banc a pourri vers la soixantième année.', 'Je relie les eaux de Nétherion. Toutes communiquent. Elles n’en parlent pas, c’est tout.', 'Le tarif ? Vous me paierez au retour. J’ai toujours dit ça. Un jour, ça marchera.'] },
@@ -77,6 +88,17 @@ const TALKS = {
     { id: 'passeur-3', lines: ['Je vous avais dit que toutes les eaux communiquent. Celle-ci descend de vos douves.', 'Je dis « vos ». Je pourrais dire « les ». Je suis vieux, je m’embrouille. Montez.'] },
     { again: ['Attention à la marche. Il n’y en a pas.'] },
   ],
+};
+
+/** Ce que Dame Mitaine marmonne en tenant sa boutique. */
+export const BARKS = {
+  hello: ['Touchez, touchez. Mais avec les yeux.', 'Tout est propre. Tout est presque entier.', 'Vous avez les pieds froids. Je le vois à votre façon de regarder les chapeaux.', 'Prenez votre temps. J’ai mangé avant de venir.', 'Les grelots, c’est lourd. Laissez-m’en un peu, je vous rends service.'],
+  poor: ['Avec ça, je peux vous vendre un bouton. Je n’ai plus de boutons.', 'Il en manque. Comptez encore, on ne sait jamais.', 'Revenez avec des poches qui sonnent.', 'Je fais crédit aux morts. Vous n’êtes pas loin, mais non.'],
+  sold: ['Excellent choix. J’ai failli le manger.', 'Il vous attendait. Il n’a rien dit, mais je le connais.', 'Je ne reprends pas les articles mordus. Surtout si c’est moi.'],
+  parure: ['Tournez-vous. Encore. Oui. Oh, oui.', 'Ça vous change. En mieux, je veux dire.', 'Si quelqu’un demande, c’est du Mitaine.', 'Vous étiez déjà en retard, autant l’être bien habillé.'],
+  arme: ['Pas dans la boutique, s’il vous plaît.', 'Tenez-la par l’autre bout. Voilà.'],
+  fil: ['Du fil solide. J’en ai recousu des rois.', 'Un point de plus. Vous finirez par être plus doublure que manteau.'],
+  pierre: ['Écoutez. Vous entendez ? Moi non plus. C’est qu’elle est prête.', 'Ne passez pas le doigt. Vous avez passé le doigt.'],
 };
 
 /** Le Scribe lit les objets qu'on lui montre. */

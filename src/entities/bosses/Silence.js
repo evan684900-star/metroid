@@ -5,8 +5,8 @@ import { Halo, Tremor } from '../foes/threats.js';
 export class Silence extends Boss {
   choose(player, { x, dy }) {
     const p = this.phase;
-    if (x > 190) return this.pick({ thrust: 3, pursue: p > 1 ? 3 : 1.5, plunge: 2.5, toll: 1.5 });
-    return this.pick({ chop: 3, sweep: 3, thrust: x > 90 ? 2 : 0.5, plunge: dy < -50 ? 4 : 1.2, toll: x < 120 ? 1.4 : 1, pursue: p > 1 ? 2 : 0 });
+    if (x > 190) return this.pick({ thrust: 3, pursue: p > 1 ? 3 : 1.5, plunge: 2.5, toll: 1.5, vow: p > 1 ? 2.2 : 0 });
+    return this.pick({ chop: 3, sweep: 3, thrust: x > 90 ? 2 : 0.5, plunge: dy < -50 ? 4 : 1.2, toll: x < 120 ? 1.4 : 1, pursue: p > 1 ? 2 : 0, vow: p > 1 ? 1.6 : 0 });
   }
 
   stalk({ x, dir }) {
@@ -63,6 +63,26 @@ export class Silence extends Boss {
     this.touch = this.stats.touch;
     this.body.setVelocityX(0);
     yield* this.sweep(0.75);
+  }
+
+  /** Le serment : quatre gestes appris par cœur, dans l'ordre, sans respirer. Ensuite, il souffle. */
+  *vow() {
+    const { thrust, chop, sweep } = this.stats, { effects } = this.scene;
+    yield* this.ready('coil', 0.62, { glow: [-30, -40], sound: 'lame' });
+    effects.ring(this.x, this.y - 40, 'glow-cold', 3);
+    yield* this.strike(thrust);
+    this.face(this.gap.dir);
+    yield* this.ready('draw', 0.26, { glow: [-44, -36] });
+    yield* this.strike(sweep);
+    if (this.phase > 2) yield* this.pursue();
+    this.face(this.gap.dir);
+    yield* this.ready('wind', 0.34, { glow: [-4, -118], sound: 'armure' });
+    yield* this.strike(chop, { 0.36: () => {
+      effects.shake(4, 0.3);
+      for (const dir of [-1, 1]) this.combat.unleash(new Tremor(this.scene, this.x + this.facing * 84, this.y, dir, { speed: 260, reach: 320 }));
+    } });
+    this.enter('open', 'kneel');
+    yield 1.25;
   }
 
   /** Il disparaît vers la voûte, et retombe sur l'épée. */

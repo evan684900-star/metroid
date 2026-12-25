@@ -3,8 +3,10 @@ import { sculpt } from './sculpt.js';
 import { PROPS } from './props-model.js';
 import { WORLD_PROPS } from './props-monde.js';
 import { BACKDROPS, SKIES } from './backdrop-model.js';
-import { eonModel, EON_ANIMS, EON_W, EON_H, EON_OX, EON_OY, ARMS_ANIMS, ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, ARM_ICONS, CARRY_W, CARRY_H, CARRY_OX, CARRY_OY, carried, paintEyes } from './eon-model.js';
+import { eonModel, EON_ANIMS, EON_W, EON_H, EON_OX, EON_OY, ARM_IDS, swings, ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, ARM_ICONS, CARRY_W, CARRY_H, CARRY_OX, CARRY_OY, carried, paintEyes } from './eon-model.js';
 import { FOES } from './foes-model.js';
+import { HAT_LIST, HAT, SWINGS, crown, attitude, attitudes, hatPoses, drawHat } from './hats-model.js';
+import { PET_LIST, FAMILIAR, petFrames, petFrame } from './familiers-model.js';
 import { paintTerrain, paintWalls, paintSky, difference } from './terrain-model.js';
 import { RoomGrid } from '../../src/world/RoomGrid.js';
 import { ROOMS } from '../../src/data/rooms/index.js';
@@ -17,10 +19,16 @@ const sheet = (width, height, ox, oy, anims, draw) => ({ width, height, ox, oy, 
 const figure = (w, h, ox, oy, anims) => sheet(w, h, ox, oy, anims, (f) => { const c = sculpt(eonModel, { w, h, ox, oy, params: f.params, yaw: f.yaw ?? eonModel.yaw }); paintEyes(c, f, ox - EON_OX, oy - EON_OY); return c; });
 const SHEETS = {
   eon: figure(EON_W, EON_H, EON_OX, EON_OY, EON_ANIMS),
-  'eon-armes': figure(ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, ARMS_ANIMS),
-  ...Object.fromEntries(['epee', 'spectrale', 'lance', 'faux'].map((id) => [`eon-${id}`, figure(CARRY_W, CARRY_H, CARRY_OX, CARRY_OY, carried(id))])),
+  ...Object.fromEntries(ARM_IDS.map((id) => [`coups-${id}`, figure(ARMS_W, ARMS_H, ARMS_OX, ARMS_OY, swings(id))])),
+  ...Object.fromEntries(ARM_IDS.map((id) => [`eon-${id}`, figure(CARRY_W, CARRY_H, CARRY_OX, CARRY_OY, carried(id))])),
   ...Object.fromEntries(Object.values(FOES).map((m) => [m.name, sheet(m.sheet.w, m.sheet.h, m.sheet.ox, m.sheet.oy, m.anims, (f) => { const c = sculpt(m, { ...m.sheet, params: f.params }); m.paint?.(c, f); return c; })])),
 };
+// Chaque image d'Eon a son attitude de tête ; on les compte toutes avant de coiffer.
+const every = (name) => Object.values(SHEETS[name].anims).flatMap((a) => a.frames);
+for (const name of ['eon', ...ARM_IDS.map((id) => `coups-${id}`)]) every(name).forEach(attitude);
+for (const [id, h] of Object.entries(HAT_LIST)) SHEETS[`coiffe-${id}`] = sheet(HAT.size, HAT.size, HAT.ox, HAT.oy, { tout: { frames: hatPoses() } }, (f) => drawHat(sculpt, h, f));
+SHEETS.coiffes = sheet(HAT.size, HAT.size, HAT.ox, HAT.oy, { tout: { frames: Object.values(HAT_LIST).map((h) => ({ h, ...hatPoses()[1] })) } }, (f) => drawHat(sculpt, f.h, f));
+SHEETS.familiers = sheet(FAMILIAR.size, FAMILIAR.size, FAMILIAR.size / 2, FAMILIAR.size / 2, Object.fromEntries(Object.entries(PET_LIST).map(([id, p]) => [id, { fps: 9, loop: true, frames: petFrames().map((f) => ({ ...f, p })) }])), (f) => petFrame(sculpt, f.p, f));
 const models = [...PROPS, ...WORLD_PROPS, ARM_ICONS.model && { ...ARM_ICONS.model, bakes: ARM_ICONS.bakes }];
 
 globalThis.SHEETS = SHEETS;
@@ -30,7 +38,7 @@ globalThis.bake = {
   frames(name, k, n) {
     const { ox, oy, anims, draw } = SHEETS[name];
     return Object.values(anims).flatMap((a) => a.frames).map((f, i) => [f, i]).filter(([, i]) => i % n === k)
-      .map(([f, i]) => ({ i, neck: f.neck && [Math.round(f.neck[0] - EON_OX + ox), Math.round(f.neck[1] - EON_OY + oy)], image: raw(draw(f)) }));
+      .map(([f, i]) => ({ i, neck: f.neck && [Math.round(f.neck[0] - EON_OX + ox), Math.round(f.neck[1] - EON_OY + oy)], head: f.head && [...crown(f), attitude(f)], image: raw(draw(f)) }));
   },
   info(name) {
     const { width, height, ox, oy, anims } = SHEETS[name]; let start = 0; const list = {};
@@ -49,7 +57,8 @@ globalThis.bake = {
     });
   },
   rooms: Object.keys(ROOMS), skies: Object.keys(SKIES), backdrops: BACKDROPS.flatMap((m) => Object.keys(m.bakes)),
-  foes: Object.keys(FOES),
+  foes: Object.keys(FOES), arms: ARM_IDS, hats: Object.keys(HAT_LIST), hat: { ...HAT, swings: SWINGS, attitudes: attitudes.length },
+  pets: Object.fromEntries(Object.entries(PET_LIST).map(([id, p]) => [id, p.model.name && p.glow ? p.glow : 0])),
 };
 globalThis.ready = true;
 </script>

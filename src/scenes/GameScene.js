@@ -1,6 +1,6 @@
 import { TILE, DEPTH } from '../data/constants.js';
 import { ROOMS } from '../data/rooms/index.js';
-import { WEAPONS } from '../data/weapons.js';
+import { piece } from '../data/wardrobe.js';
 import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
@@ -8,6 +8,7 @@ import { save } from '../core/save.js';
 import { settings } from '../core/settings.js';
 import { lens } from '../core/viewport.js';
 import { loadRoom, settleRoom, foresee } from '../art/roomset.js';
+import { repaint, sharpen, sparksOf, fetchArm, fetchSheet, armed } from '../art/outfit.js';
 import { pace } from '../core/pace.js';
 import { RoomGrid } from '../world/RoomGrid.js';
 import { Terrain } from '../world/Terrain.js';
@@ -24,7 +25,9 @@ import { Vision } from '../world/Vision.js';
 import { CameraRig } from '../world/CameraRig.js';
 import { Player } from '../entities/player/Player.js';
 import { Powers } from '../entities/player/Powers.js';
+import { Companion } from '../entities/Companion.js';
 import { spawnFoe } from '../entities/foes/index.js';
+import { Trail } from '../life/Trail.js';
 import { Effects } from '../systems/Effects.js';
 import { Combat } from '../systems/Combat.js';
 import { Hazards } from '../systems/Hazards.js';
@@ -58,6 +61,7 @@ export class GameScene extends Phaser.Scene {
   create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false } = {}) {
     const { room } = this, { theme } = room;
     settleRoom(this, room);
+    repaint(this.textures);
     this.arena = null;
     this.busy = false;           // vrai quand une cinématique ou une chute a la main
     const size = { width: room.width * TILE, height: room.height * TILE };
@@ -85,6 +89,8 @@ export class GameScene extends Phaser.Scene {
     if (spot) { this.player.face(spot.facing < 0 ? -1 : 1); this.player.shield(1.2, 'hurt'); }
     for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers]) part.collideWith(this.player);
     this.eonLight = this.lighting.add({ radius: 112, power: 0.95 });
+    this.trail = new Trail(this);
+    this.companion = new Companion(this, this.player);
     this.eonGlow = this.add.image(0, 0, 'glow-eon').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
     this.rig = new CameraRig(this, this.player, size);
 
@@ -105,6 +111,7 @@ export class GameScene extends Phaser.Scene {
     this.populate();
     this.#listen();
     this.#applyQuality();
+    this.#attire();
 
     if (!save.data.zones.includes(room.zone)) save.data.zones.push(room.zone);
     this.rig.snap();
@@ -162,6 +169,9 @@ export class GameScene extends Phaser.Scene {
     if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); }
     player.step(dt);
     player.dress(time, dt);
+    const { velocity } = player.body;
+    if (player.shown) this.trail.update(dt, player.x, player.y, Math.hypot(velocity.x, velocity.y));
+    this.companion.update(dt);
     this.combat.update(dt, time);
     this.story.update(time);
     this.movers.update(dt, player, this.effects);
@@ -189,16 +199,48 @@ export class GameScene extends Phaser.Scene {
   /** Changement d'arme : touche, molette ou chiffres. */
   #weapons() {
     let want = input.justPressed('swap') ? Progress.nextWeapon() : null;
-    WEAPON_KEYS.forEach((key, i) => { if (input.justPressed(key)) want = save.data.weapons[i]; });
+    WEAPON_KEYS.forEach((key, i) => { if (input.justPressed(key)) want = save.data.belt[i]; });
     if (want) this.wield(want);
   }
 
+  /** Change d'arme. Celle qui sort du râtelier arrive avec ses images ; en attendant, Eon garde les mains vides. */
   wield(id) {
     if (!Progress.wield(id)) return;
     const { player } = this;
     player.arsenal.equip(id);
-    this.effects.release(player.x + player.facing * 8, player.y - 14, WEAPONS[id].colors, 14, 18);
+    this.effects.release(player.x + player.facing * 8, player.y - 14, sparksOf(id), 14, 18);
     audio.play('move');
+    this.arm(id);
+  }
+
+  /** Vrai aussi pendant la pause : la boutique et le carnet habillent Eon à l'arrêt. */
+  get #alive() { return [Phaser.Scenes.RUNNING, Phaser.Scenes.PAUSED].includes(this.sys.settings.status); }
+
+  /** Va chercher les images d'une arme, et les peint aux couleurs d'Eon. */
+  async arm(id) {
+    if (!armed(this.textures, id)) await fetchArm(this.textures, id);
+    if (!this.#alive) return;                    // la salle a changé entre-temps
+    repaint(this.textures);
+    sharpen(this, id);
+  }
+
+  /** Eon change de tenue : ses planches sont repeintes, le reste suit. */
+  async #redress() {
+    const hat = piece(save.data.worn, 'coiffe').id;
+    if (hat !== 'aucune') await fetchSheet(this.textures, `coiffe-${hat}`);
+    if (!this.#alive) return;
+    repaint(this.textures);
+    this.player.wear(save.data.worn);
+    this.#attire();
+  }
+
+  /** Ce que la tenue change autour d'Eon : lueur, sillage, compagnon, éclat des lames. */
+  #attire() {
+    const { worn, belt } = save.data, { light } = piece(worn, 'aureole');
+    if (light) this.eonGlow.setTint(light); else this.eonGlow.clearTint();
+    this.trail.wear(worn);
+    this.companion.wear(worn);
+    for (const id of belt) sharpen(this, id);
   }
 
   /** L'ambiance suit l'endroit : gouttes en profondeur, vent en hauteur, feu près des lanternes. */
@@ -236,14 +278,16 @@ export class GameScene extends Phaser.Scene {
     player.on('jumped', () => kick(4));
     player.on('landed', (speed) => {
       kick(speed > 260 ? 12 : 6);
+      if (speed > 260) this.trail.puff(player.x, player.y - 4, 8, 22);
       if (speed > 260) this.weather.gust(player.x, player.y, 0, -60, 80);
     });
     player.on('skidded', (side) => { for (let i = 0; i < 5; i++) effects.puffs.emitParticleAt(player.x + side * (4 + i * 2), player.y - 1, 1); });
     player.on('stepped', (speed) => { if (speed > 110 || player.wading) kick(2); });
-    player.on('dodge', () => { kick(8); effects.ghost(player.figure, 0x4d5f8f, 0.4); });
+    const ghosts = () => this.trail.ghosts;
+    player.on('dodge', () => { kick(8); effects.ghost(player.figure, ghosts()?.[0] ?? 0x4d5f8f, 0.4); this.trail.puff(player.x, player.y - 12, 7, 20); });
     player.on('dash', () => { effects.wisps.emitParticleAt(player.x, player.y - 18, 14); this.weather.gust(player.x + player.facing * 40, player.y - 18, player.facing * 170, 0, 90); });
-    player.on('dashing', () => { if (trail++ % 2 === 0) effects.ghost(player.figure, trail % 4 ? 0x8f5fd0 : 0x4fd0c8); });
-    player.on('doubled', () => { effects.wisps.emitParticleAt(player.x, player.y, 12); effects.ring(player.x, player.y, 'glow-cold', 0.8); });
+    player.on('dashing', () => { if (trail++ % 2 === 0) { const [a, b] = ghosts() ?? [0x8f5fd0, 0x4fd0c8]; effects.ghost(player.figure, trail % 4 ? a : b); } });
+    player.on('doubled', () => { effects.wisps.emitParticleAt(player.x, player.y, 12); effects.ring(player.x, player.y, 'glow-cold', 0.8); this.trail.puff(player.x, player.y, 6, 16); });
     player.on('sliding', (side) => { if (Math.random() < 0.3) effects.puffs.emitParticleAt(player.x + side * 6, player.y - 6, 1); });
     player.on('died', () => story.fall());
 
@@ -253,6 +297,9 @@ export class GameScene extends Phaser.Scene {
     });
     const offPace = bus.on('pace', () => this.#applyQuality());
     const offWield = bus.on('wield', (id) => this.wield(id));
+    const offDress = bus.on('dress', () => this.#redress());
+    const offSewn = bus.on('sewn', () => { player.vitals.fit(); this.companion.wear(save.data.worn); });
+    const offVoyage = bus.on('voyage', (goal) => story.voyage(goal));
     lens(this, () => {
       this.backdrop.resize();
       this.lighting.resize();
@@ -261,6 +308,6 @@ export class GameScene extends Phaser.Scene {
       this.rig.snap();
       this.#syncCamera(this.time.now);
     });
-    this.events.once('shutdown', () => { offSettings(); offPace(); offWield(); effects.reset(); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
+    this.events.once('shutdown', () => { for (const off of [offSettings, offPace, offWield, offDress, offSewn, offVoyage]) off(); effects.reset(); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
   }
 }
