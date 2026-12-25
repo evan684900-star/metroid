@@ -1,4 +1,5 @@
 import { DEPTH, TILE } from '../../data/constants.js';
+import { GLOW_HUE, HUE } from '../../data/hues.js';
 
 /** Ce qu'on peut cracher. `turn` : virage en radians par seconde ; `fall` : pesanteur ; `solid` : la lame ne le renvoie pas. */
 export const SHOTS = {
@@ -21,6 +22,7 @@ export class Projectile {
     this.sprite = scene.add.sprite(x, y, look.key).setDepth(DEPTH.fx + 1);
     if (scene.anims.exists(look.key)) this.sprite.play(look.key);
     if (look.glow) this.halo = scene.add.image(x, y, look.glow).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(look.glow === 'glow-menace' ? 1.2 : look.glow === 'glow-warm' ? 0.35 : 0.7);
+    if (look.glow) this.light = scene.lighting.add({ x, y, radius: 62, power: 0.9, hue: GLOW_HUE[look.glow], mist: 1.4, fine: true });
   }
 
   get x() { return this.sprite.x; }
@@ -35,6 +37,7 @@ export class Projectile {
     this.life = 1.6;
     this.sprite.setTint(0x9ff5e6);
     this.halo?.setTexture('glow-cold').setScale(0.7);
+    if (this.light) this.light.hue = HUE.sorts;
   }
 
   update(dt, player, grid) {
@@ -49,6 +52,7 @@ export class Projectile {
     this.sprite.x += this.vx * dt; this.sprite.y += this.vy * dt;
     if (spin) this.sprite.rotation += spin * dt * Math.sign(this.vx);
     this.halo?.setPosition(this.x, this.y);
+    if (this.light) Object.assign(this.light, { x: this.x, y: this.y });
     this.life -= dt;
     if (this.life > 0 && !grid.solid(Math.floor(this.x / TILE), Math.floor(this.y / TILE))) return true;
     if (this.life > 0) this.sprite.scene.effects.burst(this.x, this.y, this.look.debris, 5);
@@ -57,5 +61,5 @@ export class Projectile {
   }
 
   burst(effects) { effects.burst(this.x, this.y, this.look.debris, 9); this.destroy(); }
-  destroy() { this.sprite.destroy(); this.halo?.destroy(); }
+  destroy() { this.sprite.scene?.lighting.remove(this.light); this.sprite.destroy(); this.halo?.destroy(); }
 }

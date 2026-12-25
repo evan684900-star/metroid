@@ -5,6 +5,7 @@ import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
 import { Coin, BELLS } from '../entities/props/Coin.js';
 import { perk } from './Perks.js';
+import { HUE } from '../data/hues.js';
 
 const LEFT = 0.3;                // part de la bourse laissée derrière soi en tombant
 
@@ -68,7 +69,7 @@ export class Purse {
     const { scene } = this;
     this.bag = scene.add.image(x, y - 8, 'baluchon').setDepth(DEPTH.props + 2);
     this.shine = scene.add.image(x, y - 12, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(0.4);
-    this.light = scene.lighting.add({ x, y: y - 12, radius: 54, power: 0.8 });
+    this.light = scene.lighting.add({ hue: HUE.or, x, y: y - 12, radius: 54, power: 0.8 });
   }
 
   #watch(time, player) {

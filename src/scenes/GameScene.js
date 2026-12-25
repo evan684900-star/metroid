@@ -10,10 +10,12 @@ import { lens } from '../core/viewport.js';
 import { loadRoom, settleRoom, foresee } from '../art/roomset.js';
 import { repaint, sharpen, sparksOf, fetchArm, fetchSheet, armed } from '../art/outfit.js';
 import { pace } from '../core/pace.js';
+import { HUE } from '../data/hues.js';
 import { RoomGrid } from '../world/RoomGrid.js';
 import { Terrain } from '../world/Terrain.js';
 import { Backdrop } from '../world/Backdrop.js';
-import { Lighting } from '../world/Lighting.js';
+import { Lighting } from '../world/light/Lighting.js';
+import { shine } from '../world/light/Halo.js';
 import { Water } from '../world/Water.js';
 import { Decor } from '../world/Decor.js';
 import { Barriers } from '../world/Barriers.js';
@@ -69,8 +71,9 @@ export class GameScene extends Phaser.Scene {
 
     // Le monde
     this.backdrop = new Backdrop(this, size.height, { tint: theme?.backdrop, scenery: room.scenery, fog: theme?.fog });
-    this.lighting = new Lighting(this, { color: theme?.veil, alpha: theme?.dark });
-    this.terrain = new Terrain(this, room, new RoomGrid(room));
+    const grid = new RoomGrid(room);
+    this.lighting = new Lighting(this, { color: theme?.veil, alpha: theme?.dark, sky: theme?.backdrop, room, grid });
+    this.terrain = new Terrain(this, room, grid);
     this.water = new Water(this, room.water);
     this.decor = new Decor(this, room, this.terrain);
     this.weather = new Weather(this, room);
@@ -88,7 +91,7 @@ export class GameScene extends Phaser.Scene {
     if (vitals ?? spot) { const { hp, echo } = vitals ?? spot, v = this.player.vitals; v.hp = Math.min(hp, v.maxHp); v.echo = Math.min(echo, v.maxEcho); v.tell(); }
     if (spot) { this.player.face(spot.facing < 0 ? -1 : 1); this.player.shield(1.2, 'hurt'); }
     for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers]) part.collideWith(this.player);
-    this.eonLight = this.lighting.add({ radius: 112, power: 0.95 });
+    this.eonLight = this.lighting.add({ radius: 112, power: 0.95, hue: HUE.eon, mist: 0.4 });
     this.trail = new Trail(this);
     this.companion = new Companion(this, this.player);
     this.eonGlow = this.add.image(0, 0, 'glow-eon').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
@@ -109,8 +112,10 @@ export class GameScene extends Phaser.Scene {
     this.keeper = new Keeper(this);
     this.arena = room.bosses?.length ? new Arena(this, room.bosses[0]) : null;
     this.populate();
+    this.lighting.casters = () => this.#shadows();
     this.#listen();
     this.#applyQuality();
+    shine(this);
     this.#attire();
 
     if (!save.data.zones.includes(room.zone)) save.data.zones.push(room.zone);
@@ -237,6 +242,7 @@ export class GameScene extends Phaser.Scene {
   /** Ce que la tenue change autour d'Eon : lueur, sillage, compagnon, éclat des lames. */
   #attire() {
     const { worn, belt } = save.data, { light } = piece(worn, 'aureole');
+    this.eonLight.hue = light ?? HUE.eon;
     if (light) this.eonGlow.setTint(light); else this.eonGlow.clearTint();
     this.trail.wear(worn);
     this.companion.wear(worn);
@@ -251,6 +257,14 @@ export class GameScene extends Phaser.Scene {
     for (const l of story.lanterns) if (l.lit) fire = Math.max(fire, 1 - Math.hypot(l.x - player.x, l.y - player.y) / 190);
     const { wind = 1, drips = 1 } = room.air ?? {};
     audio.ambience({ wind: (1 - deep * 0.45) * wind, drips: (0.25 + deep * 0.75) * drips, fire });
+  }
+
+  /** Les vivants qui font de l'ombre, du plus proche au plus lointain. */
+  #shadows() {
+    const { player, combat, story } = this, near = (o) => Math.abs(o.x - player.x);
+    const cast = (o) => ({ x: o.x, y: o.body ? o.body.bottom : o.y, w: Math.max(12, (o.body?.width ?? 16) * 0.95), h: Math.max(16, (o.body?.height ?? 30) * 1.08) });
+    const others = [...combat.foes.filter((f) => f.active && !f.dead), ...story.people].sort((a, b) => near(a) - near(b));
+    return [player, ...others].filter((o) => o.visible !== false).map(cast);
   }
 
   #syncCamera(time) {

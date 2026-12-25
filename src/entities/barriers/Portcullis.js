@@ -3,6 +3,7 @@ import { DEPTH, TILE } from '../../data/constants.js';
 import { place } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
 import { Barrier } from './Barrier.js';
+import { HUE } from '../../data/hues.js';
 
 /**
  * Herse reliée à un cristal que l'Onde spectrale réveille.
@@ -18,7 +19,7 @@ export class Portcullis extends Barrier {
     this.crystal = { x: x * TILE, y: y * TILE - 18 };
     this.gem = place(scene, this.opened ? 'cristal-vif' : 'cristal', x * TILE, y * TILE + 1, DEPTH.props);
     this.halo = scene.add.image(this.crystal.x, this.crystal.y, 'glow-cold').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(this.opened ? 0.9 : 0.25);
-    this.light = scene.lighting.add({ ...this.crystal, radius: this.opened ? 90 : 46, power: 0.85 });
+    this.light = scene.lighting.add({ hue: HUE.sorts, ...this.crystal, radius: this.opened ? 90 : 46, power: 0.85 });
     this.#raise();
   }
 

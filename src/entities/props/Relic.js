@@ -6,6 +6,7 @@ import { place } from '../../art/kit.js';
 import { TALISMANS } from '../../data/talismans.js';
 import { save } from '../../core/save.js';
 import { Progress } from '../../systems/Progress.js';
+import { GLOW_HUE } from '../../data/hues.js';
 
 const COLD = 'glow-cold', WARM = 'glow-warm', RIFT = 'glow-rift';
 const BUILD = { rocher: 'rock', autel: 'altar', coffre: 'chest', eclat: 'shard', souvenir: 'memory' };
@@ -37,7 +38,7 @@ export class Relic {
 
   #halo(x, y, key, radius, power = 0.85) {
     this.glow = this.scene.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.7);
-    this.light = this.scene.lighting.add({ x, y, radius, power });
+    this.light = this.scene.lighting.add({ x, y, radius, power, hue: GLOW_HUE[key] });
   }
 
   rock() {

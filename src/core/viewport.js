@@ -3,9 +3,10 @@
 // au pixel d'écran près : c'est ce qui rend les défilements lents vraiment fluides.
 import { BASE_WIDTH, BASE_HEIGHT } from '../data/constants.js';
 import { bus } from './bus.js';
+import { pc } from './platform.js';
 
 const MIN_VISIBLE_WIDTH = 280;
-const MAX_PIXELS = 4.2e6;            // au-delà, on rend à une fraction exacte de l'écran
+const MAX_PIXELS = pc ? 9e6 : 4.2e6;  // au-delà, on rend à une fraction exacte de l'écran ; sur PC, la 4K passe entière
 
 /**
  * `width` × `height` : taille visible, en pixels de dessin.

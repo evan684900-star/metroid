@@ -3,6 +3,7 @@ import { view } from '../core/viewport.js';
 import { place, slab } from '../art/kit.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
+import { HUE } from '../data/hues.js';
 
 const MEMORY = 0xffd9a0;
 
@@ -21,7 +22,7 @@ export class Vision {
       const image = place(scene, slab(style, w), cx, top, DEPTH.propsFront).setTint(MEMORY).setTintMode(Phaser.TintModes.FILL).setAlpha(0);
       const zone = scene.add.zone(cx, top + 4, w * TILE, 8);
       scene.physics.add.existing(zone, true);
-      return { image, zone, top, light: scene.lighting.add({ x: cx, y: top, radius: 60, power: 0 }) };
+      return { image, zone, top, light: scene.lighting.add({ x: cx, y: top, radius: 60, power: 0, hue: HUE.sorts }) };
     });
   }
 

@@ -1,5 +1,5 @@
-// Nétherion sur PC : une fenêtre, le jeu dedans, et des parties rangées en fichiers.
-// Le jeu lui-même est exactement celui du navigateur ; seul preload.cjs lui parle d'ici.
+// Nétherion sur PC : une fenêtre, et le jeu dedans. Les parties (lib/shelf.cjs), les mises
+// à jour (lib/updates.cjs) et les captures (lib/photos.cjs) passent par preload.cjs.
 const { app, BrowserWindow, Menu, ipcMain, net, powerSaveBlocker, protocol, screen, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,35 +16,10 @@ app.commandLine.appendSwitch('force_high_performance_gpu');                     
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'jeu', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
-// --- Fichiers : un par partie, écrits d'un bloc, avec la version d'avant en secours ---------
-
-const folder = () => path.join(app.getPath('userData'), 'parties');
-const file = (key) => path.join(folder(), `${String(key).replace(/[^a-z0-9-]/gi, '-').slice(0, 40)}.json`);
-const sound = (text) => { try { JSON.parse(text); return true; } catch { return false; } };
-
-function read(key) {
-  for (const name of [file(key), `${file(key)}.bak`]) {
-    try { const text = fs.readFileSync(name, 'utf8'); if (sound(text)) return text; } catch { /* absente : on essaie la copie */ }
-  }
-  return null;
-}
-function write(key, text) {
-  if (typeof text !== 'string' || text.length > 4e6 || !sound(text)) return false;
-  try {
-    const name = file(key), fresh = `${name}.new`;
-    fs.mkdirSync(folder(), { recursive: true });
-    const handle = fs.openSync(fresh, 'w');
-    try { fs.writeSync(handle, text); fs.fsyncSync(handle); } finally { fs.closeSync(handle); }
-    if (fs.existsSync(name) && sound(fs.readFileSync(name, 'utf8'))) fs.copyFileSync(name, `${name}.bak`);
-    fs.renameSync(fresh, name);
-    return true;
-  } catch (error) { console.error('Sauvegarde impossible :', error.message); return false; }
-}
-function remove(key) { for (const name of [file(key), `${file(key)}.bak`]) fs.rmSync(name, { force: true }); }
-
-ipcMain.on('read', (e, key) => { e.returnValue = read(key); });
-ipcMain.on('write', (e, key, text) => { e.returnValue = write(key, text); });
-ipcMain.on('remove', (e, key) => { remove(key); e.returnValue = true; });
+const { read, write, keep } = require('./lib/shelf.cjs');
+const updates = require('./lib/updates.cjs');
+const { shoot } = require('./lib/photos.cjs');
+const { log } = require('./lib/journal.cjs');
 
 // --- La fenêtre ----------------------------------------------------------------------------
 
@@ -73,18 +48,21 @@ function open() {
   for (const change of ['enter-full-screen', 'leave-full-screen']) win.on(change, () => win.webContents.send('fullscreen', win.isFullScreen()));
   win.webContents.on('before-input-event', (e, key) => {
     if (key.type !== 'keyDown' || key.isAutoRepeat) return;
+    if (key.key === 'F12') { e.preventDefault(); shoot(win); }
     if (key.key === 'F11' || (key.key === 'Enter' && key.alt)) { e.preventDefault(); win.setFullScreen(!win.isFullScreen()); }
   });
   // Rien d'autre que le jeu ne s'ouvre dans sa fenêtre.
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('jeu://')) e.preventDefault(); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('render-process-gone', (_, { reason }) => { if (reason !== 'clean-exit') win.reload(); });
+  win.webContents.on('render-process-gone', (_, { reason }) => { if (reason === 'clean-exit') return; log('Le jeu est tombé :', reason); win.reload(); });
+  updates.watch(win);
   win.loadURL(HOME + (process.env.NETHERION_ADRESSE ?? ''));
 }
 
 ipcMain.on('is-full', (e) => { e.returnValue = !!win?.isFullScreen(); });
 ipcMain.on('full', (_, on) => win?.setFullScreen(!!on));
 ipcMain.on('quit', () => win?.close());
+ipcMain.on('shoot', () => win && shoot(win));
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());
@@ -96,5 +74,7 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(wanted).toString());
   });
   powerSaveBlocker.start('prevent-display-sleep');       // jouer à la manette ne compte pas comme une activité
+  log('Version', app.getVersion(), 'lancée, processus', process.pid);
+  keep();
   open();
 });

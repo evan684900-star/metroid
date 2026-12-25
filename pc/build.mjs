@@ -1,45 +1,53 @@
-// Fabrique la version PC. Tout se fait depuis n'importe quel système, sans Wine.
-//   npm run build           Windows 64 bits → dist/Netherion-win32-x64.zip
-//   npm run build:linux     Linux 64 bits (et Steam Deck)
+// Fabrique la version PC avec electron-builder.
+//   npm run build           Windows 64 bits → dist/Netherion-Setup.exe (à lancer sous Windows)
+//   npm run build:linux     Linux 64 bits, Steam Deck compris → dist/Netherion.AppImage
 //   npm start               lance le jeu ici, sans rien emballer
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { execFileSync, spawnSync } from 'node:child_process';
+//   … --version 9.9.9 --vers dossier    pour les essais de mise à jour
+// C'est GitHub qui fabrique et range les vraies versions : voir .github/workflows/pc.yml.
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RELEASES, REPO } from '../src/data/releases.js';
 
-const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), target = process.argv[2] ?? 'win32-x64';
+const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), args = process.argv.slice(2);
+const option = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : null);
+const target = args[0], need = createRequire(import.meta.url);
 const pack = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'));
 
-if (target === '--try') {
-  const electron = createRequire(import.meta.url)('electron');
-  process.exit(spawnSync(electron, [here], { stdio: 'inherit' }).status ?? 0);
+if (target === '--essai') process.exit(spawnSync(need('electron'), [here], { stdio: 'inherit' }).status ?? 0);
+if (!['win', 'linux'].includes(target)) { console.error('À préciser : win ou linux.'); process.exit(1); }
+if (RELEASES[0].version !== pack.version) { console.error(`pc/package.json dit ${pack.version}, src/data/releases.js dit ${RELEASES[0].version}.`); process.exit(1); }
+
+// 1. Le jeu, copié à côté des fichiers qui l'ouvrent.
+const stage = join(here, 'jeu'), out = option('vers') ?? 'dist', version = option('version') ?? pack.version;
+rmSync(stage, { recursive: true, force: true });
+mkdirSync(stage);
+for (const part of ['index.html', 'css', 'src', 'assets', 'vendor']) cpSync(join(root, part), join(stage, part), { recursive: true });
+rmSync(join(stage, 'assets', 'sprites', 'README.md'), { force: true });
+
+// 2. L'emballage. `publish` dit au jeu où chercher ses mises à jour ; rien n'est envoyé d'ici.
+const [owner, repo] = REPO.split('/');
+const { build, Platform } = need('electron-builder');
+try {
+  await build({
+    projectDir: here, publish: 'never', targets: (target === 'win' ? Platform.WINDOWS : Platform.LINUX).createTarget(),
+    config: {
+      appId: 'netherion.jeu', productName: 'Netherion', directories: { output: out, buildResources: 'images' },
+      extraMetadata: { version }, files: ['main.cjs', 'preload.cjs', 'lib', 'icon.png', 'jeu', '!**/*.map'],
+      electronLanguages: ['fr', 'en-US'], compression: 'normal', npmRebuild: false,
+      publish: { provider: 'github', owner, repo },
+      win: { target: [{ target: 'nsis', arch: ['x64'] }], icon: 'icon.ico', artifactName: 'Netherion-Setup.${ext}' },
+      nsis: { oneClick: true, perMachine: false, shortcutName: 'Nétherion', uninstallDisplayName: 'Nétherion', installerLanguages: ['fr_FR', 'en_US'], installerIcon: 'icon.ico', deleteAppDataOnUninstall: false },
+      linux: { target: [{ target: 'AppImage', arch: ['x64'] }], icon: 'icon.png', category: 'Game', artifactName: 'Netherion.${ext}', executableName: 'netherion', desktop: { entry: { Name: 'Nétherion' } } },
+    },
+  });
+} finally { rmSync(stage, { recursive: true, force: true }); }
+
+// 3. Sans ces fichiers, plus aucune mise à jour n'arriverait chez les joueurs.
+for (const name of target === 'win' ? ['Netherion-Setup.exe', 'Netherion-Setup.exe.blockmap', 'latest.yml'] : ['Netherion.AppImage', 'latest-linux.yml']) {
+  const file = join(here, out, name);
+  if (!existsSync(file)) { console.error(`Il manque ${name}.`); process.exit(1); }
+  console.log(`${name} : ${(statSync(file).size / 1e6).toFixed(1)} Mo`);
 }
-
-// 1. Ce qui part dans l'application : le jeu, et les trois fichiers qui l'ouvrent.
-const stage = join(here, 'dist', 'app');
-rmSync(stage, { recursive: true, force: true });
-mkdirSync(join(stage, 'jeu'), { recursive: true });
-for (const part of ['index.html', 'css', 'src', 'assets', 'vendor']) cpSync(join(root, part), join(stage, 'jeu', part), { recursive: true });
-rmSync(join(stage, 'jeu', 'assets', 'sprites', 'README.md'), { force: true });
-for (const part of ['main.cjs', 'preload.cjs', 'icon.png']) cpSync(join(here, part), join(stage, part));
-const { name, productName, version, description, author, main } = pack;
-writeFileSync(join(stage, 'package.json'), JSON.stringify({ name, productName, version, description, author, main }, null, 2));
-
-// 2. L'emballage.
-const { packager } = await import('@electron/packager');
-const [platform, arch] = [target.slice(0, target.lastIndexOf('-')), target.slice(target.lastIndexOf('-') + 1)];
-const [out] = await packager({
-  dir: stage, out: join(here, 'dist'), overwrite: true, asar: true, prune: false, quiet: true, name: 'Netherion', executableName: platform === 'win32' ? 'Netherion' : 'netherion',
-  platform, arch, electronVersion: pack.devDependencies.electron, appVersion: version, icon: join(here, 'icon'),
-  electronLanguages: ['fr', 'en-US'], win32metadata: { FileDescription: 'Nétherion', ProductName: 'Nétherion', CompanyName: 'Nétherion' },
-});
-cpSync(join(here, 'LISEZMOI.txt'), join(out, 'LISEZMOI.txt'));
-
-// 3. Un seul fichier à donner.
-const zip = `${out}.zip`;
-rmSync(zip, { force: true });
-if (process.platform === 'win32') execFileSync('tar', ['-a', '-cf', zip, '-C', dirname(out), out.split(/[\\/]/).pop()]);
-else execFileSync('zip', ['-qry', zip, out.split('/').pop()], { cwd: dirname(out) });
-rmSync(stage, { recursive: true, force: true });
-console.log(`${zip} : ${(statSync(zip).size / 1e6).toFixed(0)} Mo${existsSync(zip) ? '' : ' (absent !)'}`);

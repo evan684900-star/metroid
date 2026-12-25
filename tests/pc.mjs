@@ -14,7 +14,7 @@ const check = (what, ok, seen = '') => { console.log(`  ${ok ? 'ok ' : 'RATÉ'} 
 
 async function open() {
   const app = await _electron.launch({
-    executablePath: built ?? createRequire(join(pc, 'package.json'))('electron'), args: [...(built ? [] : [pc]), '--no-sandbox'], timeout: 40000,
+    executablePath: built ?? createRequire(join(pc, 'package.json'))('electron'), args: [...(built ? [] : [pc]), '--no-sandbox', '--enable-unsafe-swiftshader'], timeout: 40000,
     env: { ...process.env, NODE_OPTIONS: '', NETHERION_HOME: home, NETHERION_WINDOW: '1', NETHERION_ADRESSE: '?fin=1#debug' },
   });
   const page = await app.firstWindow(), errors = [];
@@ -22,6 +22,7 @@ async function open() {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.waitForFunction(() => globalThis.netherion?.flow.state === 'title', null, { timeout: 40000 });
   await page.evaluate(() => {
+    netherion.pace.trust();                               // pas d'allègement automatique pendant l'essai
     const pad = { connected: true, index: 0, id: 'DualSense Wireless Controller (Vendor: 054c)', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
     navigator.getGamepads = () => [pad];
     globalThis.pad = pad;
@@ -46,8 +47,13 @@ try {
   for (let i = 0; i < 40 && await page.evaluate(() => netherion.flow.state !== 'playing' || netherion.ui.cinema); i++) await hit(0, 700);
   check('on passe les cinématiques à la manette', await page.evaluate(() => netherion.flow.state === 'playing' && !netherion.ui.cinema));
   const x = () => page.evaluate(() => netherion.game.scene.getScene('Game').player.x);
-  const from = await x(); await page.evaluate(() => lean(0, 1, 900));
-  check('le stick à fond fait courir', (await x()) - from > 90, `${(await x()) - from}`);
+  // La machine qui essaie n'a pas toujours de carte graphique : on attend un résultat, pas une durée.
+  const from = await x(), top = await page.evaluate(async () => {
+    let best = 0; const s = netherion.game.scene.getScene('Game'); pad.axes[0] = 1;
+    for (const end = Date.now() + 8000; Date.now() < end && best < 150; await new Promise((ok) => { setTimeout(ok, 30); })) best = Math.max(best, s.player.body.velocity.x);
+    pad.axes[0] = 0; return best;
+  });
+  check('le stick à fond fait courir', top >= 150 && (await x()) > from, `${top}`);
   await hit(9); await page.waitForTimeout(400);
   check('Options met en pause', await at() === 'pause');
   await page.evaluate(() => { netherion.ui.open('options'); netherion.ui.options.show('commandes'); });
@@ -60,6 +66,11 @@ try {
   check('le plein écran se règle à la manette', await full() === true);
   await hit(0); await page.waitForTimeout(900);
   check('et s’enlève', await full() === false);
+  check('l’éclairage de la version PC tourne', await page.evaluate(() => { const { lighting } = netherion.game.scene.getScene('Game'); return lighting.rich && lighting.screen.counts.lamps > 0 && lighting.screen.counts.bodies > 0; }));
+  await page.evaluate(() => { netherion.ui.options.show('pc'); netherion.ui.options.focus(); });
+  check('un onglet « Ordinateur » règle les mises à jour', await page.locator('[data-row=updates]').isVisible());
+  await page.evaluate(() => netherionPC.shoot()); await page.waitForTimeout(900);
+  check('F12 range une photo', (() => { try { return readdirSync(join(home, 'Netherion')).some((f) => f.endsWith('.png')); } catch { return false; } })());
   const saved = await page.evaluate(() => { const s = netherion.game.scene.getScene('Game'); return s.player.x; });
   await app.close();
   check('aucune erreur', !errors.length, errors.join(' | '));
@@ -75,6 +86,8 @@ try {
   const back = await page.evaluate(() => netherion.game.scene.getScene('Game').player.x);
   check('au pire à la sauvegarde d’avant', Math.abs(back - saved) < 400, `${back} au lieu de ${saved}`);
   if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, '61-pc-jeu.png') });
+  check('les parties ont leurs copies datées', await page.evaluate(() => netherionPC.copies('save').length > 0));
+  check('un double du jeu ne se met pas à jour tout seul', await page.evaluate(() => ['absente', 'repos', 'echec', 'ajour', 'cherche'].includes(netherionPC.updates.state().step)));
   const gone = Promise.race([new Promise((done) => { app.process().once('exit', () => done(true)); }), new Promise((done) => { setTimeout(done, 8000, false); })]);
   await hit(9); await page.waitForTimeout(400);
   await page.evaluate(() => { netherion.ui.actions.leave(); document.querySelector('[data-screen=confirm] [data-yes]').focus(); });

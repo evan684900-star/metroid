@@ -67,6 +67,7 @@ export class Flow {
     audio.play('select');
     this.state = 'menu';
     this.ui.open('menu');
+    if (this.ui.updates?.fresh) this.ui.open('updates');      // il vient de se mettre à jour : voilà ce qui change
   }
 
   #choose(mode) { this.ui.slots.mode = mode; this.ui.open('slots'); }

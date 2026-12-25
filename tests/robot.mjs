@@ -1,6 +1,7 @@
 // Le robot : il ouvre le jeu, appuie sur de vraies touches et regarde ce qui se passe.
 import { createRequire } from 'node:module';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { fileURLToPath } from 'node:url';
 import { serve } from '../tools/serve.mjs';
 
 const require = createRequire(import.meta.url);
@@ -18,13 +19,17 @@ export const check = (name, ok, detail = '') => { if (!ok) score.failures++; con
 /** Une partie déjà avancée ; `more` complète ou remplace. */
 export const game = (room, x, y, more = {}) => ({ version: 1, playTime: 60, room, position: { x: x * 16, y: y * 16 }, weapons: ['epee'], weapon: 'epee', items: ['epee'], flags: { 'ronces-seuil': true, greatDoorOpen: true, prologueDone: true }, zones: ['ruines', 'reliquaire'], ...more });
 
-/** `peace` : aucun ennemi, pour les parcours où seul le décor compte. */
-export async function openGame(options, store, { peace = true, query } = {}) {
+/** `peace` : aucun ennemi, pour les parcours où seul le décor compte. `pc` : comme dans l'application, avec cette partie-là. */
+export async function openGame(options, store, { peace = true, query, pc } = {}) {
   // Un navigateur par scénario : ils ne se volent pas les images par seconde.
   const browser = await playwright.chromium.launch();
   opened.getStore().push(browser);
   const context = await browser.newContext({ viewport: { width: 960, height: 540 }, ...options });
   if (store) await context.addInitScript((d) => localStorage.getItem('netherion:save') ?? localStorage.setItem('netherion:save', JSON.stringify(d)), store);
+  if (pc) {
+    await context.addInitScript({ path: fileURLToPath(new URL('pont.js', import.meta.url)) });
+    await context.addInitScript((d) => { bridge.box.save ??= JSON.stringify(d); }, pc);
+  }
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.stack));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -152,7 +157,8 @@ function installBot() {
 
 export async function route(page, steps) {
   for (const [move, ...args] of steps) {
-    const ok = await page.evaluate(([m, a]) => bot[m](...a), [move, args]);
+    const late = new Promise((done) => { setTimeout(done, 40000, false); });          // un robot coincé le dit, au lieu d'attendre toujours
+    const ok = await Promise.race([page.evaluate(([m, a]) => bot[m](...a), [move, args]), late]);
     if (!ok) { check(`${move} ${JSON.stringify(args)}`, false, JSON.stringify(await info(page))); await shot(page, 'echec'); return false; }
   }
   return true;

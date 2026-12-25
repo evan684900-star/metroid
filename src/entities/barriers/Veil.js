@@ -1,6 +1,7 @@
 import { DEPTH } from '../../data/constants.js';
 import { glide } from '../../core/viewport.js';
 import { Barrier } from './Barrier.js';
+import { HUE } from '../../data/hues.js';
 
 /** Voile d'ombre : seul le dash passe au travers. */
 export class Veil extends Barrier {
@@ -10,7 +11,7 @@ export class Veil extends Barrier {
     this.back = sheet(DEPTH.props, 0.95);
     this.front = sheet(DEPTH.propsFront, 0.62);
     this.edges = [this.left - 4, this.left + this.width + 4].map((x) => scene.add.rectangle(x, this.top, 1, this.height, 0xb07cf0, 0.55).setOrigin(0.5, 0).setDepth(DEPTH.propsFront));
-    for (let y = this.top + 30; y < this.bottom; y += 70) scene.lighting.add({ x: this.x, y, radius: 58, power: 0.6 });
+    for (let y = this.top + 30; y < this.bottom; y += 70) scene.lighting.add({ hue: HUE.faille, x: this.x, y, radius: 58, power: 0.6 });
     this.wait = 0;
   }
 

@@ -1,5 +1,6 @@
 import { Foe } from './Foe.js';
 import { SHOTS } from './Projectile.js';
+import { HUE } from '../../data/hues.js';
 
 /** Méduse : elle dérive au-dessus d'Eon, puis relâche tout ce qu'elle retenait. */
 export class Meduse extends Foe {
@@ -8,7 +9,7 @@ export class Meduse extends Foe {
     this.floats = true;
     this.body.setAllowGravity(false);
     this.phase = Math.random() * 6;
-    this.light = scene.lighting.add({ x: this.x, y: this.y, radius: 74, power: 0.85, flicker: 0.05 });
+    this.light = scene.lighting.add({ hue: HUE.sorts, x: this.x, y: this.y, radius: 74, power: 0.85, flicker: 0.05 });
   }
 
   /** Une aile de lumière part dans toutes les directions quand elle se déchire. */
@@ -18,7 +19,7 @@ export class Meduse extends Foe {
   }
 
   died() { this.light.power = 0; }
-  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+  destroy(...a) { this.scene?.lighting.remove(this.light); super.destroy(...a); }
 
   think(dt, player, gap) {
     const { stats, home, body } = this;

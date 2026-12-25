@@ -1,0 +1,149 @@
+# Fabrique la version PC, l'essaie pour de vrai, puis la range dans les « Releases » :
+# c'est là que le site va la chercher, et que les jeux déjà installés trouvent leurs mises à jour.
+#
+# Sortir une version : une entrée en tête de src/data/releases.js, le même numéro dans
+# pc/package.json, et un envoi. Un numéro déjà sorti n'est jamais refabriqué.
+name: Version PC
+
+on:
+  push:
+    branches: [claude/lucid-hamilton-o3qvvr, main]
+    paths: [pc/package.json, .github/workflows/pc.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-pc
+  cancel-in-progress: false
+
+jobs:
+  numero:
+    name: Quel numéro ?
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.lire.outputs.version }}
+      neuve: ${{ steps.lire.outputs.neuve }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: lire
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./pc/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "neuve=non" >> "$GITHUB_OUTPUT"; echo "La version $version est déjà sortie."
+          else
+            echo "neuve=oui" >> "$GITHUB_OUTPUT"; echo "La version $version est à fabriquer."
+          fi
+
+  windows:
+    needs: numero
+    if: needs.numero.outputs.neuve == 'oui'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      SHOTS: ${{ github.workspace }}\photos
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - name: Outils
+        run: |
+          mkdir photos
+          npm ci --prefix pc
+          npm install --no-save --no-package-lock playwright@1.63.0
+      - name: Installateur
+        run: npm run build --prefix pc
+      - name: La version suivante, pour essayer une mise à jour
+        run: npm run build --prefix pc -- --version 99.0.0 --vers dist-suivante
+      - name: Installer, comme un joueur
+        run: |
+          Start-Process -Wait pc\dist\Netherion-Setup.exe -ArgumentList '/S'
+          $jeu = "$env:LOCALAPPDATA\Programs\Netherion\Netherion.exe"
+          if (-not (Test-Path $jeu)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2; throw 'Le jeu ne s’est pas installé.' }
+          "JEU=$jeu" >> $env:GITHUB_ENV
+      - name: Jouer
+        run: node tests/pc.mjs $env:JEU
+      - name: Se mettre à jour tout seul
+        run: node tests/maj.mjs $env:JEU pc/dist-suivante 99.0.0
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: photos-windows, path: photos, if-no-files-found: ignore, retention-days: 7 }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: jeu-windows
+          path: |
+            pc/dist/Netherion-Setup.exe
+            pc/dist/Netherion-Setup.exe.blockmap
+            pc/dist/latest.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    needs: numero
+    if: needs.numero.outputs.neuve == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - name: Outils
+        run: |
+          npm ci --prefix pc
+          npm install --no-save --no-package-lock playwright@1.63.0
+      - name: Fabriquer
+        run: npm run build:linux --prefix pc
+      - name: La version suivante, pour essayer une mise à jour
+        run: npm run build:linux --prefix pc -- --version 99.0.0 --vers dist-suivante
+      - name: Un écran, même faux
+        run: |
+          nohup Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+      - name: Jouer
+        run: node tests/pc.mjs pc/dist/linux-unpacked/netherion
+      - name: Se mettre à jour tout seul
+        run: |
+          mkdir -p "$RUNNER_TEMP/chez-un-joueur"
+          cp pc/dist/Netherion.AppImage "$RUNNER_TEMP/chez-un-joueur/"
+          node tests/maj.mjs "$RUNNER_TEMP/chez-un-joueur/Netherion.AppImage" pc/dist-suivante 99.0.0
+      - uses: actions/upload-artifact@v6
+        with:
+          name: jeu-linux
+          path: |
+            pc/dist/Netherion.AppImage
+            pc/dist/latest-linux.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  # Tout ou rien : une version à moitié rangée casserait les mises à jour de l'autre système.
+  ranger:
+    needs: [numero, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with: { pattern: jeu-*, path: jeu, merge-multiple: true }
+      - name: Ranger dans les Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.numero.outputs.version }}
+        run: |
+          node --input-type=module -e "
+            const { RELEASES } = await import('./src/data/releases.js');
+            const [r] = RELEASES;
+            if (r.version !== process.env.VERSION) throw new Error('numéros différents');
+            console.log(r.news.map((n) => '- ' + n).join('\n') + '\n\n**Windows** : Netherion-Setup.exe · **Linux et Steam Deck** : Netherion.AppImage\n\nLe jeu n’est pas signé : Windows demande de confirmer (« Informations complémentaires », puis « Exécuter quand même »).');
+          " > notes.md
+          title=$(node --input-type=module -e "const { RELEASES } = await import('./src/data/releases.js'); console.log(RELEASES[0].version + ' · ' + RELEASES[0].title);")
+          ls -la jeu
+          # Un brouillon d'abord : les joueurs ne voient la version qu'une fois tous ses fichiers arrivés.
+          gh release create "v$VERSION" jeu/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md --draft
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest

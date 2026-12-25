@@ -1,4 +1,5 @@
 import { Foe } from './Foe.js';
+import { HUE } from '../../data/hues.js';
 
 /** Esprit errant : il flotte à bonne distance et crache des orbes. On peut les lui rendre. */
 export class Errant extends Foe {
@@ -8,13 +9,13 @@ export class Errant extends Foe {
     this.body.setAllowGravity(false);
     this.phase = Math.random() * 6;
     this.setAlpha(0.92);
-    this.light = scene.lighting.add({ x: this.x, y: this.y - 30, radius: 62, power: 0.7 });
+    this.light = scene.lighting.add({ hue: HUE.lune, x: this.x, y: this.y - 30, radius: 62, power: 0.7 });
   }
 
   notice() { this.sound('errant', 0.7); }
   died() { this.light.power = 0; }
   worsen() { this.light.power = 1; this.light.flicker = 0.35; this.sound('errant', 0.8); }
-  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+  destroy(...a) { this.scene?.lighting.remove(this.light); super.destroy(...a); }
 
   think(dt, player, gap) {
     const { body, stats, home } = this;

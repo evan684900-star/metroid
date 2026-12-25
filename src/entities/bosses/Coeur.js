@@ -2,6 +2,7 @@ import { Boss } from './Boss.js';
 import { Beam, Halo, Spike, Tremor } from '../foes/threats.js';
 import { SHOTS } from '../foes/Projectile.js';
 import { Reflet } from '../foes/Reflet.js';
+import { HUE } from '../../data/hues.js';
 
 const FURY = [0, 0.7, 1.4, 2];
 const GHOSTS = ['guard', 'forest', 'bells', 'throat'];
@@ -15,7 +16,7 @@ export class Coeur extends Boss {
   constructor(scene, data) {
     super(scene, data);
     this.body.setAllowGravity(false).setGravityY(0);
-    this.light = scene.lighting.add({ x: this.x, y: this.y - 90, radius: 150, power: 0.75, flicker: 0.08 });
+    this.light = scene.lighting.add({ hue: HUE.menace, x: this.x, y: this.y - 90, radius: 150, power: 0.75, flicker: 0.08 });
   }
 
   get frantic() { return this.phase === 4; }
@@ -24,7 +25,7 @@ export class Coeur extends Boss {
   get middle() { return { x: this.x, y: this.y - 92 }; }
   sleep() { this.body.setVelocity(0, 0); }
   face() { this.facing = 1; }
-  destroy(...a) { this.scene?.lighting.lights.delete(this.light); super.destroy(...a); }
+  destroy(...a) { this.scene?.lighting.remove(this.light); super.destroy(...a); }
 
   choose() {
     const p = this.phase, echo = this.combat.foes.some((f) => f.kind === 'reflet' && !f.dead);
