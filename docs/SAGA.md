@@ -13,8 +13,8 @@ Un pouvoir trouvé doit rouvrir quelque chose dans au moins trois régions plus 
 |---|---|---|---|
 | I | Le Grand Silence | Seuil, Reliquaire, Forêt, Mines, Cathédrale, Lac, Royaume, Cœur | fait |
 | II | La Treizième Heure | Hauts Vents, Grand Rouage, Ville sans Fenêtres, Théâtre des Ombres, la Chambre | fait |
-| III | Là-haut | la montée, les neiges, la mer, la ville du dehors, le clocher | à écrire |
-| IV | La chanson entière | le royaume qu'on rebâtit, les mains de l'Abîme | à écrire |
+| III | Là-haut | Fosse 13, Mer Noire, Corons, Clocher | en chantier |
+| IV | La chanson entière | Quartier Muré, Envers, Remontée, et treize lampes partout | en chantier |
 
 ## Acte I, rappel
 Voir CONCEPTION.md. Le roi Eon a ordonné le Silence, jeté sa voix dans le noir et tout oublié.
@@ -70,6 +70,84 @@ voir ce que voulait dire son prénom. Et là-haut, quelqu'un sonne une cloche.
 - **Le courrier en retard** : un facteur a cent ans de lettres à remettre.
 - **Les représentations** : au Théâtre, les gardiens vaincus rejouent leur rôle, en plus méchant.
 - **La malle de Dame Mitaine** : vingt et un cosmétiques qui n'arrivent qu'à la treizième heure.
+
+## Ce que l'histoire raconte vraiment
+Demande du joueur : une histoire **vraiment profonde, qui fait référence à quelque chose de réel**.
+Tout Nétherion est bâti sur trois choses vraies. Le jeu ne les dit qu'à la toute fin, sur un carton sobre.
+
+1. **Courrières, 10 mars 1906.** Un coup de poussier ravage 110 km de galeries dans le Pas-de-Calais :
+   1 099 morts. On entend des coups sur des tuyaux. Trois jours plus tard, les recherches sont
+   abandonnées et on mure pour étouffer le feu et préserver le gisement. On enterre les morts sous une
+   tempête de neige. Le 30 mars, **treize** hommes ressortent seuls, après vingt jours dans le noir. Le
+   4 avril, un **quatorzième**, qui appelait tous les jours. Le mot *rescapé* est entré dans le français
+   courant à ce moment-là, par le picard.
+2. **Fet-Mats, Falun, Suède.** Un mineur disparu en 1677, retrouvé intact en 1719. La seule à le
+   reconnaître fut sa fiancée, devenue vieille. Ici : un père qui n'a pas pris un jour, et sa fille.
+3. **« Au clair de la lune »**, la plus ancienne chanson dont on ait gardé une voix enregistrée (9 avril
+   1860, réentendue en 2008). *Ma chandelle est morte, je n'ai plus de feu. Ouvre-moi ta porte.* C'est la
+   chanson d'Aube. Et la chanson du royaume, elle, est un *De profundis* (« du fond de l'abîme, je crie
+   vers toi ») : le choral « Aus tiefer Not », 1524.
+
+**Règles.** Nétherion est une fable : aucun nom de vraie victime, aucun lieu réel dans la bouche d'un
+personnage, aucune plaisanterie sur le vrai drame. Le carton de fin dit ce qui est inventé et ce qui ne l'est pas.
+Sources : Wikipédia (fr) « Catastrophe de Courrières », Annales des Mines n° 42 (2006), Hérodote,
+Wikipédia « Fet-Mats », Library of Congress (phonautogrammes).
+
+**Le thème, en une phrase :** *fermer une porte, c'est décider qu'il n'y a plus personne derrière.*
+**La règle du fond :** *tant qu'une lampe manque au râtelier, on cherche.*
+
+### Le secret du royaume
+Les fondateurs de Nétherion étaient des gens **du haut**. Un matin, le noir a soufflé. En haut, on a attendu
+trois jours, puis on a muré, pour sauver la fosse. En bas, ils étaient encore treize lampes. Ils ont marché en se
+tenant par la manche, et ils ont chanté **vers le haut**, pour qu'on les trouve. Personne n'a répondu. Alors ils ont
+bâti un royaume là où ils étaient, et leurs enfants ont continué la chanson sans savoir à qui elle parlait : ils
+l'ont tournée vers le bas. L'Abîme, qui n'avait jamais entendu personne, a cru qu'elle était pour lui.
+- **Le nom.** Au registre de la fosse, en face des treize numéros, on avait écrit *NE RESTE RIEN*. Une goutte est tombée
+  sur trois lettres : *NE…TE RIEN*. Les enfants ont lu **Nétherion**.
+- **La faute d'Eon.** En fermant les passages sur Aube, il a refait mot pour mot ce qu'on avait fait à ses aïeux.
+- **La chanson entière** est un répons : ceux d'en bas chantent la question, ceux d'en haut la réponse. Le royaume n'a
+  jamais eu que la moitié.
+
+## Acte III : Là-haut
+**Ce qui le lance.** Derrière le dessin d'Aube, dans la Chambre, le mur sonne creux. Trois coups. L'escalier est un
+puits : la Fosse 13. L'Enfant n'ose pas monter : « après, il n'y a plus de noir ».
+
+| Région | Le verbe | Pouvoir | Gardien | On y rencontre |
+|---|---|---|---|---|
+| La Fosse 13 | s'accrocher et se balancer | le Filin | le Porion, pendant que la cage monte | le Galibot, quatorze ans, qui attend la relève |
+| La Mer Noire | plonger dans le schiste | la Plongée | le Terril, la montagne qui brûle | la Trieuse, qui sépare le charbon des cailloux |
+| Les Corons | passer d'alors à maintenant | l'Autrefois | la Compagnie, trois messieurs et un tampon | la Mère, qui met encore le couvert |
+| Le Clocher | suivre la cloche, en mesure | | la Colère d'Aube | Aube |
+
+- **Le Porion** a reçu l'ordre de tenir la grille jusqu'au contrordre. Le contrordre n'est jamais venu.
+- **Le Terril** est fait de tout ce qu'on a remonté puis jeté. Il brûle en dedans depuis cent ans.
+- **La Compagnie** ne se lève jamais de table. Elle ne hait personne. Elle compte.
+- **La Colère d'Aube** : cent ans de soirs à sonner pour un père qui a fermé la porte. On ne la bat pas. Au dernier
+  coup, il faut **ranger son arme et ne pas esquiver**.
+
+**La fin de l'acte.** Aube a plus de cent ans. Son père en a toujours quarante. Elle le reconnaît tout de suite. Elle
+chante, et cette fois on entend les paroles. Le jour se lève ; à la lumière, Eon se met à vieillir. Il voudrait
+rester. Mais chaque soir, après ses trois coups, Aube en entend trois autres, en dessous : il reste du monde
+dans le quartier muré. « Va les chercher. Moi, on m'a déjà trouvée. »
+
+## Acte IV : La chanson entière
+| Région | Le verbe | Pouvoir | Gardien |
+|---|---|---|---|
+| Le Quartier Muré | écouter un oiseau : quand il se tait, courir | le Canari | le Grisou |
+| L'Envers | retourner le haut et le bas | l'Envers | les Deux Mains |
+| La Remontée | tout, avec tout le monde | | le Grand Silence |
+
+- **Les treize lampes.** Une par fondateur, cachées dans tout le royaume, ancien et nouveau. Chacune se gagne en
+  mêlant un vieux pouvoir et un neuf, et raconte un jour de la marche dans le noir.
+- **L'Envers** : à force de descendre, on remonte. Comme chez Dante, qui passe le centre de la terre le long du corps
+  de Lucifer, et ressort de l'autre côté « revoir les étoiles ».
+- **Les Deux Mains** : l'Abîme a peur qu'on le laisse seul. Il serre. On lui apprend à ouvrir les doigts.
+- **Le Grand Silence** : pas un monstre, une habitude. Il a la forme de toutes les portes fermées. La musique s'éteint
+  instrument par instrument ; quand il ne reste plus rien, le chœur reprend, et tous ceux qu'Eon a aidés viennent.
+
+**Les fins.** On remonte tous. Au râtelier, on raccroche les lampes. S'il en manque : « On cherche encore », et
+on cherche vraiment, la partie continue. Si les treize y sont, personne ne part : on entend encore trois coups. Il en
+restait un **quatorzième**, que personne n'avait compté, et qui appelait tous les soirs. C'est l'Abîme. On lui ouvre.
 
 ## Le compte des heures, sans se mentir
 Personne n'a encore chronométré une vraie partie. Ces durées sont des estimations.
