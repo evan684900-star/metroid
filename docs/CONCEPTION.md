@@ -23,6 +23,8 @@ car un jeu de ce nom existe déjà sur Steam) et des décisions prises depuis.
   cosmétiques et des armes à acheter.
 - Pas de longs retours à pied : on voyage **d'une lanterne à l'autre**.
 - Une partie à la fois, sans jamais retirer ce qui marche déjà.
+- Viser **45 heures sans se répéter**, par actes : chaque région neuve apporte un verbe neuf (`docs/SAGA.md`).
+- **Pas de triche facile** : ni par la console F12, ni en modifiant une sauvegarde (`docs/TRICHE.md`).
 
 ## Univers
 Nétherion, royaume souterrain plongé dans les ténèbres par le **Grand Silence**.
@@ -131,12 +133,18 @@ temps et le suivant d'Eon est un critique.
 | Double saut | hauteurs, clocher | Forêt des Murmures, gardé par la Reine |
 | Griffe dimensionnelle | cicatrices des murs, ronces d'un coup | Mines Oubliées, gardée par le Gardien |
 | Vision des souvenirs | dalles et murs oubliés | Cathédrale Noire, gardée par le Chevalier |
+| Voile (acte II) | courants d'air, très hauts puits | Hauts Vents |
+| Suspens (acte II) | presses, roues, portes minutées | Grand Rouage |
+| Braise (acte II) | toiles d'ombre, ombres intouchables | Ville sans Fenêtres |
+| Double (acte II) | dalles jumelles à tenir ensemble | Théâtre des Ombres |
 
 L'**épreuve des serments** (Reliquaire) les demande à la suite : herse qui se referme, voile
 au-dessus des épines, dalles qui s'effondrent, cicatrice.
 
 ## Le monde
-Huit salles, sept régions, seize passages. Le plan n'est pas une ligne : après le Dash, on choisit.
+Pour l'acte I : huit salles, sept régions, seize passages. Le plan n'est pas une ligne : après le Dash,
+on choisit. L'acte II y ajoute cinq salles, accrochées à la Forêt, à la Cathédrale, au Reliquaire, au
+Royaume et au Seuil par des portes qu'on croyait peintes : voir `docs/SAGA.md`.
 
 ```
                          Cathédrale Noire

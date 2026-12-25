@@ -40,7 +40,7 @@ function open() {
   win = new BrowserWindow({
     ...place(last), minWidth: 640, minHeight: 360, show: false, backgroundColor: '#04050f', title: 'Nétherion',
     icon: path.join(__dirname, 'icon.png'), fullscreen: process.env.NETHERION_WINDOW ? false : last.full ?? true, autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, devTools: !app.isPackaged },
   });
   if (last.wide) win.maximize();
   win.once('ready-to-show', () => win.show());

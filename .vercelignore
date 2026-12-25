@@ -1,8 +1,8 @@
-# Le jeu seul : les ateliers, les tests et les documents restent sur GitHub.
-/tools
+# Vercel ne reçoit que de quoi préparer le jeu (npm run build) ; seul dist/ est mis en ligne.
+/tools/*
+!/tools/site.mjs
 /tests
 /docs
 /README.md
-/assets/sprites/README.md
 /pc
 /.github

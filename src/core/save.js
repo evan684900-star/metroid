@@ -1,6 +1,10 @@
 // La sauvegarde : trois parties, chacune dans son emplacement. La première garde la
 // clé d'origine, pour que les parties commencées avant les emplacements restent là.
+// Chacune est rangée sous scellés (seal.js), avec un double : si quelqu'un y touche hors
+// du jeu, son sceau casse et c'est le double qui sert.
 import { storage } from './storage.js';
+import { seal, unseal } from './seal.js';
+import { tame } from './legacy.js';
 import { BELT, EDGE } from '../data/weapons.js';
 import { BOSS_STATS } from '../data/bosses.js';
 import { TALISMANS, STITCHES } from '../data/talismans.js';
@@ -8,7 +12,7 @@ import { WARDROBE } from '../data/wardrobe.js';
 
 const VERSION = 1;
 export const SLOTS = [1, 2, 3];
-const keyOf = (slot) => (slot === 1 ? 'save' : `save-${slot}`);
+const keyOf = (slot) => (slot === 1 ? 'save' : `save-${slot}`), twinOf = (slot) => `${keyOf(slot)}-double`;
 
 // `room` et `position` : le dernier point sûr (lanterne ou entrée de salle), où l'on
 // renaît. `spot` : l'endroit exact où Eon se tenait, où l'on reprend la partie.
@@ -94,30 +98,45 @@ export function normalize(raw) {
   return clean;
 }
 
-function use(slot) { save.slot = slot; storage.write('last', slot); }
+/** Ouvre ce qui était rangé : une partie scellée, une partie en clair d'avant les scellés, ou `null`. */
+export const unwrap = (kept) => normalize(typeof kept === 'string' ? unseal(kept) : tame(kept));
+
+let doubled = 0;           // dernière écriture du double
+const DOUBLE = 60e3;
+
+function use(slot) { save.slot = slot; doubled = 0; storage.write('last', slot); }
 
 export const save = {
   data: blank(),
   slot: 1,
   persistent: true,
 
-  peek(slot) { return normalize(storage.read(keyOf(slot))); },
+  peek(slot) { return unwrap(storage.read(keyOf(slot))) ?? (this.broken(slot) ? unwrap(storage.read(twinOf(slot))) : null); },
+  /** Il y a quelque chose dans cet emplacement, mais son sceau est brisé. */
+  broken(slot) { const kept = storage.read(keyOf(slot)); return kept !== null && !unwrap(kept); },
   /** Emplacement à reprendre : le dernier joué, sinon le premier occupé, sinon `null`. */
   get last() {
     const slot = storage.read('last');
     return [slot, ...SLOTS].find((s) => SLOTS.includes(s) && this.peek(s)) ?? null;
   },
+  /** Au moins un emplacement n'est pas libre, même s'il ne contient plus rien de lisible. */
+  get any() { return SLOTS.some((s) => this.peek(s) || this.broken(s)); },
   /** Premier emplacement libre, ou `null`. */
-  get free() { return SLOTS.find((s) => !this.peek(s)) ?? null; },
+  get free() { return SLOTS.find((s) => !this.peek(s) && !this.broken(s)) ?? null; },
 
   reset(slot = 1) { use(slot); this.data = blank(); this.commit(); },
   load(slot) {
     const found = this.peek(slot);
-    if (found) { use(slot); this.data = found; }
+    if (found) { use(slot); this.data = found; storage.write(twinOf(slot), seal(found)); }
     return found !== null;
   },
-  erase(slot) { storage.remove(keyOf(slot)); },
+  erase(slot) { storage.remove(keyOf(slot)); storage.remove(twinOf(slot)); },
   /** Range une partie venue d'ailleurs. */
-  adopt(slot, data) { return storage.write(keyOf(slot), data); },
-  commit() { this.persistent = storage.write(keyOf(this.slot), this.data); return this.persistent; },
+  adopt(slot, data) { const kept = seal(data); storage.write(twinOf(slot), kept); return storage.write(keyOf(slot), kept); },
+  commit() {
+    const kept = seal(this.data);
+    if (Date.now() - doubled > DOUBLE) { doubled = Date.now(); storage.write(twinOf(this.slot), kept); }
+    this.persistent = storage.write(keyOf(this.slot), kept);
+    return this.persistent;
+  },
 };

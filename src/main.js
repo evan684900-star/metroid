@@ -1,4 +1,5 @@
-import { pace } from './core/pace.js';                  // en premier : il fixe la finesse de l'image
+import './core/locked.js';                              // en premier : la serrure
+import { pace } from './core/pace.js';                  // puis la finesse de l'image
 import { firstView, keepViewportFitted, view } from './core/viewport.js';
 import { input } from './core/input.js';
 import { bus } from './core/bus.js';
@@ -36,5 +37,6 @@ ui.eon = () => { const { player, story, arena } = game.scene.getScene('Game'); r
 setInterval(() => { if (settings.is('fps', 'on')) bus.emit('fps', Math.round(game.loop.actualFps)); }, 500);
 ui.restarts = () => game.scene.getScene('Game').keeper?.here ?? false;
 
-// Poignée de débogage, utilisée aussi par les tests automatiques.
-if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace };
+// La poignée de l'atelier, pour mettre au point et pour les robots. tools/site.mjs retire
+// cette ligne de ce qui part chez les joueurs.
+ATELIER: if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace };

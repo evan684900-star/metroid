@@ -4,12 +4,14 @@ Metroidvania 2D en pixel art, jouable [dans le navigateur](https://netherion.ver
 [installé sur PC](https://github.com/evan684900-star/metroid/releases/latest). Tu incarnes **Eon**,
 qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 
-État du projet : **les six parties sont faites**. Déplacements, combat, armes et pouvoirs, sept régions
-reliées entre elles, cinq boss, une histoire à deux fins, une musique originale, un carnet, trois
-parties sauvegardées et des commandes réglables. S'y ajoutent une marchande, huit armes, 25 talismans
-et une garde-robe de plus de cent pièces. La version PC a ses propres lumières et se met à jour
-toute seule : voir [docs/PC.md](docs/PC.md). Reste la revue des modèles.
-Le cahier des charges complet est dans [docs/CONCEPTION.md](docs/CONCEPTION.md).
+État du projet : **deux actes jouables**. Le premier : sept régions reliées entre elles, cinq boss, une
+histoire à deux fins. Le second, *La Treizième Heure*, commence après : cinq régions, quatre pouvoirs,
+cinq gardiens. Autour : une marchande, huit armes, une trentaine de talismans, une garde-robe de plus
+de cent pièces, un carnet, trois parties sauvegardées et des commandes réglables. La version PC a ses
+propres lumières et se met à jour toute seule : voir [docs/PC.md](docs/PC.md). Restent les actes III et
+IV et la revue des modèles.
+Le cahier des charges est dans [docs/CONCEPTION.md](docs/CONCEPTION.md), l'histoire entière dans
+[docs/SAGA.md](docs/SAGA.md) (elle gâche tout), les protections dans [docs/TRICHE.md](docs/TRICHE.md).
 
 ## Lancer le jeu
 
@@ -23,8 +25,15 @@ puis ouvrir <http://localhost:8080>. Dans un environnement en ligne (Codespaces,
 Gitpod, StackBlitz...), lancer la même commande et ouvrir le port 8080 proposé.
 
 Ouvrir `index.html` par un double-clic ne marche pas : les navigateurs refusent
-les modules JavaScript sans serveur. Pour mettre le jeu en ligne, il suffit de
-déposer le dossier sur un hébergement statique (GitHub Pages, Vercel, itch.io...).
+les modules JavaScript sans serveur.
+
+Pour le mettre en ligne, on prépare d'abord la version des joueurs, où tout le code tient dans un
+seul fichier fermé, puis on dépose le dossier `dist` sur un hébergement statique. Vercel le fait
+tout seul à chaque envoi.
+
+```sh
+npm ci && npm run build
+```
 
 ## Commandes
 
@@ -47,6 +56,9 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Onde spectrale | clic droit, R ou K | RB | son icône |
 | Griffe dimensionnelle | F | LB | son icône |
 | Vision des souvenirs | C | gâchette gauche | son icône |
+| Suspens, qui arrête le temps (acte II) | X | stick droit vers le haut | son icône |
+| Double (acte II) | G | stick droit vers le bas | son icône |
+| Planer (acte II) | Espace maintenu en tombant | A maintenu | bouton ailes maintenu |
 | Carte | Tab ou M | Select (Vue) | bouton carte |
 | Carnet : quêtes, inventaire, armes, pouvoirs, talismans, garde-robe | I | menu pause | menu pause |
 | Voyager vers une autre lanterne | près d'une lanterne : la carte, puis « Voyager » | pareil | pareil |
@@ -79,11 +91,12 @@ src/core/           moteur : entrées, son, sauvegarde, options, affichage, flui
 src/data/           tout l'équilibrage : Eon, armes, pouvoirs, ennemis, difficulté, quêtes, air des régions
   rooms/              le plan et le contenu de chaque salle
   dialogues.js, story.js   tout ce qui se lit
+  treize/             l'acte II : ennemis, gardiens, rencontres, courrier, petites voix
   talismans.js, wardrobe.js, dyes.js   ce que vend Dame Mitaine
 src/entities/       ce qui agit dans le monde
   player/             Eon : déplacements, armes, vie et Echo, pouvoirs
   foes/               ennemis et projectiles
-  bosses/             les cinq boss
+  bosses/             les dix gardiens, un fichier chacun
   people/             ceux à qui l'on parle
   barriers/           ronces, voiles, cicatrices, herses, murs oubliés, grilles d'arène
   props/              lanternes, reliques, Grande Porte, trône
@@ -109,15 +122,18 @@ npm run test:monde     # une trentaine de secondes : le monde est-il finissable 
 npm test               # le robot joue tout le jeu dans un vrai navigateur
 npm test -- gardien    # un ou plusieurs scénarios seulement
 npm run test:hasard    # un somnambule appuie sur tout, partout, en accéléré
+npm run test:triche    # un tricheur essaie la console F12 et les sauvegardes, sur la version en ligne
+node tests/sons.mjs    # chaque bruit demandé existe-t-il ?
 ```
 
 Le robot demande Playwright et Chromium. Ses scénarios sont rangés par thème dans
-`tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `menus`, `marchand`, `telephone`.
-`SHOTS=dossier npm test` garde des images.
+`tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `heures` (l'acte II), `menus`,
+`marchand`, `telephone`, `ordinateur`. `SHOTS=dossier npm test` garde des images, et
+`JEU=dossier npm test` joue une version préparée par `node tools/site.mjs dossier --atelier`.
 
 ## Images et sons
 
-Le jeu n'a besoin d'aucune fabrication : tout est déjà dans `assets/`. Pour modifier :
+Les images et les sons sont déjà fabriqués, dans `assets/`. Pour modifier :
 
 - **images** : les modèles sont sculptés en volume dans `tools/art`, puis convertis en
   pixel art avec des palettes choisies à la main. `node tools/art/bake.mjs` les refabrique

@@ -16,7 +16,7 @@ export class Flow {
     ui.actions = {
       start: () => this.showMenu(),
       continueGame: () => { if (save.last) this.play(save.last); },
-      newGame: () => (save.last ? this.#choose('new') : this.newGame(1)),
+      newGame: () => (save.any ? this.#choose('new') : this.newGame(1)),
       loadGame: () => this.#choose('load'),
       begin: (slot) => this.newGame(slot),
       play: (slot) => this.play(slot),

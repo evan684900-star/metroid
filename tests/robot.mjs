@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { fileURLToPath } from 'node:url';
 import { serve } from '../tools/serve.mjs';
+import { seal, unseal } from '../src/core/seal.js';
 
 const require = createRequire(import.meta.url);
 export let playwright;
@@ -25,10 +26,10 @@ export async function openGame(options, store, { peace = true, query, pc } = {})
   const browser = await playwright.chromium.launch();
   opened.getStore().push(browser);
   const context = await browser.newContext({ viewport: { width: 960, height: 540 }, ...options });
-  if (store) await context.addInitScript((d) => localStorage.getItem('netherion:save') ?? localStorage.setItem('netherion:save', JSON.stringify(d)), store);
+  if (store) await context.addInitScript((d) => localStorage.getItem('netherion:save') ?? localStorage.setItem('netherion:save', JSON.stringify(d)), seal(store));
   if (pc) {
     await context.addInitScript({ path: fileURLToPath(new URL('pont.js', import.meta.url)) });
-    await context.addInitScript((d) => { bridge.box.save ??= JSON.stringify(d); }, pc);
+    await context.addInitScript((d) => { bridge.box.save ??= JSON.stringify(d); }, seal(pc));
   }
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.stack));
@@ -63,7 +64,7 @@ export const info = (page) => page.evaluate(() => {
   const s = netherion.game.scene.getScene('Game');
   return { x: s.player.x / 16, y: s.player.y / 16, grounded: s.player.grounded, vx: s.player.body.velocity.x, anim: s.player.anims.currentAnim.key, busy: s.busy };
 });
-export const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('netherion:save')));
+export const saved = async (page) => { const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('netherion:save'))); return typeof kept === 'string' ? unseal(kept) : kept; };
 
 /** De vrais doigts : `set([id, x, y], …)` pose, déplace ou lève selon ce qui était déjà posé. */
 export async function thumbs(page) {

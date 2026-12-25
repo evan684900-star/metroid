@@ -258,6 +258,7 @@ kbd {
 .party:focus { background: var(--stone); border-color: var(--scarf); }
 .party strong { font: 400 1.55em/1.05 var(--title); }
 .party small, .party > span { color: var(--mist); font-size: 0.86em; }
+.party > .mended { color: var(--gold); }
 .party:focus small, .party:focus > span { color: #cfd9ea; }
 .empty .party { background: none; box-shadow: inset 0 0 0 2px #232c50; }
 .empty .party strong { color: var(--mist); }

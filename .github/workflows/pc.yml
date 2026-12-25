@@ -53,6 +53,7 @@ jobs:
       - name: Outils
         run: |
           mkdir photos
+          npm ci
           npm ci --prefix pc
           npm install --no-save --no-package-lock playwright@1.63.0
       - name: Installateur
@@ -96,6 +97,7 @@ jobs:
         with: { node-version: 22 }
       - name: Outils
         run: |
+          npm ci
           npm ci --prefix pc
           npm install --no-save --no-package-lock playwright@1.63.0
       - name: Fabriquer

@@ -8,6 +8,18 @@ export const DOWNLOADS = { windows: latest('Netherion-Setup.exe'), linux: latest
 
 export const RELEASES = [
   {
+    version: '3.0.0', title: 'La Treizième Heure',
+    news: [
+      'L’acte II : l’histoire continue après la fin. Le cadran a sonné un coup de trop.',
+      'Cinq régions neuves : les Hauts Vents, le Grand Rouage, la Ville sans Fenêtres, le Théâtre des Ombres, et une porte devant laquelle tu es déjà passé.',
+      'Quatre pouvoirs : planer, arrêter le temps, porter une flamme, jouer à deux tout seul. Ils rouvrent aussi les anciennes régions.',
+      'Cinq gardiens, huit ennemis, quatre rencontres, et des lettres en retard de cent ans.',
+      'Des petites voix enfermées dans des bocaux, un peu partout. Le chœur les attend.',
+      'Dix musiques, vingt et un cosmétiques, de nouveaux talismans.',
+      'Tes parties sont maintenant sous scellés : ce qui a été modifié hors du jeu ne compte plus. Tes anciennes parties continuent.',
+    ],
+  },
+  {
     version: '2.1.0', title: 'Nétherion s’installe',
     news: [
       'Un installateur : un double-clic, et le jeu est sur le bureau.',

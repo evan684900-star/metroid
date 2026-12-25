@@ -6,10 +6,15 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
+    "build": "node tools/site.mjs",
     "test": "node tests/run.mjs",
     "test:monde": "node tests/world.mjs",
     "test:hasard": "node tests/wander.mjs",
+    "test:triche": "node tests/triche.mjs",
     "art": "node tools/art/bake.mjs",
     "font": "python3 tools/font/build.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

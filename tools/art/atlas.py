@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'assets/art'
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'atlas').resolve()
 CHECK, PAPER, INK, MIST, GOLD, LINE = ((70, 76, 100), (62, 68, 92)), (16, 18, 34), (244, 234, 208), (150, 162, 190), (255, 196, 90), (255, 106, 77)
-BOSSES = ('gardien', 'reine', 'silence', 'devoreur', 'coeur')
-PEOPLE = ('scribe', 'enfant', 'passeur', 'mitaine')
+BOSSES = ('gardien', 'reine', 'silence', 'devoreur', 'coeur', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier')
+PEOPLE = ('scribe', 'enfant', 'passeur', 'mitaine', 'facteur', 'lampiste', 'souffleur', 'chef')
 GEAR = {'epee': 'l’Épée ancienne', 'spectrale': 'la Lame spectrale', 'lance': 'la Lance abyssale', 'faux': 'la Faux maudite',
         'ciseaux': 'les Ciseaux de Mitaine', 'marteau': 'le Marteau-cloche', 'plume': 'la Plume du Scribe', 'ombrelle': 'l’Ombrelle'}
 WORDS = {'bg': 'Les Ruines Englouties', 'foret': 'La Forêt des Murmures', 'mines': 'Les Mines Oubliées', 'cathedrale': 'La Cathédrale Noire', 'lac': 'Le Lac des Âmes', 'royaume': 'Le Royaume Déchu', 'coeur': 'Le Cœur de l’Abîme'}

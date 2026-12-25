@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hook } from './crochet.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), pc = join(here, '..', 'pc');
 const { _electron } = createRequire(import.meta.url)('playwright');
@@ -15,12 +16,13 @@ const check = (what, ok, seen = '') => { console.log(`  ${ok ? 'ok ' : 'RATÉ'} 
 async function open() {
   const app = await _electron.launch({
     executablePath: built ?? createRequire(join(pc, 'package.json'))('electron'), args: [...(built ? [] : [pc]), '--no-sandbox', '--enable-unsafe-swiftshader'], timeout: 40000,
-    env: { ...process.env, NODE_OPTIONS: '', NETHERION_HOME: home, NETHERION_WINDOW: '1', NETHERION_ADRESSE: '?fin=1#debug' },
+    env: { ...process.env, NODE_OPTIONS: '', NETHERION_HOME: home, NETHERION_WINDOW: '1', NETHERION_ADRESSE: '?fin=1' },
   });
   const page = await app.firstWindow(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.waitForFunction(() => globalThis.netherion?.flow.state === 'title', null, { timeout: 40000 });
+  const shown = await page.evaluate(() => typeof netherion);
+  await hook(page);
   await page.evaluate(() => {
     netherion.pace.trust();                               // pas d'allègement automatique pendant l'essai
     const pad = { connected: true, index: 0, id: 'DualSense Wireless Controller (Vendor: 054c)', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
@@ -29,12 +31,17 @@ async function open() {
     globalThis.hit = (n, ms = 90) => new Promise((done) => { pad.buttons[n].pressed = true; setTimeout(() => { pad.buttons[n].pressed = false; setTimeout(done, 120); }, ms); });
     globalThis.lean = (axis, v, ms) => new Promise((done) => { pad.axes[axis] = v; setTimeout(() => { pad.axes[axis] = 0; setTimeout(done, 120); }, ms); });
   });
-  return { app, page, errors, hit: (n, ms) => page.evaluate(([n, ms]) => hit(n, ms), [n, ms]), at: () => page.evaluate(() => netherion.ui.current) };
+  return { app, page, errors, shown, hit: (n, ms) => page.evaluate(([n, ms]) => hit(n, ms), [n, ms]), at: () => page.evaluate(() => netherion.ui.current) };
 }
 const files = () => readdirSync(join(home, 'parties')).sort();
 
 try {
-  let { app, page, errors, hit, at } = await open();
+  let { app, page, errors, hit, at, shown } = await open();
+  if (built) {
+    check('le jeu livré ne laisse aucune poignée', shown === 'undefined', shown);
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.openDevTools()); await page.waitForTimeout(500);
+    check('les outils de développement ne s’ouvrent pas', !(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.isDevToolsOpened())));
+  }
   check('le titre s’affiche', await at() === 'title');
   check('la page vient de l’application, pas du réseau', (await page.evaluate(() => location.protocol)) === 'jeu:');
   check('aucun accès à Node depuis le jeu', await page.evaluate(() => typeof require === 'undefined' && typeof process === 'undefined'));
@@ -76,7 +83,7 @@ try {
   check('aucune erreur', !errors.length, errors.join(' | '));
 
   // Une coupure de courant au pire moment : le fichier est abîmé, la copie prend le relais.
-  const slot = files().find((f) => /^save.*\.json$/.test(f));
+  const slot = files().find((f) => /^save(-\d)?\.json$/.test(f));
   check('la partie a sa copie de secours', files().includes(`${slot}.bak`), files().join());
   writeFileSync(join(home, 'parties', slot), readFileSync(join(home, 'parties', slot), 'utf8').slice(0, 40));
   ({ app, page, errors, hit, at } = await open());

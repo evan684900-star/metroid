@@ -42,7 +42,7 @@ parties est faite avant. Options, Ordinateur permet de tout faire à la main.
 
 ## Fabriquer et essayer ici
 ```sh
-cd pc && npm ci
+npm ci && cd pc && npm ci
 npm start                    # le jeu dans sa fenêtre, sans rien emballer
 npm run build:linux          # dist/Netherion.AppImage
 npm run build                # dist/Netherion-Setup.exe (sous Windows)

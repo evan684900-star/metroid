@@ -8,6 +8,7 @@ import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rea
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { hook } from './crochet.mjs';
 
 const { _electron } = createRequire(import.meta.url)('playwright');
 const [, , exe, next, wanted] = process.argv, win = process.platform === 'win32';
@@ -37,9 +38,9 @@ try {
   const game = JSON.stringify({ version: 1, playTime: 777, room: 'seuil', lanterns: ['nef'], weapons: ['epee'], items: ['epee'], weapon: 'epee' });
   mkdirSync(join(home, 'parties'), { recursive: true });
   writeFileSync(join(home, 'parties', 'save.json'), game);
-  const app = await _electron.launch({ executablePath: resolve(exe), args: ['--no-sandbox', '--enable-unsafe-swiftshader'], timeout: 60000, env: { ...process.env, NODE_OPTIONS: '', ELECTRON_DISABLE_SANDBOX: '1', ...(win ? {} : { NETHERION_HOME: home }), NETHERION_WINDOW: '1', NETHERION_ADRESSE: '?fin=1#debug', NETHERION_MAJ: `http://127.0.0.1:${server.address().port}/` } });
+  const app = await _electron.launch({ executablePath: resolve(exe), args: ['--no-sandbox', '--enable-unsafe-swiftshader'], timeout: 60000, env: { ...process.env, NODE_OPTIONS: '', ELECTRON_DISABLE_SANDBOX: '1', ...(win ? {} : { NETHERION_HOME: home }), NETHERION_WINDOW: '1', NETHERION_ADRESSE: '?fin=1', NETHERION_MAJ: `http://127.0.0.1:${server.address().port}/` } });
   const page = await app.firstWindow();
-  await page.waitForFunction(() => globalThis.netherion?.flow.state === 'title', null, { timeout: 60000 });
+  await hook(page);
   const before = born().at(-1);
   console.log(`  version installée : ${before?.version}`);
   const ready = await until(() => page.evaluate(() => netherionPC.updates.state().step === 'prete'), 90);

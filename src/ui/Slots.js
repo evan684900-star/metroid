@@ -1,11 +1,10 @@
 import { audio } from '../core/audio.js';
-import { save, SLOTS } from '../core/save.js';
+import { save, SLOTS, unwrap } from '../core/save.js';
 import { decode, encode } from '../core/transfer.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { completion } from '../data/completion.js';
 import { SHARD_ORDER } from '../data/story.js';
 import { pc } from '../core/platform.js';
-import { normalize } from '../core/save.js';
 import { h, badge, icon, formatTime, plural } from './dom.js';
 
 const NAMES = ['Première partie', 'Deuxième partie', 'Troisième partie'];
@@ -29,6 +28,12 @@ export class Slots {
 
   #card(slot, data) {
     const { ui, mode } = this, act = (run) => () => { audio.unlock(); audio.play('select'); run(); };
+    const broken = save.broken(slot);
+    if (!data && broken) {
+      return h('article', { class: 'empty' },
+        h('button', { type: 'button', class: 'party', 'data-slot': slot, onclick: act(() => this.#replace(slot)) }, h('small', {}, NAMES[slot - 1]), h('strong', {}, 'Sceau brisé'), h('span', {}, 'Cette partie a été modifiée hors du jeu. Nétherion ne la reconnaît plus.')),
+        h('div', {}, h('button', { type: 'button', onclick: act(() => this.#open(slot, null)) }, 'Coller une partie'), h('button', { type: 'button', onclick: act(() => this.#erase(slot)) }, 'Effacer'), this.#past(slot, act)));
+    }
     if (!data) {
       return h('article', { class: 'empty' },
         h('button', { type: 'button', class: 'party', 'data-slot': slot, onclick: act(() => ui.actions.begin(slot)) }, h('small', {}, NAMES[slot - 1]), h('strong', {}, 'Libre'), h('span', {}, 'Commencer ici')),
@@ -39,6 +44,7 @@ export class Slots {
       h('button', { type: 'button', class: 'party', 'data-slot': slot, onclick: act(() => (mode === 'new' ? this.#replace(slot) : ui.actions.play(slot))) },
         h('small', {}, NAMES[slot - 1]), h('strong', {}, room.title),
         h('span', {}, `${completion(data)} %, ${formatTime(data.playTime)}, ${plural(data.lanterns.length, 'lanterne')}`),
+        broken ? h('span', { class: 'mended' }, 'Son sceau était brisé : voici la dernière version intacte.') : null,
         h('div', { class: 'tokens' }, ...data.weapons.map(badge), ...data.abilities.map(badge)),
         h('div', { class: 'tokens shards' }, ...SHARD_ORDER.filter((id) => data.bosses.includes(id)).map((id) => icon(`cadran-${id}`)))),
       h('div', {},
@@ -66,7 +72,7 @@ export class Slots {
   #kept(slot) {
     if (!pc) return [];
     const now = JSON.stringify(save.peek(slot));
-    return pc.copies(slot === 1 ? 'save' : `save-${slot}`).map(({ at, text }) => ({ at, data: normalize(JSON.parse(text)) })).filter(({ data }) => data && JSON.stringify(data) !== now);
+    return pc.copies(slot === 1 ? 'save' : `save-${slot}`).map(({ at, text }) => ({ at, data: unwrap(JSON.parse(text)) })).filter(({ data }) => data && JSON.stringify(data) !== now);
   }
 
   #browse(slot, kept) {

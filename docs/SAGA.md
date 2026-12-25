@@ -12,7 +12,7 @@ Un pouvoir trouvé doit rouvrir quelque chose dans au moins trois régions plus 
 | Acte | Titre | Régions | État |
 |---|---|---|---|
 | I | Le Grand Silence | Seuil, Reliquaire, Forêt, Mines, Cathédrale, Lac, Royaume, Cœur | fait |
-| II | La Treizième Heure | Hauts Vents, Grand Rouage, Ville sans Fenêtres, Théâtre des Ombres, la Chambre | en cours |
+| II | La Treizième Heure | Hauts Vents, Grand Rouage, Ville sans Fenêtres, Théâtre des Ombres, la Chambre | fait |
 | III | Là-haut | la montée, les neiges, la mer, la ville du dehors, le clocher | à écrire |
 | IV | La chanson entière | le royaume qu'on rebâtit, les mains de l'Abîme | à écrire |
 
@@ -54,7 +54,7 @@ voir ce que voulait dire son prénom. Et là-haut, quelqu'un sonne une cloche.
 | Les Hauts Vents | planer, se laisser porter | le Voile | la Nourrice | A | Forêt |
 | Le Grand Rouage | arrêter le temps | le Suspens | l'Horloger | U | Cathédrale, Hauts Vents |
 | La Ville sans Fenêtres | porter une flamme qui s'éteint | la Braise | l'Allumeur | B | Reliquaire |
-| Le Théâtre des Ombres | jouer à deux, tout seul | le Double | Maître Fil | E | Royaume, Ville |
+| Le Théâtre des Ombres | jouer à deux, tout seul | le Double | Maître Fil | E | Ville ; ses coulisses donnent sur le Royaume, et ne s'ouvrent que de l'intérieur |
 | La Chambre | tout à la fois | | le Roi d'Hier | le prénom | Seuil |
 
 - **Voile** : garder saut appuyé en tombant, l'écharpe se gonfle. Un courant porte alors vers le haut.
@@ -69,6 +69,7 @@ voir ce que voulait dire son prénom. Et là-haut, quelqu'un sonne une cloche.
   nouveau. Chacun est une petite énigme. Libérés, ils rejoignent le chœur de la Cathédrale.
 - **Le courrier en retard** : un facteur a cent ans de lettres à remettre.
 - **Les représentations** : au Théâtre, les gardiens vaincus rejouent leur rôle, en plus méchant.
+- **La malle de Dame Mitaine** : vingt et un cosmétiques qui n'arrivent qu'à la treizième heure.
 
 ## Le compte des heures, sans se mentir
 Personne n'a encore chronométré une vraie partie. Ces durées sont des estimations.

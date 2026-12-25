@@ -77,7 +77,9 @@ const ending = (pick, note) => async () => {
   check(`fin « ${pick} »`, (await saved(page)).ending === pick && (await page.locator('[data-screen=ending] h2').innerText()) === (pick === 'chanter' ? 'Le royaume s’éveille' : 'Le roi se tait'));
   await shot(page, `32-fin-${pick}`);
   await page.locator('[data-action=keepExploring]').click();
-  await page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); return netherion.flow.state === 'playing' && !netherion.flow.moving && s.player && !s.busy; }, null, { timeout: 15000 });
+  // Les treize coups sonnent aussitôt : on passe la scène, comme un joueur pressé.
+  await page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); if (netherion.ui.cinema) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true })); return netherion.flow.state === 'playing' && !netherion.flow.moving && s.player && !s.busy; }, null, { timeout: 40000, polling: 250 });
+  check('la treizième heure s’ouvre aussitôt', (await saved(page)).flags.treize === true);
   const free = await scene(page, ({ player, arena }) => ({ alpha: player.alpha, script: player.script, voice: !!arena.voice }));
   check('l’exploration continue, la Voix reste là', free.alpha === 1 && !free.script && free.voice, JSON.stringify(free));
 };

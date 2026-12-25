@@ -132,7 +132,7 @@ export class UI {
     button.querySelector('small').textContent = data
       ? `${(ROOMS[data.room] ?? ROOMS.seuil).title}, ${completion(data)} %, ${formatTime(data.playTime)}`
       : 'Aucune partie sauvegardée';
-    this.$('[data-load]').hidden = !data;
+    this.$('[data-load]').hidden = !save.any;
   }
 
   /** La pause dit où on en est avant de proposer quoi que ce soit. */
