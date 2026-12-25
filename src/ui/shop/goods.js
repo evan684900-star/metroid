@@ -5,6 +5,7 @@ import { bus } from '../../core/bus.js';
 import { TALISMANS, THREAD } from '../../data/talismans.js';
 import { WEAPONS, WEAPON_ORDER, EDGE } from '../../data/weapons.js';
 import { WARDROBE, SLOTS } from '../../data/wardrobe.js';
+import { late } from '../../data/acts.js';
 import { Progress } from '../../systems/Progress.js';
 import { sew, fits, stitches } from '../../systems/Perks.js';
 
@@ -19,7 +20,7 @@ const byPrice = (a, b) => a.sold - b.sold || a.price - b.price;
 const charms = () => {
   const { thread, charms: mine } = save.data, next = THREAD[thread];
   const spool = next && open(next.after) ? [{ key: 'fil', kind: 'fil', sign: 'fil', name: 'Fil solide', price: next.price, sold: false, text: 'Une bobine neuve. De quoi tenir un sort de plus contre toi.', does: `Points de couture : ${stitches()}, puis ${stitches() + 1}`, take: () => { save.data.thread++; } }] : [];
-  const all = Object.entries(TALISMANS).filter(([, t]) => t.price).map(([id, t]) => ({
+  const all = Object.entries(TALISMANS).filter(([, t]) => t.price && (!t.late || late())).map(([id, t]) => ({
     key: id, kind: 'talisman', sign: id, name: t.name, price: t.price, after: t.after, sold: mine.includes(id), text: t.text, does: t.does, cost: t.cost,
     take: () => { mine.push(id); if (fits(id)) sew(id); },
     news: () => (save.data.sewn.includes(id) ? 'Voilà, cousu. Ne tirez pas sur le fil.' : 'Votre doublure est pleine. Faites de la place, on le coudra.'),
@@ -41,7 +42,7 @@ const stone = () => save.data.weapons.map((id) => {
   };
 });
 
-const finery = (slot) => Object.entries(WARDROBE[slot].items).filter(([, p]) => p.price).map(([id, p]) => ({
+const finery = (slot) => Object.entries(WARDROBE[slot].items).filter(([, p]) => p.price && (!p.late || late())).map(([id, p]) => ({
   key: id, kind: 'parure', slot, name: p.name, price: p.price, after: p.after, text: p.text, sold: Progress.owns(slot, id),
   take: () => { Progress.grant(slot, id); Progress.wear(slot, id); },
 }));

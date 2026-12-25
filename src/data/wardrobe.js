@@ -30,6 +30,10 @@ const MANTEAUX = {
   aurore: m('Aurore', 335, 'Tissé un matin où le soleil a insisté.', { manteau: '1a1040 3e1e6a 7e3480 c8587e f49a7c ffe4a8', pelerine: '241850 4c2c78 8a4a88 cc7890 f4b49c fff0d0', cuir: '1c1230 38244c 5e4068 8c668a bc98ac' }, { after: 3 }),
   nebuleuse: m('Nébuleuse', 450, 'Il y a un coin où les étoiles bougent. N’y mets pas la main.', { manteau: '04020e 10082c 2a125a 5a1e8e 9c4ad0 6ef0f0', pelerine: '06030f 120a2e 241a56 3c3888 5a78c8 c0f4ff', cuir: '060410 120c24 241a40 3e3064 645694' }, { after: 3 }),
   dore: m('Drap d’or', 720, 'Le roi en avait un pareil. Il le trouvait lourd.', { manteau: '241206 562c0a 945a12 d0941e f8d048 fffbc8', pelerine: '2a1608 5e3410 9c6418 d69a2c fad65c ffffd8', cuir: '1a0c10 381a20 603238 905856 c48e80' }, { after: 4 }),
+  // Déballés à la treizième heure
+  ardoise: m('Toit qui penche', 240, 'Taillé dans l’ombre d’une cheminée. Il pleut toujours un peu dans le dos.', { manteau: '0a0c18 1a2038 32405e 5a6e98 98b0d0 eef4f4', pelerine: '2a0f26 521e3c 86345a bc5674 ec9890 ffdcc4', cuir: '100c14 221a26 3e3040 665060 9a8088' }, { late: true }),
+  suie: m('Suie de réverbère', 260, 'Le noir s’en va au lavage. Dessous, il y a encore du noir.', { manteau: '040406 0c0b10 18161e 2a2630 4e4650 ffb050', pelerine: '060506 100d10 201a1c 3a2e2c 6a5040 e8a058', cuir: '0c0806 20140c 3e2814 6a4420 a87034' }, { late: true }),
+  rideau: m('Rideau d’avant-scène', 390, 'Quand tu te retournes, quelqu’un applaudit. Poliment.', { manteau: '1a040c 3e0a1e 74142e b42a44 e0586a ffb4a0', pelerine: '281404 583008 98601a d49a30 f8d460 fff8c8', cuir: '140810 2c1420 4c2434 7a4050 b07880' }, { late: true }),
 };
 
 /** `colors` : ombre, corps, lumière. `more` : longueur, motif (voir life/Scarf.js), halo. */
@@ -54,6 +58,9 @@ const ECHARPES = {
   arc: s('Arc-en-ciel', 255, 'Tombé derrière les treuils. Il n’a pas trop souffert.', ['c13a3f', 'edb84c', '4fd0c8'], { pattern: 'arc', length: 1.2, after: 2 }),
   etoilee: s('Voie lactée', 335, 'Elle pèse un poids absurde, puis plus rien du tout.', ['080c28', '1c2458', '40509c'], { pattern: 'etoiles', glow: true, length: 1.3, after: 3 }),
   fantome: s('Écharpe de personne', 385, 'Elle est là. Demande-lui, elle te dira que non.', ['3c8c94', '7fe3d8', 'e8fff8'], { pattern: 'fantome', glow: true, length: 1.4, after: 3 }),
+  tictac: s('Tic-tac', 180, 'Un carreau pour tic, un carreau pour tac. Il en manque un, au bout.', ['5a3410', 'b8802c', 'f4d488'], { pattern: 'damier', other: ['0a1416', '26444a', '66948e'], late: true }),
+  lessive: s('Corde à linge', 230, 'Elle sèche. Ne la rentre pas avant ce soir.', ['3c4660', '9cacc8', 'f0f4f8'], { pattern: 'double', length: 1.6, late: true }),
+  bobine: s('Fil de cerf-volant', 340, 'Il n’y a rien au bout. Tire un peu, pour voir. Ça tire.', ['a01c30', 'f04850', 'ffb090'], { thin: true, length: 2.4, glow: true, late: true }),
 };
 
 /** `or` : le métal du cadran. `light` : la lueur autour d'Eon. `around` : ce qui tourne autour (voir life/Aura.js). */
@@ -72,6 +79,9 @@ const AUREOLES = {
   flammes: a('Couronne de feu', 290, 'Elle ne brûle pas. Elle y pense.', '2c0804 74180c d04414 ff9828 fff4b0', { light: 0xffa050, around: 'flammes', after: 2 }),
   etoiles: a('Orbites', 335, 'Trois étoiles et une dispute sur qui passe devant.', '080a24 1c2660 4058b8 90b8f8 ffffff', { light: 0xb0c8ff, around: 'etoiles', after: 3 }),
   prisme: a('Prisme', 510, 'La lumière y entre seule et en ressort en famille.', '2c0c48 b0287c f07848 f8dc58 b8fff0', { light: 0xfff0d0, around: 'prisme', after: 4 }),
+  oreiller: a('Bataille d’oreillers', 260, 'Les plumes n’ont jamais touché le sol. C’était dans les règles.', '2a3040 5c6880 a0b0c8 dce4f0 ffffff', { light: 0xf0f4ff, around: 'petales', late: true }),
+  veilleuse: a('Veilleuse', 320, 'Pas trop fort. Juste de quoi voir qu’il n’y a rien.', '1c0c08 4c2410 9c5820 f0a848 fff4c8', { light: 0xffd090, around: 'lucioles', late: true }),
+  treizieme: a('Une de trop', 640, 'Treize crans. L’Horloger refuse de la regarder en face.', '101420 2c3c54 5c86a0 a8e0e4 fff8e0', { light: 0xc8f4f0, around: 'etoiles', late: true }),
 };
 
 /** L'image vient de la planche coiffe-<id> ; voir tools/art/hats-model.js. */
@@ -131,6 +141,9 @@ const REFLETS = {
   aurore: r('Boréale', 305, 'Une bande de ciel, coincée dans l’acier.', [0xf8fff0, 0x70ffb0, 0x40a0f0, 0xa030c0], '0c1034 1c3068 206c8c 34b498 90f0a8 f4ffd0', { after: 3 }),
   prisme: r('Arlequin', 370, 'Aucune couleur n’a voulu céder sa place.', [0xffffff, 0xffe060, 0xf04878, 0x4060e0], '2c0c5c 7c1c78 d04060 f08840 f8dc60 e0ffe0', { after: 3 }),
   royal: r('Or du trône', 610, 'Mou, voyant, absurde. Royal.', [0xffffff, 0xfff8c0, 0xf8c838, 0xa0641c], '3c1c04 743c08 b87414 f0b42c ffe878 ffffff', { after: 4 }),
+  laiton: r('Laiton poli', 220, 'Poli tous les jours pendant cent ans. Il ne reste presque que le poli.', [0xffffff, 0xffe8a8, 0xd89a40, 0x3e686c], '0d0806 35221a 7a5238 c89a50 f0d080 fffbe0', { late: true }),
+  veille: r('Nuit blanche', 330, 'Le tracé reste dans l’œil. Ferme-le : il est encore là.', [0x0a0818, 0x4a3c88, 0xc0b0ff, 0xffffff], '0a0818 1c1638 3c3068 7868b0 c4b8f0 ffffff', { late: true }),
+  crayon: r('Crayons de couleur', 480, 'Ça dépasse un peu. C’est comme ça qu’on sait que c’est fait main.', [0xffffff, 0xffb040, 0x50b8e8, 0xe84868], '702038 d84858 f09038 f8d850 70c878 a8e0ff', { late: true }),
 };
 
 /** Ce qu'Eon laisse derrière lui. `shape` : voir art/trinkets.js ; `ghosts` : couleurs du dash ; `move` : façon de tomber. */
@@ -151,6 +164,9 @@ const SILLAGES = {
   flammes: t('Pas de feu', 210, 'Tu ne refroidis jamais.', 'flamme', [0xffd060, 0xff7028, 0xd02c20], { move: 'monte', glow: true, ghosts: [0xff7028, 0xffd060], after: 2 }),
   etoiles: t('Étoiles filantes', 305, 'Fais un vœu. Vite. Trop tard.', 'etoile', [0xffffff, 0xffe89c, 0xa0c8ff], { move: 'flotte', glow: true, ghosts: [0xffe89c, 0xa0c8ff], after: 3 }),
   pieces: t('Panier percé', 415, 'Ce ne sont pas tes grelots. Enfin, normalement.', 'piece', [0xffd860, 0xf0a830, 0xfff4b0], { move: 'gicle', ghosts: [0xf0a830, 0xffd860], after: 3 }),
+  duvet: t('Duvet', 220, 'Un oreiller te suit. Il se vide.', 'plume', [0xffffff, 0xf4e8f0, 0xffd8c8], { move: 'flotte', ghosts: [0xffffff, 0xffd8c8], late: true }),
+  allumettes: t('Allumettes', 280, 'Une par pas. Il en reste treize.', 'flamme', [0xffe8a0, 0xffa040, 0x80a0ff], { move: 'gicle', glow: true, ghosts: [0xffa040, 0x80a0ff], late: true }),
+  confettis: t('Confettis', 350, 'La fête est finie. Personne n’a voulu le lui dire.', 'eclat', [0xf05070, 0x50c8e0, 0xffd850], { move: 'feuille', ghosts: [0xf05070, 0x50c8e0], late: true }),
 };
 
 /** Une rangée chacun sur la planche familiers.png. `light` : couleur de sa lueur. */

@@ -225,10 +225,29 @@ vec2 map(vec3 p){float W=uP[0]*.5,k=uP[1];vec2 r=vec2(1e3,0);
   r=vec2(rbox(p-vec3(0,-1.8,0),vec3(W,1.8,10.),.4),STONE);r=U(r,vec2(rbox(p-vec3(0,-5.2,0),vec3(W-3.,1.8,8.),.5),STONE));float n=floor(uP[0]/16.+.5),s=uP[0]/n,x=mod(p.x+W,s)-s*.5;float a=max(rbox(vec3(x,p.y+10.,p.z),vec3(s*.5-.2,4.,5.),.3),-(length(vec2(x,p.y+14.))-s*.40));a=max(a,abs(p.x)-W+4.);r=U(r,vec2(a,STONE));for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(cone2(p,vec3(z*(W-6.),-8,0),vec3(z*(W-6.),-24,-2),4.2,.5),STONE));}
  else if(k<3.5){ // dalle de marbre et d'or
   r=vec2(rbox(p-vec3(0,-2.,0),vec3(W,2.,10.),.6),STONE);r=U(r,vec2(rbox(p-vec3(0,-4.8,0),vec3(W-1.,.9,9.6),.3),GOLD));r=U(r,vec2(rbox(p-vec3(0,-8.,0),vec3(W-4.,2.6,7.6),.6),STONE));for(float z=-1.;z<2.;z+=2.){vec3 q=p-vec3(z*(W-8.),-11.,2.);r=U(r,vec2(torus(q,3.,1.2),GOLD));r=U(r,vec2(length(q-vec3(0,-4.6,0))-1.5,GOLD));}}
- else{ // tendon
+ else if(k<4.5){ // tendon
   float t=clamp(abs(p.x)/W,0.,1.);float w=5.2-t*1.2+sin(p.x*.38+uSeed)*.9;float d=max(length(vec2(p.y+w-.3,p.z*.6))-w,abs(p.x)-W);r=vec2(max(d,p.y)*.7,FLESH);for(float i=0.;i<5.;i++){float x=(hash(i+uSeed)-.5)*W*1.7;vec3 a=vec3(x,-6.,3.);r=S(r,vec2(cone2(p,a,a-vec3(sin(i*3.)*3.,6.+hash(i)*11.,0),2.2,.3),FLESH),1.5);}for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(cone2(p,vec3(z*W*.6,-2.,7.),vec3(z*(W-1.),-1.5,5.),1.9,.8),BONE));r=U(r,vec2(ell(p-vec3(W*.1,-6.,6.),vec3(2.8,2.2,2.)),AMBER));}
+ else if(k<5.5){ // avant-toit : une planche, deux rangs d'ardoises, une touffe de lierre rouge
+  r=vec2(rbox(p-vec3(0,-1.5,0),vec3(W,1.5,10.),.4),WOOD);
+  for(float j=0.;j<2.;j++){float s=8.,o=j*4.,i=floor((p.x+W+o)/s),x=mod(p.x+W+o,s)-s*.5,h=hash(i+j*31.+uSeed);if(h<.1&&j>0.)continue;vec3 c=vec3(x,p.y+6.2+j*4.6+h*1.5,p.z-9.+j*1.6);c.yz=rot(.22)*c.yz;c.x+=(h-.5)*.6;float d=max(rbox(c,vec3(3.15,4.,.7),.3),length(vec2(c.x,max(0.,-c.y-1.2)))-3.3);d=max(d,abs(p.x)-W+1.);r=U(r,vec2(d*.8,STONE));}
+  for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(caps(p,vec3(z*(W-3.),-3.,2.),vec3(z*(W-11.),-19.,-2.),1.7),WOOD));
+  for(float i=0.;i<4.;i++){vec3 a=vec3((hash(uSeed)-.5)*W*1.2+i*3.-4.,-1.,9.);r=U(r,vec2(length(p-a-vec3(0,-i*.6-hash(i+uSeed)*3.,1.))-1.6+noise(p*.9)*.8,MOSS));}}
+ else if(k<6.5){ // passerelle de laiton : tôle rivetée, treillis, volant
+  r=vec2(rbox(p-vec3(0,-1.8,0),vec3(W,1.8,10.),.3),STONE);r=U(r,vec2(rbox(p-vec3(0,-4.7,0),vec3(W-2.,1.,8.),.2),MOSS));
+  float n=floor(uP[0]/8.+.5),s=uP[0]/n,x=mod(p.x+W,s)-s*.5;r=U(r,vec2(length(vec3(x,p.y+1.8,p.z-10.))-.9,GOLD));
+  r=U(r,vec2(rbox(p-vec3(0,-12.6,2.),vec3(W-7.,.9,2.),.2),STONE));
+  float q=mod(p.x+W,16.)-8.;float d=min(caps(vec3(q,p.y,p.z),vec3(-8,-5.4,2.),vec3(0,-12.4,2.),1.),caps(vec3(q,p.y,p.z),vec3(8,-5.4,2.),vec3(0,-12.4,2.),1.));r=U(r,vec2(max(d,abs(p.x)-W+5.),STONE));
+  vec3 c=p-vec3((hash(uSeed)-.5)*W,-13.,5.);r=U(r,vec2(torus(c,4.2,1.),GOLD));r=U(r,vec2(min(caps(c,vec3(-4,0,0),vec3(4,0,0),.7),caps(c,vec3(0,-4,0),vec3(0,4,0),.7)),GOLD));}
+ else if(k<7.5){ // rebord de rue : gros pavés sur un rang de briques, deux corbeaux
+  float s=9.3,i=floor((p.x+W)/s),x=mod(p.x+W,s)-s*.5,h=hash(i+uSeed);float d=max(rbox(vec3(x,p.y+3.-h*.5,p.z),vec3(s*.5-.35,3.,10.),1.2),abs(p.x)-W);r=vec2(d,STONE);r=U(r,vec2(rbox(p-vec3(0,-4.,0),vec3(W-1.,2.6,8.6),.2),STONE));
+  float b=6.2,j=floor((p.x+W)/b),y=mod(p.x+W,b)-b*.5;r=U(r,vec2(max(rbox(vec3(y,p.y+9.+hash(j+9.)*.4,p.z),vec3(b*.5-.35,2.2,7.),.5),abs(p.x)-W+4.),MOSS));
+  for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(max(length(vec2((p.x-z*(W-7.))*1.1,p.y+10.))-8.,rbox(p-vec3(z*(W-7.),-14.,0),vec3(3.4,6.,7.),.6)),STONE));}
+ else{ // praticable : planches, galon doré, lambrequin de velours à franges
+  float n=floor(uP[0]/16.+.5),s=uP[0]/n,i=floor((p.x+W)/s),x=mod(p.x+W,s)-s*.5;r=vec2(max(rbox(vec3(x,p.y+1.4,p.z),vec3(s*.5-.25,1.4,10.),.3),abs(p.x)-W),WOOD);r=U(r,vec2(rbox(p-vec3(0,-3.9,0),vec3(W-.6,.9,10.),.3),MOSS));
+  float a=abs(x)/(s*.5),low=-15.+7.*a*a,f=sin(p.x*1.7+uSeed)*.7*(1.-.4*a);float d=max(abs(p.z-8.4-f)-.9,max(p.y+4.,low-p.y));d=max(d,abs(p.x)-W+1.);r=U(r,vec2(d*.6,RED));
+  float e=max(abs(p.z-8.6-f)-1.2,abs(p.y-low+.9)-1.1+.5*sin(p.x*3.1));r=U(r,vec2(max(e,abs(p.x)-W+1.)*.6,MOSS));for(float z=-1.;z<2.;z+=2.)r=U(r,vec2(cone2(p,vec3(z*(W-2.),-5.,9.),vec3(z*(W-2.),-15.,9.),1.1,2.),MOSS));}
  return vec2(r.x*.86,r.y);}
-void surface(vec3 p,vec3 n,inout float m,inout float L){float k=uP[1];if(m==WOOD)L+=(noise(p*(k<.5?vec3(.14,.8,.8):vec3(.7,.5,.2)))-.5)*.34;if(m==MOSS)L=L*.9+.12;if(m==STONE)L+=.05+(noise(p*.4)-.5)*.14-smoothstep(.05,0.,crack(p*.09+uSeed))*.24;if(m==AMBER)L=.75;}`,
+void surface(vec3 p,vec3 n,inout float m,inout float L){float k=uP[1];if(m==WOOD)L+=(noise(p*(k<.5?vec3(.14,.8,.8):vec3(.7,.5,.2)))-.5)*.34;if(m==MOSS&&k<4.5)L=L*.9+.12;if(m==STONE)L+=.05+(noise(p*.4)-.5)*.14-smoothstep(.05,0.,crack(p*.09+uSeed))*.24;if(m==AMBER)L=.75;}`,
   Object.fromEntries([['racine', { ...LEAVES, ...DARKWOOD }], ['roche', TIMBER], ['taille', BLACKSTONE], ['marbre', MARBLE], ['chair', MEAT], ['ardoise', SLATE], ['laiton', BRASS], ['pave', BRICK], ['velours', VELVET]].flatMap(([style, ramps], k) => [3, 4, 5, 6, 7].flatMap((t) => [0, 1].map((v) => [`platform-${style}-${t}-${v}`, { w: t * 16 + 4, h: 32, oy: 4, params: [t * 16, k], seed: t * 3 + v * 11, pitch: 0.1, ramps }]))))),
 
   // ---------------------------------------------------------------- Grilles des arènes

@@ -5,12 +5,13 @@ note, les bruitages et le vent sont des prises de son réelles. Tout est en **CC
 (domaine public), donc utilisable librement, même dans une version vendue.
 
 ## Musique
-Composée pour le jeu (`tools/audio/compose.py` et `regions.py`) et jouée avec
+Composée pour le jeu (`tools/audio/compose.py`, `regions.py` et `treizieme.py`) et jouée avec
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios
 (CC0) : violons, violon seul, altos, violoncelles, contrebasse, harpe, flûte, hautbois,
 cor, trombone, trompette, tuba, clarinette, basson, orgue, piano droit, glockenspiel, xylophone,
-marimba, cloches tubulaires, timbales, gong et grelots de traîneau (la monnaie du jeu). Dans les combats, les cordes
-jouent en *spiccato* : une note, un coup d'archet sec.
+marimba, cloches tubulaires, cymbales, timbales, gong et grelots de traîneau (la monnaie du jeu). Dans les combats, les cordes
+jouent en *spiccato* : une note, un coup d'archet sec. Pour la treizième heure s'ajoutent les
+*pizzicati* des violons et des altos, la trompette bouchée, et des bois et des cuivres piqués.
 
 | Fichier | Moment |
 |---|---|
@@ -22,14 +23,16 @@ jouent en *spiccato* : une note, un coup d'archet sec.
 | `combat.mp3` | dès qu'un ennemi attaque |
 | `trone.mp3` | le trône, et la question de la Voix |
 | `foret.mp3`, `mines.mp3`, `cathedrale.mp3`, `lac.mp3`, `royaume.mp3`, `coeur.mp3` | exploration de chaque région |
+| `vents.mp3`, `rouage.mp3`, `ville.mp3`, `theatre.mp3`, `chambre.mp3` | les régions de la treizième heure. Toutes tournent autour de quatre notes : la, do, si, mi |
 | `boss.mp3` | Gardien, Reine et Dévoreur |
 | `boss-lame.mp3` | Chevalier du Silence |
 | `boss-coeur.mp3` | Cœur de l'Abîme |
+| `boss-vents.mp3`, `boss-rouage.mp3`, `boss-ville.mp3`, `boss-theatre.mp3`, `boss-hier.mp3` | la Nourrice, l'Horloger, l'Allumeur, Maître Fil, le Roi d'Hier |
 | `fin.mp3` | la fin où l'on chante |
 
 ## Bruitages et ambiance
 Prises de [freesound.org](https://freesound.org), découpées et mixées par
-`tools/audio/effects.py`. Licence CC0 vérifiée sur la page de chaque son.
+`tools/audio/effects.py` et, pour la treizième heure (`heures.mp3`), `tools/audio/treizieme-heure.py`. Licence CC0 vérifiée sur la page de chaque son.
 Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises, ralenties, retournées ou superposées.
 
 | Usage | Prise | Auteur |
@@ -89,3 +92,25 @@ Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises
 | étoffes de la boutique | [Blanket Movement 6](https://freesound.org/people/OwlStorm/sounds/320144/) | OwlStorm |
 | plume, couture | [Ink Quill Writing on Parchment ASMR](https://freesound.org/people/brktkrgll/sounds/856167/) | brktkrgll |
 | bourse, achats | [Pouch ofGold Coins Place Down on Wood.wav](https://freesound.org/people/The_Frisbee_of_Peace/sounds/575583/) | The_Frisbee_of_Peace |
+| tic-tac | [Pocket Watch Ticking Loop](https://freesound.org/people/Robo9418/sounds/874974/) | Robo9418 |
+| tic-tac, horloges | [Foley_Object_Clock_Old_Tick_Sequence_Stereo](https://freesound.org/people/Nox_Sound/sounds/790019/) | Nox_Sound |
+| ressorts | [Winding Up a Music Box](https://freesound.org/people/wolfmagpie/sounds/760760/) | wolfmagpie |
+| ressorts | [clock / music-box spring mechanism wind-up](https://freesound.org/people/OrbitalChiller/sounds/171233/) | OrbitalChiller |
+| coucou | [Cuckoo Clock.wav](https://freesound.org/people/DiArchangeli/sounds/128177/) | DiArchangeli |
+| cymbales du Remontoir | [cymbals2FB-7.flac](https://freesound.org/people/soneproject/sounds/459265/) | soneproject |
+| girouette | [Morning rooster crow](https://freesound.org/people/JoMungus/sounds/719773/) | JoMungus |
+| girouette, fer rouillé | [Metal Door Squeaking 8 (Medium)](https://freesound.org/people/MathewHenry/sounds/700705/) | MathewHenry |
+| fer rouillé | [painful_squeek_rust.wav](https://freesound.org/people/j1987/sounds/335752/) | j1987 |
+| jets de vapeur | [Steam.wav](https://freesound.org/people/sniperous/sounds/365071/) | sniperous |
+| souffle sur une flamme | [blow_4](https://freesound.org/people/Dragon20C/sounds/803296/) | Dragon20C |
+| flamme qui s’éteint | [Blowing Out Candle_shorter.wav](https://freesound.org/people/tlcolbe/sounds/406647/) | tlcolbe |
+| Braise | [Match strike](https://freesound.org/people/Bertsz/sounds/524306/) | Bertsz |
+| pantins | [Clatter wood_11.wav](https://freesound.org/people/deleted_user_2104797/sounds/349273/) | deleted_user_2104797 |
+| pantins | [Mallory_Lowe_003_jenga.wav](https://freesound.org/people/mjl1551/sounds/620026/) | mjl1551 |
+| bois du Théâtre | [Mokugyo.wav](https://freesound.org/people/jonopodmore/sounds/607215/) | jonopodmore |
+| masques | [Clown Laugh](https://freesound.org/people/alexisrivera3d/sounds/808416/) | alexisrivera3d |
+| Voile, linge | [Cloth Flapping On A Clothesline Gently](https://freesound.org/people/leonelmail/sounds/330639/) | leonelmail |
+| engrenages | [Metal Ripple - Gearlike](https://freesound.org/people/exuberate/sounds/581257/) | exuberate |
+| machines du Grand Rouage | [Sound Design Elements-Robot mechanism-020](https://freesound.org/people/AudioPapkin/sounds/813079/) | AudioPapkin |
+| pas sur le métal | [metal catwalk footsteps.wav](https://freesound.org/people/vestibule-door/sounds/669095/) | vestibule-door |
+| pas sur les planches | [Footsteps on wood](https://freesound.org/people/ChloePieterse/sounds/764473/) | ChloePieterse |

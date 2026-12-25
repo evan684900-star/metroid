@@ -13,9 +13,10 @@ export async function put(page, id, x, y) {
 }
 
 /** Suit des sorties l'une après l'autre : chacune doit mener à sa jumelle, Eon debout et vivant. */
-const passages = (...steps) => async () => {
+const passages = (...steps) => trajet(ALL, ...steps);
+export const trajet = (more, ...steps) => async () => {
   const doors = steps.map((s) => { const [id, name] = s.split('.'); return { id, name, door: ROOMS[id].exits.find((e) => e.id === name) }; });
-  const page = await resume(game(doors[0].id, ...doors[0].door.stand, ALL));
+  const page = await resume(game(doors[0].id, ...doors[0].door.stand, more));
   for (const { id, name, door } of doors) {
     const [to, twin] = door.to, goal = ROOMS[to].exits.find((e) => e.id === twin);
     await scene(page, (s, e) => { s.player.placeAt((e.x + e.w / 2) * 16, e.h === 1 ? (e.y + (e.y === 0 ? 1.4 : 0.6)) * 16 : (e.y + e.h) * 16); }, door);
