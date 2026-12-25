@@ -59,6 +59,9 @@ export function* sliceProps(sheet) {
 /** Nom de la dalle de `w` tuiles dans le style de la région. */
 export const slab = (style, w, v = 0) => { const key = `platform-${style}-${w}-${v}`; return ART.props[key] ? key : `platform-${w}-${v}`; };
 
+/** La version de la région (`lantern-foret`) si elle existe, sinon l'objet commun. */
+export const regional = (key, room) => (ART.props[`${key}-${room}`] ? `${key}-${room}` : key);
+
 /** Pose un objet par son point d'appui (pied, clou ou crochet). */
 export function place(scene, key, x, y, depth) {
   const f = ART.props[key];

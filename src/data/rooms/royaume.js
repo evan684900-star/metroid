@@ -79,7 +79,7 @@ export const royaume = {
     { who: 'passeur', x: 58, y: 70, talk: 'royaume', dock: 'royaume' },
   ],
   foes: [
-    ['duelliste', 57, 52], ['errant', 72, 40], ['duelliste', 90, 46], ['veilleur', 102, 52], ['errant', 92, 26],
+    ['duelliste', 57, 52], ['errant', 72, 40], ['duelliste', 90, 46], ['veilleur', 97, 52], ['errant', 92, 26],
     ['duelliste', 124, 52], ['duelliste', 140, 52], ['choriste', 154, 52], ['duelliste', 120, 26], ['choriste', 142, 26],
     ['veilleur', 178, 52], ['noye', 48, 70], ['noye', 36, 70],
   ],

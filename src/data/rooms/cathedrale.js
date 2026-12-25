@@ -91,7 +91,7 @@ export const cathedrale = {
   foes: [
     ['choriste', 60, 76], ['chevalier', 76, 76], ['choriste', 92, 72], ['errant', 48, 60], ['veilleur', 34, 52], ['choriste', 70, 47],
     ['chevalier', 138, 76], ['errant', 148, 66], ['rampant', 152, 76],
-    ['choriste', 133, 50], ['chevalier', 155, 50], ['errant', 158, 34], ['veilleur', 156, 26],
+    ['choriste', 117.6, 50], ['chevalier', 155, 50], ['errant', 158, 34], ['veilleur', 156, 26],
   ],
   hints: [],
   props: [

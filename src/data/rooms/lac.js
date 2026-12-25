@@ -78,9 +78,9 @@ export const lac = {
   bosses: [{ id: 'devoreur', x: 122, y: 80, arena: [94, 62, 46, 18], gates: [[90, 80, 6], [143, 80, 6]] }],
   people: [{ who: 'passeur', x: 37, y: 46, talk: 'lac', dock: 'lac' }],
   foes: [
-    ['noye', 24, 46], ['meduse', 50, 40], ['meduse', 64, 38], ['noye', 65, 45], ['meduse', 80, 39], ['noye', 100, 43], ['meduse', 114, 40], ['meduse', 146, 40], ['noye', 132, 45],
-    ['noye', 162, 46], ['errant', 190, 30], ['errant', 60, 24], ['errant', 108, 24],
-    ['rampant', 42, 80], ['noye', 72, 80], ['noye', 158, 80], ['rampant', 176, 80],
+    ['noye', 24, 46], ['meduse', 50, 40], ['meduse', 64, 38], ['noye', 65, 45], ['meduse', 80, 39], ['noye', 118, 80], ['meduse', 114, 40], ['meduse', 146, 40], ['noye', 132, 45],
+    ['noye', 176, 46], ['errant', 190, 30], ['errant', 60, 24], ['errant', 108, 24],
+    ['rampant', 42, 80], ['noye', 65, 80], ['noye', 158, 80], ['rampant', 176, 80],
   ],
   hints: [],
   props: [

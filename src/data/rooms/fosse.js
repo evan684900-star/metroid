@@ -112,7 +112,7 @@ export const fosse = {
   ],
   foes: [
     ['berline', 62, 158], ['berline', 28, 158], ['escarbille', 60, 132], ['berline', 88, 130], ['escarbille', 56, 112], ['escarbille', 66, 100],
-    ['berline', 34, 104], ['fouisseur', 20, 104], ['berline', 100, 76], ['escarbille', 60, 74], ['escarbille', 52, 66], ['fouisseur', 28, 56], ['berline', 36, 56], ['fouisseur', 24, 85], ['berline', 104, 42], ['escarbille', 40, 122],
+    ['berline', 23, 104], ['fouisseur', 20, 104], ['berline', 100, 76], ['escarbille', 60, 74], ['escarbille', 52, 66], ['fouisseur', 28, 56], ['berline', 36, 56], ['fouisseur', 24, 85], ['berline', 104, 42], ['escarbille', 40, 122],
   ],
   hints: [
     { id: 'filin', x: 74, y: 119, w: 20, h: 11, item: 'filin' },

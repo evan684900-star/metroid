@@ -8,6 +8,16 @@ export const DOWNLOADS = { windows: latest('Netherion-Setup.exe'), linux: latest
 
 export const RELEASES = [
   {
+    version: '4.1.0', title: 'On y voit plus clair',
+    news: [
+      'Les régions trop sombres se lisent enfin : les Mines, la Ville sans Fenêtres, le Quartier Muré et une dizaine d’autres ont été repeintes.',
+      'Chaque région a sa lanterne et sa stèle : un bonhomme de neige aux Corons, une main dans l’Envers, un chat sous le réverbère de la Ville.',
+      'Plus aucun ennemi ne campe au pied d’une lanterne.',
+      'Le nom des régions se lit sur n’importe quel décor.',
+      'Les murs du Clocher et des Corons n’ont plus de trous.',
+    ],
+  },
+  {
     version: '4.0.0', title: 'La chanson entière',
     news: [
       'Les actes III et IV : la suite, et la vraie fin de l’histoire. Quelqu’un a répondu aux trois coups.',

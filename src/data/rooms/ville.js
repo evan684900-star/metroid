@@ -106,7 +106,7 @@ export const ville = {
     { who: 'lampiste', x: 131, y: 75, talk: 'ville' },
   ],
   foes: [
-    ['ombre', 60, 58], ['ombre', 75, 58], ['reverbere', 82, 45], ['ombre', 91, 58], ['reverbere', 101, 51], ['ombre', 108, 58], ['ombre', 123, 58], ['reverbere', 128, 50],
+    ['ombre', 60, 58], ['ombre', 75, 58], ['reverbere', 82, 45], ['ombre', 91, 58], ['reverbere', 101, 51], ['ombre', 108, 58], ['ombre', 123, 58], ['reverbere', 149, 50],
     ['ombre', 78, 26], ['reverbere', 115, 23], ['ombre', 92, 26], ['ombre', 108, 26], ['ombre', 77, 74], ['ombre', 100, 75], ['reverbere', 99, 75], ['ombre', 122, 78], ['ombre', 146, 75], ['ombre', 48, 75],
   ],
   hints: [{ id: 'braise', x: 47, y: 50, w: 6, h: 8, item: 'braise' }],

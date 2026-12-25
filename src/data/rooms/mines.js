@@ -100,8 +100,8 @@ export const mines = {
     { who: 'enfant', x: 160, y: 72, talk: 'mines' },
   ],
   foes: [
-    ['fouisseur', 156, 26], ['rampant', 128, 26], ['veilleur', 103, 26],
-    ['fouisseur', 70, 26], ['rampant', 30, 26], ['errant', 46, 20],
+    ['fouisseur', 156, 26], ['rampant', 122, 26], ['veilleur', 103, 26],
+    ['fouisseur', 62, 26], ['rampant', 30, 26], ['errant', 46, 20],
     ['fouisseur', 72, 44], ['veilleur', 62, 42], ['rampant', 46, 44], ['fouisseur', 28, 44],
     ['fouisseur', 106, 44], ['errant', 130, 38], ['veilleur', 156, 42], ['fouisseur', 170, 44], ['rampant', 186, 64],
     ['rampant', 56, 72], ['fouisseur', 166, 72],

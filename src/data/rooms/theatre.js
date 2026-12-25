@@ -110,7 +110,7 @@ export const theatre = {
   ],
   foes: [
     ['pantin', 26, 60], ['masque', 60, 53], ['pantin', 79, 58], ['masque', 94, 40], ['pantin', 97, 60], ['pantin', 74, 38], ['masque', 104, 28], ['masque', 80, 24],
-    ['pantin', 132, 13], ['masque', 146, 8], ['pantin', 157, 13], ['pantin', 55, 76], ['masque', 84, 70], ['pantin', 110, 80], ['masque', 122, 70], ['pantin', 147, 80], ['chevalier', 168, 80], ['pantin', 191, 56],
+    ['pantin', 132, 13], ['masque', 146, 8], ['pantin', 157, 13], ['pantin', 55, 76], ['masque', 84, 70], ['pantin', 110, 80], ['masque', 122, 70], ['pantin', 147, 80], ['chevalier', 168, 80], ['pantin', 195, 56],
   ],
   hints: [{ id: 'double', x: 47, y: 52, w: 7, h: 8, item: 'double' }],
   props: [

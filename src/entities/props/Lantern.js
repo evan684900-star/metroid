@@ -1,13 +1,13 @@
 import { TILE, DEPTH } from '../../data/constants.js';
-import { place } from '../../art/kit.js';
+import { place, regional } from '../../art/kit.js';
 import { Moths } from '../../life/Critters.js';
 
 const REACH = 26, GLOW = 170;
-const CAGE = { x: 11, y: -40 };     // centre de la cage de bronze
+const CAGE = { x: 11, y: -40 };     // centre de la cage, le même pour toutes les régions
 
-/** Lanterne : une orante de pierre tend une cage vide. Eon rallume la flamme. */
+/** Lanterne : une cage vide, tenue autrement dans chaque région. Eon rallume la flamme. */
 export class Lantern {
-  constructor(scene, lighting, { id, x, y }, lit) {
+  constructor(scene, lighting, { id, x, y }, lit, room) {
     this.scene = scene;
     this.id = id;
     this.x = x * TILE;
@@ -15,7 +15,7 @@ export class Lantern {
     this.lit = false;
     this.glow = GLOW;
     this.fire = { x: this.x + CAGE.x, y: this.y + CAGE.y };
-    place(scene, 'lantern', this.x, this.y + 1, DEPTH.props);
+    place(scene, regional('lantern', room), this.x, this.y + 1, DEPTH.props);
     this.light = lighting.add({ x: this.fire.x, y: this.fire.y, radius: 52, power: 0.6, flicker: 0.05 });
     this.halo = scene.add.image(this.fire.x, this.fire.y, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0);
     this.flame = scene.add.sprite(this.fire.x, this.fire.y + 9, 'flame').setOrigin(0.5, 1).setDepth(DEPTH.props + 1).setScale(0.75).setVisible(false);

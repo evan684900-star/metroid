@@ -42,6 +42,7 @@ export const remontee = {
     ['carve', 0, 4, 76, 18], ['carve', 60, 20, 8, 12], ['plat', 60, 22, 4], ['plat', 64, 22, 4], ['plat', 60, 30, 4], ['plat', 64, 26, 4], ['plat', 56, 36, 5], ['plat', 48, 43, 5], ['plat', 57, 50, 5],
   ],
 
+  sky: [[60, 23, 8, 7]],          // tout en haut, le ciel est déjà là
   walls: [
     { x: 6, y: 230, w: 70, h: 16 }, { x: 28, y: 194, w: 22, h: 36, ruin: 3 }, { x: 50, y: 208, w: 16, h: 8, cave: 0 },
     { x: 14, y: 186, w: 48, h: 8 }, { x: 24, y: 176, w: 6, h: 5, cave: 0 }, { x: 48, y: 168, w: 7, h: 5, cave: 0 }, { x: 36, y: 164, w: 6, h: 4, cave: 0 },
@@ -90,7 +91,7 @@ export const remontee = {
   chorus: ['colere', 'gardien', 'nourrice', 'porion', 'horloger', 'silence'],
   foes: [
     ['escarbille', 36, 220], ['escarbille', 44, 206], ['fouisseur', 56, 216], ['squale', 26, 184], ['squale', 40, 180], ['squale', 52, 178],
-    ['meche', 60, 160], ['estoupee', 40, 160], ['meche', 30, 160], ['martelet', 46, 126], ['gargouille', 58, 112], ['index', 60, 104], ['index', 44, 104], ['chute', 32, 92], ['huissier', 32, 72],
+    ['meche', 60, 160], ['estoupee', 40, 160], ['meche', 30, 160], ['martelet', 35, 126], ['gargouille', 58, 112], ['index', 60, 104], ['index', 44, 104], ['chute', 32, 92], ['huissier', 38, 72],
   ],
   hints: [],
   props: [

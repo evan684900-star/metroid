@@ -162,8 +162,10 @@ kbd {
 .hud > p, .zone { position: absolute; left: 50%; width: min(88vw, 30em); transform: translateX(-50%); opacity: 0; transition: opacity 0.6s; text-align: center; text-wrap: balance; text-shadow: 0 0 6px var(--night), 0 2px 0 var(--night); }
 .hud .show { opacity: 1; }
 .zone { top: 17%; }
+/* Une ombre douce derrière le nom de la région : il se lit même devant un trône. */
+.zone::before { content: ''; position: absolute; z-index: -1; inset: -1.6em -5em -2em; background: radial-gradient(closest-side, rgb(4 5 15 / 0.86), rgb(4 5 15 / 0.66) 45%, transparent); }
 .zone strong { display: block; font: 400 3.1em/1.05 var(--title); }
-.zone span { color: var(--mist); }
+.zone span { display: block; margin-top: 0.25em; color: #dfe6ea; text-shadow: 0 0 4px var(--night), 0 0 9px var(--night), 0 1px 0 var(--night); }
 .hud > .toast { top: 19%; color: var(--flame); }          /* sous les jauges, même quand la vie est longue */
 .zone.show ~ .toast { top: 34%; }
 /* Le journal de quêtes tourne une page. */

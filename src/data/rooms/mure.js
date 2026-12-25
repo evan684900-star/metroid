@@ -93,7 +93,7 @@ export const mure = {
   bosses: [{ id: 'grisou', x: 64, y: 62, arena: [43, 41, 44, 21], gates: [[40, 62, 12], [88, 62, 12]] }],
   people: [],
   foes: [
-    ['meche', 166, 36], ['meche', 137, 36], ['estoupee', 152, 35], ['meche', 121, 36],
+    ['meche', 166, 36], ['meche', 137, 36], ['estoupee', 152, 35], ['meche', 132, 36],
     ['meche', 107, 20], ['meche', 96, 20], ['estoupee', 80, 19], ['meche', 64, 20], ['meche', 44, 20],
     ['estoupee', 116, 92], ['meche', 96, 92], ['meche', 74, 92], ['estoupee', 50, 92], ['meche', 30, 92], ['meche', 106, 62], ['estoupee', 34, 62],
   ],

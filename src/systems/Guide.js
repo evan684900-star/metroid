@@ -1,5 +1,5 @@
 import { TILE, DEPTH } from '../data/constants.js';
-import { place } from '../art/kit.js';
+import { place, regional } from '../art/kit.js';
 import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
@@ -12,7 +12,7 @@ export class Guide {
     this.hints = room.hints;
     this.steles = room.inscriptions.map((s) => {
       const x = s.x * TILE, y = s.y * TILE;
-      place(scene, 'stele', x, y + 1, DEPTH.props);
+      place(scene, regional('stele', room.id), x, y + 1, DEPTH.props);
       scene.decor.ember(x, y - 14, 62);
       return { ...s, px: x, py: y };
     });

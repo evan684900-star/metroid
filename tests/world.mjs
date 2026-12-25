@@ -72,6 +72,27 @@ const QUESTIONS = {
     }
     return wrong;
   },
+  'personne ne campe près d’une lanterne'() {
+    // C'est là qu'on revient à soi : neuf cases de répit, au même étage.
+    return Object.values(ROOMS).flatMap((room) => (room.foes ?? []).flatMap(([type, x, y]) => (room.lanterns ?? [])
+      .filter((l) => Math.abs(x - l.x) < 9 && Math.abs(y - l.y) <= 3).map((l) => `${room.id}, ${type} (${x},${y}) à ${Math.abs(x - l.x).toFixed(1)} cases de la lanterne ${l.id}`)));
+  },
+  'pas de petit trou dans les murs du fond'() {
+    // Un grand vide est un ciel ; un petit vide au milieu d'un mur est un oubli. `sky` : ceux qu'on a voulus.
+    const holes = [];
+    for (const room of Object.values(ROOMS)) {
+      const grid = new RoomGrid(room), seen = new Set(), key = (x, y) => y * grid.width + x;
+      const open = (x, y) => x >= 0 && y >= 0 && x < grid.width && y < grid.height && grid.at(x, y) < 0 && !(room.walls ?? []).some((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h);
+      for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) {
+        if (seen.has(key(x, y)) || !open(x, y)) continue;
+        const todo = [[x, y]], cells = []; seen.add(key(x, y));
+        while (todo.length) { const [i, j] = todo.pop(); cells.push([i, j]); for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (open(a, b) && !seen.has(key(a, b))) { seen.add(key(a, b)); todo.push([a, b]); } }
+        const [cx, cy] = cells[cells.length >> 1];
+        if (cells.length > 1 && cells.length <= 90 && !(room.sky ?? []).some(([sx, sy, sw, sh]) => cx >= sx && cx < sx + sw && cy >= sy && cy < sy + sh)) holes.push(`${room.id} : ${cells.length} cases vers ${cx},${cy}`);
+      }
+    }
+    return holes;
+  },
   'on ne reste jamais coincé'() {
     const stuck = new Set();
     explore(ROOMS, { visited: (room, seen, have) => { if (!have.has('arme')) return; const t = traps(room, seen, have); if (t.length) stuck.add(`${room.id} avec [${[...have]}] : ${t.slice(0, 6).map((n) => `${n.x},${n.y}`).join(' ')}${t.length > 6 ? ` … (${t.length})` : ''}`); } });

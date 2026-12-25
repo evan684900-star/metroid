@@ -35,7 +35,7 @@ export class Story {
     this.scene = scene;
     this.room = room;
     const { flags, lanterns } = save.data;
-    this.lanterns = room.lanterns.map((l) => Object.assign(new Lantern(scene, scene.lighting, l, lanterns.includes(l.id)), { verse: l.verse }));
+    this.lanterns = room.lanterns.map((l) => Object.assign(new Lantern(scene, scene.lighting, l, lanterns.includes(l.id), room.id), { verse: l.verse }));
     this.sealed = room.id === 'seuil';        // seule la porte du Seuil réclame des lanternes
     this.door = room.door ? new GreatDoor(scene, scene.lighting, room.door, { litCount: this.sealed ? this.litCount : 3, open: !this.sealed || !!flags.greatDoorOpen }) : null;
     this.relics = (room.relics ?? []).map((r) => new Relic(scene, r));

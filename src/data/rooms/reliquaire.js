@@ -184,7 +184,7 @@ export const reliquaire = {
     ['rampant', 54, 40], ['chevalier', 67, 40],
     ['rampant', 108.5, 46], ['errant', 101, 52], ['rampant', 93, 53], ['rampant', 108.5, 60],
     ['rampant', 78, 74], ['errant', 66, 66.5], ['errant', 56, 68], ['chevalier', 53.6, 74],
-    ['rampant', 121, 40], ['errant', 142, 34], ['rampant', 146, 40], ['chevalier', 172, 40], ['errant', 180, 33],
+    ['rampant', 121, 40], ['errant', 142, 34], ['rampant', 146, 40], ['chevalier', 176, 40], ['errant', 180, 33],
     ['errant', 129, 11], ['chevalier', 137, 19],
     ['rampant', 168, 19], ['errant', 180, 12],
     ['chevalier', 166.5, 74], ['errant', 171, 66],

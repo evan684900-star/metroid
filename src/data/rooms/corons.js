@@ -97,7 +97,7 @@ export const corons = {
   ],
   foes: [
     ['corneille', 32, 26], ['huissier', 34, 39], ['corneille', 66, 28], ['huissier', 66, 54], ['huissier', 90, 32],
-    ['corneille', 126, 12], ['huissier', 132, 26], ['corneille', 144, 16], ['huissier', 114, 52], ['huissier', 104, 54], ['corneille', 146, 38], ['corneille', 162, 26],
+    ['corneille', 126, 12], ['huissier', 138, 26], ['corneille', 144, 16], ['huissier', 114, 52], ['huissier', 104, 54], ['corneille', 146, 38], ['corneille', 162, 26],
   ],
   hints: [{ id: 'autrefois', x: 42, y: 30, w: 30, h: 12, item: 'autrefois' }],
   props: [

@@ -122,7 +122,7 @@ export const seuil = {
   ],
 
   foes: [
-    ['rampant', 58.8, 34], ['rampant', 78.6, 34], ['rampant', 100.4, 16], ['errant', 118, 10], ['rampant', 129, 39], ['errant', 104, 31],
+    ['rampant', 58.8, 34], ['rampant', 87.4, 34], ['rampant', 100.4, 16], ['errant', 118, 10], ['rampant', 136, 39], ['errant', 104, 31],
     ['rampant', 156, 34], ['errant', 168, 25], ['rampant', 188.4, 34],
   ],
 
