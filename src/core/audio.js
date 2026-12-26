@@ -292,7 +292,7 @@ export const audio = {
   },
 
   /** État pour les tests. */
-  get state() { return { context: ctx?.state, music: current?.name ?? null, pitch: current?.source.playbackRate.value ?? 1, veiled: (current?.veil.frequency.value ?? OPEN) < 2000, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[2], deep: !!tapes[3], watch: !!tapes[WATCH], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
+  get state() { return { context: ctx?.state, music: current?.name ?? null, pitch: current?.source.playbackRate.value ?? 1, veiled: (current?.veil.frequency.value ?? OPEN) < 2000, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[2], deep: !!tapes[3], watch: EARLY.every((k) => !!tapes[k]), shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
 };
 
 for (const name of TAPES) load(name).catch(() => {});
