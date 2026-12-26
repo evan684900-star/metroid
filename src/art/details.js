@@ -15,6 +15,8 @@ const VERMIN = {
   souris: { size: { frameWidth: 12, frameHeight: 6 }, inks: [0x4a4150, 0x8a7c86, 0x2a2230], rows: [
     ['        ++  ', '    ++++#+  ', '-  +#######+', ' -#########-', '  #######   ', '   -   -    '], ['        ++  ', '    ++++#+  ', '   +#######+', '--#########-', '  #######   ', '  -     -   ']] },
 };
+/** Nom de l'image d'une bestiole ; « souris » tout court est déjà un ennemi. */
+export const verminKey = (name) => `bestiole-${name}`;
 export const VERMIN_NAMES = Object.keys(VERMIN);
 export const verminSize = (name) => VERMIN[name].size;
 export function verminSheet(name) {

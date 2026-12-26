@@ -16,7 +16,7 @@ async function pages(page, key = 'Enter') {
   }
   return false;
 }
-const say = (page) => page.locator('.talk p').innerText();
+const say = async (page) => (await page.locator('.talk p').innerText()).replace(/\u00a0/g, ' ');
 const written = (page) => page.waitForFunction(() => document.querySelector('.talk').classList.contains('done'), null, { timeout: 9000 }).catch(() => {});
 
 export default {
@@ -183,7 +183,7 @@ async finPrenom() {
   for (let n = 0; n < 6 && !(await scene(page, (s) => s.busy)); n++) { await page.keyboard.press('KeyE', { delay: 60 }); await page.waitForTimeout(400); }
   await page.waitForFunction(() => heard.some((t) => t.includes('Lou')), null, { timeout: 110000 });
   await shot(page, 'p-fin');
-  check('à la toute fin, on appelle l’Enfant par ce prénom', await page.evaluate(() => heard.some((t) => t === '« Lou. »')));
+  check('à la toute fin, on appelle l’Enfant par ce prénom', await page.evaluate(() => heard.some((t) => t.replace(/\u00a0/g, ' ') === '« Lou. »')));
   await page.waitForFunction(() => heard.some((t) => t.includes('Présent')), null, { timeout: 20000 });
   check('« Présent. »', true);
 },

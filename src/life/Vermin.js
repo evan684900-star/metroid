@@ -1,5 +1,6 @@
 import { DEPTH, TILE } from '../data/constants.js';
 import { VERMIN } from '../data/details.js';
+import { verminKey } from '../art/details.js';
 import { hash } from '../art/pixels.js';
 import { snap, view } from '../core/viewport.js';
 
@@ -17,8 +18,8 @@ export class Vermin {
     for (let y = 4; y < grid.height - 1; y++) for (let x = 4; x < grid.width - 4; x++) {
       if (hash(x, y, 101) > 0.035 || Math.abs(x + y * 7 - last) < GAP || ![-3, -2, -1, 0, 1, 2, 3].every((i) => this.#floor(x + i, y)) || scene.water.at(x * TILE, y * TILE - 3)) continue;
       last = x + y * 7;
-      const sprite = scene.add.sprite(x * TILE, y * TILE + 1, key, 0).setOrigin(0.5, 1).setDepth(DEPTH.player - 2).setTint(tint).setFlipX(hash(x, y, 102) > 0.5);
-      this.list.push({ sprite, key, y, wait: 1 + hash(x, y, 103) * 3, walk: 0, flee: 0, life: 1 });
+      const sprite = scene.add.sprite(x * TILE, y * TILE + 1, verminKey(key), 0).setOrigin(0.5, 1).setDepth(DEPTH.player - 2).setTint(tint).setFlipX(hash(x, y, 102) > 0.5);
+      this.list.push({ sprite, y, wait: 1 + hash(x, y, 103) * 3, walk: 0, flee: 0, life: 1 });
     }
   }
 

@@ -10,7 +10,7 @@ async details() {
   await page.waitForTimeout(900);
   const wet = await page.evaluate(async () => {
     const s = netherion.game.scene.getScene('Game'), wait = (ms) => new Promise((r) => setTimeout(r, ms)), key = (on) => window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: 'KeyA', key: 'q', bubbles: true }));
-    let rings = 0, mirror = 0;
+    s.drips.rate = 0; let rings = 0, mirror = 0;          // une goutte du plafond ferait un rond de plus
     key(true);
     for (let i = 0; i < 30; i++) { await wait(40); rings = Math.max(rings, s.water.rings.length); mirror += s.water.image?.visible ? 1 : 0; }
     key(false);

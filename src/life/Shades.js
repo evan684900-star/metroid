@@ -16,7 +16,7 @@ export class Shades {
       if ((who !== player && who.visible === false) || who.dead || who.active === false || who.buried || who.x < scrollX - 40 || who.x > scrollX + view.width + 40) return;
       const feet = body ? body.bottom : who.y, floor = this.#floor(who, feet);
       if (floor === null) return;
-      const far = Math.max(0, floor - feet) / (DROP * TILE), image = this.pool[n] ??= scene.add.image(0, 0, 'ombre').setDepth(DEPTH.propsFront + 0.5);
+      const far = Math.max(0, floor - feet) / (DROP * TILE), image = this.pool[n] ??= scene.add.image(0, 0, 'ombre-au-sol').setDepth(DEPTH.propsFront + 0.5);
       n++;
       const wide = Math.max(26, (body?.width ?? 14) * 1.7) * (1 - far * 0.55);
       image.setVisible(true).setPosition(snap(who.x), snap(floor + 2)).setScale(wide / SHADE.width, wide > 60 ? 1.3 : 0.85).setAlpha(0.62 * (1 - far) * (who === player ? 1 : who.alpha ?? 1));

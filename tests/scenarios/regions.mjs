@@ -160,7 +160,7 @@ async carte() {
   const visible = (name) => page.locator(`[data-screen=${name}]`).isVisible();
   await page.keyboard.press('Tab'); await page.waitForTimeout(600);
   const where = await page.locator('.where').innerText();
-  check('Tab ouvre la carte, qui dit où l’on est', await visible('map') && where.includes('Forêt des Murmures') && /\d+ % exploré/.test(where), where);
+  check('Tab ouvre la carte, qui dit où l’on est', await visible('map') && where.includes('Forêt des Murmures') && /\d+\s% exploré/.test(where), where);
   const drawn = () => page.evaluate(() => { const c = document.querySelector('.map canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 64) if (d[i]) n++; return n; });
   const near = await drawn();
   await shot(page, '22-carte');

@@ -1,4 +1,4 @@
-import { groundShade, verminSheet, verminSize, VERMIN_NAMES } from '../art/details.js';
+import { groundShade, verminKey, verminSheet, verminSize, VERMIN_NAMES } from '../art/details.js';
 import { EON, SPRITES, FOE_SHEETS, ON_DEMAND, PROPS_FILE, HOME_BACKDROPS, sliceProps, ivy, pin } from '../art/kit.js';
 import { animate } from '../art/roomset.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
@@ -60,8 +60,8 @@ export class BootScene extends Phaser.Scene {
     add('glow-gate', fx.radial(240, 0xffe2b0, [[0, 0.95], [0.3, 0.6], [0.7, 0.14], [1, 0]]));
     add('dot', fx.dot(1));
     add('dot2', fx.dot(2));
-    add('ombre', groundShade());
-    for (const name of VERMIN_NAMES) add(name, verminSheet(name), [verminSize(name).frameWidth, verminSize(name).frameHeight]);
+    add('ombre-au-sol', groundShade());
+    for (const name of VERMIN_NAMES) add(verminKey(name), verminSheet(name), [verminSize(name).frameWidth, verminSize(name).frameHeight]);
     add('gleam', fx.gleam());
     add('impact', fx.impactSheet(), [fx.IMPACT.size, fx.IMPACT.size]);
     add('gash', fx.gashSheet(), [fx.GASH.width, fx.GASH.height]);
