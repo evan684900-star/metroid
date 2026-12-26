@@ -5,6 +5,16 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.5.0', title: 'La vaisselle',
+    news: [
+      'Les jarres se cassent, et il y a des grelots dedans. Les tonneaux et les caisses aussi.',
+      'Une sur huit environ cache un vrai magot. Blessé, on y trouve parfois un peu de vie.',
+      'Il y en a dans toutes les régions, surtout dans les coins où l’on ne va que par curiosité.',
+      'Tout est réparé quand vous vous reposez à une lanterne. On ne sait pas par qui.',
+      'Un exploit de plus, pour ceux qui ne laissent rien debout.',
+    ],
+  },
+  {
     version: '4.4.0', title: 'Pas de deux',
     news: [
       'La parade : une étoile d’or s’allume sur l’ennemi, vous frappez du poing au même instant, et son coup lui revient. Touche F, bouton LB, ou le poing sur téléphone.',

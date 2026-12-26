@@ -65,7 +65,7 @@ Séparés pendant tout le jeu, les deux airs finissent joués en même temps, l'
 
 ## Bruitages et ambiance
 Prises de [freesound.org](https://freesound.org), découpées et mixées par
-`tools/audio/effects.py`, `treizieme-heure.py` pour la treizième heure (`heures.mp3`) `guet.py` pour les guetteurs (`guet.mp3`) et `parade.py` pour la parade (`parade.mp3`), dont la grosse caisse, les cymbales étouffées et l'enclume viennent de Big Rusty Drums et de la VCSL, cités plus haut. Licence CC0 vérifiée sur la page de chaque son.
+`tools/audio/effects.py`, `treizieme-heure.py` pour la treizième heure (`heures.mp3`) `guet.py` pour les guetteurs (`guet.mp3`) `casse.py` pour ce qui se casse (`casse.mp3`) et `parade.py` pour la parade (`parade.mp3`), dont la grosse caisse, les cymbales étouffées et l'enclume viennent de Big Rusty Drums et de la VCSL, cités plus haut. Licence CC0 vérifiée sur la page de chaque son.
 Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises, ralenties, retournées ou superposées.
 
 | Usage | Prise | Auteur |
@@ -175,7 +175,7 @@ Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises
 | treuil de la cage | [winch and metallic chain.wav](https://freesound.org/people/vestibule-door/sounds/669695/) | vestibule-door |
 | treuil de la cage | [old elevator.mp3 by ZHRØ](https://freesound.org/people/ZHR%C3%98/sounds/516082/) | ZHR%C3%98 |
 | sifflet du porion | [TEVENY_Manuel_2019_whistle.wav](https://freesound.org/people/iut_Paris8/sounds/466801/) | iut_Paris8 |
-| l’urne | [Breaking pot short](https://freesound.org/people/anna_bliss/sounds/810043/) | anna_bliss |
+| l’urne, la jarre qu’on casse | [Breaking pot short](https://freesound.org/people/anna_bliss/sounds/810043/) | anna_bliss |
 | la girandole | [0005_Crystal Lamp with Swing Front.wav](https://freesound.org/people/Andreas.Mustola/sounds/84526/) | Andreas.Mustola |
 | la girandole, sa chute | [Shattering Chandelier.mp3](https://freesound.org/people/matt_ratz/sounds/541601/) | matt_ratz |
 | le matou | [Cat Growling and Hissing](https://freesound.org/people/dinoroki/sounds/679954/) | dinoroki |
@@ -186,3 +186,9 @@ Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises
 | l’effraie | [Barn Owl Hiss 2.aiff](https://freesound.org/people/Proxmo_Kashacir/sounds/583544/) | Proxmo_Kashacir |
 | l’effraie, sa mort | [Bird - Tawny owl, female](https://freesound.org/people/Vrymaa/sounds/735744/) | Vrymaa |
 | l’étançon | [SFX2 - rocking chair creak.wav](https://freesound.org/people/JK129645/sounds/547466/) | JK129645 |
+| la jarre qu’on casse | [BreakingVase01.wav](https://freesound.org/people/kingsrow/sounds/194685/) | kingsrow |
+| la jarre qu’on casse | [BreakingVase02.wav](https://freesound.org/people/kingsrow/sounds/194684/) | kingsrow |
+| la jarre qu’on casse | [BreakingVase04.wav](https://freesound.org/people/kingsrow/sounds/194682/) | kingsrow |
+| le tonneau, la caisse | [Wood Crate Destory 1](https://freesound.org/people/Bertsz/sounds/500902/) | Bertsz |
+| le tonneau, la caisse | [wooden-crate-break2.wav](https://freesound.org/people/DeltaCode/sounds/667652/) | DeltaCode |
+| le tonneau, la caisse | [Crate Break 4.wav](https://freesound.org/people/kevinkace/sounds/66780/) | kevinkace |

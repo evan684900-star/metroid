@@ -106,6 +106,7 @@ export class Combat {
       this.effects.hold(0.03);
     }
     if (this.barriers.strike(area, blow.kind, struck)) any = true;
+    if (this.scene.breakables.strike(area, struck)) any = true;
     return any;
   }
 

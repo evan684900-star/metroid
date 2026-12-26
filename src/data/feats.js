@@ -52,6 +52,7 @@ export const FEATS = {
   lampes: { chapter: 'recoins', sign: 'equipe', name: 'Le râtelier est complet', text: 'Rapporter toutes les lampes.', count: held((r) => r.type === 'lampe') },
   murs: { chapter: 'recoins', sign: 'plume', name: 'Lu et approuvé', text: 'Lire toutes les inscriptions.', count: ({ data }) => [VERSES.filter((v) => data.inscriptions.includes(v.id)).length, VERSES.length] },
   elegant: { chapter: 'recoins', sign: 'habit', name: 'Tiré à quatre épingles', text: 'Porter une pièce de chaque rayon à la fois.', count: ({ data }) => { const slots = Object.keys(WARDROBE); return [slots.filter((s) => data.worn[s] && data.worn[s] !== WARDROBE[s].start).length, slots.length]; } },
+  vaisselle: { chapter: 'recoins', sign: 'jarre', name: 'La vaisselle', text: 'Casser cent jarres, tonneaux ou caisses. Personne ne regarde.', count: some('casses', 100) },
   riche: { chapter: 'recoins', sign: 'grelot', name: 'Ça tinte', text: 'Avoir trois mille grelots en poche.', count: ({ data }) => [Math.min(3000, data.grelots), 3000] },
   tout: { chapter: 'recoins', sign: 'coquillage', name: 'Il ne manque rien', text: 'Accomplir cent pour cent du royaume.', count: ({ data }) => [data.flags.mure ? completion(data) : Math.min(99, completion(data)), 100], gift: ['aureole', 'entier'] },
   // --- Encore une fois

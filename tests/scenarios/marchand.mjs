@@ -117,6 +117,30 @@ async talismans() {
 },
 
 // Grelots : on les ramasse, on en laisse en tombant, on revient les chercher.
+async jarres() {
+  const page = await resume(game('reliquaire', 48, 40, { ...FLAME, grelots: 0 }));
+  const smash = await page.evaluate(async () => {
+    const s = netherion.game.scene.getScene('Game'), pot = s.breakables.list.find((p) => p.type === 'urns'), wall = s.terrain.grid.solid(Math.floor(pot.x / 16) + 2, pot.y / 16 - 1);
+    const side = wall ? -1 : 1, before = pot.image.texture.key;
+    s.player.placeAt(pot.x + side * 34, pot.y); s.player.face(-side); await bot.until(200);
+    await bot.tap('KeyJ', 0, 40); await bot.until(260);
+    const out = { before, after: pot.image.texture.key, whole: pot.whole, shards: s.breakables.flying.length, coins: s.combat.purse.coins.length };
+    await bot.until(2600);
+    return { ...out, left: s.breakables.flying.length, again: s.breakables.strike(pot.area, new Set()), index: pot.index };
+  });
+  const rich = await purse(page);
+  check('un coup d’épée casse la jarre, et des grelots en sortent', smash.before === 'urns' && smash.after === 'urns-casse' && !smash.whole && smash.shards > 5 && smash.coins > 0 && rich > 0 && rich < 60, JSON.stringify({ ...smash, rich }));
+  check('les tessons s’effacent, et elle ne se casse qu’une fois', smash.left === 0 && !smash.again);
+  const whole = () => page.evaluate((i) => netherion.game.scene.getScene('Game').breakables.list[i].whole, smash.index);
+  await page.evaluate(() => netherion.game.scene.getScene('Game').scene.restart({}));
+  await page.waitForFunction(() => { const s = netherion.game.scene.getScene('Game'); return s.breakables?.flying.length === 0 && s.sys.isActive() && !s.busy; }, null, { timeout: 12000 });
+  await page.waitForTimeout(400);
+  const kept = await whole();
+  await page.evaluate(() => netherion.game.scene.getScene('Game').breakables.mend());
+  check('elle reste cassée quand on revient, et le repos la répare', kept === false && await whole() === true, JSON.stringify({ kept }));
+  check('le carnet compte la vaisselle', await page.evaluate(async () => (await import('/src/core/records.js')).records.count('casses')) === 1);
+},
+
 async bourse() {
   const page = await resume(game('reliquaire', 48, 40, { ...FLAME, grelots: 200 }), { peace: false });
   const won = await page.evaluate(async () => {

@@ -90,6 +90,10 @@ pardonne un peu plus les sauts en retard (`touchEase`).
 - **Les grelots** sont la monnaie : les ennemis en lâchent (`purse` dans `src/data/foes.js`), les
   gardiens beaucoup plus. En tombant, Eon en laisse 30 % dans un baluchon, à reprendre sur place ;
   tomber encore avant de l'avoir repris le perd. En Balade, on ne perd rien.
+- **Les jarres, tonneaux et caisses** se cassent d'un coup (`src/world/Breakables.js`, liste dans
+  `src/data/wares.js`) : quelques grelots, une fois sur huit un vrai magot, parfois un peu de vie si Eon
+  est blessé. On en trouve au pied des murs et au bout des corniches de toutes les régions. Ce qui est
+  cassé le reste jusqu'au prochain repos à une lanterne. Au Seuil, méfiance : certaines ont des pattes.
 - **Dame Mitaine** tient son étal près de la première lanterne du Reliquaire. Dix rayons, et ses
   caisses s'ouvrent au fil des gardiens vaincus (`after`). On essaie tout avant d'acheter : Eon porte
   l'article sous nos yeux.
@@ -254,7 +258,7 @@ tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui 
 - **le renversé** (Envers), un sablier qui change de plafond quand son sable est écoulé.
 
 ## Rejouer
-- **Les exploits** (`src/data/feats.js`) : trente-six, comptés pour le joueur et non pour une partie
+- **Les exploits** (`src/data/feats.js`) : trente-sept, comptés pour le joueur et non pour une partie
   (`src/core/records.js`) ; effacer une partie ne les efface pas. Quatre donnent une parure.
 - **La Longue Nuit** (`src/systems/Nights.js`) : tous les gardiens déjà vaincus, à la file, avec un peu de vie rendue
   entre deux. C'est un rêve : la partie ne bouge pas. **La Nuit noire** refait la même en plus dur.

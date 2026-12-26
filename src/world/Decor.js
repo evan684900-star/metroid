@@ -5,6 +5,7 @@ import { view } from '../core/viewport.js';
 import { Sway } from '../life/Sway.js';
 import { Bird } from '../life/Critters.js';
 import { GLOW_HUE, HUE } from '../data/hues.js';
+import { WARES, stockOf } from '../data/wares.js';
 
 // Ce qui éclaire : [hauteur de la lumière, rayon, halo, vacille, couleur si ce n'est pas celle du halo]
 const GLOWS = {
@@ -37,7 +38,10 @@ const SHADES = {
   remontee: [['echelle', 'porte-seule', 'foreground-1', 'echelle', 'porte-ouverte'], 0x24182a],
   chambre: [['cheval-bois', 'foreground-1', 'tabouret', 'berceau', 'foreground-2'], 0x1c2440],
 };
-const FRONT = /^(rubble|remains|urns|candles|fougere|champi|cristaux-[13]|minerai|roseaux|oeuf|cote-2|banc|glowcaps)/;
+const FRONT = /^(rubble|remains|urns|tonneaux|caisse-horloges|candles|fougere|champi|cristaux-[13]|minerai|roseaux|oeuf|cote-2|banc|glowcaps)/;
+
+const STOCK_GAP = 15;           // tuiles entre deux choses à casser
+const STOCK_LOW = 5;            // en dessous, on regarde moins à la place
 
 /** Habille une salle : objets, chaînes et bannières souples, rayons, silhouettes, oiseaux. */
 export class Decor {
@@ -46,9 +50,11 @@ export class Decor {
     this.tint = room.theme?.props ?? null;
     this.soft = [...terrain.soft];
     this.beams = [];
+    this.fragile = [];        // ce qu'un coup casse : Breakables s'en charge
     this.hung = [];           // lampes et lustres au bout de leur crochet
     for (const [type, x, y, options = {}] of room.props) this.#object(type, x, y, options);
     if (room.scatter) this.#scatter(room, terrain.grid);
+    if (!scene.dream && !room.upside) this.#stock(room, terrain.grid);
     for (const wall of room.walls) for (const w of wall.windows ?? []) this.#window(w);
     for (const [x, y, wide = 1, tall = 1] of room.shafts ?? []) this.#shaft(x * TILE, y * TILE, wide, tall, x, room.theme?.fog);
     this.#silhouettes(room);
@@ -77,6 +83,7 @@ export class Decor {
       dye(scene.add.image(px, py + 1, columnTexture(scene, o.h, { broken: o.broken, seed })).setOrigin(0.5, o.h / (o.h + 4)).setDepth(DEPTH.propsBack - 2));
     } else {
       const image = dye(place(scene, type, px, o.hang ? py - 2 : py + 1, o.front ? DEPTH.propsFront : FRONT.test(type) ? DEPTH.props : DEPTH.propsBack).setFlipX(!!o.flip));
+      if (WARES[type]) this.fragile.push({ type, image, x: px, y: py });
       if (o.hang) this.hung.push({ image, phase: x });
       if (GLOWS[type]) this.#glow(px, py, ...GLOWS[type]);
       if (type.startsWith('candles')) this.ember(px, py - 12, 58);
@@ -92,9 +99,8 @@ export class Decor {
     this.scene.add.image(x, y - up, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.45).setScale(radius / 100);
   }
 
-  /** Sème herbes, gravats et cristaux sur les sols libres : toujours les mêmes, au même endroit. */
-  #scatter(room, grid) {
-    const { floor = {}, hang = {}, gap: [min, max] } = room.scatter;
+  /** Les endroits déjà pris d'une salle : `free` dit si l'on peut y poser quelque chose. */
+  #places(room) {
     const taken = [];
     const keep = (x, y, r) => taken.push([x, y, r]);
     for (const { x, y } of [room.spawn, ...room.lanterns, ...(room.inscriptions ?? []), ...(room.people ?? [])]) keep(x, y, 2.6);
@@ -105,7 +111,32 @@ export class Decor {
     for (const [x, y, w] of room.thorns ?? []) for (let i = 0; i < w; i += 2) keep(x + i, y, 1.8);
     for (const b of room.barriers ?? []) keep(b.x + b.w / 2, b.y, b.w / 2 + 1.5);
     for (const b of room.bosses ?? []) keep(b.x, b.y, 3);
-    const free = (x, y) => !taken.some(([tx, ty, r]) => Math.abs(tx - x) < r && Math.abs(ty - y) < 3);
+    return { keep, free: (x, y) => !taken.some(([tx, ty, r]) => Math.abs(tx - x) < r && Math.abs(ty - y) < 3) };
+  }
+
+  /** Range de quoi casser dans les coins : au pied des murs, au bout des corniches, là où l'on ne va que par curiosité. */
+  #stock(room, grid) {
+    const { keep, free } = this.#places(room), stock = stockOf(room.scenery), solid = (x, y) => grid.solid(x, y);
+    for (const list of ['presses', 'jets', 'plates', 'hearths', 'movers', 'pendulums', 'rings', 'showers', 'notes', 'crumbles']) for (const o of room[list] ?? []) {
+      const [x, y, w = 0] = Array.isArray(o) ? o : [o.x, o.y, o.w];
+      if (Number.isFinite(x) && Number.isFinite(y)) keep(x + (Number.isFinite(w) ? w / 2 : 0), y, 3 + (Number.isFinite(w) ? w / 2 : 0));
+    }
+    for (const [type, x, y] of room.props) if (type !== 'chain' && type !== 'banner') keep(x, y, 2.6);
+    const arenas = (room.bosses ?? []).map((b) => b.arena), far = (x, y) => !this.fragile.some((f) => Math.hypot(f.x / TILE - x, (f.y / TILE - y) * 1.6) < STOCK_GAP);
+    for (const choosy of [true, false]) for (let y = 4; y < grid.height - 1; y++) for (let x = 3; x < grid.width - 3; x++) {
+      if (!choosy && this.fragile.length >= STOCK_LOW) return;
+      if ((choosy && hash(x, y, 81) > 0.5) || ![-1, 0, 1].every((i) => solid(x + i, y) && [1, 2, 3].every((k) => grid.at(x + i, y - k) < 0))) continue;
+      const wall = [-3, -2, 2, 3].some((i) => solid(x + i, y - 1) && solid(x + i, y - 2)), edge = !solid(x - 3, y) || !solid(x + 3, y);
+      if (!wall && !(edge && (!choosy || hash(x, y, 82) < 0.35))) continue;
+      if (arenas.some(([ax, ay, aw, ah]) => x > ax - 2 && x < ax + aw + 2 && y > ay && y <= ay + ah + 1) || !free(x + 0.5, y) || !far(x, y) || this.scene.water.at((x + 0.5) * TILE, y * TILE - 3)) continue;
+      const r = hash(x, y, 83), type = stock[r < 0.62 ? 0 : r < 0.9 ? Math.min(1, stock.length - 1) : stock.length - 1];
+      this.#object(type, x + 0.5, y, { flip: hash(x, y, 84) > 0.5 });
+    }
+  }
+
+  /** Sème herbes, gravats et cristaux sur les sols libres : toujours les mêmes, au même endroit. */
+  #scatter(room, grid) {
+    const { floor = {}, hang = {}, gap: [min, max] } = room.scatter, { free } = this.#places(room);
     const pick = (table, r) => { const list = Object.entries(table), total = list.reduce((n, [, w]) => n + w, 0); let k = r * total; return list.find(([, w]) => (k -= w) <= 0)?.[0] ?? list[0]?.[0]; };
     for (let y = 2; y < grid.height - 1; y++) for (const [table, base] of [[floor, 1], [hang, -1]]) {
       if (!Object.keys(table).length) continue;

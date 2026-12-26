@@ -19,6 +19,7 @@ import { Lighting } from '../world/light/Lighting.js';
 import { shine } from '../world/light/Halo.js';
 import { Water } from '../world/Water.js';
 import { Decor } from '../world/Decor.js';
+import { Breakables, forgetBroken } from '../world/Breakables.js';
 import { Barriers } from '../world/Barriers.js';
 import { Traps } from '../world/Traps.js';
 import { Movers } from '../world/Movers.js';
@@ -92,6 +93,7 @@ export class GameScene extends Phaser.Scene {
   /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute ; `resumed` : partie reprise. */
   create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false, drowsy = null } = {}) {
     const { room, dream, flipped } = this, { theme } = room, { data } = save;
+    if (resumed || waking) forgetBroken();
     // Le royaume est fini, dans un sens ou dans l'autre : la treizième heure peut sonner.
     const struck = !dream && !flipped && !!data.ending && data.bosses.includes('coeur') && !data.flags.treize;
     if (struck) { data.flags.treize = true; save.commit(); }
@@ -111,6 +113,7 @@ export class GameScene extends Phaser.Scene {
     this.terrain = new Terrain(this, room, grid);
     this.water = new Water(this, room.water ?? []);
     this.decor = new Decor(this, room, this.terrain);
+    this.breakables = new Breakables(this, room, this.decor.fragile);
     this.weather = new Weather(this, room);
     this.vision = new Vision(this, room.memories, theme?.style);
     this.still = new Stillness(this);
@@ -277,6 +280,7 @@ export class GameScene extends Phaser.Scene {
     this.keeper.update(dt);
     this.#clock(dt);
     this.decor.update(time, dt, player);
+    this.breakables.update(dt, player);
 
     // Devant la Grande Porte, la caméra lève les yeux ; ailleurs, elle suit le regard d'Eon.
     this.rig.look(this.story.door?.isNear(player, 170) ? 70 : 0, this.busy ? 0 : player.movement.look);

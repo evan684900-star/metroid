@@ -254,6 +254,7 @@ export const rest = (s, lantern) => async (d) => {
   player.vitals.fill();
   player.vitals.gain(999);
   s.populate();
+  s.breakables.mend();
   if (!d.skipping) cam.fadeIn(520, ...NIGHT); else cam.resetFX();
   effects.sparks.emitParticleAt(lantern.fire.x, lantern.fire.y, 14);
   await d.wait(0.6);

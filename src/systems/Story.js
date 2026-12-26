@@ -22,6 +22,7 @@ import { Progress } from './Progress.js';
 import { Nights } from './Nights.js';
 import { records } from '../core/records.js';
 import { Purse } from './Purse.js';
+import { forgetBroken } from '../world/Breakables.js';
 import * as films from '../cinema/cutscenes.js';
 import * as tales from '../cinema/tales.js';
 import * as hours from '../cinema/hours.js';
@@ -404,6 +405,7 @@ export class Story {
     scene.combat.purse.drop(safe.x, safe.y);
     Object.assign(save.data, { deaths: save.data.deaths + 1, spot: null });
     save.data.flags.bougie = false;
+    forgetBroken();
     save.commit();
     audio.music(null, { fade: 1.2 });
     bus.emit('fallen', true);

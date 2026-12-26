@@ -57,6 +57,7 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Renvoyer un projectile | une attaque, au bon moment | X | bouton de l'arme |
 | Parer, quand une étoile d'or s'allume sur l'ennemi | F | LB | bouton poing |
 | Changer d'arme | A, molette ou 1 à 4 | clic du stick gauche | toucher l'arme, en haut à gauche |
+| Casser une jarre, un tonneau, une caisse | n'importe quel coup | X | bouton de l'arme |
 | Interagir | E | Y | main (apparaît à côté d'un objet) |
 | Changer l'Echo en vie | E maintenu, immobile | Y maintenu | cœur maintenu (apparaît si tu es blessé) |
 | Onde spectrale | clic droit, R ou K | RB | son icône |
