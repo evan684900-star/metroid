@@ -56,7 +56,7 @@ const about = (s) => ({
   arrive: `La version ${s.next} arrive : ${s.done} %.`,
   prete: `La version ${s.next} est prête. Elle s’installera quand tu quitteras le jeu.`,
   ajour: 'Tu as la dernière version.',
-  echec: 'Impossible de joindre GitHub. Le jeu réessaiera plus tard.',
+  echec: 'Impossible de chercher une mise à jour. Le jeu réessaiera plus tard.',
 }[s.step] ?? '');
 
 /** Les mises à jour de la version PC : l'écran « Nouveautés », et la ligne du menu qui y mène. */

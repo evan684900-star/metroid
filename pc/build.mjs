@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RELEASES, REPO } from '../src/data/releases.js';
+import { REPO } from '../api/_depot.js';
+import { RELEASES } from '../src/data/releases.js';
 import { site } from '../tools/site.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2);
