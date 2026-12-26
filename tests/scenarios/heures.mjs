@@ -114,9 +114,9 @@ async pouvoirsHeures() {
   await put(page, 'theatre', 51, 60);
   await page.waitForTimeout(500);
   const gate = () => scene(page, (s) => { const b = s.barriers.list.find((b) => b.data.id === 'grille-foyer'); return b.blocks(); });
-  await page.keyboard.press('KeyG');
+  await page.keyboard.press('KeyZ');
   await page.waitForTimeout(900);
-  await page.keyboard.press('KeyG');
+  await page.keyboard.press('KeyZ');
   await page.waitForTimeout(200);
   await route(page, [['go', 64, true]]);
   await page.waitForTimeout(300);

@@ -159,8 +159,8 @@ export class Hud {
     const armed = !!save.data.weapon, k = cap;
     return {
       move: [k('left'), k('right'), ' pour avancer'],
-      jump: [k('jump'), ' pour sauter, plus haut si tu gardes appuyé'],
-      run: this.touch ? ['Pousse le stick à fond ', k('run'), ' pour courir et sauter plus loin'] : ['Garde ', k('run'), ' appuyé pour courir et sauter plus loin'],
+      jump: [k('jump'), ' pour sauter. Garde appuyé : plus haut, et plus loin'],
+      run: this.touch ? ['Pousse le stick à fond ', k('run'), ' pour courir'] : ['Garde ', k('run'), ' appuyé pour courir'],
       sword: armed ? [k('attack'), ' pour frapper : les ronces ne tiendront pas longtemps'] : ['Ces ronces ne cèdent qu’à une lame. Il y en a une, plus à gauche'],
       down: [k('down'), ' pour se laisser tomber à travers une plateforme'],
       grab: ['Saute vers un rebord pour t’y accrocher. Contre un mur, ', k('jump'), ' relance le saut'],

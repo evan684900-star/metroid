@@ -29,7 +29,8 @@ const game = new Phaser.Game({
   audio: { noAudio: true },          // le son passe par core/audio.js
   input: { keyboard: false, mouse: false, touch: false, gamepad: false }, // voir core/input.js
   scale: { mode: Phaser.Scale.NONE, ...firstView() },
-  physics: { default: 'arcade', arcade: { fps: 120, gravity: { x: 0, y: 0 } } },
+  // `customUpdate` : c'est GameScene qui fait avancer la physique, juste après avoir lu les touches.
+  physics: { default: 'arcade', arcade: { fps: 120, customUpdate: true, gravity: { x: 0, y: 0 } } },
   loader: { imageLoadType: 'HTMLImageElement' },
   scene: [BootScene, TitleScene, IntroScene, GameScene],
 });
@@ -37,7 +38,7 @@ const game = new Phaser.Game({
 keepViewportFitted(game);
 const flow = new Flow(game, ui);
 bus.on('ready', () => flow.showTitle());
-ui.eon = () => { const { player, story, arena } = game.scene.getScene('Game'); return { x: player?.x ?? 0, y: player?.y ?? 0, harbor: story?.harbor ?? null, dueling: !!arena?.fighting }; };
+ui.eon = () => { const { player, story, arena } = game.scene.getScene('Game'); return { x: player?.x ?? 0, y: player?.y ?? 0, harbor: story?.harbor ?? null, stranded: story ? story.stranded : 'reve', dueling: !!arena?.fighting }; };
 
 setInterval(() => { if (settings.is('fps', 'on')) bus.emit('fps', Math.round(game.loop.actualFps)); }, 500);
 ui.restarts = () => game.scene.getScene('Game').keeper?.here ?? false;

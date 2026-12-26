@@ -13,6 +13,7 @@ const CATEGORIES = [
   ['jeu', 'Jeu', [
     { key: 'difficulty', label: 'Difficulté', names: Object.fromEntries(Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name])), about: { balade: 'Pour l’histoire : Eon encaisse mieux, les ennemis tombent plus vite.', aventure: 'L’équilibre voulu. Ça pique, mais c’est juste.', abime: 'Des ennemis vifs, nombreux et rancuniers. Tu l’auras cherché.' } },
     { key: 'hints', label: 'Conseils à l’écran', names: { on: 'Affichés', off: 'Masqués' }, about: 'Les rappels de touches, au moment où ils servent.' },
+    { key: 'sprint', label: 'Courir', names: { maj: 'En gardant Maj', toujours: 'Tout le temps' }, about: { maj: 'Maj gardé : courir. Maj bref : esquiver.', toujours: 'Eon court dès qu’il avance, et Maj ne sert plus qu’à esquiver.' }, when: (touch) => !touch },
     { key: 'chrono', label: 'Chrono', names: { on: 'Affiché', off: 'Masqué' }, about: 'Le temps de jeu en haut de l’écran, et l’écart avec ton meilleur passage à chaque gardien.' },
     { key: 'text', label: 'Taille du texte', names: { petit: 'Petite', normal: 'Normale', grand: 'Grande' }, about: 'Dialogues, menus et jauges.' },
     { key: 'pads', label: 'Taille des boutons', names: { petits: 'Petits', normaux: 'Normaux', grands: 'Grands' }, about: 'Les boutons du jeu sur l’écran tactile.', when: (touch) => touch },

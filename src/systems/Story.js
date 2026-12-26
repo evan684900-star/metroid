@@ -103,18 +103,25 @@ export class Story {
 
   // --- D'une lanterne à l'autre --------------------------------------------------------
 
-  /** La lanterne allumée près d'Eon, si rien ne l'empêche de lui confier la suite du voyage. */
+  /** La lanterne allumée près d'Eon, s'il y en a une. */
   get harbor() {
-    const { scene } = this, { player } = scene;
-    if (scene.busy || player.dead || !player.grounded || scene.arena?.fighting || this.#threatened()) return null;
+    const { player } = this.scene;
     return this.lanterns.find((l) => l.lit && Math.abs(l.x - player.x) < 48 && Math.abs(l.y - player.y) < 24) ?? null;
   }
 
-  /** La flamme emporte Eon vers la lanterne `id` de la salle `room`. */
+  /** Ce qui empêche Eon de rejoindre une lanterne d'ici : 'combat', 'pied' (rien sous ses pieds), 'reve', ou `null`. */
+  get stranded() {
+    const { scene } = this, { player } = scene;
+    if (scene.dream) return 'reve';
+    if (player.dead || ['intro', 'fight'].includes(scene.arena?.state) || scene.arena?.fighting || this.#threatened()) return 'combat';
+    return scene.busy || !player.grounded || player.movement.busy ? 'pied' : null;
+  }
+
+  /** La flamme emporte Eon vers la lanterne `id` de la salle `room` : celle d'une lanterne voisine, ou la sienne. */
   async voyage({ room, id }) {
     const from = this.harbor, goal = ROOMS[room]?.lanterns.find((l) => l.id === id);
-    if (!from || !goal || from.id === id || !save.data.lanterns.includes(id)) return;
-    await this.pass(films.embark, from);
+    if (this.stranded || !goal || from?.id === id || !save.data.lanterns.includes(id)) return;
+    await this.pass(from ? films.embark : films.kindred, from);
     this.travel(room, { x: goal.x - 21 / TILE, y: goal.y }, { by: 'lanterne', face: 1 });
   }
 
@@ -142,7 +149,7 @@ export class Story {
     this.#checkpoint(lantern);
     await this.film(films.rest, lantern);
     const roads = save.data.lanterns.length > 1;
-    bus.emit('message', { text: !save.persistent ? 'Sauvegarde bloquée par le navigateur.' : roads ? ['Partie sauvegardée. D’ici, la carte ', { key: 'map' }, ' te mène aux autres lanternes.'] : 'Partie sauvegardée. Dans l’ombre, tout s’est relevé aussi.', seconds: roads ? 4.4 : 3.2 });
+    bus.emit('message', { text: !save.persistent ? 'Sauvegarde bloquée par le navigateur.' : roads ? ['Partie sauvegardée. Sur la carte ', { key: 'map' }, ', choisis une lanterne allumée : tu y seras, d’où que tu sois.'] : 'Partie sauvegardée. Dans l’ombre, tout s’est relevé aussi.', seconds: roads ? 4.4 : 3.2 });
   }
 
   // --- Trésors ------------------------------------------------------------------------

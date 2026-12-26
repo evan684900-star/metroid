@@ -59,10 +59,10 @@ export class Breakables {
     this.gone.add(pot.index);
     if (!scene.dream) broken.set(this.key, this.gone);
     image.setTexture(remains);
-    const flip = image.flipX ? -1 : 1;
+    const flip = image.flipX ? -1 : 1, shift = image.flipX ? image.width - 2 * image.displayOriginX : 0;     // retournée, l'image reste dans son cadre
     for (const s of shards) {
       if (Math.random() > share) continue;
-      const piece = scene.add.image(x + s.x * flip, y + s.y, sheet, s.frame).setDepth(DEPTH.propsFront).setFlipX(image.flipX).setTint(image.tintTopLeft);
+      const piece = scene.add.image(x + shift + s.x * flip, y + s.y, sheet, s.frame).setDepth(DEPTH.propsFront).setFlipX(image.flipX).setTint(image.tintTopLeft);
       this.flying.push({ piece, half: Math.min(s.w, s.h) / 2, age: -Math.random() * 0.5, vx: dir * (40 + Math.random() * 110) + s.x * flip * 2.4, vy: s.y * 3.4 - 50 - Math.random() * 90, spin: (Math.random() - 0.5) * 16 });
     }
     effects.burst(x, y - ware.h / 2, ware.dust, 9, dir);

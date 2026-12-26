@@ -16,14 +16,14 @@ export class Matou extends Walker {
     const seen = player.facing === -dir && y < 90;             // Eon le regarde
     this.face(dir);
     this.bored = seen ? this.bored + dt : 0;
-    const ready = this.rest <= 0 && y < 60 && this.combat.mayAttack();
+    const ready = this.rest <= 0 && y < 60 && x < stats.reach && (!seen || this.bored > stats.patience) && this.combat.mayAttack();
     if (!seen) {
-      if (ready && x < stats.reach) { this.begin(this.#pounce(stats.leap.ready)); return; }
+      if (ready) { this.begin(this.#pounce(stats.leap.ready)); return; }
       if (x > stats.reach * 0.8) this.tread(dir, x > 130 ? stats.run : stats.walk, x > 130 ? 'run' : 'walk'); else { body.setVelocityX(0); this.show('walk'); }
       return;
     }
     if (x < stats.shy && this.rest < 0.8) { this.begin(this.#hiss()); return; }
-    if (ready && this.bored > stats.patience && x < stats.reach) { this.begin(this.#pounce(stats.leap.ready * 1.5)); return; }
+    if (ready) { this.begin(this.#pounce(stats.leap.ready * 1.5)); return; }
     body.setVelocityX(0);
     this.show(this.clock % 5 < 3 ? 'lick' : 'idle');
   }

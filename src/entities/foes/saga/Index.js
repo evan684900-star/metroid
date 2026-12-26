@@ -13,10 +13,10 @@ export class Index extends Foe {
 
   /** Change de sol : sa pesanteur et son image suivent. */
   #stick(roof) {
-    const { ox, oy, height } = this.sheet, [w, h] = this.stats.body;
+    const { ox, oy } = this.sheet, [w, h] = this.stats.body;
     this.roof = roof;
-    this.setFlipY(roof).setOrigin(this.originX, roof ? 1 - oy / height : oy / height);
-    this.body.setOffset(ox - w / 2, roof ? height - oy : oy - h);
+    this.setFlipY(roof);
+    this.body.setOffset(ox - w / 2, roof ? oy : oy - h);
     this.body.setGravityY(roof ? -G : G);
   }
 

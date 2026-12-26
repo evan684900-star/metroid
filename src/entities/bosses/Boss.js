@@ -1,3 +1,4 @@
+import { settings } from '../../core/settings.js';
 import { TILE, DEPTH } from '../../data/constants.js';
 import { BOSSES } from '../../data/bosses.js';
 import { bus } from '../../core/bus.js';
@@ -28,7 +29,7 @@ export class Boss extends Walker {
   }
 
   get phase() { return this.wear + 1; }
-  get tired() { return this.stats.rest * [1, 0.8, 0.62, 0.5][this.wear]; }
+  get tired() { return this.stats.rest * [1, 0.8, 0.62, 0.5][this.wear] * settings.difficulty.lull; }
 
   /** Rejoué de mémoire : tout en plus fort. */
   louder({ hp, power, rest }) {

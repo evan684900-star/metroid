@@ -126,7 +126,7 @@ async pouvoirsFosse() {
   await scene(page, (s, x) => { s.player.placeAt(x * 16, s.player.y); s.rig.snap(); }, bell.bell.x + 0.1);
   const door = () => scene(page, (s, id) => { const b = s.barriers.list.find((b) => b.data.id === id); return !!b.opened; }, bell.id);
   const before = await door();
-  await page.keyboard.down('KeyW'); await page.waitForTimeout(60); await press(page, 'KeyB', 60); await page.keyboard.up('KeyW');
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(60); await press(page, 'KeyT', 60); await page.keyboard.up('KeyW');
   await page.waitForTimeout(2400);
   await shot(page, 's-canari');
   check('le canari sonne la clochette, et la porte s’ouvre', !before && await door(), JSON.stringify(await where(page)));

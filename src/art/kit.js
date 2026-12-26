@@ -70,6 +70,16 @@ export function place(scene, key, x, y, depth) {
   return image;
 }
 
+/**
+ * Fixe les pieds de chaque image d'une planche. Sans cela, le moteur retourne une image
+ * dans son cadre et non autour de ses pieds : tourné vers la gauche, tout le corps glissait
+ * de côté, jusqu'à 44 pixels, alors que l'endroit où l'on se touche, lui, ne bougeait pas.
+ */
+export function pin(textures, key, { ox, oy, width, height }) {
+  if (ox === undefined || !textures.exists(key)) return;
+  for (const frame of Object.values(textures.get(key).frames)) if (!frame.customPivot) Object.assign(frame, { customPivot: true, pivotX: ox / width, pivotY: oy / height });
+}
+
 /** Colonne de n'importe quelle hauteur : base, fûts empilés, chapiteau ou cassure. */
 export function columnTexture(scene, height, { broken = false, seed = 0 } = {}) {
   const key = `column-${height}-${broken ? `b${seed % 3}` : 'x'}-${seed % 4}`;

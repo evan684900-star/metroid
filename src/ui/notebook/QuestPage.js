@@ -1,5 +1,6 @@
 import { Folio, section } from './Folio.js';
 import { journal } from '../../data/quests.js';
+import { route } from '../../data/route.js';
 import { h } from '../dom.js';
 
 const count = ([a, b]) => `${a} sur ${b}`;
@@ -19,10 +20,11 @@ export class QuestPage extends Folio {
 
   show(q) {
     // Dans la quête principale, l'étape du moment vient en premier ; le chemin parcouru dessous.
+    const path = q.main && !q.finished ? route() : null;
     const steps = q.main ? [...q.steps].reverse() : q.steps;
     return [
       h('strong', {}, q.title), h('p', { class: 'hook' }, q.hook),
-      h('ul', { class: 'steps' }, ...steps.map((s) => h('li', { class: s.done ? 'done' : s === q.next ? 'now' : null }, s.text, s.count ? h('small', {}, count(s.count)) : null))),
+      h('ul', { class: 'steps' }, ...steps.map((s) => h('li', { class: s.done ? 'done' : s === q.next ? 'now' : null }, s.text, s.count ? h('small', {}, count(s.count)) : null, s === q.next && path?.step.text === s.text ? h('p', { class: 'way' }, path.way) : null))),
     ];
   }
 }

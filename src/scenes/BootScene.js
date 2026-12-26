@@ -1,4 +1,4 @@
-import { EON, SPRITES, FOE_SHEETS, ON_DEMAND, PROPS_FILE, HOME_BACKDROPS, sliceProps, ivy } from '../art/kit.js';
+import { EON, SPRITES, FOE_SHEETS, ON_DEMAND, PROPS_FILE, HOME_BACKDROPS, sliceProps, ivy, pin } from '../art/kit.js';
 import { animate } from '../art/roomset.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
 import * as fx from '../art/fx.js';
@@ -39,6 +39,7 @@ export class BootScene extends Phaser.Scene {
     for (const [key, source] of sliceProps(this.textures.get('sheet-props').getSourceImage())) add(key, source);
     for (const room of Object.values(ROOMS)) for (let i = 0; i < 5; i++) add(`ivy-${room.id}-${i}`, ivy(i + 1, room.theme?.leaf));
     add('ghost', fx.ghostSheet(this.textures.get('eon').getSourceImage(), EON.height), [EON.width, EON.height]);
+    pin(this.textures, 'ghost', EON);
     add('collision-tiles', canvas(48, 16));
     add('flame', fx.flameSheet(), [fx.FLAME.width, fx.FLAME.height]);
     add('bird', fx.birdSheet(), [9, 8]);

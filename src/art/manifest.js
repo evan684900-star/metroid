@@ -1112,7 +1112,7 @@ export const ART = {
   "size": 56,
   "ox": 28,
   "oy": 36,
-  "swings": 3,
+  "swings": 5,
   "attitudes": 57,
   "order": [ "paille", "haut", "papier", "mineur", "nuit", "hiver", "champignon", "cornes", "fleurs", "citrouille", "seau", "sorcier", "lapin", "chat", "bougie", "cloche", "antennes", "nid", "theiere", "passeur", "masque", "hibou", "etoile", "sansvisage", "diademe", "heaume", "gueule", "couronne", "cornette", "horloge", "reverbere", "marotte", "carton", "barrette", "montagne", "tampon", "ruban", "flamme", "cinq-doigts", "porte"
  ]

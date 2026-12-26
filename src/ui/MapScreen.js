@@ -2,6 +2,7 @@ import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { TILE } from '../data/constants.js';
+import { route } from '../data/route.js';
 import { survey, LOCK } from '../world/atlas.js';
 import { h } from './dom.js';
 
@@ -14,11 +15,13 @@ const SIGNS = {
   boss: [['#f0705a', '#ffd0b0', '#7a1c34'], ' ##### ', '#######', '#--#--#', '#--#--#', '#######', ' #-#-# ', ' #-#-# '],
   vaincu: [['#ffc45a', '#fff3c4', '#a85a24'], '   #   ', ' # # # ', '  ###  ', '### ###', '  ###  ', ' # # # ', '   #   '],
   barque: [['#e0ab62', '#ffe2b0', '#7a4a24'], '    +  ', '    ++ ', '    +++', '    +  ', '#   +  #', '########', ' ------ '],
+  but: [['#ec7150', '#fff3c4', '#7a1c34'], '-##    ', '-####  ', '-######', '-####  ', '-##    ', '-      ', '-      ', '+++    '],
   trone: [['#f0d274', '#fff3c4', '#8a5a24'], '#  #  #', '## # ##', '#######', ' ##### ', ' #---# ', ' ##### ', ' #   # '],
 };
-const NAMES = { lanterne: 'Lanterne', eteinte: 'Lanterne éteinte', tresor: 'Repéré, pas pris', inconnu: 'Inexploré', boss: 'Gardien', vaincu: 'Éclat repris', barque: 'Quai', trone: 'Trône' };
+const NAMES = { but: 'Prochaine étape', lanterne: 'Lanterne', eteinte: 'Lanterne éteinte', tresor: 'Repéré, pas pris', inconnu: 'Inexploré', boss: 'Gardien', vaincu: 'Éclat repris', barque: 'Quai', trone: 'Trône' };
 const LOCKS = { weapon: 'Ronces', onde: 'Herse', dash: 'Voile', griffe: 'Cicatrice', vision: 'Mur du passé', suspens: 'Hachoir', braise: 'Toile d’ombre', double: 'Grille à deux', canari: 'Porte à clochette', heure: 'Porte sans heure' };
 const ZOOMS = [1.5, 2, 3, 4, 6];
+const STRANDED = { combat: 'Pas en plein combat', pied: 'Pose d’abord les pieds au sol', reve: null };
 const PAN = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 
 function sign(kind) {
@@ -46,7 +49,7 @@ export class MapScreen {
     root.querySelector('[data-zoom="-1"]').addEventListener('click', () => this.zoom(-1));
     window.addEventListener('keydown', (e) => {
       if (!this.open || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (PAN[e.code]) { e.preventDefault(); if (this.ports) this.hop(...PAN[e.code]); else this.keys.add(e.code); }
+      if (PAN[e.code]) { e.preventDefault(); if (this.ports && e.code.startsWith('Arrow')) this.hop(...PAN[e.code]); else this.keys.add(e.code); }
       else if (['NumpadAdd', 'Equal', 'PageUp'].includes(e.code) || e.key === '+') this.zoom(1);
       else if (['NumpadSubtract', 'Minus', 'PageDown'].includes(e.code) || e.key === '-') this.zoom(-1);
     });
@@ -58,7 +61,7 @@ export class MapScreen {
     for (const type of ['pointerup', 'pointercancel']) this.canvas.addEventListener(type, (e) => { this.fingers.delete(e.pointerId); this.gap = this.#gap(); });
   }
 
-  /** `eon` : sa position dans la salle, en pixels du jeu ; `eon.harbor` : la lanterne qui peut l'emporter. */
+  /** `eon` : sa position dans la salle, en pixels du jeu ; `eon.harbor` : la lanterne près de lui ; `eon.stranded` : ce qui l'empêche de voyager. */
   show(eon) {
     this.open = true;
     this.keys.clear(); this.fingers.clear();
@@ -68,11 +71,14 @@ export class MapScreen {
     this.level = innerWidth < 700 ? 1 : 2;
     this.view = { ...this.eon };
     this.near = null;
-    this.#harbor(eon.harbor);
-    if (this.ports) this.#widen();
+    this.route = route();
+    const goal = this.route?.at;
+    this.goalAt = goal ? { x: goal.room.map.x + goal.x, y: goal.room.map.y + goal.y } : null;
+    this.#harbor(eon);
+    if (this.home) this.#widen();
     this.scale = ZOOMS[this.level];
     this.push = [0, 0];
-    const kinds = new Set(this.world.marks.map((m) => m.kind)), powers = [...new Set(this.world.marks.filter((m) => m.kind === 'lock').map((m) => m.power))];
+    const kinds = new Set([...this.world.marks.map((m) => m.kind), this.goalAt ? 'but' : null]), powers = [...new Set(this.world.marks.filter((m) => m.kind === 'lock').map((m) => m.power))];
     this.legend.replaceChildren(h('li', {}, h('i', { class: 'you' }), 'Eon'), ...Object.keys(NAMES).filter((k) => kinds.has(k)).map((k) => h('li', {}, this.#copy(k), NAMES[k])),
       ...powers.map((p) => h('li', {}, h('i', { style: `--ink: ${LOCK[p]}` }), LOCKS[p])));
     let last = performance.now();
@@ -84,14 +90,19 @@ export class MapScreen {
 
   // --- Voyager ----------------------------------------------------------------------
 
-  /** Près d'une lanterne, la carte sert à voyager : on saute de flamme en flamme. */
-  #harbor(lantern) {
-    const lit = this.world.marks.filter((m) => m.kind === 'lanterne');
-    this.ports = lantern && lit.length > 1 ? lit : null;
-    this.home = this.ports?.find((m) => m.id === lantern.id) ?? null;
+  /** La carte sert à voyager : on saute de flamme en flamme, sauf s'il ne reste que celle d'à côté. */
+  #harbor({ harbor, stranded }) {
+    const lit = this.world.marks.filter((m) => m.kind === 'lanterne'), roads = lit.some((m) => m.id !== harbor?.id);
+    this.ports = roads && !stranded ? lit : null;
+    this.home = this.ports?.find((m) => m.id === harbor?.id) ?? null;
     this.port = this.home;
     this.root.classList.toggle('sailing', !!this.ports);
-    this.button.hidden = !this.ports;
+    this.button.hidden = !roads || (!this.ports && !STRANDED[stranded]);
+    if (!this.ports) {
+      this.button.textContent = STRANDED[stranded] ?? '';
+      this.button.classList.add('idle');
+      this.button.setAttribute('aria-disabled', 'true');
+    }
     this.#aim();
   }
 
@@ -107,7 +118,8 @@ export class MapScreen {
 
   #aim() {
     if (!this.ports) return;
-    const here = this.port === this.home;
+    const here = this.port === this.home;       // aussi quand rien n'est encore choisi
+    this.button.textContent = here ? 'Choisis une lanterne' : 'Voyager';
     this.button.classList.toggle('idle', here);
     this.button.setAttribute('aria-disabled', String(here));
     this.near = null;                       // la légende du haut change de sujet
@@ -124,9 +136,10 @@ export class MapScreen {
 
   /** Lanterne suivante dans une direction. */
   hop(dx, dy) {
-    const { port } = this, side = (m) => { const x = m.x - port.x, y = m.y - port.y, along = x * dx + y * dy, off = Math.abs(x * dy) + Math.abs(y * dx); return along > 1 ? along + off * 1.8 : Infinity; };
+    const { port } = this, from = port ?? this.eon, side = (m) => { const x = m.x - from.x, y = m.y - from.y, along = x * dx + y * dy, off = Math.abs(x * dy) + Math.abs(y * dx); return along > 1 ? along + off * 1.8 : Infinity; };
     const goal = this.ports.filter((m) => m !== port).reduce((a, b) => (side(b) < side(a) ? b : a));
     if (side(goal) < Infinity) this.#pick(goal);
+    else if (!port) this.#pick(this.ports.reduce((a, b) => (Math.hypot(b.x - from.x, b.y - from.y) < Math.hypot(a.x - from.x, a.y - from.y) ? b : a)));      // rien par là : la plus proche
   }
 
   /** En route. */
@@ -195,7 +208,8 @@ export class MapScreen {
       g.drawImage(s, Math.round(x - w / 2), Math.round(y - hh / 2 + lift), w, hh);
     }
     this.#eon(g, at(this.eon.x, this.eon.y), time);
-    if (this.ports) this.#ring(g, at(this.port.x, this.port.y), k, time);
+    if (this.goalAt) this.#flag(g, at(this.goalAt.x, this.goalAt.y), k, W, H, time);
+    if (this.port) this.#ring(g, at(this.port.x, this.port.y), k, time);
     this.#caption();
   }
 
@@ -207,6 +221,27 @@ export class MapScreen {
     g.fillStyle = LOCK[power]; g.fillRect(cx - (upright ? thin : long) / 2, cy - (upright ? long : thin) / 2, upright ? thin : long, upright ? long : thin);
     g.globalAlpha = 1;
   }
+
+  /** Le fanion de la prochaine étape ; hors de l'écran, une flèche au bord dit de quel côté chercher. */
+  #flag(g, [x, y], k, W, H, time) {
+    const s = this.signs.but, w = s.width * k, tall = s.height * k, m = 46, top = 120, px = Math.max(m, Math.min(W - m, x)), py = Math.max(top, Math.min(H - 96, y));
+    const away = px !== x || py !== y, beat = Math.sin(time * 4), left = Math.round(px - w / 2), up = Math.round(py - tall / 2 + beat * 1.5);
+    g.strokeStyle = '#ec7150'; g.lineWidth = 2;
+    g.globalAlpha = 1 - (time % 1.8) / 1.8;
+    g.beginPath(); g.arc(px, py, 8 + (time % 1.8) * 14, 0, 7); g.stroke();
+    g.globalAlpha = 1;
+    g.fillStyle = '#04050f'; g.fillRect(left - 3, up - 3, w + 6, tall + 6);
+    g.drawImage(s, left, up, w, tall);
+    if (!away) return;
+    g.save();
+    g.translate(px, py); g.rotate(Math.atan2(y - py, x - px)); g.translate(tall / 2 + 10 + beat * 2, 0);
+    g.fillStyle = '#04050f'; g.beginPath(); g.moveTo(12, 0); g.lineTo(-4, -10); g.lineTo(-4, 10); g.fill();
+    g.fillStyle = '#ec7150'; g.beginPath(); g.moveTo(9, 0); g.lineTo(-2, -7); g.lineTo(-2, 7); g.fill();
+    g.restore();
+  }
+
+  /** Ce que la carte dit tout en bas du titre : le chemin de la prochaine étape. */
+  get #way() { return this.route ? h('span', { class: 'way' }, h('i', { 'aria-hidden': 'true' }), this.route.way) : null; }
 
   /** La lanterne choisie : quatre coins qui respirent autour d'elle. */
   #ring(g, [x, y], k, time) {
@@ -228,17 +263,17 @@ export class MapScreen {
 
   /** La région au centre de l'écran, et ce qu'il en reste à voir. */
   #caption() {
-    if (this.ports) {
+    if (this.port) {
       if (this.near) return;
       const { port, home } = this, { room } = this.near = port;
       const nth = room.lanterns.findIndex((l) => l.id === port.id) + 1;
-      this.title.replaceChildren(h('strong', {}, room.title), h('span', {}, port === home ? 'Tu es ici. Choisis une autre lanterne, la flamme t’y portera.' : `Lanterne ${nth} sur ${room.lanterns.length}. La flamme connaît le chemin.`));
+      this.title.replaceChildren(h('strong', {}, room.title), h('span', {}, port === home ? 'Tu es ici. Choisis une autre lanterne, la flamme t’y portera.' : `Lanterne ${nth} sur ${room.lanterns.length}. La flamme connaît le chemin.`), this.#way);
       return;
     }
     const { x, y } = this.view, gap = (r) => Math.hypot(Math.max(r.x - x, 0, x - r.x - r.room.width), Math.max(r.y - y, 0, y - r.y - r.room.height));
     const near = this.world.rooms.reduce((a, b) => (gap(b) < gap(a) ? b : a));
     if (near === this.near && this.title.childElementCount) return;
     this.near = near;
-    this.title.replaceChildren(h('strong', {}, near.room.title), h('span', {}, `${Math.round(near.share * 100)} % exploré, lanternes ${near.lit} sur ${near.room.lanterns.length}. Le royaume entier : ${Math.round(this.world.done * 100)} %.`));
+    this.title.replaceChildren(h('strong', {}, near.room.title), h('span', {}, `${Math.round(near.share * 100)} % exploré, lanternes ${near.lit} sur ${near.room.lanterns.length}. Le royaume entier : ${Math.round(this.world.done * 100)} %.`), this.#way);
   }
 }

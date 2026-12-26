@@ -29,6 +29,7 @@ export class Combat {
     this.shots = [];
     this.threats = [];             // ondes, chutes, racines, rayons : voir threats.js
     this.motes = [];
+    this.turn = 0;                 // secondes avant qu'un autre ennemi ose attaquer
     this.sure = false;             // prochain coup critique garanti (esquive parfaite)
     this.grazed = new Set();       // frôlés pendant l'esquive en cours
     this.purse = new Purse(scene);
@@ -284,6 +285,7 @@ export class Combat {
       }
       return false;
     }
+    this.starts();                 // touché, Eon a le temps de se reprendre
     let amount = Math.max(1, Math.round(damage * this.difficulty.harm * (1 - perk('hide'))));
     const spared = amount >= player.vitals.hp && this.#spare(), dir = Math.sign(player.x - fromX) || -player.facing;
     if (spared) amount = Math.max(1, player.vitals.hp - 1);
@@ -389,7 +391,15 @@ export class Combat {
   }
 
   /** Un ennemi demande la permission d'attaquer : jamais toute la meute à la fois. */
-  mayAttack() { return this.foes.filter((f) => !f.dead && f.attacking).length < this.difficulty.pack; }
+  mayAttack() {
+    if (this.turn > 0 || this.foes.filter((f) => !f.dead && f.attacking).length >= this.difficulty.pack) return false;
+    this.turn = 0.05;                    // deux qui demandent à la même image ne partent pas ensemble
+    return true;
+  }
+  /** Un ennemi qui a vu Eon est-il assez près pour que chaque instant compte ? */
+  close({ x, y }) { return this.foes.some((f) => !f.dead && !f.buried && f.noticed && Math.abs(f.x - x) < 230 && Math.abs(f.y - y) < 130); }
+  /** L'un d'eux s'élance : les autres attendent leur tour. */
+  starts() { this.turn = Math.max(this.turn, this.difficulty.turn); }
 
   // --- À chaque image --------------------------------------------------------------------
 
@@ -400,6 +410,7 @@ export class Combat {
     const body = bounds(player.body), slipping = player.safe > 0 && ['dodge', 'dash', 'parfaite'].includes(player.guard);
     if (!slipping) this.grazed.clear();
     this.parry.step(dt);
+    this.turn -= world;
     this.#sift('foes', (foe) => {
       if (foe.gone) { foe.destroy(); return false; }
       if (!foe.stats.boss && !near(foe, 160)) {

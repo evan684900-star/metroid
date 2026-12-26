@@ -30,7 +30,7 @@ const SHEETS = {
 const every = (name) => Object.values(SHEETS[name].anims).flatMap((a) => a.frames);
 for (const name of ['eon', ...ARM_IDS.map((id) => `coups-${id}`)]) every(name).forEach(attitude);
 for (const [id, h] of Object.entries(HAT_LIST)) SHEETS[`coiffe-${id}`] = sheet(HAT.size, HAT.size, HAT.ox, HAT.oy, { tout: { frames: hatPoses() } }, (f) => drawHat(sculpt, h, f));
-SHEETS.coiffes = sheet(HAT.size, HAT.size, HAT.ox, HAT.oy, { tout: { frames: Object.values(HAT_LIST).map((h) => ({ h, ...hatPoses()[1] })) } }, (f) => drawHat(sculpt, f.h, f));
+SHEETS.coiffes = sheet(HAT.size, HAT.size, HAT.ox, HAT.oy, { tout: { frames: Object.values(HAT_LIST).map((h) => ({ h, ...hatPoses()[2] })) } }, (f) => drawHat(sculpt, f.h, f));
 SHEETS.familiers = sheet(FAMILIAR.size, FAMILIAR.size, FAMILIAR.size / 2, FAMILIAR.size / 2, Object.fromEntries(Object.entries(PET_LIST).map(([id, p]) => [id, { fps: 9, loop: true, frames: petFrames().map((f) => ({ ...f, p })) }])), (f) => petFrame(sculpt, f.p, f));
 const models = [...PROPS, ...WORLD_PROPS, ...LATE_PROPS, ...SAGA_PROPS, ...REGION_PROPS, ARM_ICONS.model && { ...ARM_ICONS.model, bakes: ARM_ICONS.bakes }];
 

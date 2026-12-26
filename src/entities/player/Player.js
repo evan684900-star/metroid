@@ -6,9 +6,12 @@ import { piece } from '../../data/wardrobe.js';
 import { Scarf } from '../../life/Scarf.js';
 import { Hat } from '../../life/Hat.js';
 import { Aura } from '../../life/Aura.js';
+import { Shed } from '../../life/Shed.js';
+import { MANNERS, hatManners } from '../../data/manners.js';
 import { Sail } from '../../life/Sail.js';
 import { input } from '../../core/input.js';
 import { save } from '../../core/save.js';
+import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 import { Movement } from './Movement.js';
 import { Arsenal } from './Arsenal.js';
@@ -37,6 +40,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.scarf = new Scarf(scene, x, y - 26, DEPTH.player - 1);
     this.hat = new Hat(scene, DEPTH.player);
     this.aura = new Aura(scene);
+    this.sheds = { manteau: new Shed(scene, DEPTH.player - 1), aureole: new Shed(scene, DEPTH.player), coiffe: new Shed(scene, DEPTH.player + 1) };
     this.sail = new Sail(scene, DEPTH.player - 1);
     this.wind = { lift: 0, side: 0 };
     this.facing = 1;
@@ -61,7 +65,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const hat = piece(worn, 'coiffe').id;
     this.scarf.wear(worn);
     this.hat.wear(hat === 'aucune' ? null : hat);
-    this.aura.wear(piece(worn, 'aureole').around);
+    const ring = piece(worn, 'aureole');
+    this.aura.wear(ring.around);
+    this.sheds.manteau.wear(MANNERS.manteau[piece(worn, 'manteau').id]);
+    this.sheds.coiffe.wear(hatManners(hat).sheds);
+    this.sheds.aureole.wear(MANNERS.aureole[ring.id], ring.light);
   }
 
   get grounded() { return this.movement.grounded; }
@@ -95,12 +103,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.scene.companion?.recall();
   }
 
+  /** Ce qui s'échappe de sa tenue. */
+  get #shed() { return Object.values(this.sheds ?? {}); }
   // Les parties du corps qui changent de couleur avec lui.
   get #skins() { return [this, this.arms, this.hat.sprite]; }
 
   // Trois planches se relaient sur les mêmes pieds : mains nues, arme portée, arme qui frappe.
-  setVisible(on) { this.shown = on; for (const part of [this.scarf, this.hat, this.aura]) part?.setVisible(on); return this.#relay(); }
-  setAlpha(a) { this.fade = a; for (const part of [this.scarf, this.arms, this.aura, this.hat?.sprite]) part?.setAlpha(a); return super.setAlpha(a); }
+  setVisible(on) { this.shown = on; for (const part of [this.scarf, this.hat, this.aura, ...this.#shed]) part?.setVisible(on); return this.#relay(); }
+  setAlpha(a) { this.fade = a; for (const part of [this.scarf, this.arms, this.aura, this.hat?.sprite, ...this.#shed]) part?.setAlpha(a); return super.setAlpha(a); }
   setDepth(d) { this.arms?.setDepth(d); this.hat?.sprite.setDepth(d); return super.setDepth(d); }
   /** L'image d'Eon réellement visible. */
   get figure() { return this.arms.visible ? this.arms : this; }
@@ -132,10 +142,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const [nx, ny] = sheet.necks[image] ?? [sheet.ox, sheet.oy - 26], head = sheet.heads[image];
     this.scarf.life = this.vitals.hp / this.vitals.maxHp;
     this.scarf.update(time, dt, { x: this.x + (nx - sheet.ox) * side, y: this.y + ny - sheet.oy }, this.facing);
-    this.hat.update(dt, this.x, this.y, head, side, this.body.velocity.x * side);
+    this.hat.update(dt, this.x, this.y, head, side, { drift: this.body.velocity.x * side, stride: this.#stride, vy: this.body.velocity.y, grounded: this.grounded || !this.body.moves });
     this.sail.update(dt, this.movement.sailing && this.shown, this.x + side * 3, this.y - 36, this.body.velocity.x, this.scarf.style, time);
     this.scarf.setVisible(this.shown && this.sail.open < 0.5);
-    this.aura.update(time, this.x + (head?.[0] ?? 0) * side, this.y + (head?.[1] ?? -34));
+    const top = { x: this.x + (head?.[0] ?? 0) * side, y: this.y + (head?.[1] ?? -34) }, pace = Math.hypot(this.body.velocity.x, this.body.velocity.y);
+    this.aura.update(time, top.x, top.y);
+    if (this.shown) for (const shed of this.#shed) shed.update(dt, this, top, side, pace);
+  }
+
+  /** Où en est sa foulée, de 0 à 1, ou `null` s'il ne marche pas. */
+  get #stride() {
+    const { currentAnim, currentFrame } = this.anims, key = currentAnim?.key;
+    return key === 'eon-walk' || key === 'eon-run' ? (currentFrame.index - 1) / currentAnim.frames.length : null;
   }
 
   /** Sous le schiste, on ne voit de lui qu'une ombre et sa lueur. */
@@ -159,13 +177,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   readControls() {
     if (this.script) return { ...IDLE, ...this.script };
-    const pressed = (a) => input.justPressed(a), down = (a) => input.isDown(a);
+    const pressed = (a) => input.justPressed(a), down = (a) => input.isDown(a), always = input.device === 'clavier' && settings.is('sprint', 'toujours');
+    // Au calme, on attend de voir si Maj est gardé (courir) ou non (esquiver). Face à un ennemi, l'esquive part tout de suite.
+    if (pressed('run')) this.prompt = always || this.scene.combat.close(this);
     return {
       axis: (down('right') ? 1 : 0) - (down('left') ? 1 : 0),
       up: down('up'), down: down('down'), downPress: pressed('down'),
-      run: down('run'),
+      run: always || down('run'),
       jump: pressed('jump'), jumpHeld: down('jump'),
-      dodge: pressed('dodge') || input.tapped('run'),
+      dodge: pressed('dodge') || (this.prompt ? pressed('run') : input.tapped('run')),
       dash: pressed('dodge') || pressed('run'),
       hook: pressed('interact'),
       attack: pressed('attack'), attackHeld: down('attack'),

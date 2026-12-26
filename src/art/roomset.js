@@ -1,7 +1,7 @@
 // Les images d'une salle : chargées à l'entrée, oubliées une fois partis. Une salle
 // pèse des dizaines de mégaoctets une fois affichée ; les huit ensemble feraient
 // tousser un téléphone.
-import { SPRITES, FOE_SHEETS, COVERS, SCENERY, HOME_BACKDROPS, sceneryFiles } from './kit.js';
+import { SPRITES, FOE_SHEETS, COVERS, SCENERY, HOME_BACKDROPS, sceneryFiles, pin } from './kit.js';
 import { SPRITE_OVERRIDES } from './overrides.js';
 import { gear } from './outfit.js';
 import { soften } from '../core/viewport.js';
@@ -46,6 +46,7 @@ export function loadRoom(scene, room) {
 export function settleRoom(scene, room) {
   const here = pair(room);
   soften(scene, here.flatMap((r) => sceneryFiles(scenery(r))));
+  for (const key of gear()) pin(scene.textures, key, SPRITES[key].sheet);
   for (const key of here.flatMap(casting)) animate(scene, key);
   const keep = new Set([...here.flatMap((r) => [...pictures(r), ...sceneryFiles(scenery(r))]), ...HOME_BACKDROPS]);
   for (const other of Object.values(ROOMS)) {
@@ -56,6 +57,7 @@ export function settleRoom(scene, room) {
 
 /** Crée les animations d'une planche, une seule fois. */
 export function animate(scene, key) {
+  pin(scene.textures, key, SPRITES[key].sheet);
   for (const [name, a] of Object.entries(SPRITES[key].sheet.anims)) {
     const id = `${key}-${name}`;
     if (scene.anims.exists(id)) continue;

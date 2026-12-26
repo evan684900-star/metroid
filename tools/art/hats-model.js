@@ -15,14 +15,16 @@ const wrap = (glsl, light = '') => /* glsl */`
 #define C 50.
 #define D 51.
 #define T uP[60]
+// Toute la coiffe bascule d'un rien autour du front : le balancement se voit même sur un seau.
+vec3 tip(vec3 q){vec3 o=vec3(-.6,3.4,0);q-=o;q.xy*=rot(uP[61]);return q+o;}
 vec2 hat(vec3 q){vec2 r=vec2(1e3,0);
 ${glsl}
  return r;}
 vec3 headSpace(vec3 p){if(uP[49]!=0.){p.xy-=vec2(0,13);p.xy=rot(uP[49])*p.xy;p.xy+=vec2(0,13);}vec3 q=p-vec3(uP[6],uP[7],uP[8]);q.xy*=rot(uP[45]);return q;}
-vec2 map(vec3 p){vec3 q=headSpace(p);vec2 r=hat(q);
+vec2 map(vec3 p){vec3 q=headSpace(p);vec2 r=hat(tip(q));
  float o=ell(q-vec3(-.5,.3,0),vec3(4.7,5.3,4.5));o=smin(o,cone2(q,vec3(-1.6,3.6,0),vec3(-6.6,3.4,0),3.2,1.3),2.);o=smin(o,cone2(q,vec3(-1.4,-2.,0),vec3(-1.8,-7.,0),4.1,4.4),2.);o=smin(o,cone2(q,vec3(-.5,4.6,0),vec3(3.9,2.9,0),1.6,.9),1.6);
  return U(r,vec2(o,HOLE));}
-void surface(vec3 p,vec3 n,inout float m,inout float L){vec3 q=headSpace(p);${light}}`;
+void surface(vec3 p,vec3 n,inout float m,inout float L){vec3 q=tip(headSpace(p));${light}}`;
 const hat = (name, glsl, colors, light) => ({ name, model: { name: `coiffe-${name}`, pitch: eonModel.pitch, glsl: wrap(glsl, light) }, ramps: { [HOLE]: { colors: [0] }, ...Object.fromEntries(colors.map((c, i) => [48 + i, typeof c === 'string' ? ramp(c) : ramp(...c)])) } });
 
 const RED = '2a0716 5f1029 a02638 d84a44 ff8d62', SNOW = '4a4a78 8f94bc cdd3e6 fbfaf2', STRAW = '3a2016 7a4c22 bb8636 e6c063 fff0b4', GOLD = ['3a1a1c 7a3f24 c78430 f7c952 fff3b8', { weight: 1.4 }];
@@ -126,9 +128,9 @@ export function crown(frame) {
 }
 
 // Une coiffe ne dépend que de l'orientation de la tête : des centaines d'images d'Eon
-// se partagent quelques dizaines d'attitudes. Trois balancements par attitude.
+// se partagent quelques dizaines d'attitudes. Cinq balancements par attitude.
 const STEP = 0.1, HEAD = [0, 30, 0];
-export const SWINGS = 3;
+export const SWINGS = 5;
 export const attitudes = [];
 const known = new Map();
 export function attitude(frame) {
@@ -137,10 +139,10 @@ export function attitude(frame) {
   return known.get(key);
 }
 /** Toutes les images d'une coiffe : { yaw, bend, swing }. */
-export const hatPoses = () => attitudes.flatMap((a) => Array.from({ length: SWINGS }, (_, k) => ({ ...a, swing: k - 1 })));
+export const hatPoses = () => attitudes.flatMap((a) => Array.from({ length: SWINGS }, (_, k) => ({ ...a, swing: k / 2 - 1 })));
 export function drawHat(sculpt, h, { yaw, bend, swing }) {
   const params = new Array(64).fill(0);
-  params.splice(6, 3, ...HEAD); params[45] = bend; params[60] = swing;
+  params.splice(6, 3, ...HEAD); params[45] = bend; params[60] = swing; params[61] = swing * (h.tip ?? 0.12);
   const [x, y] = project(HEAD, yaw);
   return sculpt(h.model, { w: HAT.size, h: HAT.size, ox: HAT.ox - Math.round(x - EON_OX), oy: HAT.oy - Math.round(y - EON_OY), params, yaw, ramps: h.ramps, hole: HOLE });
 }

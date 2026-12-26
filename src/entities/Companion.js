@@ -48,6 +48,8 @@ export class Companion {
     this.x += this.vx * dt; this.y += this.vy * dt;
     const look = prey ? prey.x - this.x : Math.abs(this.vx) > 26 ? this.vx : player.x - this.x;
     if (Math.abs(look) > 5) sprite.setFlipX(look < 0);
+    // Il bat plus vite des ailes quand il faut rattraper.
+    sprite.anims.timeScale = 1 + Math.min(1.4, Math.hypot(this.vx, this.vy) / 110);
     sprite.setPosition(this.x, this.y);
     this.halo.setPosition(this.x, this.y);
     this.light.x = this.x; this.light.y = this.y;

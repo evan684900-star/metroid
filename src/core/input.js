@@ -122,8 +122,8 @@ export const input = {
     if (down) touchDown.add(action); else touchDown.delete(action);
   },
 
-  /** À appeler une fois au début de chaque image de jeu. */
-  poll() {
+  /** Écoute les manettes. À appeler à chaque image, même quand le jeu est figé : un bouton pressé pendant un arrêt sur image compte. */
+  listen() {
     const now = new Set();
     for (const pad of this.pads) {
       for (const [action, codes] of Object.entries(bindings.pad)) if (codes.some((c) => pushed(pad, c))) now.add(action);
@@ -132,6 +132,10 @@ export const input = {
     if (now.size) this.hold('manette');
     if (this.enabled) for (const action of now) if (!padDown.has(action) && action !== 'run') begin(action);
     padDown = now;
+  },
+
+  /** Ce qui a été pressé depuis la dernière image vivante. À appeler une fois au début de chacune. */
+  poll() {
     pressed = queued; queued = new Set();
     taps = tapsQueued; tapsQueued = new Set();
   },

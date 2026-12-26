@@ -49,7 +49,7 @@ async clocher() {
   await calm(page);
   await route(page, [['go', 146], ['hop', 148, 18], ['go', 151], ['tap', 'KeyE']]);
   await page.waitForTimeout(200); await calm(page);
-  check('la Griffe ouvre la cicatrice', await route(page, [['go', 158.4], ['tap', 'KeyT', 1], ['until', 900], ['go', 171]]));
+  check('la Griffe ouvre la cicatrice', await route(page, [['go', 158.4], ['tap', 'KeyC', 1], ['until', 900], ['go', 171]]));
   await route(page, [['hop', 174, 17], ['go', 185], ['hop', 187, 18], ['go', 188.4], ['tap', 'KeyE']]);
   await page.waitForTimeout(200); await calm(page);
   const { items } = await saved(page);
@@ -62,9 +62,9 @@ async trone() {
   const page = await resume(game('reliquaire', 108, 74, { abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'], lanterns: ['vestibule', 'puits', 'voiles', 'clocher'] }));
   check('le mur de mémoire est solide', !(await page.evaluate(() => Promise.race([bot.go(116), bot.until(2500).then(() => { bot.halt = true; return false; })]))) && (await info(page)).x < 113.1);
   await page.evaluate(() => { bot.halt = false; });
-  check('la Vision le traverse', await route(page, [['tap', 'KeyC'], ['until', 400], ['go', 119], ['go', 124]]));
+  check('la Vision le traverse', await route(page, [['tap', 'KeyQ'], ['until', 400], ['go', 119], ['go', 124]]));
   await calm(page);
-  check('vision, dash et sauts franchissent le lac', await route(page, [['go', 128], ['tap', 'KeyC'], ['until', 350], ['hop', 133.4, 73, true, 129.4], ['hop', 138.4, 72, true, 134.6], ['tap', 'KeyL', 1], ['until', 260], ['go', 143.6], ['hop', 148.4, 72, true, 144.6], ['hop', 155.4, 74, true, 149.6]]));
+  check('vision, dash et sauts franchissent le lac', await route(page, [['go', 128], ['tap', 'KeyQ'], ['until', 350], ['hop', 133.4, 73, true, 129.4], ['hop', 138.4, 72, true, 134.6], ['tap', 'KeyL', 1], ['until', 260], ['go', 143.6], ['hop', 148.4, 72, true, 144.6], ['hop', 155.4, 74, true, 149.6]]));
   await route(page, [['go', 158], ['tap', 'KeyE']]);
   await page.waitForTimeout(200); await calm(page);
   check('la Faux maudite est en main', (await saved(page)).weapon === 'faux');
@@ -105,7 +105,7 @@ async epreuve() {
     && await route(page, [['until', 3000]]) && !(await scene(page, (s) => s.barriers.list.find((b) => b.id === 'herse-epreuve').opened)));
   check('épreuve : herse, épines, voile', await route(page, [['go', 84.9], ['tap', 'KeyR', 1], ['leap', 74.2, 53, { from: 81.4 }], ['go', 71.8, true], ['leap', 58.8, 53, { from: 71.3, dash: 67.4 }]]));
   await shot(page, '17-epreuve');
-  check('épreuve : dalles, cicatrice, sortie', await route(page, [['leap', 55.2, 51, { from: 58.4 }], ['leap', 51, 49, { from: 54.4, run: false }], ['tap', 'KeyT', -1], ['until', 220], ['leap', 46, 48, { run: true, double: 49 }], ['go', 44.6], ['tap', 'KeyR', -1], ['until', 1900], ['go', 40.5]]));
+  check('épreuve : dalles, cicatrice, sortie', await route(page, [['leap', 55.2, 51, { from: 58.4 }], ['leap', 51, 49, { from: 54.4, run: false }], ['tap', 'KeyC', -1], ['until', 220], ['leap', 46, 48, { run: true, double: 49 }], ['go', 44.6], ['tap', 'KeyR', -1], ['until', 1900], ['go', 40.5]]));
   const data = await saved(page);
   check('épreuve : les deux éclats', data.vessels.vie === 1 && data.vessels.echo === 1, JSON.stringify(data.vessels));
 },

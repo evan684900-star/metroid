@@ -9,6 +9,7 @@ export const RANGES = { volume: [0, 100, 100], music: [0, 100, 70], sfx: [0, 100
 export const CHOICES = {
   difficulty: ['aventure', 'balade', 'abime'],
   hints: ['on', 'off'],
+  sprint: ['maj', 'toujours'],                  // au clavier : courir en gardant Maj, ou tout le temps
   chrono: ['off', 'on'],
   text: ['normal', 'grand', 'petit'],
   image: ['auto', 'fine', 'moyenne', 'legere'],

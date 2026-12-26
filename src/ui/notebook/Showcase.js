@@ -7,6 +7,9 @@ import { WEAPONS } from '../../data/weapons.js';
 import { piece } from '../../data/wardrobe.js';
 import { Scarf } from '../../life/Scarf.js';
 import { Aura } from '../../life/Aura.js';
+import { Bounce } from '../../life/Bounce.js';
+import { Shed } from '../../life/Shed.js';
+import { MANNERS, hatManners } from '../../data/manners.js';
 import { FALLS } from '../../life/Trail.js';
 import { tinted } from '../thumbs.js';
 import { h } from '../dom.js';
@@ -111,11 +114,15 @@ export class Showcase {
     const { X, GROUND } = this.box = box;
     if (this.canvas.width !== box.W) Object.assign(this.canvas, { width: box.W, height: box.H });
     this.g.imageSmoothingEnabled = false;
-    this.acts = acts; this.index = 0; this.clock = 0; this.slashes = []; this.sown = []; this.lean = 0; this.mile = 0;
+    this.acts = acts; this.index = 0; this.clock = 0; this.slashes = []; this.sown = []; this.mile = 0;
     for (const a of acts) image(a.image);
     this.scarf = new Scarf(easel, X, GROUND - 26, 0).wear(this.worn);
     this.aura = new Aura(easel);
-    this.aura.wear(piece(this.worn, 'aureole').around);
+    const ring = piece(this.worn, 'aureole');
+    this.aura.wear(ring.around);
+    this.bounce = new Bounce();
+    this.bounce.wear(hatManners(this.hat));
+    this.sheds = [[MANNERS.manteau[piece(this.worn, 'manteau').id]], [MANNERS.aureole[ring.id], ring.light], [hatManners(this.hat).sheds]].map((k) => new Shed(easel).wear(...k));
     this.stop();
     let last = performance.now();
     const loop = (now) => { this.frame = requestAnimationFrame(loop); this.#step(Math.min(0.05, (now - last) / 1000), now); last = now; };
@@ -160,8 +167,11 @@ export class Showcase {
     this.#sow(dt, act, x, y);
     if (act.ghost) [44, 26, 12].forEach((back, i) => { if (x - back > X) stamp(0.22, x - back); if (this.sillage.ghosts && x - back > X) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.18; g.fillStyle = css(this.sillage.ghosts[i % 2]); g.fillRect(x - back - 14, y - 44, 28, 44); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } });
     stamp(1, x);
-    this.#hat(dt, x, y, head, run);
+    const stride = act.run ? (at % anim.count) / anim.count : null, vy = act.hop ? (act.hop[0] - act.hop[1]) / act.time * 2 : 0;
+    this.#hat(dt, x, y, head, { drift: run, stride, vy, grounded: !act.hop });
     this.aura.front.paint(g);
+    const top = { x: x + (head?.[0] ?? 0), y: y + (head?.[1] ?? -34) };
+    for (const shed of this.sheds) { shed.update(dt, { x, y }, top, 1, run || Math.abs(vy), run * 0.7); shed.g.paint(g); }
     this.#pet(now, x, y);
     this.slashes = this.slashes.filter((s) => {
       const f = Math.floor((s.t += dt) * 24);
@@ -172,13 +182,13 @@ export class Showcase {
     });
   }
 
-  #hat(dt, x, y, head, speed) {
+  #hat(dt, x, y, head, moves) {
     if (this.hat === 'aucune' || !head) return;
     const { size, ox, oy, swings } = ART.hats, sheet = image(`coiffe-${this.hat}`), [hx, hy, pose] = head;
-    this.lean += (Math.min(1, speed / 110) - this.lean) * Math.min(1, dt * 7);
+    this.bounce.step(dt, moves);
     if (!sheet.complete || !sheet.naturalWidth) return;
-    const n = pose * swings + (this.lean > 0.45 ? 0 : 1), cols = Math.floor(sheet.naturalWidth / size);
-    this.g.drawImage(sheet, (n % cols) * size, Math.floor(n / cols) * size, size, size, Math.round(x) + hx - ox, Math.round(y) + hy - oy, size, size);
+    const n = pose * swings + this.bounce.frame(swings), cols = Math.floor(sheet.naturalWidth / size);
+    this.g.drawImage(sheet, (n % cols) * size, Math.floor(n / cols) * size, size, size, Math.round(x) + hx - ox, Math.round(y) + hy - oy - this.bounce.height, size, size);
   }
 
   #pet(now, x, y) {

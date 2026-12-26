@@ -9,13 +9,14 @@ const START = {
   keys: {
     left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'],
     jump: ['Space'],
-    run: ['ShiftLeft', 'ShiftRight'],        // maintenu : courir ; appui bref : esquiver
+    run: ['ShiftLeft', 'ShiftRight'],        // maintenu : courir ; appui bref : esquiver (voir Player.readControls)
     dodge: ['KeyL'],
     attack: ['Mouse0', 'KeyJ'],
-    parry: ['KeyF'],
+    parry: ['Mouse2', 'KeyF'],
     interact: ['KeyE'],
-    onde: ['Mouse2', 'KeyR', 'KeyK'], griffe: ['KeyT'], vision: ['KeyC'], suspens: ['KeyX'], double: ['KeyG'], bascule: ['KeyV'], canari: ['KeyB'],
-    swap: ['KeyQ'],                          // et la molette
+    // La main gauche ne quitte pas les directions : tout ce qui sert en combat est autour de D, le reste sous l'annulaire.
+    onde: ['KeyR', 'KeyK'], griffe: ['KeyC'], vision: ['KeyQ'], suspens: ['KeyX'], double: ['KeyZ'], bascule: ['KeyV'], canari: ['KeyT'],
+    swap: ['KeyG'],                          // et la molette
     map: ['Tab'],                            // et la lettre M, où qu'elle soit
     bag: ['KeyI'],
     weapon1: ['Digit1'], weapon2: ['Digit2'], weapon3: ['Digit3'], weapon4: ['Digit4'],
@@ -24,9 +25,9 @@ const START = {
   // Manette : B = bouton, A = axe d'un stick et son sens.
   pad: {
     left: ['A0-', 'B14'], right: ['A0+', 'B15'], up: ['A1-', 'B12'], down: ['A1+', 'B13'],
-    jump: ['B0'], dodge: ['B1'], attack: ['B2'], interact: ['B3'], parry: ['B4'], onde: ['B5'], vision: ['B6'], run: ['B7'],
+    jump: ['B0'], dodge: ['B1'], attack: ['B2'], interact: ['B3'], parry: ['B4'], onde: ['B5'], griffe: ['B6'], vision: ['B7'],
     suspens: ['A3-'], double: ['A3+'], bascule: ['A2-'], canari: ['A2+'],       // stick droit, dans les quatre sens
-    map: ['B8'], pause: ['B9'], griffe: ['B11'], swap: ['B10'], bag: [], weapon1: [], weapon2: [], weapon3: [], weapon4: [],
+    map: ['B8'], pause: ['B9'], run: ['B10'], swap: ['B11'], bag: [], weapon1: [], weapon2: [], weapon3: [], weapon4: [],
   },
 };
 export const ACTIONS = Object.keys(START.keys);
@@ -41,8 +42,8 @@ for (const device of ['keys', 'pad']) for (const [action, codes] of Object.entri
   if (START[device][action] && Array.isArray(codes) && codes.length && codes.every((c) => typeof c === 'string')) bindings[device][action] = codes.slice(0, 3);
 }
 
-// Une commande arrivée depuis (la parade, sur F) ne vole pas une touche que le joueur avait choisie pour autre chose.
-const SPARE = { keys: ['KeyT', 'KeyY', 'KeyH', 'KeyU', 'KeyN'], pad: ['B11', 'B10', 'B8'] };
+// Une commande arrivée depuis (la parade, au clic droit) ne vole pas une touche que le joueur avait choisie pour autre chose.
+const SPARE = { keys: ['KeyB', 'KeyY', 'KeyH', 'KeyU', 'KeyN'], pad: ['B11', 'B10', 'B8'] };
 for (const device of ['keys', 'pad']) {
   const table = bindings[device], moved = (a) => table[a].join() !== START[device][a].join(), taken = new Set(ACTIONS.filter(moved).flatMap((a) => table[a]));
   for (const action of ACTIONS) if (!moved(action) && table[action].some((c) => taken.has(c))) {

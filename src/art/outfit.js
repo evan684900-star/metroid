@@ -1,6 +1,6 @@
 // La tenue d'Eon, côté images : ce qu'il faut charger pour ce qu'il porte, et les
 // planches repeintes à ses couleurs. Les images d'origine restent intactes à côté.
-import { SPRITES } from './kit.js';
+import { SPRITES, pin } from './kit.js';
 import { SPRITE_OVERRIDES } from './overrides.js';
 import { slashSheet, SLASH_FRAMES } from './slash.js';
 import { dye, recipe, signature } from './dyes.js';
@@ -24,7 +24,7 @@ export function fetchSheet(textures, key) {
   if (waiting.has(key)) return waiting.get(key);
   const { file, sheet } = SPRITES[key], other = SPRITE_OVERRIDES[key], image = new Image();
   const job = new Promise((done, fail) => { image.onload = done; image.onerror = () => fail(new Error(`Image introuvable : ${file}`)); image.src = other?.file ?? file; })
-    .then(() => { if (!textures.exists(key)) textures.addSpriteSheet(key, image, { frameWidth: other?.frame?.[0] ?? sheet.width, frameHeight: other?.frame?.[1] ?? sheet.height }); })
+    .then(() => { if (!textures.exists(key)) textures.addSpriteSheet(key, image, { frameWidth: other?.frame?.[0] ?? sheet.width, frameHeight: other?.frame?.[1] ?? sheet.height }); pin(textures, key, sheet); })
     .catch((e) => console.warn(e.message)).finally(() => waiting.delete(key));
   waiting.set(key, job);
   return job;

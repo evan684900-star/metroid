@@ -25,7 +25,7 @@ car un jeu de ce nom existe déjà sur Steam) et des décisions prises depuis.
 - Le **fond bouge à 60 images par seconde**, surtout dans les cinématiques (voir plus bas).
 - Se battre **rapporte** : une monnaie, une marchande, des talismans à équiper, **énormément** de
   cosmétiques et des armes à acheter.
-- Pas de longs retours à pied : on voyage **d'une lanterne à l'autre**.
+- Pas de longs retours à pied : la carte ramène à **n'importe quelle lanterne allumée**.
 - Une partie à la fois, sans jamais retirer ce qui marche déjà.
 - **Quatre actes, complets**, 45 heures visées au départ **sans jamais se répéter** : chaque région neuve apporte un verbe neuf (`docs/SAGA.md`).
 - **Pas de triche facile** : ni par la console F12, ni en modifiant une sauvegarde (`docs/TRICHE.md`).
@@ -106,6 +106,9 @@ pardonne un peu plus les sauts en retard (`touchEase`).
   manteaux, écharpes, auréoles, coiffes, reflets de lame, sillages et compagnons. Chaque gardien
   vaincu laisse une coiffe qui ne se vend pas, et chaque champion une parure.
 
+Ce qui se porte bouge avec les pas : les coiffes penchent et rebondissent, les halos traînent, certaines
+parures perdent des plumes ou des étincelles (`src/data/manners.js`, `src/life/Bounce.js`, `Shed.js`).
+
 ## L'équilibre des armes
 Dégâts par seconde sans affûtage, en frappant sans arrêt : toutes entre 78 et 96. Les plus fortes sont
 les plus lentes ou les plus courtes. Un gardien tient de 11 à 20 secondes de coups ininterrompus, le
@@ -174,7 +177,7 @@ Seuil ═ Grande Porte ═ Reliquaire ──── Forêt des Murmures
 | Trône du Reliquaire | Vision, puis les quatre éclats du cadran |
 | Royaume Déchu, puis le Cœur | descendre avec le trône |
 
-Près d'une lanterne allumée, la carte sert à **voyager** vers toutes les autres. Le Passeur relie en
+De n'importe où, la carte sert à **voyager** vers une lanterne allumée, sauf en plein combat ou sans sol sous les pieds. Le Passeur relie en
 barque les quais déjà vus. Chaque région a ses lanternes (points de
 sauvegarde), ses coffres, ses souvenirs, un raccourci et des recoins réservés à un pouvoir trouvé
 plus loin.
@@ -235,6 +238,29 @@ qui se pare, 0,34 s avant qu'il porte : l'ennemi la prépare avec `foretell` (un
   se frappent aussi : c'est un secret, le jeu ne le dit nulle part.
 - **Un coup trop lourd** (`crushing`) ne se pare pas, et n'a jamais d'étoile.
 La fenêtre dépend de la difficulté (`parry` dans `src/data/difficulty.js`).
+
+## Chacun son tour
+
+Un ennemi souffle après chaque attaque (`breather`), et une meute n'attaque pas d'un bloc :
+`Combat.mayAttack()` donne la parole. Les réglages vivent dans `src/data/difficulty.js` : `pack`
+(combien à la fois), `turn` (l'écart entre deux départs), `breath` et `lull` (le souffle des ennemis,
+des gardiens). Après un coup reçu, tout le monde laisse à Eon le temps de se reprendre.
+
+## Répondre au doigt et à l'œil
+
+- Les manettes sont lues à chaque image (`listen`), même pendant un arrêt sur image : rien ne se perd.
+- La physique avance à la **fin** de l'image, après les décisions d'Eon : un appui se voit à la suivante.
+- Garder le saut donne la hauteur **et** la portée ; Maj ne sert qu'à courir au sol et à esquiver.
+- Une image retournée pivote autour des pieds : `pin()` (`src/art/kit.js`) le règle pour chaque
+  planche. Sans lui, Phaser la décale, et le chapeau quitte la tête.
+
+## Ne jamais rester perdu
+
+`src/data/route.js` dit, pour chaque étape de l'histoire, par où passer et où planter le fanion sur
+la carte. Le journal garde ses mots à lui et ajoute le chemin dessous ; Dame Mitaine le redit. Au bout
+de cinq minutes sur la même étape, un message rappelle, une seule fois, que la carte sait. La chasse
+aux lampes ne donne que la région. **Ajouter une étape dans `story.js`, c'est lui écrire son chemin ici**
+(l'essai `perdu` le vérifie).
 
 ## Le petit entraînement
 Juste après la première épée, un souvenir de lumière donne la réplique à Eon (`src/systems/Lessons.js`) :

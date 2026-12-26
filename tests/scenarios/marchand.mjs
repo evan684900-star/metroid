@@ -186,6 +186,24 @@ async voyages() {
   await page.waitForTimeout(500); await calm(page);
   await page.keyboard.press('KeyM');
   await page.waitForTimeout(400);
-  check('loin d’une lanterne, la carte n’est qu’une carte', !(await page.locator('.voyage').isVisible()));
+  const far = await page.evaluate(() => { const { map } = netherion.ui.notebook; return { shown: !map.button.hidden, label: map.button.textContent, port: map.port }; });
+  check('loin d’une lanterne, la carte propose encore le voyage, sans rien choisir à ta place', far.shown && /Choisis/.test(far.label) && !far.port, JSON.stringify(far));
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  check('valider sans avoir choisi ne t’emmène nulle part', await at(page) === 'map');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(200);
+  const pick = await page.evaluate(() => { const { map } = netherion.ui.notebook; return { id: map.port?.id, room: map.port?.room.id, label: map.button.textContent }; });
+  await shot(page, '64-voyage-de-loin');
+  await page.keyboard.press('Enter');
+  const home = await landed(page, pick.room);
+  const lit = await scene(page, (s) => { const l = s.story.lanterns.find((l) => l.lit && Math.abs(l.x - s.player.x) < 48); return { id: l?.id, alpha: s.player.alpha, pose: s.player.pose }; });
+  check('la petite flamme d’Eon l’y ramène, d’où qu’il soit', home && lit.id === pick.id && lit.alpha === 1 && !lit.pose, JSON.stringify({ pick, home, ...lit }));
+  // En plein combat, on ne file pas à l'anglaise.
+  await scene(page, (s) => { Object.defineProperty(s.story, 'stranded', { get: () => 'combat' }); });
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(400);
+  const held = await page.evaluate(() => { const { map } = netherion.ui.notebook; return { ports: map.ports, label: map.button.textContent, idle: map.button.classList.contains('idle') }; });
+  check('en plein combat, la carte dit pourquoi elle ne bouge pas', !held.ports && /combat/.test(held.label) && held.idle, JSON.stringify(held));
 },
 };

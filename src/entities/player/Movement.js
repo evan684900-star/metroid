@@ -33,6 +33,7 @@ export class Movement {
     this.grounded = false;
     this.wading = false;
     this.jumping = false;
+    this.vaulting = false;      // saut gardé appuyé : il porte aussi loin qu'un saut en courant
     this.gliding = false;       // sous l'Ombrelle
     this.sailing = false;       // sous l'écharpe gonflée
     this.coyote = 0;
@@ -210,8 +211,11 @@ export class Movement {
 
   // --- Marche, saut, chute --------------------------------------------------------
 
-  #walk({ axis, run }, dt) {
+  #walk({ axis, run, jumpHeld }, dt) {
     const { body, player } = this;
+    // Le saut gardé jusqu'au sommet emporte au loin, avec ou sans Maj ; relâché en montant, il reste petit.
+    if (this.grounded || (!jumpHeld && body.velocity.y < 0)) this.vaulting = false;
+    run ||= this.vaulting;
     if (this.lock > 0) axis = this.lockDir;
     const top = (run ? P.runSpeed : P.walkSpeed) * (this.wading ? P.shallowWaterFactor : 1) * player.mobility;
     this.#skid(axis);
@@ -265,6 +269,7 @@ export class Movement {
     this.jumpAsk = 0;
     this.coyote = 0;
     this.jumping = true;
+    this.vaulting = true;
     this.grounded = false;
     this.show = null;
     this.player.emit(sound === 'double' ? 'doubled' : 'jumped');

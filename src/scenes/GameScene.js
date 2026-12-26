@@ -235,7 +235,8 @@ export class GameScene extends Phaser.Scene {
 
   update(time, delta) {
     pace.watch(delta);
-    const dt = this.effects.time(Math.min(delta / 1000, MAX_STEP));
+    const dt = this.tempo = this.effects.time(Math.min(delta / 1000, MAX_STEP));
+    input.listen();
     if (!dt) return;                             // arrêt sur image
     input.poll();
     const screen = !this.busy && ['pause', 'map', 'bag'].find((k) => input.justPressed(k));
@@ -249,7 +250,6 @@ export class GameScene extends Phaser.Scene {
     const facing = this.guide.update(player);
     if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); this.#crossing(); }
     player.step(dt);
-    player.dress(time, dt);
     const { velocity } = player.body;
     if (player.shown) this.trail.update(dt, player.x, player.y, Math.hypot(velocity.x, velocity.y));
     this.companion.update(dt);
@@ -289,6 +289,8 @@ export class GameScene extends Phaser.Scene {
     this.#syncCamera(time);
     const { scrollX, scrollY } = this.cameras.main;
     this.weather.update(dt, scrollX, scrollY, player);
+    // En dernier : ce que les mains du joueur viennent de décider se voit dès cette image.
+    this.physics.world.update(time, delta);
   }
 
   /** Le chrono et les exploits. */
@@ -418,6 +420,9 @@ export class GameScene extends Phaser.Scene {
     const offHurt = bus.on('hurt', () => { if (this.arena?.fighting) this.arena.hits++; });
     const offNight = bus.on('night-begin', (kind) => Nights.begin(this, kind));
     const offVoyage = bus.on('voyage', (goal) => story.voyage(goal));
+    // Une fois tout le monde à sa place : l'arme, l'écharpe et la coiffe se posent sur le corps qu'on va voir.
+    const dress = (time) => player.dress(time, this.tempo ?? 0);
+    this.events.on('postupdate', dress);
     lens(this, () => {
       this.backdrop.resize();
       this.lighting.resize();
@@ -426,6 +431,6 @@ export class GameScene extends Phaser.Scene {
       this.rig.snap();
       this.#syncCamera(this.time.now);
     });
-    this.events.once('shutdown', () => { for (const off of [offSettings, offPace, offWield, offDress, offSewn, offVoyage, offHurt, offNight]) off(); effects.reset(); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
+    this.events.once('shutdown', () => { this.events.off('postupdate', dress); for (const off of [offSettings, offPace, offWield, offDress, offSewn, offVoyage, offHurt, offNight]) off(); effects.reset(); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
   }
 }

@@ -422,7 +422,7 @@ body:has(.herald.on) .zone, body:has(.outcry.on) .zone { opacity: 0; }
 .sold::before { content: ''; display: inline-block; width: 0.75em; height: 0.36em; rotate: -45deg; border: solid #8fd39a; border-width: 0 0 3px 3px; }
 /* De quoi agir reste sous la main, même quand la page défile. */
 .deal { position: sticky; bottom: 0.2em; z-index: 1; display: flex; align-items: center; gap: 0.3em 1.2em; padding: 0.3em 0; background: linear-gradient(transparent, #05060f 14%); }
-.deal .act { margin: 0; white-space: nowrap; }
+.deal .act { flex: none; margin: 0; white-space: nowrap; }
 .deal > small { color: var(--mist); }
 .thumb { filter: drop-shadow(0 0 1px rgb(200 212 232 / 0.85)); }
 .bark { margin-bottom: 1em; padding: 0.6em 0.9em; background: rgb(18 22 58 / 0.7); border-left: 4px solid var(--scarf); }
@@ -466,9 +466,13 @@ body:has(.herald.on) .zone, body:has(.outcry.on) .zone { opacity: 0; }
 .map { padding: 0; background: rgb(4 5 15 / 0.93); }
 .map canvas:not(.legend canvas) { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .map canvas:active { cursor: grabbing; }
-.where { padding: 0.3em 0.6em; margin: -0.3em -0.6em; background: rgb(6 7 22 / 0.72); position: absolute; top: calc(var(--tabs) + env(safe-area-inset-top) + 0.8em); left: max(1.3em, env(safe-area-inset-left)); pointer-events: none; text-shadow: 0 0 6px var(--night), 0 2px 0 var(--night); max-width: 70vw; }
+.where { padding: 0.3em 0.6em; margin: -0.3em -0.6em; background: rgb(6 7 22 / 0.86); position: absolute; top: calc(var(--tabs) + env(safe-area-inset-top) + 0.8em); left: max(1.3em, env(safe-area-inset-left)); pointer-events: none; text-shadow: 0 0 6px var(--night), 0 2px 0 var(--night); max-width: 70vw; }
 .where strong { display: block; font: 400 2em/1.05 var(--title); }
+.where { max-width: min(38em, 88vw); }
+@media (max-height: 430px) { .where strong { font-size: 1.5em; } .where .way { font-size: 0.84em; } }
 .where span { color: var(--mist); font-size: 0.86em; }
+.where .way { display: block; margin-top: 0.45em; color: var(--bone); font-size: 0.95em; line-height: 1.35; }
+.where .way i { display: inline-block; width: 0.62em; height: 0.7em; margin-right: 0.5em; background: var(--scarf); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .legend { position: absolute; left: max(1.3em, env(safe-area-inset-left)); bottom: max(1em, env(safe-area-inset-bottom)); max-width: min(62vw, 46em); padding: 0.45em 0.8em; background: rgb(6 7 22 / 0.82); list-style: none; display: flex; flex-wrap: wrap; gap: 0.15em 1.1em; pointer-events: none; font-size: 0.82em; color: var(--mist); text-shadow: 0 0 5px var(--night), 0 2px 0 var(--night); }
 .legend li { display: flex; align-items: center; gap: 0.4em; }
 .legend canvas { width: auto; height: 0.95em; image-rendering: pixelated; }

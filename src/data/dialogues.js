@@ -5,6 +5,7 @@
 import { save } from '../core/save.js';
 import { OBJECTS, shards, has, can, beaten } from './story.js';
 import { TALKS as LATE_TALKS, READINGS as LATE_READINGS } from './treize/talks.js';
+import { route } from './route.js';
 import { MAIL } from './treize/mail.js';
 import { REPLIES } from './replies.js';
 import { TALKS as SAGA_TALKS, PEOPLE as SAGA_PEOPLE } from './saga/talks.js';
@@ -154,7 +155,8 @@ function scene(who, place) {
     if (read(false) && !told('scribe-don')) return { id: 'scribe-don', lines: ['Six objets, six histoires. Vous m’avez rendu un chapitre entier.', 'Tenez. Ça brillait entre deux pages. Je m’en servais comme marque-page, vous en ferez meilleur usage.'], gift: { id: 'vie-9', gain: 'vie' } };
     if (read(true) && !told('scribe-don-2')) return { id: 'scribe-don-2', lines: ['Dix objets. J’ai relu mes livres, tous. Il y avait un trou dedans, toujours le même, à hauteur de genou.', 'J’écris l’histoire de ce royaume depuis cent ans, et je n’avais pas remarqué qu’il y manquait quelqu’un de petit.', 'Tenez. C’est l’à-valoir de mon éditeur. Il est mort. Il aurait détesté que je le garde.'], purse: 900 };
   }
-  return { lines: scenes.find((s) => s.again)?.again ?? ['…'] };
+  const way = who === 'mitaine' ? route()?.way : null;
+  return { lines: [...(scenes.find((s) => s.again)?.again ?? ['…']), ...(way ? ['Perdu ? Ça se voit à vos ourlets. Attendez, je l’avais noté sur un patron.', `« ${way} »`] : [])] };
 }
 
 /** Tout ce qu'on a déjà dit à Eon, à relire : { who, place, lines, reply }. */

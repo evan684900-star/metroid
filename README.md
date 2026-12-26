@@ -46,8 +46,8 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Action | Clavier et souris | Manette | Tactile |
 |---|---|---|---|
 | Se déplacer | Q / D ou ← / → | stick ou croix | pouce gauche, n'importe où à gauche |
-| Courir | Maj maintenu | gâchette droite | stick poussé à fond |
-| Sauter, double saut | Espace (garder appuyé = plus haut) | A | bouton ailes |
+| Courir | Maj maintenu (ou tout le temps : Options, Jeu) | stick à fond, ou clic du stick gauche | stick poussé à fond |
+| Sauter, double saut | Espace (garder appuyé = plus haut et plus loin) | A | bouton ailes |
 | Descendre d'une plateforme | S ou ↓ | bas | stick vers le bas |
 | Grimper d'un rebord | Z, ↑ ou Espace | haut ou A | stick vers le haut |
 | Esquiver, puis Dash abyssal | Maj en appui bref, ou L | B | bouton capuchon |
@@ -55,24 +55,25 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Coup vers le haut, vers le bas | Z ou S + attaque | croix + X | stick + arme |
 | Coup chargé | attaque maintenue, puis relâchée | X maintenu | arme maintenue |
 | Renvoyer un projectile | une attaque, au bon moment | X | bouton de l'arme |
-| Parer, quand une étoile d'or s'allume sur l'ennemi | F | LB | bouton poing |
-| Changer d'arme | A, molette ou 1 à 4 | clic du stick gauche | toucher l'arme, en haut à gauche |
+| Parer, quand une étoile d'or s'allume sur l'ennemi | clic droit ou F | LB | bouton poing |
+| Changer d'arme | molette, 1 à 4 ou G | clic du stick droit | toucher l'arme, en haut à gauche |
 | Casser une jarre, un tonneau, une caisse | n'importe quel coup | X | bouton de l'arme |
 | Interagir | E | Y | main (apparaît à côté d'un objet) |
 | Changer l'Echo en vie | E maintenu, immobile | Y maintenu | cœur maintenu (apparaît si tu es blessé) |
-| Onde spectrale | clic droit, R ou K | RB | son icône |
-| Griffe dimensionnelle | T | clic du stick droit | son icône |
-| Vision des souvenirs | C | gâchette gauche | son icône |
+| Onde spectrale | R ou K | RB | son icône |
+| Griffe dimensionnelle | C | gâchette gauche | son icône |
+| Vision des souvenirs | A | gâchette droite | son icône |
 | Suspens, qui arrête le temps (acte II) | X | stick droit vers le haut | son icône |
-| Double (acte II) | G | stick droit vers le bas | son icône |
+| Double (acte II) | W | stick droit vers le bas | son icône |
 | Planer (acte II) | Espace maintenu en tombant | A maintenu | bouton ailes maintenu |
 | S'accrocher à un anneau (acte III) | E, en l'air | Y | main |
 | Plonger dans le schiste (acte III) | Maj en appui bref, vers lui | B, vers lui | bouton capuchon |
 | Basculer autrefois, ou à l'envers (actes III et IV) | V | stick droit vers la gauche | son icône |
-| Envoyer le canari (acte IV) | B (avec Z ou S : en haut, en bas) | stick droit vers la droite | son icône |
+| Envoyer le canari (acte IV) | T (avec Z ou S : en haut, en bas) | stick droit vers la droite | son icône |
 | Carte | Tab ou M | Select (Vue) | bouton carte |
+| Savoir où aller | la carte : le fanion rouge | pareil | pareil |
 | Carnet : quêtes, inventaire, armes, pouvoirs, talismans, garde-robe | I | menu pause | menu pause |
-| Voyager vers une autre lanterne | près d'une lanterne : la carte, puis « Voyager » | pareil | pareil |
+| Voyager vers une autre lanterne | la carte, une lanterne allumée, puis « Voyager » | pareil | pareil |
 | Regarder plus haut, plus bas | Z ou S maintenu, à l'arrêt | croix ou stick maintenu | stick maintenu |
 | Pause | Échap ou P | Start | bouton pause |
 | Passer une cinématique | n'importe quelle touche, deux fois | A, deux fois | deux touches sur l'écran |

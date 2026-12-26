@@ -21,8 +21,9 @@ import grandeur from './scenarios/grandeur.mjs';
 import redite from './scenarios/redite.mjs';
 import guet from './scenarios/guet.mjs';
 import parade from './scenarios/parade.mjs';
+import sensations from './scenarios/sensations.mjs';
 
-const scenarios = { ...ruines, ...parade, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur, ...heures, ...saga, ...paroles, ...grandeur, ...redite, ...guet };
+const scenarios = { ...ruines, ...parade, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur, ...heures, ...saga, ...paroles, ...grandeur, ...redite, ...guet, ...sensations };
 const wanted = process.argv.slice(2), unknown = wanted.filter((n) => !scenarios[n]);
 if (unknown.length) { console.log(`Scénarios inconnus : ${unknown.join(', ')}. Il y a : ${Object.keys(scenarios).join(', ')}.`); process.exit(1); }
 

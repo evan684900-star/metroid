@@ -3,6 +3,7 @@
 import { bindings } from '../core/bindings.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { settings } from '../core/settings.js';
 import { WEAPONS } from '../data/weapons.js';
 import { POWERS } from '../data/powers.js';
 import { h, badge } from './dom.js';
@@ -78,6 +79,7 @@ export function keycaps(combo) {
   // Au doigt et à la manette, esquiver a son propre bouton ; se recueillir aussi, au doigt.
   if (onTouch()) combo = { 'run!': 'dodge', 'run…': 'run', 'interact…': 'heal…' }[combo] ?? combo;
   else if (input.device === 'manette' && combo === 'run!') combo = 'dodge';
+  else if (combo === 'run!' && settings.is('sprint', 'toujours')) combo = 'run';
   const how = { '…': ' maintenu', '!': ' bref' }[combo.at(-1)] ?? '';
   const caps = combo.replace(/[…!]/, '').split('+').flatMap((a, i) => (i ? [' + ', cap(a)] : [cap(a)]));
   return how ? [...caps, how] : caps;

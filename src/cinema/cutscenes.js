@@ -12,6 +12,7 @@ import { charmImage } from '../art/charms.js';
 import { TALISMANS } from '../data/talismans.js';
 import { audio } from '../core/audio.js';
 import { Choir } from '../life/Choir.js';
+import { HUE } from '../data/hues.js';
 
 export const NIGHT = [4, 5, 16];
 
@@ -386,6 +387,29 @@ export const embark = (s, lantern) => async (d) => {
     player.setAlpha(1 - t); s.eonGlow.setAlpha(1 - t); s.companion.setAlpha(1 - t);
     effects.sparks.emitParticleAt(from.x + (x - from.x) * t + (Math.random() - 0.5) * 22 * (1 - t), from.y + (y - from.y) * t + (Math.random() - 0.5) * 30 * (1 - t), 2);
     lantern.light.radius = lantern.glow + t * 120;
+  }, 'in');
+  player.pose = null;
+};
+
+/** Loin de toute lanterne, il souffle sur sa propre braise : elle le ramène à une flamme sœur. */
+export const kindred = (s) => async (d) => {
+  const { player, rig, effects, lighting } = s, x = player.x + player.facing * 9, y = player.y - 25;
+  player.script = {};
+  Object.assign(rig.cine, { x: player.x, y: player.y - 40, mix: 0 });
+  d.to(rig.cine, { mix: 0.7 }, 0.8);
+  player.pose = 'kneel';
+  const ember = s.add.image(x, y, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setScale(0.05);
+  const light = lighting.add({ x, y, radius: 30, power: 0, hue: HUE.or, mist: 1 });
+  d.sound('voyage');
+  await d.run(0.55, (t) => { ember.setScale(0.05 + t * 0.35); light.power = t; light.radius = 30 + t * 70; effects.sparks.emitParticleAt(x + (Math.random() - 0.5) * 26, y + 16 - Math.random() * 8, 1); }, 'out');
+  s.cameras.main.fadeOut(900, 255, 190, 96);
+  effects.ring(x, y, 'glow-warm', 2.2);
+  await d.run(0.85, (t) => {
+    player.setAlpha(1 - t); s.eonGlow.setAlpha(1 - t); s.companion.setAlpha(1 - t);
+    ember.setScale(0.4 + t * 0.9);
+    light.radius = 100 + t * 120;
+    const a = Math.random() * Math.PI * 2, far = 30 * (1 - t);
+    effects.sparks.emitParticleAt(x + Math.cos(a) * far, y + Math.sin(a) * far, 2);
   }, 'in');
   player.pose = null;
 };

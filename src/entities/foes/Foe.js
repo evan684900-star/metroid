@@ -42,6 +42,8 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.touch = stats.touch;
     this.touchPower = 1;
     this.rest = 0.4 + Math.random() * 0.6;
+    this.breather = 0;            // le temps de souffler après une attaque : rien ne l'écourte
+    this.striking = false;
     this.noticed = false;
     this.dead = false;
     this.gone = false;
@@ -155,12 +157,23 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     if (this.wear || this.stunned) this.#bleed(dt);
     if (this.state !== 'stunned' && this.poise < this.stats.poise) this.poise = Math.min(this.stats.poise, this.poise + dt * this.stats.poise * 0.16);
     this.rest -= dt * settings.difficulty.pace;
+    this.#breathe(dt);
     const dx = player.x - this.x, dy = player.y - this.y;
     this.gap = { x: Math.abs(dx), y: Math.abs(dy), dir: Math.sign(dx) || 1, dx, dy };
     const sees = !player.dead && !player.script && Math.hypot(dx, dy) < this.stats.sight * (this.noticed ? 1.5 : 1) && this.#clear(player);
     if (sees && !this.noticed) { this.noticed = true; this.rest = Math.max(this.rest, 0.35); this.notice(); }
     if (!sees && this.noticed && this.clock > 2.5) this.noticed = false;
     this.think(dt, player, this.gap);
+  }
+
+  /** Une attaque finie, il souffle : personne ne frappe sans arrêt, même sonné, même en colère. Les gardiens ont leur propre rythme. */
+  #breathe(dt) {
+    if (this.stats.boss) return;
+    const { attacking } = this;
+    if (attacking && !this.striking) this.combat.starts();
+    if (!attacking && this.striking) this.breather = settings.difficulty.breath * (0.85 + Math.random() * 0.4);
+    this.striking = attacking;
+    if ((this.breather -= dt) > 0) this.rest = Math.max(this.rest, this.breather);
   }
 
   /** Rien de solide entre lui et Eon. */
