@@ -43,6 +43,11 @@ async boutique() {
   await page.evaluate(async () => { netherion.save.data.grelots = 5; });
   await page.evaluate(() => netherion.ui.shop.visit('coiffe'));
   await page.locator('[data-good="chat"]').first().click();
+  // En allant vers « Acheter », la souris passe sur d'autres articles : le choix ne bouge pas.
+  const passes = await page.evaluate(() => [...document.querySelectorAll('[data-screen=shop] .wares button')].slice(0, 6).map((b) => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
+  for (const [x, y] of passes) await page.mouse.move(x, y, { steps: 3 });
+  const kept0 = await page.evaluate(() => document.querySelector('[data-screen=shop] .wares .chosen').dataset.good);
+  check('survoler un article ne change pas le choix', kept0 === 'chat', kept0);
   await page.locator('[data-screen=shop] .act').click({ force: true, timeout: 2000 }).catch(() => {});
   check('sans grelots, pas de chapeau', await purse(page) === 5 && (await data(page)).owned.length === 3);
 

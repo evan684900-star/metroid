@@ -18,6 +18,59 @@ const TOOLS = () => {
 };
 
 export default {
+// Tombé trop tôt dans les Mines : le voile s'explique, et un simple saut suffit à remonter.
+async remonte() {
+  const page = await resume(game('mines', 123, 26, { lanterns: ['nef', 'galerie', 'lac', 'vestibule'], zones: ['ruines'], abilities: [], flags: { greatDoorOpen: true } }));
+  await calm(page);
+  await page.waitForTimeout(1200);
+  await page.keyboard.down('KeyA');
+  await page.waitForTimeout(1500);
+  await page.keyboard.up('KeyA');
+  const said = await page.evaluate(() => document.querySelector('.toast')?.textContent ?? '');
+  check('un voile fermé dit ce qui manque', /Dash abyssal/.test(said), said);
+  await shot(page, '92-voile-ferme');
+  const way = await page.evaluate(async () => (await import('/src/data/route.js')).route().way);
+  check('la carte dit de remonter le puits', /remonter le puits/.test(way), way);
+  const end = await page.evaluate(async (steps) => {
+    const scene = netherion.game.scene.getScene('Game'), e = scene.player, held = new Set();
+    const key = (code, on) => { if (on === held.has(code)) return; if (on) held.add(code); else held.delete(code); window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, key: code, bubbles: true })); };
+    const x = () => e.x / 16, y = () => e.y / 16, frame = () => new Promise((r) => requestAnimationFrame(r)), here = () => netherion.save.data.room === 'mines' && !scene.busy;
+    const steer = (to, slack) => { key('KeyD', x() < to - slack); key('KeyA', x() > to + slack); };
+    e.setPosition(147 * 16, 26 * 16); scene.combat.foes.forEach((f) => { f.stats = { ...f.stats, sight: 0 }; });
+    for (const [from, to, goal] of steps) for (let n = 0; n < 4 && here() && y() > goal + 0.3; n++) {
+      for (let f = 0; f < 240 && here() && (Math.abs(x() - from) > 0.3 || Math.abs(e.body.velocity.x) > 20); f++) { steer(from, 0.2); await frame(); }
+      key('Space', true);
+      for (let f = 0; f < 80 && here(); f++) { steer(to, 0.25); await frame(); if (f > 8 && e.grounded) break; }
+      for (const k of [...held]) key(k, false);
+      for (let f = 0; f < 8; f++) await frame();
+    }
+    await new Promise((r) => { setTimeout(r, 1500); });
+    return `${netherion.save.data.room} ${x().toFixed(1)},${y().toFixed(1)}`;
+  }, [[145, 144, 22], [144.8, 147, 20], [147.5, 147.5, 16], [146.6, 144.6, 14], [144.8, 147, 12], [147.5, 147.5, 10], [147.5, 147.5, 6], [147.5, 147.5, 2], [147.5, 147.5, -2]]);
+  check('et un simple saut suffit à remonter au Reliquaire', end.startsWith('reliquaire'), end);
+},
+
+// Une erreur au milieu d'une image ne fige pas la partie.
+async increvable() {
+  const page = await resume(game('reliquaire', 48, 40, { lanterns: ['vestibule'] }), { peace: false });
+  await calm(page);
+  const after = await page.evaluate(async () => {
+    const s = netherion.game.scene.getScene('Game'), told = window.reportError; let heard = 0;
+    window.reportError = () => { heard++; };
+    s.time.delayedCall(0, () => { throw new Error('exprès'); });
+    await new Promise((r) => { setTimeout(r, 400); });
+    const from = netherion.save.data.playTime;
+    await new Promise((r) => { setTimeout(r, 600); });
+    window.reportError = told;
+    // Un gardien déjà parti : son dernier effet, en retard, ne doit rien casser.
+    const foe = s.combat.foes[0], had = !!foe; let heart = null;
+    if (had) { foe.gone = true; await new Promise((r) => { setTimeout(r, 300); }); heart = foe.heart.y; }
+    return { heard, played: netherion.save.data.playTime - from, had, heart };
+  });
+  check('le jeu continue après une erreur, et la signale', after.heard >= 1 && after.played > 0.1, JSON.stringify(after));
+  check('un ennemi disparu a encore un cœur pour ses effets', !after.had || Number.isFinite(after.heart), JSON.stringify(after));
+},
+
 // « Je suis bloqué » : la carte, le journal et Dame Mitaine disent où aller.
 async perdu() {
   const page = await resume(game('reliquaire', 30, 40, { lanterns: ['nef', 'galerie', 'lac', 'vestibule'], zones: ['ruines'], explored: { seuil: [0, 1], reliquaire: [0, 1] }, talks: ['mitaine-1'], flags: { greatDoorOpen: true } }));

@@ -263,7 +263,8 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     return false;
   }
 
-  get heart() { return { x: this.x, y: this.body.center.y }; }
+  /** Son milieu. Un effet en retard peut encore le demander quand le corps n'est plus là. */
+  get heart() { return { x: this.x, y: this.body?.center.y ?? this.y - this.stats.body[1] / 2 }; }
 
   /** Il vient de passer un cap : quelque chose cède en lui, et ça se voit. */
   #weaken() {

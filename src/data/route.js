@@ -77,10 +77,15 @@ const WAYS = new Map([
 ]);
 function relicRoom(id) { const room = rooms.find((r) => r.relics?.some((x) => x.id === id)); return room?.where ?? (room ? `quelque part : ${room.title}` : 'quelque part'); }
 
+/** Tombé dans les Mines par le trou près de Dame Mitaine, avant d'avoir le Dash : rien ne s'y ouvre encore. */
+const astray = () => save.data.room === 'mines' && !can('dash');
+const BACK = 'Les Mines ne s’ouvrent pas encore. Tout à droite de la salle, remonter le puits de plateforme en plateforme jusqu’à Dame Mitaine.';
+
 /** Où aller maintenant : { step, way, at: { room, x, y } }, ou `null` quand il n'y a plus qu'à flâner. */
 export function route() {
   const step = objective(), found = WAYS.get(step);
   if (!found) return null;
   const [way, place] = found;
-  return { step, way: typeof way === 'function' ? way() : way, at: place() };
+  const said = typeof way === 'function' ? way() : way;
+  return { step, way: astray() ? `${BACK} ${said}` : said, at: place() };
 }

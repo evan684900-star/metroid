@@ -2,6 +2,7 @@
 // Une tuile du jeu = un pixel ; `room.map` place chaque salle dans le monde.
 import { ROOMS } from '../data/rooms/index.js';
 import { save } from '../core/save.js';
+import { POWER_OF } from '../data/barred.js';
 import { explored } from '../data/completion.js';
 import { late, letters, pieces } from '../data/acts.js';
 import { perk } from '../systems/Perks.js';
@@ -15,7 +16,7 @@ const INK = {
   fosse: ['#28323e', '#3f6a80', '#c4d0c8'], mer: ['#3e2630', '#7a3a24', '#ff9a50'], corons: ['#3a4c6c', '#6a9ac0', '#f0f6f6'], clocher: ['#5a3458', '#8a6aa0', '#ffd49a'],
   mure: ['#302c28', '#46606a', '#c8c094'], envers: ['#5c5678', '#8aa0c8', '#f6f2ff'], remontee: ['#543c34', '#6a8ab0', '#ffe4a0'],
 };
-export const POWER_OF = { ronces: 'weapon', herse: 'onde', voile: 'dash', cicatrice: 'griffe', mur: 'vision', hachoir: 'suspens', toile: 'braise', grille: 'double', heure: 'heure', sonnette: 'canari' };
+export { POWER_OF };
 /** Couleur d'un passage fermé : celle du pouvoir qui l'ouvre. */
 export const LOCK = { weapon: '#f6eed8', onde: '#86ece0', dash: '#c49bff', griffe: '#ff7d9a', vision: '#ffc45a', suspens: '#9fc4ff', braise: '#ff9a4a', double: '#8fd8ff', essor: '#f4a0b8', heure: '#ffe9a0', filin: '#f4dca8', plongee: '#8fa6c0', autrefois: '#e8c48a', canari: '#ffe68a', envers: '#9fe0ff' };
 

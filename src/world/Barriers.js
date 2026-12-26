@@ -9,8 +9,12 @@ import { HourDoor } from '../entities/barriers/HourDoor.js';
 import { HollowWall } from '../entities/barriers/HollowWall.js';
 import { BellDoor } from '../entities/barriers/BellDoor.js';
 import { MemoryWall } from '../entities/barriers/MemoryWall.js';
+import { BARRED, POWER_OF } from '../data/barred.js';
+import { bus } from '../core/bus.js';
+import { save } from '../core/save.js';
 
 const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor, sonnette: BellDoor, creux: HollowWall, scelle: HollowWall };
+const PUSH = 0.35;            // secondes à pousser un obstacle avant qu'il s'explique
 
 /** Tous les obstacles d'une salle, et ce qui les fait céder. */
 export class Barriers {
@@ -44,5 +48,19 @@ export class Barriers {
   inVeil(player) { return this.list.some((b) => b instanceof Veil && b.holds(player)); }
 
   /** Les herses à minuterie attendent que le temps reprenne ; le reste vit sa vie. */
-  update(dt, time, world = dt) { for (const b of this.list) b.update(b instanceof Portcullis ? world : dt, time, this.scene.player, this.scene.effects); }
+  update(dt, time, world = dt) {
+    for (const b of this.list) b.update(b instanceof Portcullis ? world : dt, time, this.scene.player, this.scene.effects);
+    this.#explain(dt);
+  }
+
+  /** Eon pousse un passage qu'il ne sait pas encore ouvrir : on lui dit ce qui manque, une fois. */
+  #explain(dt) {
+    const { player, busy } = this.scene, { body } = player, push = body.blocked.right || body.touching.right ? 1 : body.blocked.left || body.touching.left ? -1 : 0;
+    const wall = push && !busy && !player.dead ? this.list.find((b) => !b.told && !b.opened && b.bottom > body.top + 4 && b.top < body.bottom - 4 && Math.abs(push > 0 ? body.right - b.left : body.left - (b.left + b.width)) < 4) : null;
+    if (!wall) { this.pushed = 0; return; }
+    if ((this.pushed = (this.pushed ?? 0) + dt) < PUSH) return;
+    wall.told = true;
+    const power = wall.data.by ?? POWER_OF[wall.data.type], { weapons, abilities } = save.data;
+    if (BARRED[power] && !(power === 'weapon' ? weapons.length : abilities.includes(power))) bus.emit('message', { text: [`${BARRED[power]} Pas encore : la carte `, { key: 'map' }, ' montre où aller d’abord.'], seconds: 6 });
+  }
 }

@@ -49,7 +49,7 @@ export class Guide {
 
   #advise(player) {
     const tx = player.x / TILE, ty = player.y / TILE - 0.5;
-    const zone = this.hints.find((h) => tx > h.x && tx < h.x + h.w && ty > h.y && ty < h.y + h.h && (!h.until || !save.data.flags[h.until]) && (!h.item || save.data.items.includes(h.item)));
+    const zone = this.hints.find((h) => tx > h.x && tx < h.x + h.w && ty > h.y && ty < h.y + h.h && (!h.until || !save.data.flags[h.until]) && (!h.item || save.data.items.includes(h.item)) && (!h.power || save.data.abilities.includes(h.power)));
     const id = zone && !this.scene.busy ? zone.id : null;
     if (id === this.hint) return;
     this.hint = id;

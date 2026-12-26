@@ -205,7 +205,8 @@ export class UI {
     this.root.addEventListener('pointerover', (e) => {
       if (!moved(e)) return;
       const button = e.target.closest('.screen :is(button:not(:disabled), a[href])');
-      if (button && !this.listening && button.tabIndex >= 0 && e.pointerType === 'mouse' && document.activeElement !== button && document.activeElement?.tagName !== 'TEXTAREA') button.focus({ preventScroll: true });
+      // Sur une étagère, on choisit d'un clic : sinon, en allant vers « Acheter », la souris change d'article en route.
+      if (button && !button.closest('.shelf') && !this.listening && button.tabIndex >= 0 && e.pointerType === 'mouse' && document.activeElement !== button && document.activeElement?.tagName !== 'TEXTAREA') button.focus({ preventScroll: true });
     });
   }
 

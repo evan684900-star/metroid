@@ -36,6 +36,8 @@ const game = new Phaser.Game({
 });
 
 keepViewportFitted(game);
+// Une erreur au milieu d'une image arrêterait Phaser pour de bon. On la signale, et l'image suivante vient quand même.
+game.events.once('step', () => { const { loop } = game, { callback } = loop; loop.callback = (...now) => { try { callback(...now); } catch (error) { reportError(error); } }; });
 const flow = new Flow(game, ui);
 bus.on('ready', () => flow.showTitle());
 ui.eon = () => { const { player, story, arena } = game.scene.getScene('Game'); return { x: player?.x ?? 0, y: player?.y ?? 0, harbor: story?.harbor ?? null, stranded: story ? story.stranded : 'reve', dueling: !!arena?.fighting }; };

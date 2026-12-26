@@ -191,7 +191,7 @@ export const reliquaire = {
   ],
 
   hints: [
-    { id: 'down', x: 34, y: 34, w: 7, h: 8 },
+    { id: 'down', x: 34, y: 34, w: 7, h: 8, power: 'dash' },      // plus tôt, ce trou ne mène qu'à une impasse des Mines
     { id: 'grab', x: 89, y: 66, w: 24, h: 10 },
     { id: 'timed', x: 83, y: 47, w: 6, h: 7 },
   ],

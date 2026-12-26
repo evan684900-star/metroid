@@ -364,6 +364,7 @@ body:has(.herald.on) .zone, body:has(.outcry.on) .zone { opacity: 0; }
 .shelf button small { color: var(--mist); font-size: 0.84em; white-space: nowrap; }
 .shelf button.done { color: var(--mist); }
 .shelf button.chosen { background: rgb(44 58 102 / 0.5); border-color: var(--stone); }
+@media (hover: hover) { .shelf button:hover:not(:disabled, :focus, .chosen) { background: rgb(44 58 102 / 0.32); } }
 .shelf button:focus { background: var(--stone); border-color: var(--scarf); color: #fff; }
 .shelf .note, .tally { padding: 0.3em 0; color: var(--mist); font-size: 0.9em; }
 .tally { margin-top: 1.2em; }

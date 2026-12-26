@@ -7,7 +7,7 @@ export class Folio {
     this.shelf = root.querySelector('.shelf');
     this.page = root.querySelector('.page');
     this.entries = new Map();
-    // Au doigt, le premier appui montre et le second agit ; à la souris, survoler montre déjà.
+    // Au doigt comme à la souris, le premier appui montre et le second agit. Survoler ne choisit rien.
     root.addEventListener('pointerdown', () => { this.before = this.chosen; }, true);
     root.addEventListener('focusin', (e) => { const button = e.target.closest('.shelf button'); if (this.entries.has(button)) this.#pick(button); });
   }
