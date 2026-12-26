@@ -73,4 +73,4 @@ export function spellOf(scene, name, tint, grand = false) {
 }
 
 /** Ceux d'Eon servent tout le temps : prêts dès le départ, pour ne rien fabriquer en plein combat. */
-export const HANDY = [['anneau', 'echo'], ['sceau', 'echo'], ['anneau', 'or'], ['sceau', 'or'], ['anneau', 'faille'], ['souffle', 'echo'], ['trait', 'faille'], ['poussiere', 'os'], ['entaille', 'faille'], ['elan', 'echo'], ['colonne', 'or'], ['etincelles', 'seve']];
+export const HANDY = [['anneau', 'echo'], ['sceau', 'echo'], ['anneau', 'or'], ['sceau', 'or'], ['anneau', 'faille'], ['souffle', 'echo'], ['trait', 'faille'], ['poussiere', 'echo'], ['poussiere', 'os'], ['entaille', 'faille'], ['elan', 'echo'], ['colonne', 'or'], ['etincelles', 'seve']];

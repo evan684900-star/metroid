@@ -68,7 +68,8 @@ const QUESTIONS = {
       for (const l of room.lanterns ?? []) stands(`lanterne ${l.id}`, l.x - 21 / 16, l.y);
       for (const p of room.people ?? []) if (p.dock) stands(`quai ${p.dock}`, p.x - 2.4, p.y);
       for (const other of Object.values(ROOMS)) if (other.door?.to === room.id) stands(`porte de ${other.id}`, other.door.at.x, other.door.at.y);
-      for (const [type, x, y] of room.foes) if ((type === 'squale' ? !grid.loose(Math.floor(x), Math.floor(y) - 1) && grid.solid(Math.floor(x), Math.floor(y) - 1) : grid.solid(Math.floor(x), Math.floor(y) - 1))) wrong.push(`${room.id}, ${type} : ${x},${y}`);
+      for (const [type, x, y] of room.foes) if (type === 'renverse' && grid.solid(Math.floor(x), Math.floor(y) - 1) && !grid.solid(Math.floor(x), Math.floor(y))) continue;      // pendu au plafond
+      else if ((type === 'squale' ? !grid.loose(Math.floor(x), Math.floor(y) - 1) && grid.solid(Math.floor(x), Math.floor(y) - 1) : grid.solid(Math.floor(x), Math.floor(y) - 1))) wrong.push(`${room.id}, ${type} : ${x},${y}`);
     }
     return wrong;
   },

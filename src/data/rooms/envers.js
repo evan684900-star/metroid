@@ -78,7 +78,7 @@ export const envers = {
   foes: [
     ['index', 208, 36], ['index', 152, 31], ['chute', 184, 34], ['chute', 168, 34], ['index', 122, 64], ['chute', 130, 20], ['index', 112, 48], ['index', 131, 38], ['chute', 118, 74],
     ['index', 100, 90], ['index', 66, 90], ['chute', 86, 80], ['index', 84, 22], ['index', 79, 48],
-    ['renverse', 224.5, 36], ['renverse', 112, 8], ['renverse', 126.6, 64], ['renverse', 88, 90], ['renverse', 98, 22],
+    ['renverse', 222.6, 36], ['renverse', 112, 8], ['renverse', 126.6, 64], ['renverse', 88, 90], ['renverse', 98, 22],
   ],
   hints: [{ id: 'envers', x: 196, y: 24, w: 24, h: 12, item: 'envers' }],
   props: [

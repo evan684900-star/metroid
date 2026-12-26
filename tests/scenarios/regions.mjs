@@ -43,11 +43,12 @@ export const tableau = (more, ...kinds) => async () => {
         // Au-dessus de l'eau, il n'y a que les barques.
         const boat = kind === 'meduse' && s.movers.rides.reduce((a, b) => (Math.abs(a.x - foe.x) < Math.abs(b.x - foe.x) ? a : b));
         if (boat) { s.player.placeAt(boat.body.center.x, boat.body.y - 1); s.rig.snap(); return; }
-        for (const dx of [-64, 64, -44, 44, -28, 28]) {
+        // Au même étage d'abord : en contrebas, un rebord peut le cacher.
+        for (const deep of [2, 12]) for (const dx of [-64, 64, -44, 44, -28, 28]) {
           const tx = Math.floor((foe.x + dx) / 16); let ty = Math.floor(foe.y / 16 - 0.1), n = 0;
           if (grid.solid(tx, ty)) continue;
-          while (n++ < 12 && grid.at(tx, ty + 1) < 0) ty++;
-          if (n < 12) { s.player.placeAt((tx + 0.5) * 16, (ty + 1) * 16); s.rig.snap(); return; }
+          while (n++ < deep && grid.at(tx, ty + 1) < 0) ty++;
+          if (n < deep) { s.player.placeAt((tx + 0.5) * 16, (ty + 1) * 16); s.rig.snap(); return; }
         }
         // Rien où poser le pied près de lui : on tient Eon en l'air, juste dessous.
         const x = foe.x + 24, y = foe.y + 66;
