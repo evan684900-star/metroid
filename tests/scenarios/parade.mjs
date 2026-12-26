@@ -103,10 +103,16 @@ async sixieme() {
     const star = parry.glint.bind(parry), done = partner.onParried; parry.glint = (...a) => { press = clock + 0.2; star(...a); }; partner.onParried = () => { parried++; done(); };
     s.events.on('update', (_, ms) => { clock += Math.min(ms, 50) / 1000; if (clock >= press) { press = Infinity; bot.tap('KeyF', 0, 60); } });
     let title = '';
-    for (const t = performance.now(); performance.now() - t < 26000 && lessons.partner;) { await bot.until(80); title ||= /Parer/.test(document.querySelector('.lesson')?.innerText ?? '') ? 'Parer' : ''; if (Math.abs(player.x - partner.x) > 90) player.placeAt(partner.x + 50, partner.y); }
-    return { title, parried, over: !lessons.partner };
+    for (const t = performance.now(); performance.now() - t < 26000 && lessons.partner && lessons.lesson.id !== 'soin';) { await bot.until(80); title ||= /Parer/.test(document.querySelector('.lesson')?.innerText ?? '') ? 'Parer' : ''; if (Math.abs(player.x - partner.x) > 90) player.placeAt(partner.x + 50, partner.y); }
+    // La septième : il est blessé pour de rire, et se soigne pour de vrai.
+    const { vitals } = player, hurt = vitals.hp, last = lessons.lesson?.id;
+    await bot.until(400);
+    for (let n = 0; n < 4 && lessons.partner && !(lessons.pause > 0); n++) await bot.tap('KeyE', 0, 1000);
+    for (const t = performance.now(); performance.now() - t < 5000 && lessons.partner;) await bot.until(80);
+    return { title, parried, last, hurt: hurt < vitals.maxHp, healed: vitals.hp > hurt, over: !lessons.partner };
   });
-  check('la sixième leçon apprend à parer', out.title === 'Parer' && out.parried >= 2 && out.over, JSON.stringify(out));
+  check('la sixième leçon apprend à parer', out.title === 'Parer' && out.parried >= 2 && out.last === 'soin', JSON.stringify(out));
+  check('la septième apprend à se soigner, et finit l’entraînement', out.hurt && out.healed && out.over, JSON.stringify(out));
   const keys = await page.evaluate(async () => {
     const { storage } = await import('/src/core/storage.js');
     storage.write('keys', { keys: { vision: ['KeyF'] }, pad: { swap: ['B4'] } });

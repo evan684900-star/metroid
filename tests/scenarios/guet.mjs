@@ -77,8 +77,11 @@ async guetEtancon() {
   check('debout, ses jambes arrêtent la lame ; un coup vers le haut, non', await until(page, () => foe.state === 'patrol') && await scene(page, (s) => { s.player.placeAt(foe.x - 60, foe.home.y); return foe.guards({ kind: 'arme', move: { anim: 'epee-1' } }, 1) && !foe.guards({ kind: 'arme', move: { anim: 'epee-haut' } }, 1); }), await told(page));
   check('le pied planté, il est à portée', await until(page, () => foe.state === 'open' && !foe.guards({ kind: 'arme', move: { anim: 'epee-1' } }, 1)), await told(page));
   await shot(page, 'guet-etancon');
-  await until(page, () => foe.state === 'patrol');
-  await scene(page, (s) => { foe.rest = 0; s.player.placeAt(foe.x + 2, foe.home.y); });
+  // Un coup de pied peut le repousser : on se remet dessous jusqu'à ce qu'il s'asseye.
+  await scene(page, async (s) => {
+    const t = performance.now();
+    while (performance.now() - t < 9000 && !log.states.includes('squat')) { if (foe.state === 'patrol') { foe.rest = 0; s.player.placeAt(foe.x + 2, foe.home.y); } await new Promise((r) => setTimeout(r, 60)); }
+  });
   check('on se met dessous : il s’assoit', await until(page, () => log.states.includes('squat')), await told(page));
 },
 
