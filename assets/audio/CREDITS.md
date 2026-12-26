@@ -13,6 +13,14 @@ marimba, cloches tubulaires, cymbales, timbales, gong et grelots de traîneau (l
 jouent en *spiccato* : une note, un coup d'archet sec. Pour la treizième heure s'ajoutent les
 *pizzicati* des violons et des altos, la trompette bouchée, et des bois et des cuivres piqués.
 
+Pendant les combats de gardiens, un groupe de rock rejoint l'orchestre (`tools/audio/rock.py` et
+`battles.py`) : batterie, basse et guitares saturées, à partir de coups et de notes enregistrés un par un,
+tous en CC0 sur [Freesound](https://freesound.org) :
+
+- guitare : *DIY birch guitar single notes*, de **ntnvsl** (pack 34051) ;
+- batterie : *Drums Kit Summer 2020*, de **Uberproduktion** (pack 29790), et *Drumset 1shots, Sonor
+  Powerstation*, de **xaq9000** (pack 31213).
+
 Les actes III et IV reposent sur deux airs réels, tous deux dans le domaine public :
 
 - **« Aus tiefer Not schrei ich zu dir »** (« Du fond de la détresse, je crie vers toi »), le choral
@@ -38,7 +46,8 @@ Séparés pendant tout le jeu, les deux airs finissent joués en même temps, l'
 | `fosse.mp3`, `mer.mp3`, `corons.mp3`, `clocher.mp3` | Là-haut. La cloche du Clocher sonne toutes les deux secondes, et le jeu suit la musique |
 | `mure.mp3`, `envers.mp3`, `remontee.mp3` | la chanson entière ; dans `envers.mp3`, les mélodies vont à reculons |
 | `aube.mp3` | Aube, et les scènes calmes |
-| `boss.mp3` | Gardien, Reine et Dévoreur |
+| `champion.mp3` | les champions, ces ennemis qui ont gardé un nom |
+| `boss.mp3`, `boss-reine.mp3`, `boss-devoreur.mp3` | Gardien, Reine, Dévoreur |
 | `boss-lame.mp3` | Chevalier du Silence |
 | `boss-coeur.mp3` | Cœur de l'Abîme |
 | `boss-vents.mp3`, `boss-rouage.mp3`, `boss-ville.mp3`, `boss-theatre.mp3`, `boss-hier.mp3` | la Nourrice, l'Horloger, l'Allumeur, Maître Fil, le Roi d'Hier |

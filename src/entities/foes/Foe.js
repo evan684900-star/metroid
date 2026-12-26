@@ -4,7 +4,7 @@ import { EON, FOE_SHEETS } from '../../art/kit.js';
 import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 
-const WORN = [0xffffff, 0xe6c6cc, 0xb88c9a];      // la couleur le quitte peu à peu
+export const WORN = [0xffffff, 0xe6c6cc, 0xb88c9a];      // la couleur le quitte peu à peu
 
 /**
  * Un ennemi. Cette classe gère ce qu'ils ont tous : vie, équilibre, recul,
@@ -58,6 +58,8 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   get grid() { return this.scene.terrain.grid; }
   get attacking() { return ['wind', 'strike'].includes(this.state); }
   get stunned() { return this.state === 'stunned'; }
+  /** Sa couleur du moment. Un champion a la sienne (`dye`). */
+  get tone() { return (this.dye ?? WORN)[this.ruin]; }
   get ruin() { return Math.round((this.wear * 2) / this.stats.worn.length); }
   /** Hors d'atteinte même pour ce qui brise les gardes. */
   get sealed() { return false; }
@@ -127,7 +129,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   step(dt, player) {
     this.dt = dt;
     this.clock += dt;
-    if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(WORN[this.ruin]).setTintMode(Phaser.TintModes.MULTIPLY);
+    if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(this.tone).setTintMode(Phaser.TintModes.MULTIPLY);
     if (this.dead) { this.rot(dt); return; }
     if (this.wear || this.stunned) this.#bleed(dt);
     if (this.state !== 'stunned' && this.poise < this.stats.poise) this.poise = Math.min(this.stats.poise, this.poise + dt * this.stats.poise * 0.16);
@@ -205,7 +207,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.stopped = null;
     this.body.setVelocity(x, y).setGravityY(g);
     this.anims.resume();
-    this.setTint(WORN[this.ruin]).setTintMode(Phaser.TintModes.MULTIPLY);
+    this.setTint(this.tone).setTintMode(Phaser.TintModes.MULTIPLY);
   }
 
   knocked(dir, push) {

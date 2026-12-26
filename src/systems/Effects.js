@@ -142,6 +142,7 @@ export class Effects {
   spell(name, x, y, tint = 'echo', { scale = 1, flat = 1, angle = 0, back = false, alpha = 1, power = 0.8 } = {}) {
     const grand = scale > 1.45 && hasGrand(name), s = this.once(spellOf(this.scene, name, tint, grand), Math.round(x), Math.round(y), { depth: back ? DEPTH.player - 1 : DEPTH.glow, angle, add: !back });
     s.setOrigin(0.5, SPELLS[name].oy / 96).setScale(grand ? scale / 2 : scale, (grand ? scale / 2 : scale) * flat).setAlpha(alpha);
+    if (grand && settings.is('flashes', 'off')) s.setAlpha(alpha * 0.45);
     if (power) this.scene.lighting.flash(x, y - (SPELLS[name].oy > 60 ? 24 : 0), { hue: (TINTS[tint] ?? [0, tint])[1], radius: 50 + scale * 60, power, life: 0.5 });
     return s;
   }

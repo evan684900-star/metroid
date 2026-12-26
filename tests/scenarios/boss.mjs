@@ -3,9 +3,9 @@ import { calm, check, game, resume, route, saved, scene, shot } from '../robot.m
 
 const ARENAS = {
   gardien: { at: ['mines', 118, 72], music: 'boss', gift: 'griffe' },
-  reine: { at: ['foret', 146, 42], music: 'boss', gift: 'saut' },
+  reine: { at: ['foret', 146, 42], music: 'boss-reine', gift: 'saut' },
   silence: { at: ['cathedrale', 126, 20], music: 'boss-lame', gift: 'vision' },
-  devoreur: { at: ['lac', 134, 80], music: 'boss', gift: 'derniere-note' },
+  devoreur: { at: ['lac', 134, 80], music: 'boss-devoreur', gift: 'derniere-note' },
   coeur: { at: ['coeur', 72, 72], music: 'boss-coeur' },
 };
 const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision'];

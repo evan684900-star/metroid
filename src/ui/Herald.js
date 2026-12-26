@@ -7,7 +7,8 @@ export class Herald {
     this.card = root.querySelector('.herald');
     this.cry = root.querySelector('.outcry');
     bus.on('boss', (boss) => { if (!boss) this.#clear(); else if (boss.epithet) this.#announce(boss); });
-    bus.on('outcry', (line) => { if (!line) { this.cry.classList.remove('on'); return; } const { text, last } = line; this.cry.textContent = text; this.cry.classList.toggle('last', last); this.#play(this.cry, 3.4); });
+    bus.on('champion', (it) => { if (it) this.#announce(it); });
+    bus.on('outcry', (line) => { if (!line) { this.cry.classList.remove('on'); return; } const { text, last } = line; this.card.classList.remove('on'); this.cry.textContent = text; this.cry.classList.toggle('last', last); this.#play(this.cry, 3.4); });
     bus.on('cinema', (on) => { if (on) this.#clear(); });
   }
 

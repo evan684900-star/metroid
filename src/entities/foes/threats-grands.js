@@ -4,6 +4,7 @@ import { DEPTH } from '../../data/constants.js';
 import { HUE } from '../../data/hues.js';
 import { FOE_SHEETS } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
+import { spellOf } from '../../art/magie.js';
 
 const overlap = (body, x, y, w, h) => body.right > x && body.x < x + w && body.bottom > y && body.y < y + h;
 const FALL = 0.34;           // moment du geste où la masse touche le sol
@@ -96,6 +97,8 @@ export class Tide {
   constructor(scene, x, floor, dir, { speed = 190, damage = 18, height = 42, end } = {}) {
     Object.assign(this, { scene, x, floor, dir, speed, damage, height, end, clock: 0 });
     this.body = scene.add.graphics().setDepth(DEPTH.propsFront);
+    // L'écume : une gerbe figée au plus haut, qui bouillonne à l'avant, et une autre dans son dos.
+    this.foam = [0, 1].map((i) => scene.add.sprite(x, floor + 3, spellOf(scene, 'geyser', 'faille'), 9).setOrigin(0.5, 0.8).setDepth(DEPTH.propsFront + 1 - i * 2).setBlendMode(i ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD));
     this.light = scene.lighting.add({ hue: 0xb07cf0, x, y: floor - 24, radius: 110, power: 0.9 });
     audio.play('splash', { near: 0.8, rate: 0.8 });
   }
@@ -118,6 +121,7 @@ export class Tide {
       points.push(new Phaser.Math.Vector2(this.x + dir * 12 * k, floor + 1));
       g.fillStyle(color, alpha).fillPoints(points, true);
     }
+    for (const [i, s] of this.foam.entries()) s.setPosition(Math.round(this.x - dir * (6 + i * 34)), floor + 3).setFrame(11 + Math.floor(this.clock * 12 + i) % 2).setScale(1.15 - i * 0.2, Math.max(0.05, swell * (1.25 - i * 0.3))).setFlipX(Math.floor(this.clock * 6) % 2 === 1);
     const { effects } = scene;
     effects.drops.emitParticleAt(this.x + dir * 4, floor - top, 1);
     if (Math.random() < 0.6) effects.release(this.x - dir * Math.random() * 40, floor - top * Math.random(), [0xf2e4ff, 0xb07cf0, 0x7fe3d8], 1);
@@ -125,5 +129,5 @@ export class Tide {
     return true;
   }
 
-  destroy() { this.body.destroy(); this.scene.lighting.remove(this.light); }
+  destroy() { this.body.destroy(); for (const s of this.foam) s.destroy(); this.scene.lighting.remove(this.light); }
 }

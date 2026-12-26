@@ -303,9 +303,12 @@ textarea:focus { outline: none; border-color: var(--bone); }
 @keyframes slash-in { from { transform: scaleX(0); } }
 .herald > span { display: block; font-size: 1.35em; color: #f0dcc0; text-shadow: 0 0 6px var(--night), 0 2px 0 var(--night); }
 .herald.on > span { animation: rise-in 0.6s 0.8s both; }
+/* Un grand mot à la fois : le nom de la région attend, et sur un petit écran le titre laisse voir le combat. */
+body:has(.herald.on) .zone, body:has(.outcry.on) .zone { opacity: 0; }
+@media (max-height: 500px) { .herald { top: 27%; } .herald strong { font-size: clamp(1.8em, 6vw, 3em); } .herald::before { inset: -1.2em 0 -0.8em; } .herald > span { font-size: 1.1em; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(0.5em); } }
 /* Ce qu'il dit en changeant de phase. */
-.outcry { position: fixed; left: 50%; top: 21%; z-index: 2; translate: -50% 0; width: min(90vw, 26em); text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity 0.6s; font: 400 clamp(1.5em, 4.4vw, 2.7em)/1.05 var(--title); color: #fff2d8; text-shadow: 0 0 14px rgb(255 120 90 / 0.5), 0 0 5px var(--night), 0 3px 0 var(--night); }
+.outcry { position: fixed; left: 50%; top: 21%; z-index: 2; translate: -50% 0; width: min(90vw, 26em); text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity 0.6s; font: 400 clamp(1.5em, 4.4vw, 2.7em)/1.05 var(--title); color: #fff2d8; text-shadow: 0 0 3px var(--night), 0 0 6px var(--night), 0 0 12px var(--night), 0 0 22px var(--night), 0 3px 0 var(--night); }
 .outcry.on { opacity: 1; transition: none; animation: shout 0.4s cubic-bezier(0.1, 0.9, 0.2, 1); }
 .outcry.last { color: #ffb9a4; }
 @keyframes shout { from { opacity: 0; transform: scale(1.5); } }

@@ -14,6 +14,7 @@ const TRACKS = {
   intro: {},
   porte: { then: 'ruines' },     // une fois finie, l'exploration reprend
   reliquaire: { loop: true },
+  champion: { loop: true, fresh: true },
   combat: { loop: true, fresh: true },   // repart toujours du début
   trone: {},
   // Les régions (tools/audio/regions.py)

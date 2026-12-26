@@ -1,7 +1,7 @@
 // La garde-robe d'Eon : sept façons de se faire remarquer, aucune ne change ses forces.
 //
 // Chaque rayon range ses pièces par identifiant. `price` : grelots ; `after` : gardiens
-// à vaincre avant que Dame Mitaine ne la sorte ; `boss` : trophée, il ne s'achète pas.
+// à vaincre avant que Dame Mitaine ne la sorte ; `boss` et `champion` : trophées, ils ne s'achètent pas.
 //
 // Teintures : du plus sombre au plus clair. Une valeur absente laisse la couleur d'origine.
 
@@ -34,6 +34,10 @@ const MANTEAUX = {
   ardoise: m('Toit qui penche', 240, 'Taillé dans l’ombre d’une cheminée. Il pleut toujours un peu dans le dos.', { manteau: '0a0c18 1a2038 32405e 5a6e98 98b0d0 eef4f4', pelerine: '2a0f26 521e3c 86345a bc5674 ec9890 ffdcc4', cuir: '100c14 221a26 3e3040 665060 9a8088' }, { late: true }),
   suie: m('Suie de réverbère', 260, 'Le noir s’en va au lavage. Dessous, il y a encore du noir.', { manteau: '040406 0c0b10 18161e 2a2630 4e4650 ffb050', pelerine: '060506 100d10 201a1c 3a2e2c 6a5040 e8a058', cuir: '0c0806 20140c 3e2814 6a4420 a87034' }, { late: true }),
   rideau: m('Rideau d’avant-scène', 390, 'Quand tu te retournes, quelqu’un applaudit. Poliment.', { manteau: '1a040c 3e0a1e 74142e b42a44 e0586a ffb4a0', pelerine: '281404 583008 98601a d49a30 f8d460 fff8c8', cuir: '140810 2c1420 4c2434 7a4050 b07880' }, { late: true }),
+  // Ceux que portaient les champions (data/champions.js). Ils ne s'achètent pas.
+  maree: m('Manteau de marée', 0, 'Le bas ne sèche jamais. Elle te l’a prêté, elle dit que tu reviendras.', { manteau: '06101c 0e2438 1c4a60 3a7c90 78b8bc d8f4ec', pelerine: '0a0e1e 1c2440 38466c 6478a0 9cb0cc e0ecf4', cuir: '12101a 2a2434 4c4456 7a7080 a8a0a8 dcd8d8' }, { champion: 'attente' }),
+  escrime: m('Veste d’escrime', 0, 'Blanche, avec une seule petite tache. C’est toi qui l’as faite.', { manteau: '281c24 4c3a40 86706c bcaaa0 e6dacc fffaf0', pelerine: '1a0608 3c1014 742024 b03c38 e07860 fcc8a8', cuir: '100c10 28201e 4a3c34 765e4c a68a6c dcc4a0' }, { champion: 'maitre' }),
+  huissier: m('Redingote saisie', 0, 'Saisie sur le saisisseur. Il y a un numéro cousu dedans : le tien.', { manteau: '08080c 14141c 26262e 40424c 6c707c b0b4b8', pelerine: '1c060a 400c14 7c1a24 b83038 e4685c f8b8a0', cuir: '14100c 30261c 5a4830 8c7448 bca070 ecdcac' }, { champion: 'saisie', late: 3 }),
 };
 
 /** `colors` : ombre, corps, lumière. `more` : longueur, motif (voir life/Scarf.js), halo. */
@@ -151,6 +155,9 @@ const REFLETS = {
   laiton: r('Laiton poli', 220, 'Poli tous les jours pendant cent ans. Il ne reste presque que le poli.', [0xffffff, 0xffe8a8, 0xd89a40, 0x3e686c], '0d0806 35221a 7a5238 c89a50 f0d080 fffbe0', { late: true }),
   veille: r('Nuit blanche', 330, 'Le tracé reste dans l’œil. Ferme-le : il est encore là.', [0x0a0818, 0x4a3c88, 0xc0b0ff, 0xffffff], '0a0818 1c1638 3c3068 7868b0 c4b8f0 ffffff', { late: true }),
   crayon: r('Crayons de couleur', 480, 'Ça dépasse un peu. C’est comme ça qu’on sait que c’est fait main.', [0xffffff, 0xffb040, 0x50b8e8, 0xe84868], '702038 d84858 f09038 f8d850 70c878 a8e0ff', { late: true }),
+  croissant: r('Garde de nuit', 0, 'Elle part un peu avant le bras. Il faut lui faire confiance.', [0xffffff, 0xffe8b0, 0xe89a40, 0x4a3a78], '100c20 2a2040 5c4a5c a08060 e4c080 fff4d8', { champion: 'personne' }),
+  filon: r('Filon', 0, 'Une veine de braise dans de la pierre noire. Elle bat.', [0xffffe0, 0xffb050, 0xd04820, 0x281820], '0c080a 201416 40282a 803c28 e07030 ffd080', { champion: 'etai' }),
+  rampe: r('Feux de la rampe', 0, 'Éclaire surtout celui qui la tient.', [0xffffff, 0xffe0d0, 0xff7890, 0x8c2458], '20081c 4c1434 902c50 d85c68 ffb090 fff4dc', { champion: 'role', late: true }),
 };
 
 /** Ce qu'Eon laisse derrière lui. `shape` : voir art/trinkets.js ; `ghosts` : couleurs du dash ; `move` : façon de tomber. */
@@ -174,6 +181,9 @@ const SILLAGES = {
   duvet: t('Duvet', 220, 'Un oreiller te suit. Il se vide.', 'plume', [0xffffff, 0xf4e8f0, 0xffd8c8], { move: 'flotte', ghosts: [0xffffff, 0xffd8c8], late: true }),
   allumettes: t('Allumettes', 280, 'Une par pas. Il en reste treize.', 'flamme', [0xffe8a0, 0xffa040, 0x80a0ff], { move: 'gicle', glow: true, ghosts: [0xffa040, 0x80a0ff], late: true }),
   confettis: t('Confettis', 350, 'La fête est finie. Personne n’a voulu le lui dire.', 'eclat', [0xf05070, 0x50c8e0, 0xffd850], { move: 'feuille', ghosts: [0xf05070, 0x50c8e0], late: true }),
+  mousses: t('Pousses', 0, 'Là où tu passes, ça repousse. Elles sont pressées.', 'feuille', [0xb8f0a8, 0x5cb060, 0xf0ffd0], { move: 'monte', ghosts: [0x5cb060, 0xb8f0a8], champion: 'bois' }),
+  portee: t('Deuxième voix', 0, 'Elle chante un temps après toi. Toujours juste.', 'note', [0xd8b8ff, 0x8f60d8, 0xffffff], { move: 'flotte', glow: true, ghosts: [0x8f60d8, 0xe8d8ff], champion: 'basse' }),
+  rouages: t('Petites pièces', 0, 'Il en manque trois. Il marchait très bien sans.', 'piece', [0xffe0a0, 0xc08038, 0xfff8e0], { move: 'gicle', ghosts: [0xc08038, 0xffe0a0], champion: 'un', late: true }),
 };
 
 /** Une rangée chacun sur la planche familiers.png. `light` : couleur de sa lueur. */

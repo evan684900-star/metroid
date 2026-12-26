@@ -170,3 +170,8 @@ L'écart ne se comble pas en gonflant les vies ou les prix : il faudrait des cha
 Une piste pour elle, « Les treize jours » : treize chapitres courts, sans épée, un par lampe, où l'on joue chaque
 fondateur un jour de la marche, avec une règle propre à chacun (la lampe qui baisse, l'eau qui monte, le toit qui
 tombe au bruit, la corde à deux…).
+
+Une autre, demandée pour une prochaine mise à jour : **l'allié**. Eon ne serait plus seul, et l'on choisirait
+qui l'on incarne. Deux personnages, deux histoires vraiment différentes, qui se croisent aux mêmes endroits
+sans raconter la même chose : ce que l'une laisse dans l'ombre, l'autre l'éclaire. Il faut finir les deux pour
+avoir le fin mot des mystères d'aujourd'hui.

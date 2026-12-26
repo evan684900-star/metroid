@@ -205,7 +205,42 @@ BLAST = groove(k='X.X.X.X.X.X.X.X.', s='.X.X.X.X.X.X.X.X', r='x.x.x.x.x.x.x.x.')
 PUNK = groove(k='X..X..X.X..X..X.', s='....X.......X...', o='x.x.x.x.x.x.x.x.')
 TICK = groove(h='x...o...x...o...', k='X...............')
 
+CHAMPION = 'Dm Dm F C Dm Dm Bb A Gm Gm Dm Dm Bb C A A Dm F C Gm Bb F Gm A Dm Bb F C Gm Bb A A'
+def champion():
+    """Les champions : pas un gardien, juste quelqu'un qui refuse de tomber. Un cor têtu, des cordes qui courent."""
+    beat = 60 / 168
+    s, bar = beat / 4, 4 * beat
+    plan = CHAMPION.split()
+    m = Mix(len(plan) * bar, tail=5)
+    tops = {'Dm': 'D4 F4 A4', 'F': 'C4 F4 A4', 'C': 'C4 E4 G4', 'Bb': 'D4 F4 Bb4', 'A': 'C#4 E4 A4', 'Gm': 'D4 G4 Bb4'}
+    low = {'Dm': 'D2', 'F': 'F1', 'C': 'C2', 'Bb': 'Bb1', 'A': 'A1', 'Gm': 'G1'}
+    for b, k in enumerate(plan):
+        at, t, r = b * bar, chord(tops[k]), n(low[k])
+        run = [t[0], t[1], t[2], t[1], t[0] + 12, t[2], t[1], t[2]] * 2 if b % 2 == 0 else [t[2], t[0] + 12, t[1] + 12, t[0] + 12, t[2], t[1], t[0], t[1]] * 2
+        for i, x in enumerate(run):
+            m.add((violin_spic if x > 62 else viola_spic).note(x, 0.12, attack=0.002, release=0.08), at + i * s, 0.34 if i in (0, 3, 6, 10, 12) else 0.15, 0.3, 0.3, human=0.003)
+        for i, g in ((0, 1), (3, .7), (6, .85), (10, .7), (12, .8)):
+            m.add(cello_spic.note(r + 12 if r < 38 else r, 0.2, attack=0.002, release=0.1), at + i * s, 0.5 * g, -0.25, 0.28, human=0.003)
+        if b >= 16:
+            for x in t:
+                m.add(full.note(x, bar - 0.04, attack=0.03, release=0.3), at, 0.11, 0, 0.6, human=0)
+        if b % 8 == 7:
+            roll(m, at, bar, 0.7)
+    line(m, horn, 'A3:3 D4:1 F4:4 E4:3 C4:1 E4:4 D4:3 F4:1 A4:4 F4:3 D4:1 C#4:4 D4:3 G4:1 Bb4:4 A4:3 F4:1 D4:4 F4:2 D4:2 G4:2 E4:2 A4:4 C#4:3 -:1', 0, beat, 0.62, 0.35, 0.5, attack=0.03)
+    line(m, trumpet, 'D5:3 F5:1 A5:4 G5:3 E5:1 D5:3 G5:1 F5:3 D5:1 C5:3 F5:1 G5:2 Bb5:2 A5:3 -:1', 16 * bar, beat, 0.5, 0.25, 0.45, attack=0.02, legato=0.04)
+    line(m, violins, 'D5:3 F5:1 A5:4 G5:3 E5:1 D5:3 G5:1 F5:3 D5:1 C5:3 F5:1 G5:2 Bb5:2 A5:3 -:1 F5:2 A5:2 D6:4 C6:3 A5:1 G5:4 Bb5:2 G5:2 F5:2 D5:2 E5:4 C#5:3 -:1', 16 * bar, beat, 0.55, -0.4, 0.45, attack=0.03, legato=0.05)
+    line(m, horn, 'A4:4 F4:4 C5:4 G4:4 Bb4:4 D4:4 E4:4 A4:3 -:1', 24 * bar, beat, 0.6, 0.38, 0.5, attack=0.04)
+    gong(m, 'gong_hit_mp.wav', 0, 0.5, 0.6)
+    return m.render(hall(2.8, bright=6000), loop=True, wet=0.8)
+
+
 SHEETS = {
+    # Trois accords et on y va. Pas de marbre, pas de couronne : quelqu'un qui n'a pas lâché.
+    'champion': dict(orchestra=champion, gain=0.95, steps=16, step=60 / 168 / 4, marks=(8, 16), plan=CHAMPION, form='AAAA AAAA BBBB BBBB CCCC CCCC DDDD DDDD',
+                 riffs={'A': ['0-xx0-xx3-5-x.x.', '0-xx0-xx6-5-3-1-'], 'B': ['0--x0--x0-3-5-3-', '0--x0--x0-7-5-3-'], 'C': ['0-xxxx0-xxxx0-xx', '0-xxxx3-xxxx5-xx'], 'D': ['xx0-xx0-xx3-xx5-', 'xx0-xx0-xx7-5-3-']},
+                 beats={'A': [PUNK, BREAK[0]], 'B': [BREAK[0], BREAK[1]], 'C': [PUNK, groove(k='X..X..X.X..X.XX.', s='....X.......X..x', o='x.x.x.x.x.x.x.x.')], 'D': [DOUBLE, BREAK[1]]},
+                 stutter=[(7.5, .5, 12, 5), (15.5, .5, 16, 7), (31.5, .5, 16, 12)],
+                 lead=[(24, 'F5:2 A5:2 D6:4 C6:3 A5:1 G5:4 Bb5:2 G5:2 F5:2 D5:2 E5:4 C#5:3 -:1', 60 / 168), (24, 'D5:2 F5:2 F5:4 A5:3 F5:1 E5:4 G5:2 D5:2 D5:2 Bb4:2 C#5:4 A4:3 -:1', 60 / 168, 'second')]),
     # Il a trois cents frères : un pas lourd à trois temps par temps, et tout le monde le fait ensemble.
     'boss': dict(orchestra=rg.boss, gain=0.85, steps=12, step=0.152, marks=(8, 24), form='AAAA AAAA BBBB BBBB qqqq CCCC BBBB DDDD'.replace('BBBB DDDD', 'DDDD DDDD'),
                  plan='Gm Gm Gm Gm Eb Eb D D Gm Gm Cm Cm Eb Ab D D Cm Cm Gm Gm Ab Ab D D Gm Bb Eb Cm Gm Ab D D',

@@ -24,7 +24,7 @@ export class Souvenir extends Walker {
     this.act = null;
     this.enter('hurt', 'hurt');
     this.rest = 0.7;
-    this.body.setVelocityX(dir * 70);
+    this.body.setVelocityX(dir * 22);          // il reste à portée : on apprend, on ne court pas après
     this.scene.effects.release(this.x, this.y - 20, this.stats.ichor, 8, 14);
     this.onHit?.(kind);
     return false;

@@ -42,6 +42,7 @@ import { CameraRig } from '../world/CameraRig.js';
 import { Player } from '../entities/player/Player.js';
 import { Powers } from '../entities/player/Powers.js';
 import { Companion } from '../entities/Companion.js';
+import { Champions } from '../systems/Champions.js';
 import { spawnFoe } from '../entities/foes/index.js';
 import { Trail } from '../life/Trail.js';
 import { Effects } from '../systems/Effects.js';
@@ -144,6 +145,7 @@ export class GameScene extends Phaser.Scene {
     this.effects = new Effects(this, this.rig);
     this.drama = new Drama(this, this.effects);
     this.combat = new Combat(this, { player: this.player, effects: this.effects, barriers: this.barriers });
+    this.champions = new Champions(this);
     this.powers = new Powers(this, this.player, this.combat);
     this.hazards = new Hazards(this);
     this.director = new Director(this);
@@ -214,10 +216,12 @@ export class GameScene extends Phaser.Scene {
   populate() {
     for (const foe of this.combat.foes) foe.destroy();
     this.combat.foes = [];
+    this.champions.clear();
     if (this.registry.get('peace')) return;      // essais automatiques sans ennemis
     this.combat.foes = (this.dream ? [] : this.room.foes).map((spec, i) => [spec, i]).filter(([, i]) => !this.twin.gone.has(i)).map(([spec, index]) => {
       const foe = Object.assign(spawnFoe(this, spec), { index });
       if (!foe.floats) { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
+      this.champions.crown(foe, spec);
       return foe;
     });
     this.arena?.enlist();
@@ -250,6 +254,7 @@ export class GameScene extends Phaser.Scene {
     this.canary.update(dt, time);
     this.twin.update(dt);
     this.powers.double.update(dt);
+    this.champions.update(world);
     this.combat.update(dt, time, world);
     this.story.update(time);
     this.lessons.update(dt);

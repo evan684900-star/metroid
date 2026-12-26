@@ -31,7 +31,7 @@ export class Lessons {
     guide.offer({ x: PLACE.stone * TILE, y: PLACE.y * TILE, reach: 26, when: () => idle() && !!save.data.flags.lecon, label: () => 'S’entraîner', act: () => this.begin() });
     guide.offer({ get x() { return player.x; }, get y() { return player.y; }, reach: 10, when: () => !!this.partner && this.pause <= 0, label: () => 'Passer l’entraînement', act: () => this.end(false) });
     const swing = (move, weapon) => { this.move = move; this.weapon = weapon; };
-    player.on('strike', swing);
+    player.on('slash', swing);             // annoncé juste avant que le coup ne porte
     const off = bus.on('sent-back', () => { if (this.lesson?.id === 'renvoi') this.#score(); });
     scene.events.once('shutdown', () => { off(); bus.emit('lesson', null); });
   }

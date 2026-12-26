@@ -12,6 +12,7 @@ import { late, known, listed, isLate, letters, rank, reached } from './acts.js';
 import { VOICES } from './treize/voices.js';
 import { MAIL, MAIL_ORDER } from './treize/mail.js';
 import { ENCORES } from './treize/encores.js';
+import { CHAMPIONS, CHAMPION_IDS, fallen, met } from './champions.js';
 
 export const RELICS = Object.values(ROOMS).flatMap((r) => [...(r.relics ?? []), ...(r.envers?.relics ?? [])].map((x) => ({ ...x, room: r, late: x.late ?? (isLate(r) || x.type === 'bocal' || (x.type === 'lampe' && 4)) })))
   .concat({ id: 'o-couvert', type: 'don', object: 'couvert', room: ROOMS.corons, late: 3 });
@@ -154,6 +155,12 @@ const QUESTS = [
     when: () => told('souffleur-2'),
     steps: () => ENCORES.filter((e) => beaten(e.id)).map((e) => ({ text: e.title, done: save.data.encores.includes(e.id) })),
     count: () => [save.data.encores.length, ENCORES.length],
+  },
+  {
+    id: 'champions', title: 'Ceux qui tiennent encore', loud: true, hook: 'Le royaume est tombé. Quelques-uns n’ont pas reçu la nouvelle, ou l’ont refusée.',
+    when: () => CHAMPION_IDS.some((id) => save.data.flags[met(id)]),
+    steps: () => CHAMPION_IDS.filter((id) => reached(CHAMPIONS[id].late) && (save.data.flags[met(id)] || save.data.explored[CHAMPIONS[id].room]?.length)).map((id) => { const c = CHAMPIONS[id], done = !!save.data.flags[fallen(id)]; return { text: done ? `${c.name}. ${c.farewell}` : c.trail, done }; }),
+    count: () => tally(CHAMPION_IDS.filter((id) => reached(CHAMPIONS[id].late)), (id) => save.data.flags[fallen(id)]),
   },
   {
     id: 'passeur', title: 'Vous paierez au retour', hook: 'Toutes les eaux de Nétherion communiquent, dit le Passeur. Sa barque retourne à chaque quai où tu l’as croisé.',
