@@ -61,7 +61,7 @@ export class Compagnie extends Boss {
   *rush() {
     const { stats, body, scene } = this, { rush } = stats;
     this.face(this.gap.dir);
-    yield* this.ready('coil', rush.ready, { glow: [50, -40], sound: 'compagnie' });
+    yield* this.ready('coil', rush.ready, { rush: rush.speed * 0.8, glow: [50, -40], sound: 'compagnie' });
     this.enter('strike', 'charge');
     this.sound('galop', 0.8);
     this.touchPower = rush.damage / stats.touch;
@@ -84,7 +84,7 @@ export class Compagnie extends Boss {
     yield* this.close(100, this.stats.walk * 2, 0.8);
     for (let i = 0; i < this.phase; i++) {
       this.face(this.gap.dir);
-      yield* this.ready('coil', stamp.ready * (i ? 0.62 : 1), { glow: [62, -88], sound: i ? null : 'compagnie' });
+      yield* this.ready('coil', stamp.ready * (i ? 0.62 : 1), { blow: stamp, glow: [62, -88], sound: i ? null : 'compagnie' });
       yield* this.strike(stamp, { 0.3: () => {
         this.sound('tampon');
         this.scene.effects.shake(3.4, 0.22);

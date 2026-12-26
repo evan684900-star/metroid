@@ -43,7 +43,7 @@ export class Martelet extends Walker {
 
   *#hit() {
     const { hit, wave } = this.stats;
-    yield* this.ready('wind', hit.ready, { glow: [4, -46], sound: 'armure' });
+    yield* this.ready('wind', hit.ready, { blow: hit, glow: [4, -46], sound: 'armure' });
     this.clashed = false;
     yield* this.strike(hit, { 0.4: () => {
       this.sound('glas', 0.5);

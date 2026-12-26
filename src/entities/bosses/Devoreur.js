@@ -17,7 +17,7 @@ export class Devoreur extends Boss {
     yield* this.close(78, walk * 2, 0.9);
     for (let i = 0; i < (this.phase === 3 ? 2 : 1); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('crouch', bite.ready, { glow: [30, -40], sound: i ? null : 'devoreur' });
+      yield* this.ready('crouch', bite.ready, { blow: bite, glow: [30, -40], sound: i ? null : 'devoreur' });
       yield* this.strike(bite);
     }
     yield 0.35;
@@ -134,8 +134,9 @@ export class Devoreur extends Boss {
       const air = 0.78, goal = Phaser.Math.Clamp(scene.player.x, field.left + 50, field.right - 50);
       body.setVelocity(Phaser.Math.Clamp((goal - this.x) / air, -420, 420), -390);
       yield 0.12;
-      while (!body.blocked.down) { if (body.velocity.y > 60) this.combat.foeStrike(this, { box: [34, 34, 30, -8], damage: stats.land }); yield; }
+      while (!body.blocked.down) { if (!this.heralded && body.velocity.y > -120) this.foretell(0, [30, -40]); if (body.velocity.y > 60) this.combat.foeStrike(this, { box: [34, 34, 30, -8], damage: stats.land }); yield; }
       body.setVelocityX(0);
+      this.unsay();
       this.enter('open', 'land');
       effects.shake(5, 0.3);
       effects.drops.emitParticleAt(this.x, this.y - 4, 30);

@@ -62,7 +62,7 @@ export class GrandSilence extends Boss {
     yield* this.close(110, walk * 2.6, 0.9);
     for (let i = 0; i < Math.min(2, this.phase) + (this.wear > 1 ? 1 : 0); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('raise', slam.ready * (i ? 0.64 : 1), { glow: [30, -170], sound: i ? null : 'grand-silence' });
+      yield* this.ready('raise', slam.ready * (i ? 0.64 : 1), { blow: this.#blow('slam'), glow: [30, -170], sound: i ? null : 'grand-silence' });
       yield* this.strike(this.#blow('slam'), { 0.27: () => this.#quake(this.x + this.facing * 86) });
       if (this.gap.x > 190) break;
     }
@@ -73,7 +73,7 @@ export class GrandSilence extends Boss {
   *clap() {
     const { close, walk } = this.stats;
     yield* this.close(80, walk * 2.6, 0.8);
-    yield* this.ready('wide', close.ready, { glow: [0, -130], sound: 'grand-silence' });
+    yield* this.ready('wide', close.ready, { blow: this.#blow('close'), glow: [0, -130], sound: 'grand-silence' });
     yield* this.strike(this.#blow('close'), { 0.32: () => { this.scene.effects.shake(5, 0.28); this.sound('porte'); if (this.wear) this.combat.unleash(new Halo(this.scene, this.x, this.y - 70, { speed: 200, reach: 260, damage: 18, tint: 0x9a90c8 })); } });
     yield 0.5;
   }

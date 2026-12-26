@@ -220,9 +220,21 @@ L'option « éclairs » réduits remplace le blanc par du sombre partout.
 Tout ce qui vole se renvoie d'un coup d'épée, même les pierres, et file droit sur celui qui l'a lancé. Frappé
 au tout dernier moment, c'est un renvoi parfait : double dégâts, critique, et aucune garde ne tient.
 
+## Parer
+Un coup de poing donné à l'instant où l'autre frappe (`src/systems/Parry.js`). Une étoile d'or annonce chaque coup
+qui se pare, 0,34 s avant qu'il porte : l'ennemi la prépare avec `foretell` (un coup dont on sait la durée) ou
+`foresee` (un corps qui s'élance), et `Combat.#loom` rattrape ce que personne n'a annoncé. Pas d'étoile : ça s'esquive.
+- **Réussi** : tout se fige, le coup lui revient, Eon reprend un peu de vie et d'Echo, et la série monte. On peut
+  recommencer aussitôt. Elle s'arrête s'il est touché, ou après quatre secondes sans rien parer.
+- **Manqué** : une demi-seconde avant de recommencer. Marteler la touche ne sert à rien.
+- **Un projectile** repart plus fort encore qu'à l'épée, et explose. L'encre et les lames qu'Eon vient de lancer
+  se frappent aussi : c'est un secret, le jeu ne le dit nulle part.
+- **Un coup trop lourd** (`crushing`) ne se pare pas, et n'a jamais d'étoile.
+La fenêtre dépend de la difficulté (`parry` dans `src/data/difficulty.js`).
+
 ## Le petit entraînement
 Juste après la première épée, un souvenir de lumière donne la réplique à Eon (`src/systems/Lessons.js`) :
-enchaîner, charger, rebondir, renvoyer, esquiver. Une leçon à la fois, avec les vraies touches du joueur. On
+enchaîner, charger, rebondir, renvoyer, esquiver, parer. Une leçon à la fois, avec les vraies touches du joueur. On
 le passe d'un mot, on le retrouve près de la pierre. Il ne blesse jamais.
 
 ## Ceux qui tiennent encore
@@ -242,7 +254,7 @@ tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui 
 - **le renversé** (Envers), un sablier qui change de plafond quand son sable est écoulé.
 
 ## Rejouer
-- **Les exploits** (`src/data/feats.js`) : trente-quatre, comptés pour le joueur et non pour une partie
+- **Les exploits** (`src/data/feats.js`) : trente-six, comptés pour le joueur et non pour une partie
   (`src/core/records.js`) ; effacer une partie ne les efface pas. Quatre donnent une parure.
 - **La Longue Nuit** (`src/systems/Nights.js`) : tous les gardiens déjà vaincus, à la file, avec un peu de vie rendue
   entre deux. C'est un rêve : la partie ne bouge pas. **La Nuit noire** refait la même en plus dur.

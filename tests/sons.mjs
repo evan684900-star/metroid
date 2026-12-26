@@ -6,9 +6,10 @@ import { SOUNDS } from '../src/core/sounds.js';
 import { LATE_SOUNDS } from '../src/core/sounds-heures.js';
 import { DEEP_SOUNDS } from '../src/core/sounds-profondeurs.js';
 import { WATCH_SOUNDS } from '../src/core/sounds-guet.js';
+import { PARRY_SOUNDS } from '../src/core/sounds-parade.js';
 import { ROOMS } from '../src/data/rooms/index.js';
 
-const root = new URL('..', import.meta.url).pathname, all = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS, ...WATCH_SOUNDS };
+const root = new URL('..', import.meta.url).pathname, all = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS, ...WATCH_SOUNDS, ...PARRY_SOUNDS };
 const files = fs.readdirSync(path.join(root, 'src'), { recursive: true }).filter((f) => f.endsWith('.js') && !/sounds|manifest/.test(f));
 const src = files.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8')).join('\n');
 const asked = new Set();
@@ -23,6 +24,6 @@ const silent = [...tracks].filter((name) => !fs.existsSync(path.join(root, 'asse
 console.log(`${asked.size} bruitages demandés, ${Object.keys(all).length} disponibles, ${tracks.size} musiques`);
 if (missing.length) console.log('  bruitages absents :', missing.join(' '));
 if (silent.length) console.log('  musiques absentes :', silent.join(' '));
-const unused = [...Object.keys(LATE_SOUNDS), ...Object.keys(DEEP_SOUNDS), ...Object.keys(WATCH_SOUNDS)].filter((name) => !asked.has(name) && !src.includes(`'${name}'`));
+const unused = [...Object.keys(LATE_SOUNDS), ...Object.keys(DEEP_SOUNDS), ...Object.keys(WATCH_SOUNDS), ...Object.keys(PARRY_SOUNDS)].filter((name) => !asked.has(name) && !src.includes(`'${name}'`));
 if (unused.length) console.log('  jamais joués :', unused.join(' '));
 process.exit(missing.length || silent.length ? 1 : 0);

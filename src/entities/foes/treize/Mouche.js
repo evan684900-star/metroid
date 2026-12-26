@@ -49,6 +49,7 @@ export class Mouche extends Foe {
       this.face(this.gap.dir);
       this.enter('wind', 'wind');
       this.warn(4, -10);
+      this.foresee(dart.ready * (i ? 0.6 : 1), dart.speed, [4, -10]);
       yield* this.during(dart.ready * (i ? 0.6 : 1), () => body.setVelocity(-this.facing * 18, 0));
       const { player } = scene, a = Math.atan2(player.y - 14 - this.y, player.x - this.x);
       this.enter('strike', 'dart');

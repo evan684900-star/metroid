@@ -105,7 +105,7 @@ async touches() {
   await page.waitForTimeout(300);
   check('la case prend la touche choisie', (await page.locator('[data-bind="keys:jump:0"]').innerText()).trim() === 'G', await about());
   await page.locator('[data-bind="keys:griffe:0"]').click(); await press(page, 'KeyC'); await page.waitForTimeout(300);
-  check('une touche déjà prise s’échange', (await page.locator('[data-bind="keys:vision:0"]').innerText()).trim() === 'F' && /Vision/.test(await about()), await about());
+  check('une touche déjà prise s’échange', (await page.locator('[data-bind="keys:vision:0"]').innerText()).trim() === 'T' && /Vision/.test(await about()), await about());
   await page.locator('[data-bind="keys:map:1"]').click(); await press(page, 'Escape'); await page.waitForTimeout(300);
   check('Échap annule sans quitter les options', await at(page) === 'options' && /Rien n’a changé/.test(await about()));
   await page.locator('[data-bind="keys:swap:0"]').click(); await page.mouse.click(400, 300, { button: 'right' }); await page.waitForTimeout(400);
@@ -150,7 +150,7 @@ async manette() {
   await hit(4); await page.waitForTimeout(150);
   check('une colonne « Manette » apparaît', await page.locator('.with-pad').count() === 1);
   await page.locator('[data-bind="pad:griffe:0"]').click(); await page.waitForTimeout(120); await hit(6); await page.waitForTimeout(400);
-  check('un bouton de manette se change aussi', (await page.locator('[data-bind="pad:griffe:0"]').innerText()).trim() === 'LT' && (await page.locator('[data-bind="pad:vision:0"]').innerText()).trim() === 'LB');
+  check('un bouton de manette se change aussi', (await page.locator('[data-bind="pad:griffe:0"]').innerText()).trim() === 'LT' && (await page.locator('[data-bind="pad:vision:0"]').innerText()).trim() === 'Stick D');
   await shot(page, '27-manette');
 },
 

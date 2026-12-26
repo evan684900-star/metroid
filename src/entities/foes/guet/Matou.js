@@ -30,7 +30,7 @@ export class Matou extends Walker {
 
   *#pounce(ready) {
     const { leap, rest } = this.stats, { body } = this;
-    yield* this.ready('wind', ready, { glow: [16, -18], sound: 'matou' });
+    yield* this.ready('wind', ready, { blow: leap.claw, glow: [16, -18], sound: 'matou' });
     this.face(this.gap.dir);
     body.setVelocity(this.facing * leap.speed, -leap.rise);
     this.touchPower = leap.damage / this.stats.touch;
@@ -40,7 +40,7 @@ export class Matou extends Walker {
     this.scene.effects.puffs.emitParticleAt(this.x, this.y - 2, 4);
     if (this.wear && Math.random() < 0.6) {              // blessé, il refait demi-tour aussitôt
       yield 0.12;
-      yield* this.ready('wind', leap.ready * 0.8, { glow: [16, -18] });
+      yield* this.ready('wind', leap.ready * 0.8, { blow: leap.claw, glow: [16, -18] });
       this.face(this.gap.dir);
       body.setVelocity(this.facing * leap.speed, -leap.rise);
       yield* this.strike({ ...leap.claw, lunge: leap.speed, drag: 0.4 });

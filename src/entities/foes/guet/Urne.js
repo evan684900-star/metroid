@@ -44,7 +44,7 @@ export class Urne extends Walker {
 
   *#leap() {
     const { leap, rest } = this.stats, { body } = this;
-    yield* this.ready('wind', leap.ready, { glow: [4, -16], sound: 'urne' });
+    yield* this.ready('wind', leap.ready, { rush: leap.x, glow: [4, -16], sound: 'urne' });
     this.face(this.gap.dir);
     this.enter('strike', 'leap');
     this.touchPower = leap.damage / this.stats.touch;

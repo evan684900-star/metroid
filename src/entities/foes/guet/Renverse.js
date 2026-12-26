@@ -62,7 +62,7 @@ export class Renverse extends Foe {
 
   *#swing() {
     const { swing, rest } = this.stats;
-    yield* this.ready('wind', swing.ready, { glow: [8, this.roof ? 26 : -26], sound: 'renverse' });
+    yield* this.ready('wind', swing.ready, { blow: swing, glow: [8, this.roof ? 26 : -26], sound: 'renverse' });
     yield* this.strike(this.roof ? { ...swing, box: [swing.box[0], swing.box[1], -swing.box[3], -swing.box[2]] } : swing);
     this.#breathe(rest);
   }

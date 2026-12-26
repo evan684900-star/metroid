@@ -91,7 +91,7 @@ async combat() {
     vitals.echo = 100;
     await bot.tap('KeyR', 1); await bot.until(420);
     const afterWave = paid;
-    await bot.tap('KeyF', 1); await bot.until(600);
+    await bot.tap('KeyT', 1); await bot.until(600);
     const afterClaw = paid;
     s.player.vitals.hp = 40; s.player.safe = 9;
     await bot.tap('KeyE', 1, 1100);

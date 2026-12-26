@@ -35,6 +35,7 @@ export class Girouette extends Walker {
   /** Il tourne sur lui-même, comme un soir d'orage, puis il ne sait plus où est le nord. */
   *#spin() {
     const { spin, rest } = this.stats, { body } = this;
+    this.foretell(spin.ready + 0.06, [10, -46]);
     yield* this.ready('wind', spin.ready, { glow: [10, -46], sound: 'girouette' });
     this.enter('strike', 'spin');
     const way = this.facing;
@@ -44,6 +45,7 @@ export class Girouette extends Walker {
       body.setVelocityX(stuck ? 0 : way * spin.speed * Math.sin(Math.min(1, t * 1.3 + 0.15) * Math.PI * 0.5));
       this.combat.foeStrike(this, spin);
     });
+    this.unsay();
     body.setVelocityX(0);
     this.enter('dizzy', 'daze');
     yield 0.8;

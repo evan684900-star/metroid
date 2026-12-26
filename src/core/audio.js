@@ -6,6 +6,7 @@ import { SOUNDS, MARK } from './sounds.js';
 import { LATE_SOUNDS } from './sounds-heures.js';
 import { DEEP_SOUNDS } from './sounds-profondeurs.js';
 import { WATCH_SOUNDS } from './sounds-guet.js';
+import { PARRY_SOUNDS } from './sounds-parade.js';
 
 // `marks` : les deux reprises d'un combat (tools/audio/battles.py), où l'on saute quand le gardien change de phase ;
 // `steady` : le décor bat avec elle, elle ne change jamais de vitesse.
@@ -71,10 +72,10 @@ const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
 let out;                         // nœuds de volume : volume (tout), music, score, sfx
-const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS, ...WATCH_SOUNDS };
+const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS, ...WATCH_SOUNDS, ...PARRY_SOUNDS };
 const TAPES = ['effets', 'betes'];         // ouvertes dès le départ
-const TAPE_FILES = [...TAPES, 'heures', 'profondeurs', 'guet'];     // les suivantes, chacune quand son acte commence
-const WATCH = 4;                           // les guetteurs : dès le premier acte, mais après l'écran-titre
+const TAPE_FILES = [...TAPES, 'heures', 'profondeurs', 'guet', 'parade'];     // les suivantes, chacune quand son acte commence
+const EARLY = [4, 5];                      // les guetteurs et la parade : dès le premier acte, mais après l'écran-titre
 const opening = new Set();
 const tapes = [];                // bandes de bruitages décodées : { buffer, shift }, où `shift` est le décalage ajouté par le décodeur MP3
 let wanted = null;               // morceau demandé : { name, since, fade }
@@ -210,9 +211,9 @@ export const audio = {
     }
   },
 
-  /** En jeu, il faut les guetteurs ; et si l'histoire a passé un cap, les bruitages de l'acte II, puis ceux des actes III et IV. */
+  /** En jeu, il faut les guetteurs et la parade ; et si l'histoire a passé un cap, les bruitages de l'acte II, puis ceux des actes III et IV. */
   late(act = 1) {
-    for (const number of [WATCH, 2, 3].filter((k) => k === WATCH || k <= act)) {
+    for (const number of [...EARLY, 2, 3].filter((k) => EARLY.includes(k) || k <= act)) {
       if (lateTapes.has(number)) continue;
       lateTapes.add(number);
       load(TAPE_FILES[number]).catch(() => {});

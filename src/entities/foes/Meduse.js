@@ -47,6 +47,7 @@ export class Meduse extends Foe {
     const { shock, ready, rest } = this.stats, { body, scene } = this;
     this.enter('wind', 'wind');
     this.warn(0, -30);
+    this.foretell(ready, [0, -30]);
     this.sound('meduse');
     yield* this.during(ready, () => body.setVelocity(body.velocity.x * 0.9, -16));
     this.enter('strike', 'shock');

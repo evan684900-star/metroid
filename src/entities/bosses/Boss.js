@@ -90,6 +90,7 @@ export class Boss extends Walker {
 
   think(dt, player, gap) {
     this.touchPower = 1;
+    if (this.stunned || this.state === 'shift') this.body.setGravityY(1000);      // interrompu en plein saut, il retombe
     if (this.asleep) { this.body.setVelocityX(0); return; }
     if (this.reeling(dt)) return;
     if (this.perform(dt)) return;

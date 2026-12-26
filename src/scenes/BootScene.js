@@ -58,6 +58,7 @@ export class BootScene extends Phaser.Scene {
     add('glow-gate', fx.radial(240, 0xffe2b0, [[0, 0.95], [0.3, 0.6], [0.7, 0.14], [1, 0]]));
     add('dot', fx.dot(1));
     add('dot2', fx.dot(2));
+    add('gleam', fx.gleam());
     add('impact', fx.impactSheet(), [fx.IMPACT.size, fx.IMPACT.size]);
     add('gash', fx.gashSheet(), [fx.GASH.width, fx.GASH.height]);
     add('wave', fx.waveSheet(), [fx.WAVE.width, fx.WAVE.height]);

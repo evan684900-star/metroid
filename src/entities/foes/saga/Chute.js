@@ -32,6 +32,7 @@ export class Chute extends Foe {
     const { stats, body, scene } = this;
     this.enter('wind', 'wind');
     this.warn(0, 0);
+    this.foresee(stats.ready + 0.1, stats.plunge * 0.7, [0, 0]);
     this.sound('errant', 0.7);
     yield* this.during(stats.ready, () => { this.face(this.gap.dir); body.setVelocity(Phaser.Math.Clamp(this.gap.dx * 3, -150, 150), 12); });
     this.enter('strike', 'fall');

@@ -51,7 +51,7 @@ export class Grisou extends Hoverer {
     const { clap, run, blast } = this.stats, { scene } = this, { player } = scene;
     yield* this.glide(player.x - this.gap.dir * 66, Math.min(player.y, this.field.floor), run, 0.8);
     this.face(this.gap.dir);
-    yield* this.ready('wind', clap.ready, { glow: [30, -60], sound: 'grisou', still: false });
+    yield* this.ready('wind', clap.ready, { blow: clap, glow: [30, -60], sound: 'grisou', still: false });
     yield* this.strike(clap, { 0.3: () => { this.combat.unleash(new Blast(scene, this.x + this.facing * 46, this.y - 44, { ...blast, delay: 0.16, radius: 46 })); } });
     if (this.wear) for (const o of [-1, 1]) this.combat.unleash(new Blast(scene, this.x + o * 110, this.y - 30, { ...blast, delay: 0.7 }));
     this.enter('open', 'idle');
@@ -64,7 +64,7 @@ export class Grisou extends Hoverer {
     this.enter('wind', 'idle');
     yield* this.glide(player.x - this.gap.dir * 80, this.field.floor, run * 1.3, 0.9);
     this.face(this.gap.dir);
-    yield* this.ready('wind', palm.ready, { glow: [20, -90], sound: 'grisou' });
+    yield* this.ready('wind', palm.ready, { blow: palm, glow: [20, -90], sound: 'grisou' });
     yield* this.strike(palm, { 0.62: () => {
       scene.effects.shake(4, 0.25);
       this.sound('gardien-coup');

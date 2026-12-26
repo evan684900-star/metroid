@@ -49,7 +49,7 @@ export class Ombre extends Walker {
     const { swipe, rest } = this.stats;
     for (let i = 0; i <= (this.wear ? 1 : 0); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', swipe.ready * (i ? 0.6 : 1), { glow: [8, -40], sound: i ? null : 'ombre' });
+      yield* this.ready('wind', swipe.ready * (i ? 0.6 : 1), { blow: swipe, glow: [8, -40], sound: i ? null : 'ombre' });
       yield* this.strike(swipe);
     }
     this.rest = rest + Math.random() * 0.5;

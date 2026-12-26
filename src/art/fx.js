@@ -53,6 +53,14 @@ export function fog(color) {
 
 export const dot = (size) => paint(size, size, () => 0xffffff);
 
+/** L'étoile de la parade : quatre longues branches effilées, un cœur blanc. */
+export const gleam = () => paint(47, 47, (x, y) => {
+  const u = Math.abs(x - 23), v = Math.abs(y - 23), far = Math.max(u, v), thin = Math.min(u, v), k = thin * 1.0 + 0.12 * far - 2.9 * (1 - far / 24) ** 1.4, r = Math.hypot(u, v);
+  if (r < 4.2 || k < -1.15) return 0xffffff;
+  if (k < -0.35 && far < 21) return 0xfff0b8;
+  return k < 0.5 && far < 23.5 ? 0xffb63a : -1;
+});
+
 /** Flamme : un bruit qui monte et se déchire, cerné de quatre tons chauds. */
 const HEAT = [0xb5402a, 0xef7d31, 0xffc45a, 0xfff4c8];
 export const FLAME = { width: 16, height: 26, frames: 12 };

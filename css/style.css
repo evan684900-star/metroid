@@ -179,6 +179,12 @@ kbd {
 .purse b { font-weight: 400; min-width: 1.2em; text-align: start; }
 .purse small { color: var(--flame); font-size: 0.86em; }
 .purse small.lost { color: #f0907a; }
+/* Les parades d'affilée : un poing et un compte, à la place où l'on regarde déjà sa vie. */
+.hud > .streak { left: max(1.3em, env(safe-area-inset-left)); top: calc(max(1.1em, env(safe-area-inset-top)) + 5.4em); width: auto; transform: none; display: flex; align-items: center; gap: 0.3em; font-size: 1.5em; color: var(--flame); transition: opacity 0.3s; }
+.streak .icon { width: 1.3em; height: 1.3em; }
+.streak b { font-weight: 400; }
+.streak.up { animation: jingle 0.3s; }
+.hud > .streak.show ~ .purse, .hud > .purse:has(~ .streak.show) { translate: 0 2.4em; }
 .purse.rich .icon { animation: jingle 0.36s; }
 @keyframes jingle { 30% { rotate: -16deg; scale: 1.14; } 65% { rotate: 12deg; } }
 .fps { position: fixed; left: 50%; top: 2px; translate: -50% 0; font-size: 0.75em; color: var(--mist); pointer-events: none; text-shadow: 0 0 3px var(--night), 0 0 3px var(--night); }
@@ -504,11 +510,12 @@ div.touch.grands { --k: 1.18; }
 .pad[data-hold='attack'] { --r: 37px; --x: 140px; --y: 46px; }
 .pad[data-hold='dodge'] { --r: 32px; --x: 44px; --y: 138px; }
 .pad[data-hold='onde'] { --x: 116px; --y: 122px; }
-.pad[data-hold='griffe'] { --r: 25px; --x: 178px; --y: 112px; }
+.pad[data-hold='parry'] { --x: 178px; --y: 112px; box-shadow: inset 0 0 0 2px rgb(255 196 90 / 0.62); }
+.pad[data-hold='griffe'] { --r: 25px; --x: 206px; --y: 30px; }
 .pad[data-hold='vision'] { --r: 25px; --x: 104px; --y: 188px; }
 .pad[data-hold='suspens'] { --r: 24px; --x: 166px; --y: 172px; }
 .pad[data-hold='double'] { --r: 24px; --x: 226px; --y: 142px; }
-.pad[data-hold='bascule'] { --r: 25px; --x: 214px; --y: 82px; }
+.pad[data-hold='bascule'] { --r: 25px; --x: 226px; --y: 80px; }
 .pad[data-hold='canari'] { --r: 23px; --x: 224px; --y: 196px; }
 .pad[data-hold='interact'] { --r: 29px; --x: 40px; --y: 214px; box-shadow: inset 0 0 0 2px var(--flame); background: rgb(90 50 20 / 0.5); animation: appear 0.2s; }
 .pad.held { transform: scale(0.9); background: rgb(255 196 90 / 0.34); box-shadow: inset 0 0 0 2px var(--flame); transition-duration: 0s; }

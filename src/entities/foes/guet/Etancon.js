@@ -50,7 +50,7 @@ export class Etancon extends Walker {
     const steps = this.wear ? 2 : 1;
     for (let n = 0; n < steps; n++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', stomp.ready * (n ? 0.75 : 1), { glow: [20, -64], sound: 'etancon' });
+      yield* this.ready('wind', stomp.ready * (n ? 0.75 : 1), { blow: stomp, glow: [20, -64], sound: 'etancon' });
       yield* this.strike(stomp, { 0.3: () => {
         this.sound('fracas', 0.7);
         scene.effects.shake(3, 0.2);
@@ -78,7 +78,7 @@ export class Etancon extends Walker {
     this.enter('open', 'squat');
     this.sound('fracas');
     scene.effects.shake(4, 0.25);
-    this.combat.foeStrike(this, { box: [40, 40, 74, 2], damage: sit.damage });
+    this.combat.foeStrike(this, { box: [40, 40, 74, 2], damage: sit.damage, crushing: true });
     for (const dir of [-1, 1]) this.combat.unleash(new Tremor(scene, this.x + dir * 30, this.y, dir, wave));
     yield sit.stuck;
     this.rest = rest;

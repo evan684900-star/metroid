@@ -54,7 +54,7 @@ export class Reverbere extends Walker {
     const { bite, rest } = this.stats, { scene } = this;
     for (let i = 0; i <= (this.wear || this.full > 0.6 ? 1 : 0); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', bite.ready * (i ? 0.65 : 1), { glow: [-6, -74], sound: i ? null : 'grille' });
+      yield* this.ready('wind', bite.ready * (i ? 0.65 : 1), { blow: bite, glow: [-6, -74], sound: i ? null : 'grille' });
       yield* this.strike(bite, { 0.3: () => {
         scene.effects.shake(2, 0.16);
         scene.effects.puffs.emitParticleAt(this.x + this.facing * 48, this.y - 3, 8);

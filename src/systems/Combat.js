@@ -8,11 +8,14 @@ import { Mote } from '../entities/props/Mote.js';
 import { Purse } from './Purse.js';
 import { sparksOf } from '../art/outfit.js';
 import { perk, edgeOf } from './Perks.js';
+import { Parry } from './Parry.js';
 
 const rect = (x, y, facing, [back, front, up, down]) => new Phaser.Geom.Rectangle(facing > 0 ? x - back : x - front, y - up, back + front, up - down);
 const overlap = Phaser.Geom.Intersects.RectangleToRectangle;
 const bounds = (body) => new Phaser.Geom.Rectangle(body.x, body.y, body.width, body.height);
 const PERFECT = 0.11;          // renvoyé à moins de ce temps de l'impact, un projectile repart deux fois plus fort
+const LOOM = 0.34;             // un élan qui va toucher Eon s'annonce autant de secondes avant
+const BLAST = 66;              // ce qu'un projectile rendu du poing emporte autour de lui
 const swell = (body, grow) => new Phaser.Geom.Rectangle(body.x - grow, body.y - grow, body.width + grow * 2, body.height + grow * 2);
 
 /**
@@ -29,6 +32,7 @@ export class Combat {
     this.sure = false;             // prochain coup critique garanti (esquive parfaite)
     this.grazed = new Set();       // frôlés pendant l'esquive en cours
     this.purse = new Purse(scene);
+    this.parry = new Parry(scene, { player, effects, combat: this });
 
     player.on('strike', (move, weapon, struck) => this.#swing(move, weapon, struck));
     player.on('slash', (move, weapon, id) => { effects.slash(player, move, id, 1 + perk('reach')); this.#follow(move, weapon, id); });
@@ -109,10 +113,11 @@ export class Combat {
    * La lame renvoie ce qu'on lui lance, à celui qui l'a lancé. Cueilli au tout dernier moment, le coup
    * repart plus vite, traverse les gardes et frappe comme une charge.
    */
-  #sendBack(shot, heavy = false) {
+  #sendBack(shot, heavy = false, quiet = false) {
     const { player, effects } = this, perfect = heavy || shot.due(player) < PERFECT;
     shot.reflect(player.facing, this.#thrower(shot), perfect);
     shot.power = Math.max(22, shot.damage * 1.4) * (player.arsenal.id ? edgeOf(player.arsenal.id) : 1) * (perfect ? 2 : 1);
+    if (quiet) { bus.emit('sent-back', { perfect }); return; }
     player.vitals.gain(perfect ? 10 : 4);
     effects.impact(shot.x, shot.y, perfect ? 1.3 : 0.7);
     effects.hold(shot.look.heavy || perfect ? 0.08 : 0.04);
@@ -129,6 +134,53 @@ export class Combat {
     effects.shake(2.6, 0.14);
     audio.play('parade', { rate: 0.85 });
     audio.play('fer', { near: 0.8 });
+  }
+
+  /** Rendu du poing (Parry.js) : il repart encore plus fort, et il explose. Ce qu'Eon vient de lancer aussi, s'il le rattrape. */
+  punch(shot, climb) {
+    if (shot.owner === 'eon') {
+      const { power } = shot;
+      shot.from = null;
+      shot.reflect(this.player.facing, this.#thrower(shot), true);
+      Object.assign(shot, { punched: true, power: power * 2 * climb, struck: new Set() });
+    } else {
+      this.#sendBack(shot, true, true);
+      shot.power *= 1.25 * climb;
+    }
+    shot.boom = true;
+  }
+
+  /** Il éclate là où il touche, et tous ceux d'à côté en prennent leur part. */
+  #blast(shot, x, y, hit = null) {
+    const { effects } = this;
+    shot.boom = false;
+    effects.spell('deflagration', x, y, 'or', { scale: 1.5, power: 1.4 });
+    effects.ring(x, y, 'glow-warm', 3.4);
+    effects.burst(x, y, [0xffffff, 0xfff0c8, 0xffc45a, 0xef7d31], 26);
+    effects.shake(4.2, 0.26);
+    effects.hold(0.07);
+    audio.play('eclate');
+    for (const foe of this.foes) {
+      if (foe === hit || foe.dead || foe.buried || Math.hypot(Phaser.Math.Clamp(x, foe.body.x, foe.body.right) - x, Phaser.Math.Clamp(y, foe.body.y, foe.body.bottom) - y) > BLAST) continue;
+      this.#wound(foe, { damage: shot.power * 0.6, critPower: 1.5, push: 160, stagger: 2, kind: 'renvoi', heavy: true, at: y });
+    }
+  }
+
+  /** Le contrecoup d'une parade : tout de suite, à bout portant. */
+  riposte(foe, blow) { this.#wound(foe, blow); }
+
+  /** Un ennemi s'élance, et sa course va croiser celle d'Eon : l'étoile d'or part à temps. */
+  #loom(foe, body) {
+    if (foe.state !== 'strike') { foe.loomed = false; return; }
+    if (foe.loomed || foe.heralded || foe.omen || this.scene.time.now - (foe.shone ?? -1e4) < 600 || foe.stats.crushing || !foe.touch || foe.dead) return;
+    const { player } = this, vx = foe.body.velocity.x - player.body.velocity.x, vy = foe.body.velocity.y - player.body.velocity.y, soon = bounds(foe.body);
+    for (const t of [0, 0.5, 1]) {
+      const at = new Phaser.Geom.Rectangle(soon.x + vx * LOOM * t, soon.y + vy * LOOM * t, soon.width, soon.height);
+      if (!overlap(at, body)) continue;
+      foe.loomed = true;
+      this.parry.glint(foe, foe.x + foe.facing * foe.body.halfWidth, foe.body.y + 6);
+      return;
+    }
   }
 
   /** Celui qui l'a lancé, sinon l'ennemi le plus proche devant Eon. */
@@ -218,6 +270,7 @@ export class Combat {
   harm(damage, fromX, { dodged = true, foe = null } = {}) {
     const { player, effects } = this;
     if (player.dead || player.script || this.scene.busy) return false;
+    if (foe && dodged && this.parry.meets(foe)) return false;
     if (player.safe > 0) {
       if (dodged && (player.guard === 'dodge' || player.guard === 'dash') && !this.sure) {
         this.sure = true;
@@ -241,6 +294,7 @@ export class Combat {
     player.glint(0xffffff, 0.06);
     audio.duck(0.5, 0.3);
     bus.emit('hurt', amount);
+    this.parry.broken();
     player.hurt(amount, dir);
     if (spared) { this.mend(Math.round(player.vitals.maxHp * 0.3)); effects.ring(player.x, player.y - 18, 'glow-warm', 3); effects.slow(0.5, 0.3); audio.play('ignite'); }
     if (foe && !foe.dead && perk('thorns') && !foe.guards({ kind: 'ronce' }, -dir)) this.#wound(foe, { damage: perk('thorns'), push: 60, stagger: 1 });
@@ -255,10 +309,11 @@ export class Combat {
   }
 
   /** Coup d'arme d'un ennemi : renvoie vrai si Eon était dans la zone. */
-  foeStrike(foe, { box, damage }) {
+  foeStrike(foe, { box, damage, crushing = foe.stats?.crushing }) {
     if (!overlap(rect(foe.x, foe.y, foe.facing, box), bounds(this.player.body))) return false;
-    if (this.#clash(foe)) return true;
-    this.harm(damage, foe.x, { foe });
+    if (this.player.dead || this.player.script || this.scene.busy) return true;
+    if (this.parry.meets(foe, crushing) || (!crushing && this.#clash(foe))) return true;
+    this.harm(damage, foe.x, crushing ? {} : { foe });
     return true;
   }
 
@@ -268,7 +323,7 @@ export class Combat {
    */
   #clash(foe) {
     const { player, effects } = this, { arsenal } = player;
-    if (!arsenal.crossing || player.safe > 0 || (foe.x - player.x) * player.facing < -6 || foe.stats.crushing) return false;
+    if (!arsenal.crossing || player.safe > 0 || (foe.x - player.x) * player.facing < -6 || !foe.jarred) return false;
     const x = (foe.x + player.x) / 2 + player.facing * 6, y = player.y - 24;
     arsenal.crossed = true;
     foe.clashed = true;
@@ -325,6 +380,13 @@ export class Combat {
   /** Tout ce qui volait retombe : le combat est fini. */
   hush() { for (const o of [...this.shots, ...this.threats]) o.destroy(); this.shots = []; this.threats = []; }
 
+  /** Passe une liste en revue. Un coup peut la vider en chemin (`hush`), ou y ajouter : ce qui n'y est plus est ignoré, ce qui arrive est gardé. */
+  #sift(list, keep) {
+    const done = new Set();
+    for (const one of [...this[list]]) if (this[list].includes(one) && !keep(one)) done.add(one);
+    if (done.size) this[list] = this[list].filter((one) => !done.has(one));
+  }
+
   /** Un ennemi demande la permission d'attaquer : jamais toute la meute à la fois. */
   mayAttack() { return this.foes.filter((f) => !f.dead && f.attacking).length < this.difficulty.pack; }
 
@@ -336,7 +398,8 @@ export class Combat {
     const near = (o, m) => o.x > scrollX - m && o.x < scrollX + width + m && o.y > scrollY - m && o.y < scrollY + height + m;
     const body = bounds(player.body), slipping = player.safe > 0 && ['dodge', 'dash', 'parfaite'].includes(player.guard);
     if (!slipping) this.grazed.clear();
-    this.foes = this.foes.filter((foe) => {
+    this.parry.step(dt);
+    this.#sift('foes', (foe) => {
       if (foe.gone) { foe.destroy(); return false; }
       if (!foe.stats.boss && !near(foe, 160)) {
         if (foe.dead) { foe.destroy(); return false; }      // tombé hors de vue : rien à attendre
@@ -346,19 +409,22 @@ export class Combat {
       if (!foe.dead && this.scene.still.holds(foe)) { foe.freeze(dt); return true; }
       if (foe.stopped) foe.thaw();
       foe.step(dt, player);
+      this.#loom(foe, body);
       if (!foe.dead && !foe.buried && foe.touch && overlap(swell(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking, foe });
       if (slipping && perk('graze') && !foe.dead && !foe.buried && !this.grazed.has(foe) && overlap(bounds(foe.body), body)) { this.grazed.add(foe); this.#wound(foe, { damage: perk('graze'), critPower: 1.5, push: 30, stagger: 1 }); }
       return true;
     });
-    this.shots = this.shots.filter((shot) => {
-      if (!world) return true;
-      if (!shot.update(dt, player, this.scene.terrain.grid)) return false;
+    const front = rect(player.x, player.y, player.facing, this.parry.reach);
+    if (world) this.#sift('shots', (shot) => {
+      if (!shot.update(dt, player, this.scene.terrain.grid)) { if (shot.boom) this.#blast(shot, shot.x, shot.y); return false; }
+      if (this.parry.takes(shot, front, body)) return true;
       if (shot.owner === 'eon') {
         const foe = this.foes.find((f) => !f.dead && !f.buried && !shot.struck?.has(f) && overlap(shot.area, bounds(f.body)));
         if (foe) {
           if (foe.returns?.(shot)) return true;          // il l'a reprise au vol
           const sent = shot.owner === 'eon' && shot.damage > 0;
           this.#wound(foe, sent ? { damage: shot.power, crit: shot.perfect ? 1 : 0, critPower: 1.5, push: 110, stagger: shot.perfect ? 4 : 2, kind: 'renvoi', breaks: shot.perfect, heavy: shot.perfect, at: shot.y } : { damage: shot.power ?? 22, critPower: 1.5, push: 90, stagger: 0.8 });
+          if (shot.boom) { this.#blast(shot, shot.x, shot.y, foe); shot.burst(this.effects); return false; }
           if (!shot.look.pierces) { shot.burst(this.effects); return false; }
           shot.struck.add(foe);
         }
@@ -369,7 +435,8 @@ export class Combat {
       }
       return true;
     });
-    this.threats = this.threats.filter((t) => !world || t.update(dt, player, this) || (t.destroy(), false));
+    for (const t of [...this.threats]) if (world && t.torn) this.parry.tears(t, front);
+    if (world) this.#sift('threats', (t) => t.update(dt, player, this) || (t.destroy(), false));
     this.motes = this.motes.filter((m) => {
       if (!m.update(dt, time, player)) return true;
       if (m.kind === 'vie') this.mend(10); else player.vitals.gain(5);

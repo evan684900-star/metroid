@@ -28,8 +28,9 @@ export const SHOTS = {
   // La balle d'un duel : on se la renvoie, de plus en plus vite, jusqu'à ce que quelqu'un la manque.
   duel: { key: 'orb', turn: 1.5, size: 2.4, glow: 'glow-menace', debris: [0xffffff, 0xffd0c0, 0xe04a5a], sound: 'decharge', life: 9 },
   // Ceux d'Eon : la Plume, le Souffle retenu, son compagnon.
-  encre: { key: 'orb-encre', fall: 620, glow: 'glow-rift', debris: [0xc8c0ff, 0x7a6ad8, 0x2c2068], life: 1.6 },
-  lame: { key: 'lame-air', glow: 'glow-cold', debris: [0xffffff, 0xd8f4f0, 0x8cc8d0], life: 0.62, pierces: true, flips: true },
+  // `punchable` : à peine parti, un coup de poing le relance bien plus fort.
+  encre: { key: 'orb-encre', punchable: true, fall: 620, glow: 'glow-rift', debris: [0xc8c0ff, 0x7a6ad8, 0x2c2068], life: 1.6 },
+  lame: { key: 'lame-air', punchable: true, glow: 'glow-cold', debris: [0xffffff, 0xd8f4f0, 0x8cc8d0], life: 0.62, pierces: true, flips: true },
   ami: { key: 'orb-ami', glow: 'glow-warm', debris: [0xffffff, 0xfff0c0, 0xf0c060], life: 1.2 },
 };
 
@@ -71,7 +72,7 @@ export class Projectile {
   /** Celui d'en face l'a repris au vol : il revient vers Eon. */
   volley(player, speed) {
     const a = Math.atan2(player.y - 18 - this.y, player.x - this.x);
-    Object.assign(this, { owner: 'ennemi', target: null, straight: false, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: this.look.life ?? 4.5 });
+    Object.assign(this, { owner: 'ennemi', boom: false, target: null, straight: false, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: this.look.life ?? 4.5 });
     this.sprite.clearTint();
     this.halo?.setTexture(this.look.glow).setScale(1.2 * this.size);
     if (this.light) this.light.hue = GLOW_HUE[this.look.glow];

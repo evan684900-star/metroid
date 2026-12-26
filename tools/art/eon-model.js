@@ -431,6 +431,15 @@ Object.assign(EON_ANIMS, {
     [0.52, REST], [0.6, HALO], [0.65, { ...HALO, nod: 0.06, headX: -0.5 }], [0.7, { ...HALO, nod: 0.26, headX: 0.4 }], [0.75, { ...HALO, nod: 0.1 }], [0.88, REST], [1, REST]], even(34)) },
 });
 
+// La parade : le poing part d'un coup, l'épaule derrière. Dès la première image il est déjà en route.
+// (Les hochements de tête sont ceux de `cast` : les coiffes n'ont pas à être refaites.)
+Object.assign(EON_ANIMS, {
+  parry: { fps: 24, loop: false, frames: keyed([[0, { y: -2.4, lean: 2.2, headX: 0, headY: -0.4, nod: 0.1, feet: [[5, 0], [-5, 0]], hands: [[2.6, 0.6, 2.4], [-3, -5, 1.6]], sway: 2, flare: 1.4, lift: 1.2 }],
+    [0.16, { y: -3, lean: 6.4, headX: 1, headY: -0.8, nod: -0.06, feet: [[8.2, 0], [-6.8, 0]], hands: [[12.4, 3.4, -1.4], [-6, -3.4, 2.4]], sway: -7.4, flare: 3.4, lift: 4.2 }],
+    [0.52, { y: -2.8, lean: 5.8, headX: 0.9, headY: -0.7, nod: -0.06, feet: [[8, 0], [-6.6, 0]], hands: [[11.8, 3, -1.4], [-5.4, -4, 2.2]], sway: -5, flare: 2.4, lift: 3 }],
+    [1, { y: -1, lean: 2, headX: 0.3, nod: 0, feet: [[4.8, 0], [-4.2, 0]], hands: [[5, -5, 0.4], [-2.8, -7, 0.6]], sway: -1.6, flare: 0.7, lift: 0.9 }]], [0, 0.09, 0.16, 0.3, 0.5, 0.7, 0.86, 1]) },
+});
+
 // ---------------------------------------------------------------- l'arme portée hors combat
 export const CARRY_W = 124, CARRY_H = 100, CARRY_OX = 60, CARRY_OY = 82;
 const HAND = (p) => p.slice(24, 27), OTHER = (p) => p.slice(30, 33), BACK = (p) => [p[3] - 4.4, p[4] + 9, 1.6];
@@ -460,7 +469,7 @@ export function carried(id) {
   const how = {
     idle: { ang: rest, slide }, gaze: { ang: rest, slide }, turn: { ang: rest, slide }, skid: { ang: [land, rest], slide: slide * 0.7 }, peer: { ang: rest, slide }, muse: { ang: rest, slide }, walk: { ang: walk, slide: slide * 0.6 }, run: { ang: run }, land: { ang: [land, rest], slide: slide * 0.7 },
     jump: { ang: up }, apex: { ang: (up + air) / 2 }, fall: { ang: air }, double: { ang: 6 }, dash: { ang: trail }, dodge: dos,
-    hurt: { ang: [60, 20] }, death: { ang: [50, 2] }, reach: { by: OTHER, ang: rest, slide }, cast: { by: OTHER, ang: trail }, claw: { by: OTHER, ang: trail },
+    hurt: { ang: [60, 20] }, death: { ang: [50, 2] }, reach: { by: OTHER, ang: rest, slide }, cast: { by: OTHER, ang: trail }, claw: { by: OTHER, ang: trail }, parry: { by: OTHER, ang: trail },
     kneel: { ang: [rest, prayer.ang], slide: (prayer.slide ?? 0) + sink }, focus: prayer,
   };
   return Object.fromEntries(Object.entries(EON_ANIMS).map(([k, a]) => [k, { ...a, frames: a.frames.map((f, i) => carry(f, i / Math.max(1, a.frames.length - 1), w, how[k] ?? dos)) }]));

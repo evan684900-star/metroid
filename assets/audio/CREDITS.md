@@ -65,7 +65,7 @@ Séparés pendant tout le jeu, les deux airs finissent joués en même temps, l'
 
 ## Bruitages et ambiance
 Prises de [freesound.org](https://freesound.org), découpées et mixées par
-`tools/audio/effects.py`, `treizieme-heure.py` pour la treizième heure (`heures.mp3`) et `guet.py` pour les guetteurs (`guet.mp3`). Licence CC0 vérifiée sur la page de chaque son.
+`tools/audio/effects.py`, `treizieme-heure.py` pour la treizième heure (`heures.mp3`) `guet.py` pour les guetteurs (`guet.mp3`) et `parade.py` pour la parade (`parade.mp3`), dont la grosse caisse, les cymbales étouffées et l'enclume viennent de Big Rusty Drums et de la VCSL, cités plus haut. Licence CC0 vérifiée sur la page de chaque son.
 Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises, ralenties, retournées ou superposées.
 
 | Usage | Prise | Auteur |

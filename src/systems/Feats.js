@@ -17,6 +17,7 @@ export const Feats = {
     const count = (what) => () => { records.add(what); this.stale = true; };
     bus.on('perfect', count('esquives'));
     bus.on('sent-back', ({ perfect }) => { if (perfect) count('renvois')(); });
+    bus.on('parried', ({ chain }) => { count('parades')(); if (chain >= 5) this.review('parried', { chain }); });
     bus.on('fallen', (on) => { if (on) count('chutes')(); });
     for (const event of ['guardian', 'night']) bus.on(event, (told) => this.review(event, told));
     this.wait = 0;

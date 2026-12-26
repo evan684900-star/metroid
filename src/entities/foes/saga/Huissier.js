@@ -25,7 +25,7 @@ export class Huissier extends Walker {
     const { thrust, rest } = this.stats;
     for (let i = 0; i <= Math.min(1, this.wear); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', thrust.ready * (i ? 0.6 : 1), { glow: [-10, -46], sound: i ? null : 'armure' });
+      yield* this.ready('wind', thrust.ready * (i ? 0.6 : 1), { blow: thrust, glow: [-10, -46], sound: i ? null : 'armure' });
       yield* this.strike(thrust);
       if (this.gap.x > 170) break;
     }

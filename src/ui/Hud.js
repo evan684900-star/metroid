@@ -60,6 +60,16 @@ export class Hud {
     });
     bus.on('hurt', () => { this.#pulse(hurt, 'on'); this.#pulse(box, 'shaken'); });
     bus.on('perfect', () => this.#pulse(box, 'perfect'));
+    const streak = this.$('.streak');
+    streak.prepend(badge('poing'));
+    bus.on('parried', ({ chain }) => {
+      this.#pulse(box, 'perfect');
+      if (chain < 2) return;
+      streak.lastElementChild.textContent = `×${chain}`;
+      this.#flash(streak);
+      this.#pulse(streak, 'up');
+    });
+    bus.on('parry-end', () => streak.classList.remove('show'));
     bus.on('vision', (v) => bus.emit('cast', { id: 'vision', ...v }));
     bus.on('cast', ({ id, on, seconds }) => {
       const el = this.$(`[data-power="${id}"]`);

@@ -45,6 +45,7 @@ export class Phalene extends Foe {
     const { dive, ready, rest } = this.stats, { body, scene } = this;
     this.enter('wind', 'wind');
     this.warn(6, -10);
+    this.foresee(ready, dive.speed, [6, -10]);
     this.sound('phalene');
     yield* this.during(ready, () => body.setVelocity(-this.facing * 20, -34));
     const { player } = scene, a = Math.atan2(player.y - 12 - this.y, player.x - this.x);

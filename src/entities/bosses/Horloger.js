@@ -28,7 +28,7 @@ export class Horloger extends Boss {
     yield* this.close(190, walk * 2, 0.8);
     for (let i = 0; i < (this.phase > 1 ? 2 : 1); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('coil', pike.ready * (i ? 0.55 : 1), { glow: [-24, -40], sound: i ? 'tic' : 'horloger' });
+      yield* this.ready('coil', pike.ready * (i ? 0.55 : 1), { blow: pike, glow: [-24, -40], sound: i ? 'tic' : 'horloger' });
       yield* this.strike(pike);
     }
     yield 0.35;
@@ -40,7 +40,7 @@ export class Horloger extends Boss {
     yield* this.close(96, walk * 2.2, 0.9);
     for (let i = 0; i < this.phase; i++) {
       this.face(this.gap.dir);
-      yield* this.ready('draw', reap.ready * (i ? 0.6 : 1), { glow: [-36, -40], sound: i ? 'tic' : 'armure' });
+      yield* this.ready('draw', reap.ready * (i ? 0.6 : 1), { blow: reap, glow: [-36, -40], sound: i ? 'tic' : 'armure' });
       yield* this.strike(reap, this.phase > 2 && i === 2 ? { 0.4: () => this.#knell() } : {});
       if (this.gap.x > 150) break;
     }
@@ -100,7 +100,7 @@ export class Horloger extends Boss {
     }
     this.touch = stats.touch;
     this.face(this.gap.dir);
-    yield* this.ready('draw', 0.3, { glow: [-36, -40] });
+    yield* this.ready('draw', 0.3, { blow: stats.reap, glow: [-36, -40] });
     yield* this.strike(stats.reap);
     yield 0.45;
   }

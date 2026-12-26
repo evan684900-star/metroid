@@ -52,6 +52,7 @@ export class Rampant extends Foe {
     this.enter('wind', 'wind');
     this.clock = head;
     this.warn(14, -12);
+    this.foresee(0.36 - head, 200, [14, -12]);
     this.sound('bete');
   }
 

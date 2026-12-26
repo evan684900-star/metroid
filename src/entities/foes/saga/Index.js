@@ -52,7 +52,7 @@ export class Index extends Foe {
 
   *#poke() {
     const { poke, rest } = this.stats;
-    yield* this.ready('wind', poke.ready, { glow: [8, this.roof ? 12 : -12], sound: 'crache' });
+    yield* this.ready('wind', poke.ready, { blow: poke, glow: [8, this.roof ? 12 : -12], sound: 'crache' });
     yield* this.strike(this.roof ? { ...poke, box: [0, 52, 6, -26] } : poke);
     this.#breathe(rest);
   }
@@ -60,7 +60,7 @@ export class Index extends Foe {
   /** Du plafond, il se laisse tomber sur Eon ; du sol, il lui saute à la figure. */
   *#leap() {
     const { leap, rest } = this.stats, { body, scene } = this;
-    yield* this.ready('wind', leap.ready, { glow: [0, this.roof ? 12 : -12], sound: 'crache' });
+    yield* this.ready('wind', leap.ready, { rush: leap.speed, glow: [0, this.roof ? 12 : -12], sound: 'crache' });
     this.face(this.gap.dir);
     this.enter('strike', 'leap');
     this.touchPower = leap.damage / this.stats.touch;

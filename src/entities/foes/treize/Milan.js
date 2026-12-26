@@ -49,6 +49,7 @@ export class Milan extends Foe {
       this.face(this.gap.dir);
       this.enter('wind', 'wind');
       this.warn(10, -14);
+      this.foresee(ready * (i ? 0.6 : 1), 300, [10, -14]);
       this.sound('wings');
       yield* this.during(ready * (i ? 0.6 : 1), () => body.setVelocity(-this.facing * 26, -30));
       // Une vague : elle passe par Eon et remonte de l'autre côté.

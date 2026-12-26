@@ -20,7 +20,7 @@ export class Brame extends Walker {
 
   *#charge() {
     const { stats, body } = this, { effects } = this.scene;
-    yield* this.ready('wind', stats.ready, { glow: [30, -34], sound: 'brame' });
+    yield* this.ready('wind', stats.ready, { rush: stats.speed * 0.8, glow: [30, -34], sound: 'brame' });
     this.enter('strike', 'charge');
     this.sound('galop');
     for (let run = 0; ; run += this.dt) {

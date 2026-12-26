@@ -24,7 +24,7 @@ async function wander({ home, seconds, seed }) {
   const found = [], seen = new Set(), cells = new Set(), anims = new Set();
   const report = (kind, detail) => { const key = `${kind}:${Math.round(detail.x / 4)},${Math.round(detail.y / 4)}`; if (!seen.has(key) && found.length < 14) { seen.add(key); found.push({ kind, ...detail }); } };
   const scene = () => game.scene.getScene('Game');
-  const HOLD = ['left', 'right', 'up', 'down', 'run', 'jump', 'attack', 'interact'], TAP = ['jump', 'attack', 'dodge', 'onde', 'griffe', 'vision', 'swap', 'interact', 'jump', 'jump', 'suspens', 'double', 'canari', 'bascule', 'bascule'];
+  const HOLD = ['left', 'right', 'up', 'down', 'run', 'jump', 'attack', 'interact'], TAP = ['jump', 'attack', 'parry', 'dodge', 'onde', 'griffe', 'vision', 'swap', 'interact', 'jump', 'jump', 'suspens', 'double', 'canari', 'bascule', 'bascule'];
   const side = (s) => (s.room.upside ? `${s.room.id} à l’envers` : s.room.id);      // la tête en bas, c'est une autre salle
 
   game.loop.sleep();

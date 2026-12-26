@@ -98,6 +98,7 @@ export class Squale extends Foe {
     this.sound('terre');
     const top = this.#top(this.x, this.y - HALF);
     scene.effects.ring(this.x, top - 6, 'glow-menace', 2);
+    this.foresee(leap.ready + 0.06, leap.rise, [0, -28]);
     yield* this.during(leap.ready, () => { this.#swim(this.dt, this.scene.player.x, top + 28, 90); if (Math.random() < 0.6) scene.effects.puffs.emitParticleAt(this.x + (Math.random() - 0.5) * 40, top - 2, 1); });
     this.face(this.gap.dir);
     this.enter('strike', 'leap');
@@ -122,6 +123,7 @@ export class Squale extends Foe {
     const { gore, rest } = this.stats, { body } = this;
     this.enter('wind', 'wind');
     this.warn(20, -12);
+    this.foresee(gore.ready, gore.speed, [20, -12]);
     yield* this.during(gore.ready, () => body.setVelocity(body.velocity.x * 0.86, body.velocity.y * 0.86));
     this.face(this.gap.dir);
     const a = Math.atan2(this.gap.dy, this.gap.dx);

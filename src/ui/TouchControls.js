@@ -9,7 +9,7 @@ import { badge } from './dom.js';
 // Distances en pixels de l'écran, mesurées sur le pouce plutôt que sur l'image.
 const STICK = { dead: 8, run: 25, walk: 17, reach: 36, vertical: 20 };
 const NEAR = { right: 34, left: 6 };      // un appui à côté d'un bouton compte quand même
-const DRAWN = { jump: 'bond', dodge: 'esquive', interact: 'agir', bascule: 'autrefois' };
+const DRAWN = { jump: 'bond', dodge: 'esquive', parry: 'poing', interact: 'agir', bascule: 'autrefois' };
 
 /**
  * Commandes au doigt. Une seule couche écoute tout l'écran : à gauche, un stick
@@ -51,6 +51,7 @@ export class TouchControls {
     bus.on('cinema', () => this.release());
     bus.on('settings', ({ key }) => { if (key === 'pads') this.#size(); });
     bus.on('hurt', () => this.#buzz(45, 1));
+    bus.on('parried', () => this.#buzz(60, 1));
     bus.on('struck', ({ crit, died }) => this.#buzz(died ? 26 : crit ? 18 : 9, died || crit ? 0.6 : 0.25));
     this.#size();
   }

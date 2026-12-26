@@ -71,7 +71,7 @@ export class Terril extends Boss {
     const { slam } = this.stats;
     for (let i = 0; i < Math.min(2, this.phase); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('raise', slam.ready * (i ? 0.7 : 1), { glow: [40, -140], sound: 'terril' });
+      yield* this.ready('raise', slam.ready * (i ? 0.7 : 1), { blow: slam, glow: [40, -140], sound: 'terril' });
       yield* this.strike(slam, { 0.26: () => this.#crash(this.x + this.facing * 96) });
     }
     yield 0.4;
@@ -79,7 +79,7 @@ export class Terril extends Boss {
 
   *both() {
     const { slam2 } = this.stats;
-    yield* this.ready('raise2', slam2.ready, { glow: [0, -160], sound: 'terril' });
+    yield* this.ready('raise2', slam2.ready, { blow: slam2, glow: [0, -160], sound: 'terril' });
     yield* this.strike(slam2, { 0.26: () => { this.#crash(this.x + 96, 1.2); this.#crash(this.x - 96, 1.2); this.rain(3 + this.wear * 2, { spread: 230, key: 'minerai', damage: 17, debris: [0x8a98a8, 0x3a4250, 0xf07030] }); } });
     yield 0.6;
   }

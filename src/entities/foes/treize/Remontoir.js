@@ -31,7 +31,7 @@ export class Remontoir extends Walker {
     const { clash, rest, ring } = this.stats;
     for (let i = 0; i <= (this.wear ? 2 : 1); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', clash.ready * (i ? 0.55 : 1), { glow: [16, -34], sound: i ? null : 'armure' });
+      yield* this.ready('wind', clash.ready * (i ? 0.55 : 1), { blow: clash, glow: [16, -34], sound: i ? null : 'armure' });
       yield* this.strike(clash, { 0.2: () => {
         this.sound('cymbales');
         this.scene.effects.ring(this.x + this.facing * 16, this.y - 30, 'glow-warm', 1.6);

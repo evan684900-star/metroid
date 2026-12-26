@@ -17,7 +17,7 @@ export class Meche extends Walker {
 
   *#run() {
     const { stats, body, scene } = this;
-    yield* this.ready('wind', stats.ready, { glow: [0, -38], sound: 'ignite' });
+    yield* this.ready('wind', stats.ready, { rush: stats.run, glow: [0, -38], sound: 'ignite' });
     this.enter('strike', 'run');
     this.lamp.power = 1.1; this.lamp.radius = 84;
     for (let t = 0; t < stats.fuse; t += this.dt) {
@@ -26,6 +26,7 @@ export class Meche extends Walker {
       body.setVelocityX(this.facing * stats.run * (1 + this.wear * 0.15));
       if (stuck && body.blocked.down) body.setVelocityY(-270);
       if (Math.random() < 0.5) scene.effects.release(this.x, this.y - 38, [0xffe49a, 0xf08030], 1, 4);
+      if (!this.omen && this.scene.time.now - (this.shone ?? 0) > 600 && this.gap.x < stats.reach + stats.run * 0.36 && this.gap.y < 60) this.foretell(0, [6, -34]);
       if (this.gap.x < stats.reach && this.gap.y < 36) {
         if (this.combat.foeStrike(this, stats.head) && this.clashed) return;
         break;

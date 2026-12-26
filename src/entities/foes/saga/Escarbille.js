@@ -40,6 +40,7 @@ export class Escarbille extends Foe {
     const { dive, rest } = this.stats, { body, scene } = this;
     this.enter('wind', 'wind');
     this.warn(0, -10);
+    this.foresee(dive.ready, dive.speed, [0, -10]);
     this.sound('braise', 0.8);
     yield* this.during(dive.ready, () => body.setVelocity(-this.gap.dir * 26, -16));
     const { dx, dy } = this.gap, a = Math.atan2(dy - 12, dx);

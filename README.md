@@ -55,11 +55,12 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Coup vers le haut, vers le bas | Z ou S + attaque | croix + X | stick + arme |
 | Coup chargé | attaque maintenue, puis relâchée | X maintenu | arme maintenue |
 | Renvoyer un projectile | une attaque, au bon moment | X | bouton de l'arme |
-| Changer d'arme | A, molette ou 1 à 4 | clic d’un stick | toucher l'arme, en haut à gauche |
+| Parer, quand une étoile d'or s'allume sur l'ennemi | F | LB | bouton poing |
+| Changer d'arme | A, molette ou 1 à 4 | clic du stick gauche | toucher l'arme, en haut à gauche |
 | Interagir | E | Y | main (apparaît à côté d'un objet) |
 | Changer l'Echo en vie | E maintenu, immobile | Y maintenu | cœur maintenu (apparaît si tu es blessé) |
 | Onde spectrale | clic droit, R ou K | RB | son icône |
-| Griffe dimensionnelle | F | LB | son icône |
+| Griffe dimensionnelle | T | clic du stick droit | son icône |
 | Vision des souvenirs | C | gâchette gauche | son icône |
 | Suspens, qui arrête le temps (acte II) | X | stick droit vers le haut | son icône |
 | Double (acte II) | G | stick droit vers le bas | son icône |

@@ -24,7 +24,7 @@ export class Estoupee extends Walker {
 
   *#engulf() {
     const { engulf, smother, rest } = this.stats, { player, effects } = this.scene;
-    yield* this.ready('wind', engulf.ready, { glow: [10, -30], sound: 'souffle' });
+    yield* this.ready('wind', engulf.ready, { blow: engulf, glow: [10, -30], sound: 'souffle' });
     const before = player.vitals.hp;
     yield* this.strike(engulf);
     if (player.vitals.hp < before) {                  // il a serré : l'Echo s'en va avec le souffle

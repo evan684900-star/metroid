@@ -48,7 +48,7 @@ export class Veilleur extends Walker {
     const { slam, rest } = this.stats, { scene } = this;
     for (let i = 0; i <= (this.wear ? 1 : 0); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', slam.ready * (i ? 0.7 : 1), { glow: [0, -84], sound: 'pierre' });
+      yield* this.ready('wind', slam.ready * (i ? 0.7 : 1), { blow: slam, glow: [0, -84], sound: 'pierre' });
       yield* this.strike(slam, { 0.3: () => {
         scene.effects.shake(4, 0.3);
         scene.effects.puffs.emitParticleAt(this.x + this.facing * 44, this.y - 3, 16);

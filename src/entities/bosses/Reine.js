@@ -16,7 +16,7 @@ export class Reine extends Boss {
     const { sweep } = this.stats;
     for (let i = 0; i < this.phase; i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', sweep.ready * (i ? 0.55 : 1), { glow: [-28, -84], sound: i ? null : 'reine' });
+      yield* this.ready('wind', sweep.ready * (i ? 0.55 : 1), { blow: sweep, glow: [-28, -84], sound: i ? null : 'reine' });
       yield* this.strike(sweep);
       if (this.gap.x > 150) break;
     }
@@ -131,6 +131,7 @@ export class Reine extends Boss {
     }
     this.x = Phaser.Math.Clamp(x, field.left + 46, field.right - 46);
     this.warnAt = scene.effects.ring(this.x, field.floor - 6, 'glow-menace', 5);
+    this.foretell(0.34, [0, -20]);
     yield 0.34;
     this.face(this.gap.dir);
     this.setVisible(true);
@@ -141,6 +142,7 @@ export class Reine extends Boss {
     this.sound('racine');
     for (const dx of [-34, 34]) this.combat.unleash(new Spike(scene, this.x + dx, field.floor, { ...this.stats.roots, delay: 0.1 }));
     this.combat.foeStrike(this, { box: [26, 26, 96, 0], damage: this.stats.sweep.damage });
+    this.unsay();
     this.touch = this.stats.touch;
     yield 0.6;
   }

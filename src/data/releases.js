@@ -5,6 +5,16 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.4.0', title: 'Pas de deux',
+    news: [
+      'La parade : une étoile d’or s’allume sur l’ennemi, vous frappez du poing au même instant, et son coup lui revient. Touche F, bouton LB, ou le poing sur téléphone.',
+      'Un projectile paré repart et explose. Les parades d’affilée frappent de plus en plus fort, et chacune rend un peu de vie.',
+      'Pas d’étoile, pas de parade : ce coup-là s’esquive.',
+      'La Griffe dimensionnelle change de place : touche T, ou clic du stick droit. Vos réglages à vous ne bougent pas.',
+      'Une sixième leçon dans le petit entraînement, et deux exploits de plus.',
+    ],
+  },
+  {
     version: '4.3.0', title: 'La Longue Nuit',
     news: [
       'La Longue Nuit : tous les gardiens que vous avez vaincus, à la file, contre la montre. Et pour ceux que ça n’a pas calmés, la Nuit noire.',

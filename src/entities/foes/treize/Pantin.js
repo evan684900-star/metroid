@@ -48,6 +48,7 @@ export class Pantin extends Walker {
       this.warn(-6, -48);
       if (!i) this.sound('pantin');
       const wait = slash.ready * (i ? 0.7 : 1);
+      this.foretell(wait + this.lands(slash), [-6, -48]);
       body.setVelocity(this.facing * Phaser.Math.Clamp(this.gap.x - 34, 0, 120), -170);
       yield* this.during(wait, () => { body.velocity.y = Math.max(body.velocity.y, -170); });
       yield* this.strike(slash);

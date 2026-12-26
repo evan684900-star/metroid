@@ -4,6 +4,7 @@ import { EON, FOE_SHEETS } from '../../art/kit.js';
 import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 
+const HERALD = 0.34;          // l'étoile d'or précède le coup d'autant : le temps de la voir et de répondre
 export const WORN = [0xffffff, 0xe6c6cc, 0xb88c9a];      // la couleur le quitte peu à peu
 
 /**
@@ -77,7 +78,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
 
   // --- Enchaînements ------------------------------------------------------------------
 
-  begin(act) { this.act = act; this.hold = 0; }
+  begin(act) { this.act = act; this.hold = 0; this.unsay(); }
 
   /** Vrai tant qu'un enchaînement se joue. */
   perform(dt) {
@@ -92,23 +93,41 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   /** Appelle `tick(0→1)` à chaque image pendant `seconds`. */
   *during(seconds, tick) { for (let t = 0; t < seconds;) { t += this.dt; tick(Math.min(1, t / seconds)); yield; } }
 
-  /** Prépare un coup : une pose, une lueur, un son, et le temps de réagir. */
-  *ready(anim, seconds, { glow = [0, -20], sound, still = true } = {}) {
+  /** Durée d'un geste, et le moment où il porte, en secondes. */
+  lasts({ anim, pace = 1 }) { const { count, fps } = this.sheet.anims[anim]; return count / fps / pace; }
+  lands(blow) { return blow.hit[0] * this.lasts(blow); }
+
+  /** Annonce qu'un coup qui se pare portera dans `seconds` ; l'étoile d'or s'allume juste avant. */
+  foretell(seconds, at = [this.stats.body[0] * 0.6, -this.stats.body[1] * 0.75]) { this.heralded = true; this.omen = { wait: Math.max(0, seconds - HERALD), at }; }
+  /** Le même, pour un corps qui s'élance dans `seconds` : le coup porte quand il arrive sur Eon. De trop loin, le combat s'en charge (Combat.js). */
+  foresee(seconds, speed, at) {
+    const { x, y } = this.gap, flight = Math.max(0, Math.hypot(x, y > this.stats.body[1] ? y : 0) - this.stats.body[0] / 2 - 8) / speed;
+    if (this.stats.crushing || flight > 0.9) return;
+    this.foretell(seconds + flight, at);
+    this.heralded = false;
+  }
+  unsay() { this.heralded = false; this.omen = null; }
+
+  /** Prépare un coup : une pose, une lueur, un son, et le temps de réagir. `blow` : le coup qui suit, ou `rush` : la vitesse à laquelle il s'élance, pour l'annoncer au bon moment. */
+  *ready(anim, seconds, { glow = [0, -20], sound, still = true, blow = null, rush = 0 } = {}) {
     this.enter('wind', anim);
     if (glow) this.warn(...glow);
+    if (blow?.box && !blow.crushing && !this.stats.crushing) this.foretell(seconds + this.lands(blow), glow ?? undefined);
+    else if (rush) this.foresee(seconds, rush, glow ?? undefined);
     if (sound) this.sound(sound);
     yield* this.during(seconds, () => { if (still) this.body.setVelocityX(0); });
   }
 
   /** Un geste d'attaque entier (voir data/foes.js). `at` : { moment de 0 à 1: action }. */
   *strike(blow, at = {}) {
-    const { count, fps } = this.sheet.anims[blow.anim], pace = blow.pace ?? 1, length = count / fps / pace;
+    const pace = blow.pace ?? 1, length = this.lasts(blow);
     const cues = Object.entries(at).map(([t, act]) => [Number(t), act]).sort((a, b) => a[0] - b[0]), { body } = this;
     this.enter('strike', blow.anim);
     this.anims.timeScale = pace;
     if (blow.lunge) body.setVelocityX(this.facing * blow.lunge);
     if (blow.sound) this.sound(blow.sound);
     let struck = !blow.box;
+    if (!struck && !this.heralded && !blow.crushing && !this.stats.crushing) this.foretell(this.lands(blow));
     for (let t = 0; t < 1;) {
       t += this.dt / length;
       body.setVelocityX(this.stats.floats ? body.velocity.x : this.blockedAhead(this.facing) ? 0 : body.velocity.x * Math.exp(-(blow.drag ?? 4) * this.dt));
@@ -116,6 +135,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
       while (cues.length && t >= cues[0][0]) cues.shift()[1]();
       yield;
     }
+    this.unsay();
   }
 
   /** Vrai si le coup est détourné : il ne lui fait rien. */
@@ -131,6 +151,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.clock += dt;
     if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(this.tone).setTintMode(Phaser.TintModes.MULTIPLY);
     if (this.dead) { this.rot(dt); return; }
+    if (this.omen && (this.omen.wait -= dt) <= 0) { const { at: [dx, dy] } = this.omen; this.omen = null; this.shone = this.scene.time.now; this.combat.parry.glint(this, this.x + dx * this.facing, this.y + dy); }
     if (this.wear || this.stunned) this.#bleed(dt);
     if (this.state !== 'stunned' && this.poise < this.stats.poise) this.poise = Math.min(this.stats.poise, this.poise + dt * this.stats.poise * 0.16);
     this.rest -= dt * settings.difficulty.pace;
@@ -176,6 +197,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.poise -= stagger;
     if (this.poise <= 0 && this.state !== 'stunned') {
       this.act = null;
+      this.unsay();
       this.enter('stunned', this.stats.daze ?? 'hurt');
       this.stunFor = this.stats.steady;
       if (this.stats.elite) { this.scene.effects.slow(0.25, 0.4); this.scene.effects.ring(this.x, this.y - 30, 'glow-warm', 1.2); }
@@ -190,6 +212,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.poise -= stagger;
     if (this.poise > 0 || this.state === 'stunned') return;
     this.act = null;
+    this.unsay();
     this.enter('stunned', this.stats.daze ?? 'hurt');
     this.stunFor = this.stats.steady;
     this.knocked(dir, 90);

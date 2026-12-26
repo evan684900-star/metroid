@@ -31,6 +31,8 @@ export class Colere extends Hoverer {
     const from = tolls.count;
     for (let t = 0; t < 3 && tolls.count <= from + skip; t += this.dt) { this.hang(); yield; }
   }
+  /** Secondes avant le prochain coup de cloche : de quoi annoncer ce qui tombera dessus. */
+  get due() { const { tolls } = this.scene; return tolls ? tolls.every - (tolls.clock % tolls.every) : 0.4; }
   hang() { this.drift(this.x, this.y + Math.sin(this.clock * 3) * 4, 40); }
 
   choose(player, { x }) {
@@ -54,6 +56,7 @@ export class Colere extends Hoverer {
       this.face(this.gap.dir);
       this.enter('wind', 'draw');
       this.warn(-24, -84);
+      this.foretell(this.due + this.lands(swing), [-24, -84]);
       yield* this.beat();
       this.body.setVelocity(this.facing * swing.lunge, (this.scene.player.y - this.y) * 1.6);
       this.sound('tinte', 0.8);
@@ -70,6 +73,7 @@ export class Colere extends Hoverer {
     this.flying = true;
     this.warn(0, -110);
     for (let t = 0; t < 1.1; t += this.dt) { this.drift(player.x, Math.max(field.top + 70, player.y - 130), run * 1.4, 7); if (t > 0.5 && Math.abs(player.x - this.x) < 12) break; yield; }
+    this.foretell(this.due + 0.2, [0, -50]);
     yield* this.beat();
     this.enter('strike', 'slam');
     for (let t = 0; t < 0.8 && this.y < field.floor - 2; t += this.dt) { this.body.setVelocity(0, 640); yield; }
@@ -79,6 +83,7 @@ export class Colere extends Hoverer {
     scene.effects.shake(5, 0.35);
     scene.effects.puffs.emitParticleAt(this.x, this.y - 3, 14);
     this.sound('glas');
+    this.unsay();
     if (this.gap.x < 56 && this.gap.y < 60) this.combat.harm(slam, this.x, { foe: this });
     this.combat.unleash(new Halo(scene, this.x, this.y - 20, ring));
     if (this.wear) for (const dir of [-1, 1]) this.combat.unleash(new Tremor(scene, this.x + dir * 20, this.y, dir, { speed: 260, reach: 330, damage: ring.damage, tint: 0xffe0a8 }));

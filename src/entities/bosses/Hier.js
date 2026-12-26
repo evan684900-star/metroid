@@ -33,7 +33,7 @@ export class Hier extends Boss {
     yield* this.close(82, walk * 2, 0.9);
     for (const [i, [pose, blow]] of moves.slice(0, 1 + this.phase).entries()) {
       this.face(this.gap.dir);
-      yield* this.ready(pose, blow.ready * (i ? 0.55 : 1), { glow: [-6, -70], sound: i ? null : 'lame' });
+      yield* this.ready(pose, blow.ready * (i ? 0.55 : 1), { blow, glow: [-6, -70], sound: i ? null : 'lame' });
       yield* this.hit(blow);
       if (this.gap.x > 170) break;
     }
@@ -46,7 +46,7 @@ export class Hier extends Boss {
   *thrust() {
     const { thrust } = this.stats;
     this.face(this.gap.dir);
-    yield* this.ready('coil', thrust.ready, { glow: [-20, -34], sound: 'armure' });
+    yield* this.ready('coil', thrust.ready, { blow: thrust, glow: [-20, -34], sound: 'armure' });
     yield* this.hit(thrust);
     yield 0.32;
   }
@@ -76,7 +76,7 @@ export class Hier extends Boss {
     this.buried = false;
     this.body.setVelocityX(0);
     this.face(this.gap.dir);
-    yield* this.ready('draw', sweep.ready * 0.75, { glow: [-20, -34] });
+    yield* this.ready('draw', sweep.ready * 0.75, { blow: sweep, glow: [-20, -34] });
     yield* this.hit(sweep);
     yield 0.35;
   }
@@ -92,9 +92,11 @@ export class Hier extends Boss {
       const from = this.x, height = 138;
       for (let t = 0; t < 1;) { t += this.dt / 0.38; const k = Math.min(1, t); this.x = Phaser.Math.Clamp(from + (scene.player.x - from) * k, field.left + 24, field.right - 24); this.y = field.floor - height * Math.sin(k * Math.PI / 2); body.setVelocity(0, 0); yield; }
       this.warn(0, -10);
+      this.foretell(0.3, [0, -30]);
       yield* this.during(0.2, () => body.setVelocity(0, 0));
       for (let k = 0; !body.blocked.down && this.y < field.floor - 1; k++) { body.setVelocity(0, 640); if (k % 2) effects.ghost(this, 0xffd890, 0.3); this.combat.foeStrike(this, { box: [14, 14, 60, -20], damage: this.stats.plunge }); yield; }
       body.setGravityY(1000).setVelocity(0, 0);
+      this.unsay();
       this.enter('open', 'stab');
       effects.shake(4.4, 0.28);
       this.sound('fracas');

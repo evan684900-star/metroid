@@ -43,7 +43,7 @@ export class Noye extends Walker {
 
   *#grab() {
     const { grab, rest } = this.stats, { player } = this.scene, before = player.vitals.hp;
-    yield* this.ready('wind', grab.ready, { glow: [10, -40], sound: 'noye' });
+    yield* this.ready('wind', grab.ready, { blow: grab, glow: [10, -40], sound: 'noye' });
     yield* this.strike(grab);
     // Ses mains gardent un peu de lumière.
     if (player.vitals.hp < before) { player.vitals.gain(-Math.min(grab.drain, player.vitals.echo)); this.scene.effects.release(player.x, player.y - 18, [0x7fe3d8, 0xffffff], 10, 14); }

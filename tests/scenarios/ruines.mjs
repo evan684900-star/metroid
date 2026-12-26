@@ -179,7 +179,7 @@ async secrets() {
   const page = await resume(game('seuil', 76, 34, { abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'], lanterns: ['nef', 'galerie', 'lac'] }));
   check('Vision : la cellule murée', await scene(page, (s) => { s.player.placeAt(43 * 16, 19 * 16); return true; }) && await route(page, [['until', 300], ['go', 41.6], ['tap', 'KeyC', -1], ['until', 350], ['go', 34], ['tap', 'KeyE']]));
   await page.waitForTimeout(200); await calm(page);
-  check('Griffe : la niche sous la porte', await page.evaluate(() => { netherion.game.scene.getScene('Game').player.placeAt(173 * 16, 37 * 16); return true; }) && await route(page, [['tap', 'KeyF', -1]]));
+  check('Griffe : la niche sous la porte', await page.evaluate(() => { netherion.game.scene.getScene('Game').player.placeAt(173 * 16, 37 * 16); return true; }) && await route(page, [['tap', 'KeyT', -1]]));
   const data = await saved(page);
   check('l’éclat d’Echo est à lui', data.vessels.echo === 1, JSON.stringify(data.vessels));
 },

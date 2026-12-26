@@ -13,12 +13,13 @@ export class Souvenir extends Walker {
     super(scene, 'souvenir', x, y);
     this.setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.player - 1).setAlpha(0);
     this.light = scene.lighting.add({ hue: 0xffd890, x: this.x, y: this.y - 20, radius: 74, power: 0 });
-    this.lesson = null;           // ce qu'il montre : 'renvoi', 'esquive', ou rien
+    this.lesson = null;           // ce qu'il montre : 'renvoi', 'esquive', 'parade', ou rien
     this.leaving = false;
   }
 
   /** Il note le coup, chancelle pour de rire, et ne perd jamais rien. */
   wound(amount, { dir, kind }) {
+    if (kind === 'parade') dir *= 2.5;
     this.flash = 0.09;
     this.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     this.act = null;
@@ -78,14 +79,17 @@ export class Souvenir extends Walker {
       this.body.setVelocityX(0);
     }
     this.face(this.gap.dir);
-    yield* this.ready('focus', LASH, { glow: [16, -20], sound: 'charge' });
+    yield* this.ready('focus', LASH, { glow: [16, -20], sound: 'charge', blow: { box: true, hit: [0, 1], anim: 'claw' } });
+    this.unsay();
     this.enter('strike', 'claw');
     this.sound('swing-epee');
     this.body.setVelocityX(this.facing * 190);
     this.scene.effects.gash(this.x + this.facing * 26, this.y - 20, this.facing, { angle: 10, scale: 1.5, tint: 0xffe2b0 });
     let missed = false;
+    const { parry } = this.combat;
     for (let t = 0; t < 0.24; t += this.dt) {
       const reach = Math.abs(player.x - this.x) < 46 && Math.abs(player.y - this.y) < 40;
+      if (reach && parry.meets(this)) { this.onParried?.(); this.rest = 1.2; return; }
       if (reach && player.guard && player.safe > 0) missed = true;
       else if (reach && !missed && player.safe <= 0) { player.body.setVelocity(this.facing * 170, -90); this.scene.effects.impact(player.x, player.y - 18, 0.6); break; }
       yield;

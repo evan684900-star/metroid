@@ -66,6 +66,7 @@ export class Effraie extends Foe {
     for (let n = 0; n < times; n++) {
       this.enter('wind', 'wind');
       this.warn(8, -24);
+      this.foresee(swoop.ready * (n ? 0.8 : 1) + 0.28, 600, [8, -24]);
       yield* this.during(swoop.ready * (n ? 0.8 : 1), () => {
         body.setVelocity(-this.gap.dir * 26, -14);
         if (Math.random() < 0.35) scene.effects.release(scene.player.x, scene.player.y - 40, [0xffffff, 0xe0b878], 1, 14);

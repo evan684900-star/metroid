@@ -35,6 +35,7 @@ export class MaitreFil extends Hoverer {
       this.enter('wind', 'wind');
       this.warn(6, -132);
       if (!i) this.sound('maitre-fil');
+      this.foretell(drop.ready * (i ? 0.65 : 1) + this.lands(drop), [20, -96]);
       yield* this.during(drop.ready * (i ? 0.65 : 1), () => this.drift(scene.player.x - this.facing * 58, field.floor - 20, run));
       this.body.setVelocity(this.facing * 70, 0);
       yield* this.strike(drop, { 0.32: () => {

@@ -66,6 +66,7 @@ export class Gargouille extends Foe {
     const { dive, rest } = this.stats, { body, scene } = this;
     this.enter('wind', 'fly');
     this.warn(0, -20);
+    this.foresee(dive.ready, dive.speed, [0, -20]);
     this.sound('gargouille', 0.6);
     yield* this.during(dive.ready, () => body.setVelocity(-this.gap.dir * 30, -36));
     this.face(this.gap.dir);

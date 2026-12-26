@@ -6,13 +6,13 @@ import { cap, capOf, keycaps } from './caps.js';
 
 const LABELS = {
   left: 'Aller à gauche', right: 'Aller à droite', up: 'Viser en haut', down: 'Descendre, viser en bas', jump: 'Sauter', run: 'Courir (bref : esquiver)', dodge: 'Esquiver, dash',
-  attack: 'Attaquer', interact: 'Agir, se recueillir', onde: 'Onde spectrale', griffe: 'Griffe', vision: 'Vision', suspens: 'Suspens', double: 'Double', bascule: 'Autrefois, Envers', canari: 'Canari', swap: 'Changer d’arme',
+  attack: 'Attaquer', parry: 'Parer', interact: 'Agir, se recueillir', onde: 'Onde spectrale', griffe: 'Griffe', vision: 'Vision', suspens: 'Suspens', double: 'Double', bascule: 'Autrefois, Envers', canari: 'Canari', swap: 'Changer d’arme',
   weapon1: 'Première arme', weapon2: 'Deuxième arme', weapon3: 'Troisième arme', weapon4: 'Quatrième arme', map: 'Carte', bag: 'Carnet', pause: 'Pause',
 };
 const FIXED = new Set(['left', 'right', 'up', 'down']);           // à la manette, on se déplace au stick et à la croix
 const GUIDE = [
   ['Se déplacer', () => [cap('left'), cap('right')]], ['Courir', () => keycaps('run…')], ['Sauter', () => keycaps('jump')], ['Esquiver, dash', () => keycaps('run!')],
-  ['Descendre', () => keycaps('down')], ['Attaquer', () => keycaps('attack')], ['Coup chargé', () => keycaps('attack…')], ['Changer d’arme', () => [cap('swap')]],
+  ['Descendre', () => keycaps('down')], ['Attaquer', () => keycaps('attack')], ['Coup chargé', () => keycaps('attack…')], ['Parer', () => keycaps('parry')], ['Changer d’arme', () => [cap('swap')]],
   ['Agir', () => keycaps('interact')], ['Se recueillir', () => keycaps('interact…')], ['Onde spectrale', () => keycaps('onde')], ['Griffe', () => keycaps('griffe')],
   ['Vision', () => keycaps('vision')], ['Suspens', () => keycaps('suspens')], ['Double', () => keycaps('double')], ['Autrefois, Envers', () => keycaps('bascule')], ['Canari', () => keycaps('canari')], ['Carnet et carte', () => keycaps('map')], ['Pause', () => keycaps('pause')],
 ];

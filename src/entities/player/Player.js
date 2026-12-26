@@ -76,8 +76,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   get dead() { return this.movement.state === 'dead'; }
   /** Un geste d'arme est engagé : on ne se retourne plus. */
   get committed() { return !!this.arsenal.move || !!this.casting; }
-  get rooted() { return !!this.casting; }
-  get mobility() { return this.casting ? 0.25 : this.arsenal.mobility; }
+  get rooted() { return !!this.casting && !this.casting.free; }
+  get mobility() { return this.casting ? (this.casting.free ? 0.8 : 0.25) : this.arsenal.mobility; }
 
   can(power) { return save.data.abilities.includes(power); }
   face(dir) { this.facing = dir; this.setFlipX(dir < 0); this.arms.setFlipX(dir < 0); }
@@ -186,8 +186,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.#fadeGlint(dt);
   }
 
-  /** Geste de pouvoir : fige la pose un instant. */
-  cast(pose, time) { this.arsenal.cancel(); this.casting = { pose, time }; this.playOnce(pose); }
+  /** Geste de pouvoir : fige la pose un instant. `free` : seulement la pose, les jambes font ce qu'elles veulent. */
+  cast(pose, time, free = false) { this.arsenal.cancel(); this.casting = { pose, time, free }; this.playOnce(pose); }
 
   hurt(amount, dir) {
     this.arsenal.cancel();

@@ -320,7 +320,7 @@ export class Movement {
   #wantsDodge(c) {
     const { player } = this;
     const dash = player.can('dash');
-    if (this.dodgeWait > 0 || player.casting) return false;
+    if (this.dodgeWait > 0 || player.rooted) return false;
     if (!this.grounded && dash && this.airDash && (c.dash || c.dodge)) { this.airDash = false; this.#start('dash', c.axis); return true; }
     if (this.grounded && this.dodgeAsk > 0) { this.#start(dash ? 'dash' : 'dodge', c.axis); return true; }
     return false;
@@ -332,6 +332,7 @@ export class Movement {
     this.lock = 0;
     this.jumping = false;
     player.arsenal.cancel();
+    player.casting = null;
     if (axis) player.face(axis);
     this.enter(kind);
     player.shield(P[kind].safe, kind);

@@ -28,6 +28,7 @@ export class Nourrice extends Hoverer {
       this.enter('wind', 'wind');
       this.warn(4, -128);
       if (!i) this.sound('nourrice');
+      this.foretell(beat.ready * (i ? 0.62 : 1) + this.lands(beat), [20, -90]);
       yield* this.during(beat.ready * (i ? 0.62 : 1), () => { this.drift(scene.player.x - this.facing * 66, field.floor - 14, run); });
       this.body.setVelocity(this.facing * beat.lunge, 60);
       yield* this.strike({ ...beat, lunge: 0 }, { 0.34: () => {
@@ -135,6 +136,7 @@ export class Nourrice extends Hoverer {
       this.face(-side);
       this.enter('wind', 'swing');
       this.warn(20, -70);
+      this.foretell(0.36 + swing.time * 0.36, [20, -70]);
       yield* this.during(0.36, () => this.body.setVelocity(0, 0));
       this.enter('strike', 'swing');
       this.sound('swing-faux');

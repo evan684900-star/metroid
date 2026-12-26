@@ -94,6 +94,10 @@ async doigts() {
   check('le bouton d’esquive, si', (await read((s) => s.seen)).includes('dash'));
   await phone.waitForTimeout(700);
 
+  const guard = await at('parry');
+  await fingers.set([2, guard.x, guard.y]); await phone.waitForTimeout(80);
+  check('le bouton de parade arme le poing', await read((s) => s.player.casting?.pose === 'parry' || s.combat.parry.wait > 0)); await fingers.set();
+  await phone.waitForTimeout(500);
   check('« Agir » se cache quand il ne sert pas', await phone.evaluate(() => document.querySelector('.pad[data-hold=interact]').hidden));
   await read((s) => { s.player.vitals.hp = 40; s.player.vitals.gain(100); });
   await phone.waitForTimeout(150);

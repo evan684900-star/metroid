@@ -22,7 +22,7 @@ export class Berline extends Walker {
 
   *#bite() {
     const { bite, rest } = this.stats;
-    yield* this.ready('wind', bite.ready, { glow: [14, -26], sound: 'terre' });
+    yield* this.ready('wind', bite.ready, { blow: bite, glow: [14, -26], sound: 'terre' });
     yield* this.strike(bite);
     this.#breathe(rest);
   }
@@ -30,7 +30,7 @@ export class Berline extends Walker {
   *#charge() {
     const { charge, rest } = this.stats, { body, scene } = this, dir = this.gap.dir;
     this.face(dir);
-    yield* this.ready('wind', charge.ready, { glow: [16, -26], sound: 'rumble' });
+    yield* this.ready('wind', charge.ready, { rush: charge.speed * 0.8, glow: [16, -26], sound: 'rumble' });
     this.enter('strike', 'charge');
     this.touchPower = charge.damage / this.stats.touch;
     const speed = charge.speed * (1 + this.wear * 0.14);

@@ -88,6 +88,25 @@ export class Drama {
     effects.flying.push({ life: 0.4, total: 0.4, tick: (t) => g.setAlpha(t * t), end: () => g.destroy() });
   }
 
+  // --- La parade --------------------------------------------------------------------------
+
+  /** Tout se fige : la nuit derrière eux, des traits d'or, et l'étoile au bout du bras d'Eon. Plus la série monte, plus c'est fort. */
+  counter(x, y, dir, chain = 1) {
+    const { scene, effects, bright } = this, big = Math.min(chain, 6), at = x + dir * 12;
+    const night = scene.add.rectangle(-8, -8, view.width + 16, view.height + 16, NIGHT).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.player - 4).setAlpha(0.72);
+    const size = bright ? 2.3 + big * 0.12 : 1.5;
+    const star = scene.add.image(at, y, 'gleam').setDepth(DEPTH.glow + 1).setBlendMode(Phaser.BlendModes.ADD);
+    effects.flying.push({ life: 0.3, total: 0.3, tick: (t) => { night.setAlpha(0.72 * t); star.setAlpha(Math.min(1, t * 1.6)).setScale(size * (0.35 + 0.65 * t), size * (0.1 + 0.9 * t * t)).setAngle(dir * 14 * t); }, end: () => { night.destroy(); star.destroy(); } });
+    star.setScale(size).setAngle(dir * 14);
+    this.#rays(at, y, 0xffc45a);
+    effects.spell('eclat', at, y, 'or', { scale: 0.9 + big * 0.06 });
+    effects.ring(at, y, 'glow-warm', 2.2 + big * 0.25);
+    effects.burst(at, y, [0xffffff, 0xfff0c8, 0xffc45a, 0xef7d31], 16 + big * 3, dir);
+    effects.hold(0.17 + big * 0.012);
+    effects.slow(0.3, 0.3);
+    effects.shake(4 + big * 0.4, 0.24);
+  }
+
   // --- Le dernier coup --------------------------------------------------------------------
 
   /** Deux silhouettes, une entaille, plus un bruit. Puis le temps repart, lentement. */

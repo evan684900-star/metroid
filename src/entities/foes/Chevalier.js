@@ -65,6 +65,8 @@ export class Chevalier extends Foe {
     this.enter('wind', SWING[move].ready);
     this.warn(move === 'chop' ? -6 : 0, move === 'chop' ? -74 : -34);
     this.sound('armure');
+    const { hit } = this.stats[move], { count, fps } = this.sheet.anims[move];
+    this.foretell(SWING[move].wait + hit[0] * count / fps, move === 'chop' ? [-6, -74] : [0, -34]);
   }
 
   #strike(dt, gap) {

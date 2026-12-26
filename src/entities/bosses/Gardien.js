@@ -24,7 +24,7 @@ export class Gardien extends Boss {
     yield* this.close(96, walk * 1.6);
     for (let i = 0; i < (p === 3 ? 3 : 1); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', slam.ready * (i ? 0.62 : 1 - this.wear * 0.1), { glow: [-6, -118], sound: 'pierre' });
+      yield* this.ready('wind', slam.ready * (i ? 0.62 : 1 - this.wear * 0.1), { blow: slam, glow: [-6, -118], sound: 'pierre' });
       yield* this.strike(slam, { 0.36: () => {
         const x = this.x + this.facing * 72;
         scene.effects.shake(5, 0.35);
@@ -40,16 +40,16 @@ export class Gardien extends Boss {
   *sweep() {
     const { sweep, walk } = this.stats;
     yield* this.close(104, walk * 1.6, 1);
-    yield* this.ready('draw', sweep.ready * (1 - this.wear * 0.12), { glow: [-40, -50], sound: 'armure' });
+    yield* this.ready('draw', sweep.ready * (1 - this.wear * 0.12), { blow: sweep, glow: [-40, -50], sound: 'armure' });
     yield* this.strike(sweep);
-    if (this.phase > 1 && this.gap.x < 140) { this.face(this.gap.dir); yield* this.ready('draw', 0.26, { glow: [-40, -50] }); yield* this.strike(sweep); }
+    if (this.phase > 1 && this.gap.x < 140) { this.face(this.gap.dir); yield* this.ready('draw', 0.26, { blow: sweep, glow: [-40, -50] }); yield* this.strike(sweep); }
     yield 0.25;
   }
 
   /** Il traverse l'arène, et c'est le mur qui l'arrête. */
   *charge() {
     const { run, stones } = this.stats, { effects } = this.scene, { body } = this;
-    yield* this.ready('draw', 0.62, { glow: [10, -80], sound: 'gardien' });
+    yield* this.ready('draw', 0.62, { rush: run * 0.7, glow: [10, -80], sound: 'gardien' });
     this.enter('strike', 'charge');
     const { facing } = this;
     for (let t = 0; t < 2.6 && !this.blockedAhead(facing); t += this.dt) {

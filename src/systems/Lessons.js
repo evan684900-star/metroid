@@ -11,10 +11,11 @@ const LESSONS = [
   { id: 'rebond', title: 'Rebondir', say: ['Saute par-dessus lui, puis ', { key: 'down' }, ' et ', { key: 'attack' }], goal: 1 },
   { id: 'renvoi', title: 'Renvoyer', say: ['Il te lance une lumière : frappe-la, elle repart d’où elle vient'], goal: 2 },
   { id: 'esquive', title: 'Esquiver', say: [{ key: 'dodge' }, ' à travers son coup, quand il s’élance'], goal: 1 },
+  { id: 'parade', title: 'Parer', say: ['L’étoile d’or annonce son coup : ', { key: 'parry' }, ' au même instant, et il lui revient'], goal: 2 },
 ];
 const PLACE = { room: 'seuil', x: 22.5, y: 34, stone: 30.4 };
 const FAR = 300;              // au-delà, on a compris : Eon a mieux à faire
-const PRAISE = ['Tes mains s’en souviennent.', 'Voilà. Comme avant.', 'Plus haut que lui.', 'À l’envoyeur.', 'Il n’a touché que l’air.'];
+const PRAISE = ['Tes mains s’en souviennent.', 'Voilà. Comme avant.', 'Plus haut que lui.', 'À l’envoyeur.', 'Il n’a touché que l’air.', 'Le temps lui-même s’est arrêté pour regarder.'];
 
 /**
  * Le petit entraînement, juste après la première épée : un souvenir de lumière donne la
@@ -45,6 +46,7 @@ export class Lessons {
     scene.combat.foes.push(partner);
     partner.onHit = (kind) => this.#hit(kind);
     partner.onDodged = () => { if (this.lesson?.id === 'esquive') this.#score(); };
+    partner.onParried = () => { if (this.lesson?.id === 'parade') this.#score(); };
     scene.effects.ring(partner.x, partner.y - 20, 'glow-warm', 3);
     scene.effects.release(partner.x, partner.y - 20, partner.stats.ichor, 30, 30);
     audio.play('whisper');

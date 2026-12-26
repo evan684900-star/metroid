@@ -39,6 +39,8 @@ export const FEATS = {
   champions: { chapter: 'lame', sign: 'lance', name: 'Ceux qui tenaient encore', text: 'Vaincre les neuf champions.', count: ({ data }) => [CHAMPION_IDS.filter((id) => data.flags[fallen(id)]).length, CHAMPION_IDS.length] },
   parfaits: { chapter: 'lame', sign: 'spectrale', name: 'Service gagnant', text: 'Réussir vingt-cinq renvois parfaits.', count: some('renvois', 25) },
   esquives: { chapter: 'lame', sign: 'lame-d-air', name: 'Courant d’air', text: 'Réussir cinquante esquives parfaites.', count: some('esquives', 50) },
+  parades: { chapter: 'lame', sign: 'poing', name: 'Main ferme', text: 'Parer cent coups.', count: some('parades', 100) },
+  serie: { chapter: 'lame', sign: 'paume', name: 'Pas de deux', text: 'Parer cinq coups d’affilée, sans être touché.', on: 'parried', test: ({ told }) => told.chain >= 5 },
   arsenal: { chapter: 'lame', sign: 'ratelier', name: 'Le râtelier plein', text: 'Posséder toutes les armes.', count: ({ data }) => [data.weapons.length, WEAPON_ORDER.length] },
   tetu: { chapter: 'lame', sign: 'suspens', name: 'Encore toi', text: 'Tomber cinquante fois. Et revenir.', secret: true, count: some('chutes', 50) },
   // --- Les recoins

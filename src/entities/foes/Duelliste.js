@@ -43,7 +43,7 @@ export class Duelliste extends Walker {
     const { lunge, rest } = this.stats;
     for (let i = 0; i <= (this.wear ? 1 : 0); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('wind', lunge.ready * (i ? 0.65 : 1), { glow: [-10, -28], sound: i ? null : 'armure' });
+      yield* this.ready('wind', lunge.ready * (i ? 0.65 : 1), { blow: lunge, glow: [-10, -28], sound: i ? null : 'armure' });
       yield* this.strike(lunge);
     }
     this.enter('patrol', 'idle');

@@ -113,7 +113,7 @@ export class Mains extends Boss {
     yield* this.close(92, walk * 2.4, 0.8);
     for (let i = 0; i < this.phase; i++) {
       this.face(this.gap.dir);
-      yield* this.ready('clench', smash.ready * (i ? 0.62 : 1), { glow: [0, -120], sound: i ? null : 'mains' });
+      yield* this.ready('clench', smash.ready * (i ? 0.62 : 1), { blow: smash, glow: [0, -120], sound: i ? null : 'mains' });
       yield* this.strike(smash, { 0.3: () => {
         const x = this.x + this.facing * 60;
         scene.effects.shake(4.2, 0.25);
@@ -130,7 +130,7 @@ export class Mains extends Boss {
   *slap() {
     const { slap, walk } = this.stats;
     yield* this.close(110, walk * 2.4, 0.7);
-    yield* this.ready('clench', slap.ready, { glow: [0, -130], sound: 'mains' });
+    yield* this.ready('clench', slap.ready, { blow: slap, glow: [0, -130], sound: 'mains' });
     yield* this.strike(slap, { 0.34: () => { this.scene.effects.shake(5, 0.3); this.sound('gardien-coup'); this.scene.effects.puffs.emitParticleAt(this.x + this.facing * 70, this.y - 3, 18); } });
     if (this.wear) for (let i = 1; i <= 3 + this.wear; i++) this.combat.unleash(new Clutch(this.scene, this.x + this.facing * (90 + i * 42), this.y - 20, { damage: this.stats.clutch, delay: 0.25 + i * 0.13 }));
     yield 0.55;
@@ -140,7 +140,7 @@ export class Mains extends Boss {
   *dart() {
     const { grab } = this.stats, { body, scene } = this;
     this.face(this.gap.dir);
-    yield* this.ready('clench', grab.ready, { glow: [30, -60], sound: 'mains' });
+    yield* this.ready('clench', grab.ready, { blow: grab, glow: [30, -60], sound: 'mains' });
     this.face(this.gap.dir);
     this.enter('run', 'idle');
     for (let t = 0; t < 0.9 && this.gap.x > 56 && !this.blockedAhead(this.facing); t += this.dt) { body.setVelocityX(this.facing * grab.speed); if (Math.random() < 0.4) scene.effects.ghost(this, 0x8a7ad8, 0.3); yield; }

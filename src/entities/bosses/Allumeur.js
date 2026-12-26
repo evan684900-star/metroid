@@ -63,7 +63,7 @@ export class Allumeur extends Boss {
     yield* this.close(118, walk * 1.8, 1);
     for (let i = 0; i < (this.phase > 1 ? 2 : 1); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('draw', sweep.ready * (i ? 0.6 : 1), { glow: [-50, -60], sound: i ? null : 'allumeur' });
+      yield* this.ready('draw', sweep.ready * (i ? 0.6 : 1), { blow: sweep, glow: [-50, -60], sound: i ? null : 'allumeur' });
       yield* this.strike(sweep);
     }
     yield 0.35;
@@ -73,7 +73,7 @@ export class Allumeur extends Boss {
   *chop() {
     const { chop, walk } = this.stats, { scene } = this;
     yield* this.close(130, walk * 1.8, 1);
-    yield* this.ready('wind', chop.ready, { glow: [6, -150], sound: 'allumeur' });
+    yield* this.ready('wind', chop.ready, { blow: chop, glow: [6, -150], sound: 'allumeur' });
     yield* this.strike(chop, { 0.4: () => {
       scene.effects.shake(4, 0.26);
       this.sound('fracas');
@@ -89,10 +89,12 @@ export class Allumeur extends Boss {
     for (let i = 0; i < this.phase; i++) {
       this.enter('strike', 'stamp');
       if (!i) { this.warn(10, -20); this.sound('allumeur'); }
+      this.foretell(0.4, [10, -40]);
       yield 0.4;
       scene.effects.shake(3.6, 0.22);
       this.sound('gardien-coup');
       this.combat.foeStrike(this, { box: [30, 34, 26, 0], damage: this.stats.stamp.damage });
+      this.unsay();
       for (const dir of [-1, 1]) this.combat.unleash(new Tremor(scene, this.x + dir * 24, this.y, dir, { speed: 200 + i * 40, reach: 300, damage: this.stats.stamp.damage - 4 }));
       yield 0.42;
     }
@@ -143,7 +145,7 @@ export class Allumeur extends Boss {
     yield* this.ready('light', 0.75, { glow: [6, -150], sound: 'flamme' });
     for (let k = 0; k < 2; k++) {
       this.face(this.gap.dir);
-      if (k) yield* this.ready('light', 0.45, { glow: [6, -150] });
+      if (k) yield* this.ready('light', 0.45, { blow: burn, glow: [6, -150] });
       const { facing } = this, from = this.x;
       yield* this.strike(burn, { 0.36: () => {
         this.sound('embrase');

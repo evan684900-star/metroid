@@ -52,7 +52,7 @@ export class Porion extends Boss {
     yield* this.close(92, walk * 1.7, 0.9);
     for (let i = 0; i < this.phase; i++) {
       this.face(this.gap.dir);
-      yield* this.ready('draw', sweep.ready * (i ? 0.66 : 1), { glow: [-26, -70], sound: i ? null : 'armure' });
+      yield* this.ready('draw', sweep.ready * (i ? 0.66 : 1), { blow: sweep, glow: [-26, -70], sound: i ? null : 'armure' });
       yield* this.strike(sweep);
       if (this.stunned || this.gap.x > 150) break;
     }
@@ -63,7 +63,7 @@ export class Porion extends Boss {
   *ram() {
     const { bash } = this.stats;
     this.face(this.gap.dir);
-    yield* this.ready('brace', bash.ready, { glow: [30, -60], sound: 'porion' });
+    yield* this.ready('brace', bash.ready, { blow: bash, glow: [30, -60], sound: 'porion' });
     yield* this.strike(bash, { 0.2: () => this.scene.effects.shake(2, 0.2) });
     this.enter('open', 'hurt');                         // la grille pèse : il lui faut un instant pour la relever
     yield* this.during(0.75 - this.wear * 0.2, () => this.body.setVelocityX(this.body.velocity.x * 0.9));
@@ -72,7 +72,7 @@ export class Porion extends Boss {
   *crush() {
     const { slam, wave, walk } = this.stats;
     yield* this.close(100, walk * 1.9, 1);
-    yield* this.ready('raise', slam.ready, { glow: [0, -140], sound: 'armure' });
+    yield* this.ready('raise', slam.ready, { blow: slam, glow: [0, -140], sound: 'armure' });
     yield* this.strike(slam, { 0.27: () => this.#quake(this.x + this.facing * 70, wave) });
     yield 0.5;
   }
@@ -109,7 +109,7 @@ export class Porion extends Boss {
     for (let i = 0; i < 3; i++) {
       this.face(this.gap.dir);
       const last = i === 2;
-      yield* this.ready('draw2', (last ? 0.5 : cut.ready) * (i && !last ? 0.7 : 1), { glow: [-24, -84], sound: i ? null : 'armure' });
+      yield* this.ready('draw2', (last ? 0.5 : cut.ready) * (i && !last ? 0.7 : 1), { blow: last ? thrust : cut, glow: [-24, -84], sound: i ? null : 'armure' });
       yield* this.strike(last ? thrust : cut);
       if (this.gap.x > 190) break;
     }
@@ -119,7 +119,7 @@ export class Porion extends Boss {
   *lunge() {
     const { thrust } = this.stats;
     this.face(this.gap.dir);
-    yield* this.ready('draw2', thrust.ready, { glow: [-24, -84], sound: 'porion' });
+    yield* this.ready('draw2', thrust.ready, { blow: thrust, glow: [-24, -84], sound: 'porion' });
     yield* this.strike(thrust);
     yield 0.45;
   }
@@ -132,7 +132,8 @@ export class Porion extends Boss {
     this.enter('air', 'leap');
     body.setVelocity(Phaser.Math.Clamp(this.gap.dx * 1.25, -300, 300), -470);
     yield 0.12;
-    for (let t = 0; t < 1.4 && !body.blocked.down; t += this.dt) { if (Math.random() < 0.4) scene.effects.ghost(this, 0xffb060, 0.3); yield; }
+    for (let t = 0; t < 1.4 && !body.blocked.down; t += this.dt) { if (Math.random() < 0.4) scene.effects.ghost(this, 0xffb060, 0.3); if (!this.heralded && body.velocity.y > 160) this.foretell(0, [0, -60]); yield; }
+    this.unsay();
     body.setVelocityX(0);
     if (this.gap.x < 58 && this.gap.y < 60) this.combat.harm(pounce, this.x, { foe: this });
     this.#quake(this.x, wave);

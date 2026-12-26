@@ -182,6 +182,17 @@ export class Effects {
     return g;
   }
 
+  /** L'étoile d'or : ce coup-là se pare. Quatre branches qui jaillissent, tournent, et s'éteignent. */
+  gleam(x, y) {
+    this.scene.lighting.flash(x, y, { hue: HUE.or, radius: 90, power: 1.3, life: 0.3 });
+    const s = this.scene.add.image(x, y, 'gleam').setDepth(DEPTH.glow + 2).setBlendMode(Phaser.BlendModes.ADD).setScale(0.3);
+    const core = this.scene.add.image(x, y, 'gleam').setDepth(DEPTH.glow + 2).setScale(0.3);
+    this.flying.push({ life: 0.36, total: 0.36, tick: (t) => {
+      const k = Math.sin(Math.min(1, (1 - t) * 2.6) * Math.PI / 2) * Math.min(1, t * 2.4);
+      s.setScale(0.3 + k * 1.15).setAngle((1 - t) * 60); core.setScale(0.2 + k * 0.7).setAngle((1 - t) * 60);
+    }, end: () => { s.destroy(); core.destroy(); } });
+  }
+
   // --- Temps et caméra -----------------------------------------------------------
 
   /** Arrêt sur image : le poids d'un coup. */

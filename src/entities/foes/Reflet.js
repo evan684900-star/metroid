@@ -35,6 +35,10 @@ export class Reflet extends Foe {
     this.time += dt;
     const f = player.figure;
     trail.push({ at: this.time, x: player.x, y: player.y, facing: player.facing, key: f.texture.key, frame: f.frame.name, ox: f.originX, oy: f.originY, move: player.arsenal.active ? player.arsenal.move : null });
+    // Le coup qu'Eon donne maintenant lui reviendra dans `delay` secondes : on sait donc d'avance quand il se pare.
+    const { move = null } = trail.at(-1);
+    if (move && move !== this.owed) this.foretell(stats.delay + 0.04, [10, -24]);
+    this.owed = move;
     while (trail.length > 1 && trail[1].at < this.time - stats.delay) trail.shift();
     const then = trail[0];
     if (this.time < stats.delay) return;

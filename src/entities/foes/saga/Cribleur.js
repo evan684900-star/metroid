@@ -40,7 +40,7 @@ export class Cribleur extends Walker {
 
   *#slam() {
     const { slam, wave, rest } = this.stats;
-    yield* this.ready('wind', slam.ready, { glow: [6, -66], sound: 'armure' });
+    yield* this.ready('wind', slam.ready, { blow: slam, glow: [6, -66], sound: 'armure' });
     yield* this.strike(slam, { 0.34: () => {
       const { effects } = this.scene;
       effects.shake(3, 0.2);

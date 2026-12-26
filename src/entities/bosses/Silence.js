@@ -19,7 +19,7 @@ export class Silence extends Boss {
   *chop() {
     const { chop, walk } = this.stats;
     yield* this.close(98, walk * 1.9, 1.1);
-    yield* this.ready('wind', chop.ready * (1 - this.wear * 0.12), { glow: [-4, -118], sound: 'armure' });
+    yield* this.ready('wind', chop.ready * (1 - this.wear * 0.12), { blow: chop, glow: [-4, -118], sound: 'armure' });
     yield* this.strike(chop, { 0.36: () => {
       this.scene.effects.shake(3.4, 0.22);
       this.scene.effects.puffs.emitParticleAt(this.x + this.facing * 84, this.y - 3, 14);
@@ -33,7 +33,7 @@ export class Silence extends Boss {
     const { sweep, walk } = this.stats;
     if (haste === 1) yield* this.close(104, walk * 1.9, 1.1);
     this.face(this.gap.dir);
-    yield* this.ready('draw', sweep.ready * haste, { glow: [-44, -36], sound: haste === 1 ? 'armure' : null });
+    yield* this.ready('draw', sweep.ready * haste, { blow: sweep, glow: [-44, -36], sound: haste === 1 ? 'armure' : null });
     yield* this.strike(sweep);
     yield 0.16;
   }
@@ -42,7 +42,7 @@ export class Silence extends Boss {
     const { thrust } = this.stats;
     for (let i = 0; i < (this.phase === 3 ? 2 : 1); i++) {
       this.face(this.gap.dir);
-      yield* this.ready('coil', thrust.ready * (i ? 0.6 : 1), { glow: [-30, -40], sound: 'armure' });
+      yield* this.ready('coil', thrust.ready * (i ? 0.6 : 1), { blow: thrust, glow: [-30, -40], sound: 'armure' });
       this.trailing = 0;
       yield* this.strike(thrust);
     }
@@ -70,15 +70,15 @@ export class Silence extends Boss {
   /** Le serment : quatre gestes appris par cœur, dans l'ordre, sans respirer. Ensuite, il souffle. */
   *vow() {
     const { thrust, chop, sweep } = this.stats, { effects } = this.scene;
-    yield* this.ready('coil', 0.62, { glow: [-30, -40], sound: 'lame' });
+    yield* this.ready('coil', 0.62, { blow: thrust, glow: [-30, -40], sound: 'lame' });
     effects.ring(this.x, this.y - 40, 'glow-cold', 3);
     yield* this.strike(thrust);
     this.face(this.gap.dir);
-    yield* this.ready('draw', 0.26, { glow: [-44, -36] });
+    yield* this.ready('draw', 0.26, { blow: sweep, glow: [-44, -36] });
     yield* this.strike(sweep);
     if (this.phase > 2) yield* this.pursue();
     this.face(this.gap.dir);
-    yield* this.ready('wind', 0.34, { glow: [-4, -118], sound: 'armure' });
+    yield* this.ready('wind', 0.34, { blow: chop, glow: [-4, -118], sound: 'armure' });
     yield* this.strike(chop, { 0.36: () => {
       effects.shake(4, 0.3);
       for (const dir of [-1, 1]) this.combat.unleash(new Tremor(this.scene, this.x + this.facing * 84, this.y, dir, { speed: 260, reach: 320 }));
@@ -134,9 +134,11 @@ export class Silence extends Boss {
       const from = this.x, height = 150;
       for (let t = 0; t < 1;) { t += this.dt / 0.36; const { left, right } = field; this.x = Phaser.Math.Clamp(from + (scene.player.x - from) * Math.min(1, t), left + 24, right - 24); this.y = field.floor - height * Math.sin(Math.min(1, t) * Math.PI / 2); body.setVelocity(0, 0); yield; }
       this.warn(0, -10);
+      this.foretell(0.3, [0, -40]);
       yield* this.during(0.2, () => body.setVelocity(0, 0));
       for (let k = 0; !body.blocked.down && this.y < field.floor - 1; k++) { body.setVelocity(0, 680); if (k % 2) effects.ghost(this, 0x8fa0d8, 0.35); this.combat.foeStrike(this, { box: [16, 16, 90, -26], damage: this.stats.plunge }); yield; }
       body.setGravityY(1000).setVelocity(0, 0);
+      this.unsay();
       this.enter('open', 'stab');
       effects.shake(5, 0.3);
       effects.puffs.emitParticleAt(this.x, this.y - 3, 20);
