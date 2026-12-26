@@ -1,7 +1,9 @@
 import { TILE, DEPTH } from '../../data/constants.js';
+import { BOSSES } from '../../data/bosses.js';
 import { bus } from '../../core/bus.js';
 import { Walker } from '../foes/Foe.js';
 import { Fall } from '../foes/threats.js';
+import { SHOTS } from '../foes/Projectile.js';
 
 /**
  * Un boss. Il dort jusqu'à ce que l'arène le réveille, choisit ses attaques
@@ -60,17 +62,26 @@ export class Boss extends Walker {
     this.begin(this.#turn(wear));
   }
 
+  /** Il vacille, tout s'éteint, puis il se relève et la musique repart avec lui. */
   *#turn(wear) {
-    const { effects } = this.scene;
+    const { drama } = this.scene;
     this.sacred = true;
     this.body.setVelocityX(0);
-    effects.slow(0.5, 0.3);
-    yield 0.3;
+    if (this.solemn) { this.scene.effects.slow(0.5, 0.3); yield 0.3; } else {
+      drama.falter(this);
+      this.show(this.stats.daze);
+      yield* this.during(0.7, (t) => { this.body.setVelocityX(0); drama.gather(this, t); });
+      drama.erupt(this, wear, BOSSES[this.kind].turns?.[wear - 1]);
+      yield 0.12;
+    }
     yield* this.shift(wear);
     this.sacred = false;
     this.rest = 0.25;
     this.enter('patrol', this.calm);
   }
+
+  /** Vrai pour celui qui règle lui-même ses passages, sans éclat. */
+  get solemn() { return false; }
 
   /** Mise en scène du passage à la phase suivante. */
   *shift() { yield 0.6; }
@@ -102,6 +113,49 @@ export class Boss extends Walker {
     return (list.find(([, w]) => (roll -= w) <= 0) ?? list[0])[0];
   }
 
+  /**
+   * Un duel : il lance une grosse balle ; si Eon la renvoie, il la renvoie aussi, chaque fois plus vite.
+   * Au bout de `times` échanges il la manque, et c'est lui qui la prend.
+   */
+  *rally({ ready, swing, times = 2, speed = 165, damage = 18, from = [24, -40], sound }) {
+    yield* this.ready(ready, 0.7, { glow: from, sound });
+    this.enter('strike', swing);
+    yield 0.12;
+    const ball = this.combat.shoot(this.x + this.facing * from[0], this.y + from[1], this.facing * speed, 0, damage, SHOTS.duel);
+    ball.from = this;
+    ball.volley(this.scene.player, speed);
+    this.match = { ball, left: times, speed, swing };
+    for (let t = 0; t < 9 && this.combat.shots.includes(ball); t += this.dt) {
+      this.body.setVelocityX(0);
+      if (this.clock > 0.45) { this.face(this.gap.dir); this.show(this.calm); }
+      yield;
+    }
+    this.match = null;
+    yield 0.4;
+  }
+
+  /** Une balle lui revient : la reprend-il au vol ? */
+  returns(shot) {
+    const { match } = this;
+    if (match?.ball !== shot || this.sacred) return false;
+    const { effects, player } = this.scene;
+    if (match.left-- > 0) {
+      match.speed *= 1.22;
+      this.face(player.x < this.x ? -1 : 1);
+      this.enter('strike', match.swing);
+      shot.volley(player, match.speed);
+      effects.impact(shot.x, shot.y, 1.2);
+      effects.hold(0.05);
+      this.sound('parade');
+      return true;
+    }
+    Object.assign(shot, { power: this.maxHp * 0.05, perfect: true });
+    this.poise = Math.min(this.poise, 1);           // manquée : elle le met à genoux
+    effects.slow(0.35, 0.3);
+    effects.ring(shot.x, shot.y, 'glow-warm', 5);
+    return false;
+  }
+
   /** Marche vers Eon jusqu'à être à portée, sans s'entêter. */
   *close(range, speed, patience = 1.5) {
     for (let t = 0; t < patience && this.gap.x > range; t += this.dt) { this.face(this.gap.dir); this.tread(this.gap.dir, speed); yield; }
@@ -119,6 +173,13 @@ export class Boss extends Walker {
   }
 
   /** Le corps reste là : la suite appartient à la cinématique. */
-  died() { this.combat.hush(); this.body.setVelocity(0, 0); this.scene.arena.win(); }
+  died() {
+    this.combat.hush();
+    this.body.setVelocity(0, 0);
+    if (!this.gentle) this.scene.drama.lastBlow(this, this.scene.player.facing);
+    this.scene.arena.win();
+  }
+  /** Vrai pour ceux qu'on n'abat pas : ils finissent. */
+  get gentle() { return false; }
   rot() { this.body.setVelocityX(0); }
 }

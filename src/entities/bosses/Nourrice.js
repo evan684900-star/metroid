@@ -158,7 +158,7 @@ export class Nourrice extends Hoverer {
 
   *shift() {
     this.enter('shift', 'hurt');
-    yield 0.6;
+    yield 0.2;
     this.enter('shift', 'roar');
     this.sound('nourrice');
     this.scene.effects.shake(3, 0.7);

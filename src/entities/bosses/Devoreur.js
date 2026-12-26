@@ -1,12 +1,13 @@
 import { Boss } from './Boss.js';
 import { Halo, Tremor } from '../foes/threats.js';
+import { Tide } from '../foes/threats-grands.js';
 import { SHOTS } from '../foes/Projectile.js';
 
 /** Le Dévoreur d'Échos : il avale les voix. Une Onde dans la gorge, et il s'étrangle. */
 export class Devoreur extends Boss {
   choose(player, { x }) {
-    if (x > 200) return this.pick({ inhale: 3, spit: 3, leap: 3, chorus: this.phase > 1 ? 2.6 : 0 });
-    return this.pick({ bite: x < 90 ? 4 : 1, leap: 2.4, inhale: x > 70 ? 2 : 0.6, spit: x > 100 ? 2 : 0.6, chorus: this.phase > 1 ? 1.8 : 0 });
+    if (x > 200) return this.pick({ inhale: 3, spit: 3, leap: 3, chorus: this.phase > 1 ? 2.6 : 0, tide: this.phase > 1 ? 2 : 0 });
+    return this.pick({ bite: x < 90 ? 4 : 1, leap: 2.4, inhale: x > 70 ? 2 : 0.6, spit: x > 100 ? 2 : 0.6, chorus: this.phase > 1 ? 1.8 : 0, tide: this.phase > 1 ? 1.4 : 0 });
   }
 
   stalk({ x, dir }) { this.face(dir); if (x > 90) this.tread(dir, this.stats.walk); else { this.body.setVelocityX(0); this.show('idle'); } }
@@ -93,6 +94,33 @@ export class Devoreur extends Boss {
     yield 0.4;
   }
 
+  /** Il se jette contre le bord, et tout le lac se lève : des vagues de voix d'un mur à l'autre. */
+  *tide() {
+    const { body, scene, field, stats } = this, { effects, player } = scene, side = player.x > (field.left + field.right) / 2 ? -1 : 1, goal = side < 0 ? field.left + 52 : field.right - 52;
+    this.face(side);
+    yield* this.ready('crouch', 0.6, { glow: [0, -60], sound: 'devoreur' });
+    this.enter('strike', 'leap');
+    const air = 1.05;
+    body.setVelocity(Phaser.Math.Clamp((goal - this.x) / air, -640, 640), -525);
+    yield 0.12;
+    while (!body.blocked.down) yield;
+    body.setVelocityX(0);
+    this.enter('open', 'land');
+    effects.shake(7, 0.5);
+    effects.drops.emitParticleAt(this.x, this.y - 4, 50);
+    effects.spell('gerbe', this.x, field.floor + 2, 'faille', { scale: 2.6 });
+    this.sound('fracas');
+    this.face(-side);
+    for (let i = 0; i < 1 + this.phase; i++) {
+      this.combat.unleash(new Tide(scene, this.x - side * 30, field.floor, -side, { speed: 178 + i * 16 + this.wear * 10, damage: stats.land * 0.75, end: side < 0 ? field.right - 8 : field.left + 8 }));
+      // À la fin, la vague d'en face part aussi.
+      if (this.phase > 2 && i === 1) this.combat.unleash(new Tide(scene, side < 0 ? field.right - 12 : field.left + 12, field.floor, side, { speed: 178, damage: stats.land * 0.75, end: this.x - side * 50 }));
+      this.sound('choir', 0.5);
+      yield 1.12 - this.wear * 0.08;
+    }
+    yield 0.6;
+  }
+
   /** Tout son poids, là où tu étais. */
   *leap() {
     const { body, scene, field, stats } = this, { effects } = scene;
@@ -123,7 +151,6 @@ export class Devoreur extends Boss {
     // Des voix lui échappent.
     yield* this.during(1.2, () => { if (Math.random() < 0.7) this.scene.effects.release(this.x + this.facing * 20, this.y - 40, [0xf2e4ff, 0xb07cf0, 0x7fe3d8], 2, 30); });
     this.sound('choir');
-    this.combat.unleash(new Halo(this.scene, this.x, this.y - 36, { speed: 180, reach: 300, damage: 13, tint: 0xc9a0ff }));
-    yield 0.6;
+    yield* this.tide();
   }
 }

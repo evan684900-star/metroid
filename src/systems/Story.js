@@ -154,6 +154,7 @@ export class Story {
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
     if (weapon) player.arsenal.equip(weapon);        // pas avant : elle est encore dans la pierre ou le coffre
     player.vitals.tell();
+    if (type === 'rocher' && !save.data.flags.lecon) this.scene.lessons.begin();
   }
 
   /** Le dessin sur le lit : l'acte se termine là, mais pas la partie. */

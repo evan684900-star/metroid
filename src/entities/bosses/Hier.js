@@ -11,7 +11,7 @@ export class Hier extends Boss {
   choose(player, { x, dy }) {
     const p = this.phase;
     if (p > 2 && !this.mended && this.hp < this.maxHp * 0.22 && x > 110) return 'mend';
-    if (x > 170) return this.pick({ thrust: 3, surge: 2.4, plunge: 2, rush: 2.4, hours: p > 1 ? 2.4 : 0 });
+    if (x > 170) return this.pick({ thrust: 3, surge: 2.4, plunge: 2, rush: 2.4, hours: p > 1 ? 2.4 : 0, serve: 2 });
     return this.pick({ combo: 4, thrust: x > 90 ? 2 : 0.6, plunge: dy < -50 ? 4 : 1.2, rush: 1.6, surge: 0.8, hours: p > 1 ? 1.5 : 0 });
   }
 
@@ -39,6 +39,9 @@ export class Hier extends Boss {
     }
     yield 0.3;
   }
+
+  /** La balle qu'on se renvoie. Vous avez le même bras. */
+  *serve() { yield* this.rally({ ready: 'cast', swing: 'sweep', times: 2 + this.phase, speed: 185 + this.wear * 15, damage: 20, from: [20, -30], sound: 'charge' }); }
 
   *thrust() {
     const { thrust } = this.stats;
@@ -146,7 +149,7 @@ export class Hier extends Boss {
 
   *shift(wear) {
     this.enter('shift', 'kneel');
-    yield 0.8;
+    yield 0.2;
     this.sound('hier');
     this.enter('shift', 'roar');
     this.scene.effects.ring(this.x, this.y - 40, 'glow-warm', 6);

@@ -2,35 +2,50 @@ import { TREIZE_BOSSES, TREIZE_BOSS_STATS } from './treize/bosses.js';
 import { SAGA_BOSSES, SAGA_BOSS_STATS } from './saga/bosses.js';
 
 // Les boss du premier acte ; ceux de la treizième heure sont dans treize/bosses.js : ce qu'ils disent, ce qu'ils gardent, et tout leur équilibrage.
+// `epithet` : sous son nom, quand il se lève ; `turns` : ce qu'on entend à chaque changement de phase ; `farewell` : la façon dont il s'en va.
 // `worn` : parts de vie où ils changent de phase (les crans de leur barre).
 
 export const BOSSES = {
   gardien: {
     name: 'Le Gardien Sans Visage', music: 'boss', gate: 'grille-fer',
+    epithet: 'Trois cents frères. Il reste celui qui compte.',
+    turns: ['« Un ! Deux ! Trois ! À vos places ! »', '« Il en manque un. Il en manque toujours un. »'],
+    farewell: { pose: 'kneel', how: 'pierre', knocks: 3 },
     wakes: 'Trois coups. Une pause. Il attend toujours la réponse.',
     rises: 'Personne n’est jamais venu pour la relève.',
     falls: ['Il compte à voix basse. Deux cent quatre-vingt-dix-neuf. Trois cents.', 'Sous le casque, il avait un visage. Il n’avait simplement plus personne à qui le montrer.'],
   },
   reine: {
-    name: 'La Reine des Murmures', music: 'boss', gate: 'grille-foret',
+    name: 'La Reine des Murmures', music: 'boss-reine', gate: 'grille-foret',
+    epithet: 'Elle a planté une forêt pour ne plus entendre la porte.',
+    turns: ['« Tu ne finis donc jamais ton assiette ? »', '« Reste. RESTE. Il fait nuit dehors, il fait nuit partout. »'],
+    farewell: { pose: 'kneel', how: 'feuilles', after: 1 },
     wakes: 'Le couvert est mis pour deux. Une chaise est tirée.',
     rises: '« Tu es en retard. Ça ne fait rien. Assieds-toi. »',
     falls: ['« Ah. Te voilà. Tu as fini ? »', 'Eon ne peut pas répondre. Elle hoche la tête, comme si c’était une réponse.'],
   },
   silence: {
     name: 'Le Chevalier du Silence', music: 'boss-lame', gate: 'grille-fer',
+    epithet: 'Il a juré de ne plus jamais faire de bruit.',
+    turns: ['Il lève son épée à la verticale. C’est un salut.', 'Il souffle la lumière, comme on éteint une chambre d’enfant.'],
+    farewell: { pose: 'reach', how: 'lueur' },
     wakes: 'Il ne dit rien. Il a juré.',
     rises: 'Il attendait un ordre. Tu es ce qui y ressemble le plus.',
     falls: ['Il met un genou à terre. Ce n’est pas à cause de la blessure.', 'Il attend la permission. Eon pose une main sur son épaule, et il comprend.'],
   },
   devoreur: {
-    name: 'Le Dévoreur d’Échos', music: 'boss', gate: 'grille-os',
+    name: 'Le Dévoreur d’Échos', music: 'boss-devoreur', gate: 'grille-os',
+    epithet: 'Quarante mille voix. Pas une à lui.',
+    turns: ['Anselme. Lise. Odilon. Marthe. Il récite plus vite.', 'Il ne récite plus. Il appelle.'],
+    farewell: { pose: 'gaze', how: 'voix', after: 1 },
     wakes: 'Au fond de l’eau, quelqu’un récite des prénoms.',
     rises: 'C’est presque une voix d’enfant. Puis ce sont toutes les autres.',
     falls: ['Il rend tout. Quarante mille prénoms d’un coup, dans le désordre.', 'Le dernier est tout petit. C’est le sien. Il l’avait oublié.'],
   },
   coeur: {
     name: 'Le Cœur de l’Abîme', music: 'boss-coeur', gate: 'grille-os',
+    epithet: 'Tout ce que tu as oublié bat encore.',
+    turns: ['« Tu te souviens. Un peu. »', '« Tu te souviens d’eux ? Moi, je me souviens de chacun. »', '« Ne repars pas. Ne repars pas. Ne repars pas. »'],
     wakes: 'Ce n’est pas un monstre. C’est un endroit qui a appris à t’attendre.',
     rises: '« Eon. Tu as mis longtemps. »',
     falls: ['Il bat encore. Moins fort. Il fait attention à ne pas te faire peur.'],

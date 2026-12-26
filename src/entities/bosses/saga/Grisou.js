@@ -130,7 +130,7 @@ export class Grisou extends Hoverer {
   *shift(wear) {
     const { scene } = this;
     this.enter('shift', 'hurt');
-    yield 0.6;
+    yield 0.2;
     this.enter('shift', wear > 1 ? 'burn' : 'breathe');
     this.sound('grisou');
     scene.effects.shake(5, 1);

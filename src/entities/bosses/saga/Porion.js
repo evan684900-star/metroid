@@ -143,7 +143,7 @@ export class Porion extends Boss {
   *shift(wear) {
     const { scene } = this, { effects } = scene;
     this.enter('shift', 'kneel');
-    yield 0.6;
+    yield 0.2;
     if (wear === 1) {                                     // la lampe s'éteint : il connaît le chemin
       this.sound('ignite');
       yield* this.during(0.9, (t) => { this.lift.lit = 1 - 0.7 * t; });

@@ -34,7 +34,7 @@ export const challenge = (s, arena, known) => async (d) => {
     boss.enter('asleep', 'idle');
   } else { d.sound(boss.kind); boss.enter('asleep', 'idle'); }
   if (!known) await d.say(sheet.rises, 2 + sheet.rises.length * 0.03);
-  arena.announce();
+  arena.announce(known);
   if (boss.sheet.anims.roar) boss.enter('asleep', 'roar');
   d.sound(boss.kind);
   rig.shake(4, 0.8);
@@ -45,6 +45,22 @@ export const challenge = (s, arena, known) => async (d) => {
   d.to(lamp, { power: 0 }, 0.8);
   await d.to(rig.cine, { mix: 0 }, known ? 0.4 : 0.8);
   release(s);
+};
+
+/** Ce qu'il devient : de la pierre, des feuilles, des voix… `each` : à chaque image, `t` de 0 à 1. */
+const chance = (p) => Math.random() < p, around = (n) => (Math.random() - 0.5) * n;
+const shed = (colors, { rate = 0.8, count = 2, burst = false } = {}) => (s, { x, y, stats: { body: [w, h] } }) => {
+  if (chance(rate)) s.effects[burst ? 'burst' : 'release'](x + around(w * 1.3), y - Math.random() * h, colors, count, burst ? 0 : w * 0.5);
+};
+const ASHES = {
+  lueur: { sound: 'choir', each: (s, boss) => shed(boss.stats.ichor)(s, boss) },
+  pierre: { sound: 'eboulis', each: (s, boss, t) => { shed([0x8a94a8, 0x57617e, 0xc09a78], { count: 4, burst: true })(s, boss); if (chance(0.5)) s.effects.puffs.emitParticleAt(boss.x + around(boss.stats.body[0] * 1.6), boss.y - 3, 2); boss.y += 0.12; if (t < 0.6) s.rig.shake(1.4, 0.1); } },
+  feuilles: { sound: 'racine', each: (s, boss) => { shed([0xb8f09a, 0x5a9a6a, 0xf0c060, 0xd58a4a], { count: 3, burst: true })(s, boss); shed([0xf0ffd8, 0xb8f09a], { rate: 0.5 })(s, boss); } },
+  voix: { sound: 'choir', each: (s, boss, t) => { shed([0xf2e4ff, 0xb07cf0, 0x7fe3d8, 0xffc45a, 0xffffff], { count: 4 })(s, boss); const { left, right } = boss.field; if (chance(0.7 * t)) s.effects.release(left + Math.random() * (right - left), boss.y - Math.random() * 20, [0xf2e4ff, 0x7fe3d8, 0xffc45a], 2, 20); if (chance(0.03)) audio.play('whisper', { near: 0.4 }); } },
+  plumes: { sound: 'souffle', each: (s, boss) => shed([0xffffff, 0xf0ece0, 0xc8d8e8], { count: 3 })(s, boss) },
+  braises: { sound: 'ignite', each: (s, boss) => { if (chance(0.9)) s.effects.sparks.emitParticleAt(boss.x + around(boss.stats.body[0]), boss.y - Math.random() * boss.stats.body[1], 2); } },
+  confettis: { sound: 'coffre', each: (s, boss) => shed([0xffd8a0, 0xf4708a, 0x7fd0e0, 0xfff4c8], { count: 5, burst: true })(s, boss) },
+  papiers: { sound: 'page', each: (s, boss) => { shed([0xf6f2e4, 0xc8bca8, 0xffffff], { count: 4, burst: true })(s, boss); if (chance(0.06)) audio.play('page', { near: 0.6 }); } },
 };
 
 /** La chute : quelques mots, un éclat de cadran, et ce qu'il gardait. */
@@ -59,17 +75,24 @@ export const victory = (s, arena) => async (d) => {
   const away = player.x > boss.x ? 1 : -1, spot = Phaser.Math.Clamp(boss.x + away * (boss.stats.body[0] / 2 + 34), arena.field.left + 30, arena.field.right - 30);
   await stand(s, d, spot, -away, 1.3);
   await fall;
-  player.pose = 'gaze';
-  for (const line of sheet.falls) await d.say(line, 2.3 + line.length * 0.032);
+  const { pose, how, knocks = 0, after = 0 } = sheet.farewell ?? { pose: 'gaze', how: 'lueur' }, say = async (lines) => { for (const line of lines) await d.say(line, 2.3 + line.length * 0.032); };
+  player.pose = pose;
+  // Trois coups. Une pause. Quelqu'un répond, enfin.
+  for (let i = 0; i < knocks; i++) { d.sound('pierre'); effects.puffs.emitParticleAt(player.x + player.facing * 12, player.y - 2, 5); rig.shake(1, 0.12); await d.wait(0.42); }
+  if (knocks) await d.wait(0.7);
+  const split = sheet.falls.length - after;
+  await say(sheet.falls.slice(0, split));
   // Le corps s'en va, l'éclat reste. Les gardiens de la treizième heure n'en ont pas : leur lettre sort du sol.
   const piece = SHARDS[id], shard = place(s, piece ? `cadran-${id}` : 'souvenir', boss.x, boss.y - 40, DEPTH.fx + 1).setAlpha(0), halo = s.add.image(boss.x, boss.y - 40, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0).setScale(0.7);
-  d.sound('choir');
-  await d.run(2, (t) => {
+  const ash = ASHES[how];
+  d.sound(ash.sound);
+  await d.run(2.2, (t) => {
     boss.setAlpha(1 - t);
-    if (Math.random() < 0.8) effects.release(boss.x, boss.y - 30, boss.stats.ichor, 2, boss.stats.body[0] * 1.3);
+    ash.each(s, boss, t);
     shard.setAlpha(Math.min(1, t * 1.6)).setY(boss.y - 40 - 14 * t);
     halo.setAlpha(t * 0.8).setY(shard.y);
   });
+  await say(sheet.falls.slice(split));
   d.sound('rune');
   await d.run(0.9, (t) => { shard.setPosition(boss.x + (player.x - boss.x) * t, boss.y - 54 + (player.y - 44 - boss.y + 54) * t - Math.sin(t * Math.PI) * 20); halo.setPosition(shard.x, shard.y); }, 'soft');
   shard.destroy(); halo.destroy();

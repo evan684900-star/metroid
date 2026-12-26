@@ -45,9 +45,11 @@ import { Companion } from '../entities/Companion.js';
 import { spawnFoe } from '../entities/foes/index.js';
 import { Trail } from '../life/Trail.js';
 import { Effects } from '../systems/Effects.js';
+import { Drama } from '../systems/Drama.js';
 import { Combat } from '../systems/Combat.js';
 import { Hazards } from '../systems/Hazards.js';
 import { Guide } from '../systems/Guide.js';
+import { Lessons } from '../systems/Lessons.js';
 import { Score } from '../systems/Score.js';
 import { Explorer } from '../systems/Explorer.js';
 import { Arena } from '../systems/Arena.js';
@@ -140,6 +142,7 @@ export class GameScene extends Phaser.Scene {
 
     // Les règles
     this.effects = new Effects(this, this.rig);
+    this.drama = new Drama(this, this.effects);
     this.combat = new Combat(this, { player: this.player, effects: this.effects, barriers: this.barriers });
     this.powers = new Powers(this, this.player, this.combat);
     this.hazards = new Hazards(this);
@@ -147,6 +150,7 @@ export class GameScene extends Phaser.Scene {
     this.guide = new Guide(this, room);
     this.story = new Story(this, room);
     this.story.offerTo(this.guide);
+    this.lessons = new Lessons(this, room, this.guide);
     this.score = new Score(this, room.music, flipped?.fight ? BOSSES[flipped.fight.id].music : null);
     this.explorer = new Explorer(room);
     this.quests = new Quests();
@@ -248,6 +252,7 @@ export class GameScene extends Phaser.Scene {
     this.powers.double.update(dt);
     this.combat.update(dt, time, world);
     this.story.update(time);
+    this.lessons.update(dt);
     this.hearths.update(dt, time, player);
     this.plates.update(dt, player, this.powers.double.weight);
     this.movers.update(world, player, this.effects);

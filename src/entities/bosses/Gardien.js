@@ -1,13 +1,14 @@
 import { Boss } from './Boss.js';
 import { Tremor } from '../foes/threats.js';
+import { Specter } from '../foes/threats-grands.js';
 import { SHOTS } from '../foes/Projectile.js';
 
 /** Le Gardien Sans Visage : il frappe la pierre depuis cent ans. Il sait où elle casse. */
 export class Gardien extends Boss {
   choose(player, { x }) {
     const p = this.phase;
-    if (x > 210) return this.pick({ charge: 3.4, hurl: 3, quarry: p > 1 ? 2 : 0, slam: 1.5 });
-    return this.pick({ slam: 3, sweep: x < 130 ? 3 : 1, charge: x > 120 ? 1 : 0, hurl: x > 150 ? 1.5 : 0, quarry: p > 1 ? 1 : 0, march: p > 2 ? 2.4 : 0 });
+    if (x > 210) return this.pick({ charge: 3.4, hurl: 3, quarry: p > 1 ? 2 : 0, relief: p > 1 ? 1.8 : 0, slam: 1.5 });
+    return this.pick({ slam: 3, sweep: x < 130 ? 3 : 1, charge: x > 120 ? 1 : 0, hurl: x > 150 ? 1.5 : 0, quarry: p > 1 ? 1 : 0, march: p > 2 ? 2.4 : 0, relief: p > 1 ? 1.4 : 0 });
   }
 
   stalk({ x, dir }) {
@@ -115,9 +116,34 @@ export class Gardien extends Boss {
     yield 1.3;
   }
 
-  *shift() {
-    this.enter('shift', 'kneel');
-    yield 0.6;
-    yield* this.quarry();
+  /**
+   * La relève : trois cents frères se lèvent à leur place, et frappent l'un après l'autre.
+   * Il en manque un. Sa place est vide, elle brille un peu : c'est la seule où rien ne tombe.
+   */
+  *relief() {
+    const { scene, field, stats: { slam } } = this, { effects, player } = scene, step = 72, n = Math.floor((field.right - field.left - 40) / step);
+    this.enter('wind', 'roar');
+    this.warn(0, -90);
+    this.sound('gardien');
+    effects.shake(3, 0.6);
+    for (let wave = 0; wave < this.phase - 1; wave++) {
+      const spot = (i) => field.left + 20 + step * (i + 0.5), here = Phaser.Math.Clamp(Math.round((player.x - field.left - 20) / step - 0.5), 0, n - 1);
+      const empty = Phaser.Math.Clamp(here + (here < n / 2 ? 1 : -1) * (1 + Math.floor(Math.random() * 2)), 0, n - 1), east = Math.random() < 0.5;
+      for (let i = 0; i < n; i++) {
+        if (i === empty) continue;
+        const rank = east ? i : n - 1 - i;
+        this.combat.unleash(new Specter(scene, spot(i) - 20, field.floor, { skin: 'gardien', wind: 'wind', blow: 'slam', delay: 1.15 + rank * 0.11, damage: slam.damage * 0.8 }));
+      }
+      const x = spot(empty), lamp = scene.lighting.add({ hue: 0xffd890, x, y: field.floor - 20, radius: 70, power: 0.9 });
+      effects.flying.push({ life: 1.5 + n * 0.11, total: 1, tick: () => { if (Math.random() < 0.5) effects.release(x + (Math.random() - 0.5) * 40, field.floor - Math.random() * 40, [0xfff4c8, 0xffc45a], 1); }, end: () => scene.lighting.remove(lamp) });
+      effects.ring(x, field.floor - 20, 'glow-warm', 2.4);
+      yield 1.5 + n * 0.11;
+    }
+    yield 0.3;
+  }
+
+  *shift(wear) {
+    if (wear > 1) yield* this.quarry();
+    yield* this.relief();
   }
 }

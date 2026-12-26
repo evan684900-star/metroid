@@ -9,7 +9,7 @@ export class Reine extends Boss {
 
   choose(player, { x }) {
     const p = this.phase, moths = this.combat.foes.filter((f) => f.kind === 'phalene' && !f.dead).length;
-    return this.pick({ sweep: x < 110 ? 4 : 0, roots: 3, whispers: 3, call: moths < 2 ? 1.6 : 0, wander: x > 200 || x < 50 ? 3 : 1, grove: p > 1 ? 2 : 0, clearing: p > 1 ? 1.8 : 0 });
+    return this.pick({ sweep: x < 110 ? 4 : 0, roots: 3, whispers: 3, call: moths < 2 ? 1.6 : 0, wander: x > 200 || x < 50 ? 3 : 1, grove: p > 1 ? 2 : 0, clearing: p > 1 ? 1.8 : 0, swarm: p > 1 ? 2 : 0 });
   }
 
   *sweep() {
@@ -92,6 +92,27 @@ export class Reine extends Boss {
     yield 0.4;
   }
 
+  /** Toutes les phalènes de la forêt d'un coup : des murs d'ailes traversent la clairière, chacun avec un trou. */
+  *swarm() {
+    const { scene, field, stats: { whisper } } = this, walls = 2 + this.phase, rows = 9, tall = 19;
+    yield* this.ready('call', 0.6, { glow: [0, -110], sound: 'reine' });
+    this.sound('wings');
+    let hole = 1;
+    for (let k = 0; k < walls; k++) {
+      const dir = k % 2 ? -1 : 1, x = dir > 0 ? field.left + 6 : field.right - 6;
+      hole = Phaser.Math.Clamp(hole + (Math.random() < 0.5 ? -1 : 1), 0, 2);          // jamais plus haut qu'un saut
+      for (let i = 0; i < rows; i++) {
+        if (i === hole || i === hole + 1) continue;
+        const moth = this.combat.shoot(x - dir * Math.abs(i - 4) * 5, field.floor - 10 - i * tall, dir * (150 + this.wear * 18), 0, whisper.damage, SHOTS.nuee);
+        moth.from = this;
+      }
+      scene.effects.release(x, field.floor - 80, [0xd5ffb0, 0xffffff], 16, 90);
+      this.sound('phalene');
+      yield 1.35 - this.wear * 0.12;
+    }
+    yield 1;
+  }
+
   /** Elle s'enfonce, et ressort là où Eon se tient. */
   *wander() {
     const { scene, field } = this, { effects } = scene;
@@ -127,13 +148,14 @@ export class Reine extends Boss {
   /** Ce qui restait de la reine tombe ; il ne reste que la forêt. */
   *shift(wear) {
     this.enter('shift', 'kneel');
-    yield 0.7;
+    yield 0.2;
     this.sound('reine');
     this.scene.effects.shake(3.5, 0.8);
     this.scene.effects.release(this.x, this.y - 70, this.stats.ichor, 40, 60);
     this.enter('shift', 'call');
     yield 0.7;
-    if (wear === 1) yield* this.wander(); else yield* this.clearing();
+    if (wear > 1) yield* this.clearing();
+    yield* this.swarm();
   }
 
   died() { for (const f of this.combat.foes) if (f.kind === 'phalene' && !f.dead) f.wound(999, { dir: 1, push: 0, stagger: 0 }); super.died(); }

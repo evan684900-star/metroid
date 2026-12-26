@@ -3,6 +3,7 @@ import { Beam, Halo, Spike, Tremor } from '../foes/threats.js';
 import { SHOTS } from '../foes/Projectile.js';
 import { Reflet } from '../foes/Reflet.js';
 import { HUE } from '../../data/hues.js';
+import { audio } from '../../core/audio.js';
 
 const FURY = [0, 0.7, 1.4, 2];
 const GHOSTS = ['guard', 'forest', 'bells', 'throat'];
@@ -29,7 +30,7 @@ export class Coeur extends Boss {
 
   choose() {
     const p = this.phase, echo = this.combat.foes.some((f) => f.kind === 'reflet' && !f.dead);
-    return this.pick({ beats: 3, gaze: 3, bones: 3, burst: 2, mirror: p > 1 && !echo ? 2 : 0, remember: p > 2 ? 4.5 : 0 });
+    return this.pick({ beats: 3, gaze: 3, bones: 3, burst: 2, mirror: p > 1 && !echo ? 2 : 0, remember: p > 2 ? 4.5 : 0, arrest: p > 1 ? 2.2 : 0 });
   }
 
   stalk() { this.body.setVelocity(0, 0); this.show(this.calm); }
@@ -46,6 +47,34 @@ export class Coeur extends Boss {
       yield 0.7 - this.fury * 0.06;
     }
     yield 0.4;
+  }
+
+  /** Il s'arrête. Plus de musique, plus de lumière. Un battement, un autre, et le troisième traverse toute la salle. */
+  *arrest() {
+    const { scene, stats: { beat } } = this, { effects, lighting } = scene, { x, y } = this.middle, day = lighting.alpha, glow = this.light.power;
+    this.enter('wind', 'wind');
+    audio.drown(true);
+    yield* this.during(0.7, (t) => { lighting.alpha = day + (0.88 - day) * t; this.light.power = glow * (1 - t * 0.7); });
+    for (let k = 0; k < (this.frantic ? 2 : 1); k++) {
+      for (let i = 0; i < 2; i++) {
+        this.sound('battement');
+        effects.ring(x, y, 'glow-menace', 3 + i * 3);
+        effects.shake(1.5 + i * 1.5, 0.2);
+        this.light.power = glow;
+        yield* this.during(0.62, (t) => { this.light.power = glow * (1 - t * 0.7); });
+      }
+      this.enter('strike', 'burst');
+      audio.drown(false);
+      this.sound('battement', 1.4);
+      this.sound('fracas');
+      effects.shake(8, 0.6);
+      effects.ring(x, y, 'glow-menace', 16);
+      this.light.power = glow;
+      lighting.alpha = day;
+      for (const start of [40, 62]) this.combat.unleash(new Halo(scene, x, y, { speed: 430, reach: 760, damage: beat.damage * 1.5, tint: 0xff9a8a, start }));
+      yield 1;
+    }
+    yield 0.6;
   }
 
   /** Son œil cherche Eon. */
@@ -172,14 +201,14 @@ export class Coeur extends Boss {
   *shift(wear) {
     const { effects, lighting } = this.scene;
     this.enter('shift', 'wind');
-    yield 0.6;
+    yield 0.2;
     this.sound('coeur');
     this.enter('shift', 'burst');
     effects.shake(6, 0.8);
     effects.ring(this.x, this.y - 92, 'glow-menace', 14);
     this.light.radius = 150 + wear * 40;
     yield* this.during(0.7, (t) => { lighting.alpha = Math.min(0.8, lighting.alpha + 0.0016 * (1 - t)); });
-    yield* this.beats();
+    yield* this.arrest();
   }
 
   died() { for (const f of this.combat.foes) if (f.kind === 'reflet' && !f.dead) f.wound(9999, { dir: 1, push: 0, stagger: 0 }); super.died(); }

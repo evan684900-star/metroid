@@ -308,7 +308,7 @@ def boss_lame():
 
 def boss_coeur():
     """Le Cœur : le thème entier, à pleine nef. Il chante la même chanson que toi, un demi-ton à côté."""
-    beat = 60 / 134
+    beat = 60 / 148
     e = beat / 2
     bar = 4 * beat
     bars = 40

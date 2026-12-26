@@ -86,8 +86,8 @@ export class Arena {
   }
 
   /** Annonce le boss : sa barre apparaît, sa musique commence. */
-  announce() {
-    bus.emit('boss', { name: this.sheet.name, marks: this.boss.stats.worn, hp: 1 });
+  announce(brief = false) {
+    bus.emit('boss', { name: this.sheet.name, epithet: this.sheet.epithet, brief, marks: this.boss.stats.worn, hp: 1 });
     this.scene.score.stage(this.sheet.music);
   }
 

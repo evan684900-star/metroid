@@ -6,6 +6,7 @@ import * as hours from '../art/fx-heures.js';
 import * as saga from '../art/fx-saga.js';
 import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '../art/trinkets.js';
 import { canvas } from '../art/pixels.js';
+import { MAGIC_FILES, HANDY, spellOf } from '../art/magie.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { bus } from '../core/bus.js';
 import { recall } from '../core/pace.js';
@@ -23,6 +24,7 @@ export class BootScene extends Phaser.Scene {
       else this.load.image(key, file);
     }
     this.load.image('sheet-props', PROPS_FILE);
+    for (const [key, file] of Object.entries(MAGIC_FILES)) this.load.image(key, file);
     for (const [key, { file, sheet }] of Object.entries(SPRITES)) {
       if (!SPRITE_OVERRIDES[key] && !FOE_SHEETS[key] && !ON_DEMAND.test(key)) this.load.spritesheet(key, file, { frameWidth: sheet.width, frameHeight: sheet.height });
     }
@@ -95,6 +97,7 @@ export class BootScene extends Phaser.Scene {
     for (const shape of SHAPE_NAMES) add(`sillage-${shape}`, trinket(shape));
     soften(this, [...HOME_BACKDROPS, 'fog', 'mist', 'water', 'glint', 'veil', 'pluie']);
     this.#animations();
+    for (const [name, tint] of HANDY) spellOf(this, name, tint);
     recall(this.renderer);
     bus.emit('loading', 1);
     bus.emit('ready');
@@ -106,7 +109,7 @@ export class BootScene extends Phaser.Scene {
     animate(this, 'eon');                        // ses planches armées suivent les mêmes numéros d'images, voir Player.js
     animate(this, 'familiers');
     for (const kind of Object.keys(BELL_SIZES)) make(`grelot-${kind}`, `grelot-${kind}`, 0, 3, 11);
-    for (const name of ['idle', 'gaze']) { const a = EON.anims[name]; make(`ghost-${name}`, 'ghost', a.start, a.start + a.count - 1, a.fps); }
+    for (const [name, a] of Object.entries(EON.anims)) make(`ghost-${name}`, 'ghost', a.start, a.start + a.count - 1, a.fps, a.loop || name === 'gaze' ? -1 : 0);
     make('flame-burn', 'flame', 0, fx.FLAME.frames - 1, 14);
     make('bird-fly', 'bird', 2, 3, 11);
     make('moth-fly', 'moth', 0, 1, 16);

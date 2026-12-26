@@ -186,7 +186,7 @@ export class Mains extends Boss {
     this.enter('shift', 'hurt');
     this.other.open = 0;
     this.other.play('mains-clench');
-    yield 0.6;
+    yield 0.2;
     this.enter('shift', 'clench');
     this.sound('mains');
     scene.effects.shake(6, 1.2);

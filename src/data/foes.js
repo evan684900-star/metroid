@@ -96,6 +96,11 @@ export const FOES = {
     guard: 0.75, rest: 0.5, motes: 7, ichor: [0xffd9a0, 0xc13a3f, 0xfff4c8], hurtSound: 'hit-fer', deathSound: 'chevalier-mort',
   },
 
+  // Le partenaire du petit entraînement (systems/Lessons.js) : rien ne l'abat, il ne blesse personne.
+  souvenir: {
+    name: 'Un souvenir de tes mains', skin: 'ghost', purse: 0, body: [18, 38], hp: 9999, touch: 0, poise: 999, armor: true, steady: 0.3, worn: [0.6, 0.3],
+    walk: 60, sight: 0, rest: 1, motes: 0, ichor: [0xffd890, 0xfff4c8, 0xffffff], hurtSound: 'hit', deathSound: 'whisper',
+  },
   ...TREIZE_FOES,
   ...SAGA_FOES,
   ...BOSS_STATS,

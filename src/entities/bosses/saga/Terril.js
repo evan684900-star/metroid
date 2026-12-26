@@ -135,7 +135,7 @@ export class Terril extends Boss {
   *shift(wear) {
     const { scene } = this;
     this.enter('shift', 'hurt');
-    yield 0.6;
+    yield 0.2;
     this.enter('shift', 'gape');
     this.sound('terril');
     scene.effects.shake(6, 1.4);

@@ -289,6 +289,39 @@ textarea:focus { outline: none; border-color: var(--bone); }
 .hud:has(.boss.show) > .zone { opacity: 0; }
 .hud:has(.boss.show) > .hint, .hud:has(.boss.show) > .prompt { bottom: 17%; }
 
+/* Son nom, quand il se lève : les lettres tombent en place, puis une entaille les souligne. */
+.herald { position: fixed; left: 50%; top: 47%; z-index: 2; translate: -50% -50%; width: 96vw; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.7s; }
+.herald.on { opacity: 1; transition: none; }
+.herald::before { content: ''; position: absolute; z-index: -1; inset: -2.4em 0 -2em; background: linear-gradient(transparent, rgb(4 5 15 / 0.78) 30% 70%, transparent); mask: linear-gradient(90deg, transparent, #000 22% 78%, transparent); }
+.herald strong { display: block; font: 400 clamp(2.1em, 8.6vw, 6em)/0.95 var(--title); color: #fff6e2; text-shadow: 0 0 18px rgb(255 120 90 / 0.55), 0 3px 0 var(--night); }
+.herald strong span { display: inline-block; margin-inline: 0.14em; white-space: nowrap; }
+.herald b { display: inline-block; font-weight: 400; }
+.herald.on b { animation: strike-in 0.34s calc(var(--i) * 26ms) cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+@keyframes strike-in { from { opacity: 0; transform: translateY(-0.5em) scale(1.9); } }
+.herald i { display: block; height: 5px; margin: 0.35em auto 0.5em; width: min(74vw, 44em); background: linear-gradient(90deg, transparent, #c1283f 18%, #fff 50%, #c1283f 82%, transparent); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+.herald.on i { animation: slash-in 0.3s 0.55s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+@keyframes slash-in { from { transform: scaleX(0); } }
+.herald > span { display: block; font-size: 1.35em; color: #f0dcc0; text-shadow: 0 0 6px var(--night), 0 2px 0 var(--night); }
+.herald.on > span { animation: rise-in 0.6s 0.8s both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(0.5em); } }
+/* Ce qu'il dit en changeant de phase. */
+.outcry { position: fixed; left: 50%; top: 21%; z-index: 2; translate: -50% 0; width: min(90vw, 26em); text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity 0.6s; font: 400 clamp(1.5em, 4.4vw, 2.7em)/1.05 var(--title); color: #fff2d8; text-shadow: 0 0 14px rgb(255 120 90 / 0.5), 0 0 5px var(--night), 0 3px 0 var(--night); }
+.outcry.on { opacity: 1; transition: none; animation: shout 0.4s cubic-bezier(0.1, 0.9, 0.2, 1); }
+.outcry.last { color: #ffb9a4; }
+@keyframes shout { from { opacity: 0; transform: scale(1.5); } }
+
+/* --- Le petit entraînement --- */
+.lesson { position: absolute; left: 50%; top: 13%; translate: -50% 0; width: max-content; max-width: 88vw; padding: 0.55em 2.6em 0.75em; text-align: center; opacity: 0; transform: translateY(-0.6em); transition: opacity 0.35s, transform 0.35s; background: radial-gradient(closest-side, rgb(4 5 15 / 0.88), rgb(4 5 15 / 0.62) 60%, transparent); }
+.lesson.show { opacity: 1; transform: none; }
+.lesson small { display: block; font-size: 0.8em; color: var(--mist); }
+.lesson strong { display: block; font: 400 1.75em/1.05 var(--title); color: var(--flame); }
+.lesson p { margin: 0.15em 0 0.45em; font-size: 1.1em; }
+.lesson.won p { color: var(--gold); }
+.lesson div { display: flex; justify-content: center; gap: 0.5em; }
+.lesson i { width: 0.66em; height: 0.66em; rotate: 45deg; background: rgb(10 8 26 / 0.8); box-shadow: 0 0 0 2px var(--mist); transition: background 0.15s, scale 0.25s; }
+.lesson i.on { background: var(--flame); box-shadow: 0 0 0 2px #fff4c8, 0 0 9px var(--flame); scale: 1.15; }
+.hud:has(.lesson.show) > .hint, .hud:has(.lesson.show) > .zone { opacity: 0; }
+
 /* --- Le carnet --- */
 :root { --tabs: 4.1em; }
 .tabs.notebook { position: fixed; inset: 0 0 auto; justify-content: center; height: calc(var(--tabs) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(0.6em, env(safe-area-inset-right)) 0 max(0.6em, env(safe-area-inset-left)); background: rgb(6 7 22 / 0.94); box-shadow: 0 2px 0 var(--stone); animation: appear 0.3s; }
@@ -618,7 +651,7 @@ div.touch.grands { --k: 1.18; }
   .options h2 { display: none; }
 }
 @media (max-height: 640px) and (pointer: fine) { .box.wide { gap: 0.35em; } .box.wide h2 { font-size: 1.9em; } .rows > * { min-height: 0 !important; } input[type='range'] { height: 26px; } .keys { gap: 0.15em 1.4em; } .box.wide nav button { min-height: 0; } .panel { padding-block: 2vh; } }
-@media (prefers-reduced-motion: reduce) { .press { animation: none; } nav button { transition: none; } .folio { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .herald.on b, .herald.on i, .outcry.on { animation: none; } .press { animation: none; } nav button { transition: none; } .folio { animation: none; } }
 
 /* La carte sobre, après la fin de l'acte IV : ce qui est vrai. */
 .ending:has(.real:not([hidden])) .box { width: min(50em, 92vw); gap: 0.7em; }

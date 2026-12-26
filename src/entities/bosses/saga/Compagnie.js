@@ -167,7 +167,7 @@ export class Compagnie extends Boss {
   *shift(wear) {
     const { scene } = this;
     this.enter('shift', 'hurt');
-    yield 0.6;
+    yield 0.2;
     this.enter('shift', wear > 1 && this.sheet.anims.scatter ? 'scatter' : 'talk');
     this.sound('compagnie');
     scene.effects.shake(3, 0.8);

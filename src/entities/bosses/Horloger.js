@@ -142,7 +142,7 @@ export class Horloger extends Boss {
 
   *shift(wear) {
     this.enter('shift', 'kneel');
-    yield 0.7;
+    yield 0.2;
     this.sound('horloger');
     this.enter('shift', 'roar');
     this.scene.effects.shake(3, 0.8);

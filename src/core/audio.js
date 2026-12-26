@@ -6,6 +6,8 @@ import { SOUNDS, MARK } from './sounds.js';
 import { LATE_SOUNDS } from './sounds-heures.js';
 import { DEEP_SOUNDS } from './sounds-profondeurs.js';
 
+// `marks` : les deux reprises d'un combat (tools/audio/battles.py), où l'on saute quand le gardien change de phase ;
+// `steady` : le décor bat avec elle, elle ne change jamais de vitesse.
 const TRACKS = {
   titre: { loop: true },
   ruines: { loop: true },
@@ -21,9 +23,11 @@ const TRACKS = {
   lac: { loop: true },
   royaume: { loop: true },
   coeur: { loop: true },
-  boss: { loop: true, fresh: true },
-  'boss-lame': { loop: true, fresh: true },
-  'boss-coeur': { loop: true, fresh: true },
+  boss: { loop: true, fresh: true, marks: [14.592, 43.776] },
+  'boss-reine': { loop: true, fresh: true, marks: [22.069, 44.138] },
+  'boss-devoreur': { loop: true, fresh: true, marks: [24, 48] },
+  'boss-lame': { loop: true, fresh: true, marks: [12.152, 36.456] },
+  'boss-coeur': { loop: true, fresh: true, marks: [25.946, 38.919] },
   fin: {},
   // L'acte II (tools/audio/treizieme.py)
   vents: { loop: true },
@@ -31,11 +35,11 @@ const TRACKS = {
   ville: { loop: true },
   theatre: { loop: true },
   chambre: { loop: true },
-  'boss-vents': { loop: true, fresh: true },
-  'boss-rouage': { loop: true, fresh: true },
-  'boss-ville': { loop: true, fresh: true },
-  'boss-theatre': { loop: true, fresh: true },
-  'boss-hier': { loop: true, fresh: true },
+  'boss-vents': { loop: true, fresh: true, marks: [17.143, 34.286] },
+  'boss-rouage': { loop: true, fresh: true, marks: [21.538, 43.077] },
+  'boss-ville': { loop: true, fresh: true, marks: [15.484, 54.194] },
+  'boss-theatre': { loop: true, fresh: true, marks: [22.857, 45.714] },
+  'boss-hier': { loop: true, fresh: true, marks: [19.459, 45.405] },
   // Les actes III et IV (tools/audio/profundis.py)
   fosse: { loop: true },
   mer: { loop: true },
@@ -45,20 +49,22 @@ const TRACKS = {
   envers: { loop: true },
   remontee: { loop: true },
   aube: { loop: true, fresh: true },
-  'boss-fosse': { loop: true, fresh: true },
-  'boss-mer': { loop: true, fresh: true },
-  'boss-corons': { loop: true, fresh: true },
-  'boss-clocher': { loop: true, fresh: true },
-  'boss-mure': { loop: true, fresh: true },
-  'boss-envers': { loop: true, fresh: true },
-  'boss-silence-1': { loop: true, fresh: true },
-  'boss-silence-2': { loop: true, fresh: true },
+  'boss-fosse': { loop: true, fresh: true, marks: [27.273, 45.455] },
+  'boss-mer': { loop: true, fresh: true, marks: [44.211, 88.421] },
+  'boss-corons': { loop: true, fresh: true, marks: [30.968, 61.935] },
+  'boss-clocher': { loop: true, fresh: true, marks: [40, 72], steady: true },
+  'boss-mure': { loop: true, fresh: true, marks: [13.333, 46.667] },
+  'boss-envers': { loop: true, fresh: true, marks: [27.826, 48.696] },
+  'boss-silence-1': { loop: true, fresh: true, marks: [22.857, 45.714] },
+  'boss-silence-2': { loop: true, fresh: true, marks: [24.615, 49.231] },
   'boss-silence-3': { loop: true, fresh: true },
   'fin-entiere': {},
 };
 const BEDS = { wind: ['vent', 0.8], drips: ['gouttes', 0.8], fire: ['feu', 0.7] };
 const LOOP_MARGIN = 0.25;        // les boucles contiennent 0,6 s de reprise : on y cache le raccord
 const LOOP_REPEAT = 0.6;
+const RISE = 2 ** (1 / 12);       // à bout, le gardien fait monter la musique d'un demi-ton
+const OPEN = 20000, DROWNED = 260;       // la musique, à l'air libre ou sous l'eau
 const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
@@ -95,6 +101,16 @@ function glide(param, value, seconds) {
   param.linearRampToValueAtTime(value, t + Math.max(0.02, seconds));
 }
 
+/** Un morceau passe toujours par un filtre : ouvert, on ne l'entend pas ; fermé, tout se joue derrière une porte. */
+function channel() {
+  const gain = ctx.createGain(), veil = ctx.createBiquadFilter();
+  gain.gain.value = 0;
+  veil.type = 'lowpass';
+  veil.frequency.value = OPEN;
+  gain.connect(veil).connect(out.score);
+  return { gain, veil };
+}
+
 function startLoop(buffer, gain, offset = 0) {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -125,9 +141,7 @@ async function playWanted() {
   const late = track.loop ? 0 : (performance.now() - ask.since) / 1000;
   if (current) leave(ask.fade);
   if (late >= buffer.duration) return;
-  const gain = ctx.createGain();
-  gain.gain.value = 0;
-  gain.connect(out.score);
+  const { gain, veil } = channel();
   let source;
   const from = track.loop && !track.fresh ? places.get(ask.name) ?? 0 : 0;
   if (track.loop) source = startLoop(buffer, gain, from);
@@ -139,7 +153,7 @@ async function playWanted() {
     source.onended = () => { if (current?.source === source) { current = null; if (track.then) audio.music(track.then, { fade: 5 }); } };
   }
   glide(gain.gain, 1, ask.fade);
-  current = { name: ask.name, source, gain, from, at: ctx.currentTime, span: buffer.duration - LOOP_REPEAT };
+  current = { name: ask.name, buffer, source, gain, veil, from, at: ctx.currentTime, span: buffer.duration - LOOP_REPEAT };
 }
 
 async function openTape(number) {
@@ -227,6 +241,25 @@ export const audio = {
     if (name) { load(name).catch(() => {}); playWanted(); } else if (current) leave(fade);
   },
 
+  /** Le gardien vacille : la musique passe derrière une porte, le temps qu'il se relève. */
+  drown(on) { if (current) glide(current.veil.frequency, on ? DROWNED : OPEN, on ? 0.18 : 0.06); },
+
+  /** Il se relève : on repart d'un coup à la reprise, et un demi-ton plus haut si c'est la dernière. */
+  surge(step, last = false) {
+    const { marks, steady } = TRACKS[current?.name] ?? {};
+    if (!marks) { this.drown(false); return; }
+    const { name, buffer, span } = current, from = marks[Math.min(step, marks.length) - 1];
+    if (!steady) {
+      const { gain, veil } = channel(), source = startLoop(buffer, gain, from);
+      if (last) source.playbackRate.value = RISE;
+      glide(current.gain.gain, 0, 0.04);
+      current.source.stop(ctx.currentTime + 0.1);
+      glide(gain.gain, 1, 0.012);
+      current = { name, buffer, source, gain, veil, from, at: ctx.currentTime, span };
+    }
+    this.drown(false);
+  },
+
   /** Où en est ce morceau, en secondes depuis son premier temps ; null s'il ne joue pas. */
   beat(name) {
     if (!name || !current || current.name !== name || ctx?.state !== 'running') return null;
@@ -255,7 +288,7 @@ export const audio = {
   },
 
   /** État pour les tests. */
-  get state() { return { context: ctx?.state, music: current?.name ?? null, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[2], deep: !!tapes[3], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
+  get state() { return { context: ctx?.state, music: current?.name ?? null, pitch: current?.source.playbackRate.value ?? 1, veiled: (current?.veil.frequency.value ?? OPEN) < 2000, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[2], deep: !!tapes[3], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
 };
 
 for (const name of TAPES) load(name).catch(() => {});

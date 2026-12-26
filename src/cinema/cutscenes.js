@@ -98,6 +98,7 @@ export const drawSword = (s, relic) => async (d) => {
   relic.empty();
   effects.sparks.emitParticleAt(relic.x, relic.y - 26, 40);
   effects.ring(relic.x, relic.y - 30, 'glow-warm', 2.2);
+  effects.spell('colonne', relic.x, relic.y, 'or', { scale: 1.5 });
   await present(s, d, 'epee-plantee', {
     icon: 'epee', title: WEAPONS.epee.name, text: 'Elle a oublié ton nom. Tes mains, non.',
     keys: [['attack', 'Frapper, jusqu’à trois fois'], ['up+attack', 'Vers le haut'], ['down+attack', 'En l’air : rebondir sur l’ennemi'], ['attack…', 'Coup chargé'], ['run!', 'Esquiver']],
@@ -127,6 +128,8 @@ export const receive = (s, relic) => async (d) => {
   }, 'linear');
   relic.empty();
   effects.ring(player.x, player.y - 28, 'glow-cold', 3);
+  effects.spell('etoile', player.x, player.y - 28, 'echo', { scale: 1.4 });
+  effects.spell('sceau', player.x, player.y - 28, 'echo', { scale: 2, back: true });
   effects.wisps.emitParticleAt(player.x, player.y - 28, 40);
   rig.shake(2, 0.4);
   audio.duck(6, 0.25);
@@ -204,6 +207,7 @@ export const kindle = (s, lantern, count, total, doorWaits) => async (d) => {
   await d.wait(0.7);
   lantern.ignite();
   effects.sparks.emitParticleAt(lantern.fire.x, lantern.fire.y, 44);
+  effects.spell('colonne', lantern.x, lantern.y, 'or', { scale: 1.1, back: true });
   audio.duck(6.5);
   d.sound('ignite');
   rig.shake(1.5, 0.35);

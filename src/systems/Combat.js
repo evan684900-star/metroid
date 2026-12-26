@@ -12,6 +12,7 @@ import { perk, edgeOf } from './Perks.js';
 const rect = (x, y, facing, [back, front, up, down]) => new Phaser.Geom.Rectangle(facing > 0 ? x - back : x - front, y - up, back + front, up - down);
 const overlap = Phaser.Geom.Intersects.RectangleToRectangle;
 const bounds = (body) => new Phaser.Geom.Rectangle(body.x, body.y, body.width, body.height);
+const PERFECT = 0.11;          // renvoyé à moins de ce temps de l'impact, un projectile repart deux fois plus fort
 const swell = (body, grow) => new Phaser.Geom.Rectangle(body.x - grow, body.y - grow, body.width + grow * 2, body.height + grow * 2);
 
 /**
@@ -67,6 +68,7 @@ export class Combat {
   #toll(power) {
     const { player, effects, barriers } = this, { x, y } = player;
     effects.ring(x + player.facing * 40, y - 8, 'glow-warm', 5);
+    effects.spell('sceau', x + player.facing * 40, y - 4, 'or', { scale: 1.5, flat: 0.4 });
     effects.shake(4.5, 0.35);
     for (let i = -5; i <= 5; i++) effects.puffs.emitParticleAt(x + i * 26, y - 3, 2);
     audio.play('glas', { near: 0.6, rate: 1.25 });
@@ -87,14 +89,10 @@ export class Combat {
       this.#wound(foe, blow);
     }
     for (const shot of this.shots) {
-      if (shot.owner === 'eon' || shot.solid || struck.has(shot) || !overlap(area, shot.area)) continue;
+      if (shot.owner === 'eon' || struck.has(shot) || !overlap(area, shot.area)) continue;
       struck.add(shot);
       any = true;
-      shot.reflect(this.player.facing);
-      this.player.vitals.gain(4);
-      this.effects.impact(shot.x, shot.y, 0.7);
-      this.effects.hold(0.04);
-      audio.play('orbe', { rate: 1.3 });
+      this.#sendBack(shot, blow.heavy);
     }
     for (const threat of this.threats) {
       if (!threat.torn || struck.has(threat) || !overlap(area, threat.area)) continue;
@@ -107,16 +105,50 @@ export class Combat {
     return any;
   }
 
+  /**
+   * La lame renvoie ce qu'on lui lance, à celui qui l'a lancé. Cueilli au tout dernier moment, le coup
+   * repart plus vite, traverse les gardes et frappe comme une charge.
+   */
+  #sendBack(shot, heavy = false) {
+    const { player, effects } = this, perfect = heavy || shot.due(player) < PERFECT;
+    shot.reflect(player.facing, this.#thrower(shot), perfect);
+    shot.power = Math.max(22, shot.damage * 1.4) * (player.arsenal.id ? edgeOf(player.arsenal.id) : 1) * (perfect ? 2 : 1);
+    player.vitals.gain(perfect ? 10 : 4);
+    effects.impact(shot.x, shot.y, perfect ? 1.3 : 0.7);
+    effects.hold(shot.look.heavy || perfect ? 0.08 : 0.04);
+    audio.play(shot.look.heavy ? 'parade' : 'orbe', { rate: shot.look.heavy ? 1.1 : 1.3 });
+    bus.emit('sent-back', { perfect });
+    effects.spell('anneau', shot.x, shot.y, perfect ? 'or' : 'echo', { scale: perfect ? 0.95 : 0.5, power: 0 });
+    if (!perfect) return;
+    effects.spell('sceau', shot.x, shot.y, 'or', { scale: 1, power: 0 });
+    effects.gash(shot.x, shot.y, player.facing, { angle: 45, scale: 1.2, tint: 0xfff4c8 });
+    effects.gash(shot.x, shot.y, player.facing, { angle: -45, scale: 1.2 });
+    effects.ring(shot.x, shot.y, 'glow-warm', 1.4);
+    effects.burst(shot.x, shot.y, [0xffffff, 0xfff0c8, 0xffc45a], 14, player.facing);
+    effects.slow(0.2, 0.35);
+    effects.shake(2.6, 0.14);
+    audio.play('parade', { rate: 0.85 });
+    audio.play('fer', { near: 0.8 });
+  }
+
+  /** Celui qui l'a lancé, sinon l'ennemi le plus proche devant Eon. */
+  #thrower(shot) {
+    const { player, foes } = this, up = (f) => f && !f.dead && !f.buried && !f.gone;
+    if (up(shot.from) && Math.hypot(shot.from.x - player.x, shot.from.y - player.y) < 620) return shot.from;
+    const far = (f) => Math.hypot(f.x - player.x, f.y - player.y);
+    return foes.filter((f) => up(f) && (f.x - player.x) * player.facing > -10 && far(f) < 340).sort((a, b) => far(a) - far(b))[0] ?? null;
+  }
+
   #wound(foe, blow) {
     const { effects, player } = this;
     const dir = Math.sign(foe.x - player.x) || player.facing;
     // Le marteau passe toutes les gardes, sauf celle d'un gardien qui n'écoute pas encore.
-    if (foe.guards(blow, dir) && (foe.sealed || !blow.weapon?.breaks)) { this.#deflect(foe, dir); return; }
+    if (foe.guards(blow, dir) && (foe.sealed || !(blow.weapon?.breaks || blow.breaks))) { this.#deflect(foe, dir, blow); return; }
     const keen = this.#craft(foe, blow, dir);
     const crit = this.sure || foe.stunned || Math.random() < (blow.crit ?? 0) + (blow.kind === 'arme' ? perk('crit') : 0);
     if (blow.kind === 'arme') this.sure = false;
     const amount = Math.max(1, Math.round(blow.damage * keen * this.#mood * (crit ? blow.critPower ?? 1.8 : 1) * (0.92 + Math.random() * 0.16)));
-    const x = Phaser.Math.Clamp(player.x + dir * 30, foe.body.x, foe.body.right), y = Phaser.Math.Clamp(player.y - 20, foe.body.y + 4, foe.body.bottom - 4);
+    const x = Phaser.Math.Clamp(player.x + dir * 30, foe.body.x, foe.body.right), y = Phaser.Math.Clamp(blow.at ?? player.y - 20, foe.body.y + 4, foe.body.bottom - 4);
     const died = foe.wound(amount, { dir, push: blow.push, kind: blow.kind, stagger: (blow.stagger ?? 1) * (crit ? 1.5 : 1) * (1 + perk('stagger')) });
 
     effects.hit(x, y, dir, foe.stats.ichor, { crit, heavy: blow.heavy });
@@ -153,13 +185,13 @@ export class Combat {
   }
 
   /** Le coup sonne creux : une étincelle, et Eon recule d'un pas. */
-  #deflect(foe, dir) {
-    const { player, effects } = this, x = Phaser.Math.Clamp(player.x + dir * 24, foe.body.x, foe.body.right);
-    effects.impact(x, player.y - 22, 0.6);
-    effects.burst(x, player.y - 22, [0xffffff, 0xfff0c8, 0xf4b45c], 7, -dir);
+  #deflect(foe, dir, blow = {}) {
+    const { player, effects } = this, x = Phaser.Math.Clamp(player.x + dir * 24, foe.body.x, foe.body.right), y = blow.at ?? player.y - 22;
+    effects.impact(x, y, 0.6);
+    effects.burst(x, y, [0xffffff, 0xfff0c8, 0xf4b45c], 7, -dir);
     effects.hold(0.05);
     audio.play('parade');
-    if (player.grounded) player.body.velocity.x = -dir * 150;
+    if (player.grounded && blow.kind !== 'renvoi') player.body.velocity.x = -dir * 150;
   }
 
   /** L'écho d'Eon refait un coup déjà donné, de là où il est ; il frappe un peu moins fort. */
@@ -261,7 +293,14 @@ export class Combat {
   }
 
   /** `look` : apparence et conduite du projectile, voir Projectile.js. */
-  shoot(x, y, vx, vy, damage, look) { this.shots.push(new Projectile(this.scene, x, y, vx, vy, damage, look)); if (look?.sound !== null) audio.play(look?.sound ?? 'orbe'); }
+  shoot(x, y, vx, vy, damage, look) {
+    const shot = new Projectile(this.scene, x, y, vx, vy, damage, look), far = (f) => Math.hypot(f.x - x, f.body.center.y - y) - f.stats.body[1] / 2;
+    // Qui l'a lancé ? Celui dont il sort. C'est à lui que la lame le rendra.
+    shot.from = this.foes.filter((f) => !f.dead && far(f) < 90).sort((a, b) => far(a) - far(b))[0] ?? null;
+    this.shots.push(shot);
+    if (look?.sound !== null) audio.play(look?.sound ?? 'orbe');
+    return shot;
+  }
 
   /** Tir d'Eon, ou de son compagnon. */
   cast(x, y, vx, vy, power, look) {
@@ -275,9 +314,7 @@ export class Combat {
   #parry(shot) {
     const { player } = this, { arsenal } = player;
     if (!arsenal.charging || !arsenal.weapon.canopy || !overlap(rect(player.x, player.y, player.facing, [4, 34, 52, 0]), shot.area)) return false;
-    shot.reflect(player.facing);
-    this.effects.impact(shot.x, shot.y, 0.7);
-    player.vitals.gain(4);
+    this.#sendBack(shot, true);                    // toujours un renvoi parfait : c'est son métier
     audio.play('parade', { rate: 1.2 });
     return true;
   }
@@ -319,7 +356,9 @@ export class Combat {
       if (shot.owner === 'eon') {
         const foe = this.foes.find((f) => !f.dead && !f.buried && !shot.struck?.has(f) && overlap(shot.area, bounds(f.body)));
         if (foe) {
-          this.#wound(foe, { damage: shot.power ?? 22, critPower: 1.5, push: 90, stagger: shot.power ? 0.8 : 2 });
+          if (foe.returns?.(shot)) return true;          // il l'a reprise au vol
+          const sent = shot.owner === 'eon' && shot.damage > 0;
+          this.#wound(foe, sent ? { damage: shot.power, crit: shot.perfect ? 1 : 0, critPower: 1.5, push: 110, stagger: shot.perfect ? 4 : 2, kind: 'renvoi', breaks: shot.perfect, heavy: shot.perfect, at: shot.y } : { damage: shot.power ?? 22, critPower: 1.5, push: 90, stagger: 0.8 });
           if (!shot.look.pierces) { shot.burst(this.effects); return false; }
           shot.struck.add(foe);
         }

@@ -164,7 +164,7 @@ export class Allumeur extends Boss {
 
   *shift(wear) {
     this.enter('shift', 'kneel');
-    yield 0.6;
+    yield 0.2;
     this.sound('allumeur');
     this.enter('shift', 'roar');
     this.scene.effects.shake(3, 0.7);

@@ -13,6 +13,8 @@ import { TouchControls } from './TouchControls.js';
 import { Cinema } from './Cinema.js';
 import { Dialogue } from './Dialogue.js';
 import { BossBar } from './BossBar.js';
+import { Herald } from './Herald.js';
+import { LessonCard } from './LessonCard.js';
 import { Slots } from './Slots.js';
 import { Download, Updates } from './Edition.js';
 import { Navigator } from './Navigator.js';
@@ -53,6 +55,8 @@ export class UI {
     this.film = new Cinema(root, () => this.locked || !!this.current || this.talk.on);
     this.talk = new Dialogue(root, () => this.locked || !!this.current);
     this.boss = new BossBar(this.$('.hud'));
+    this.herald = new Herald(root);
+    this.lesson = new LessonCard(this.$('.hud'));
     this.navigator = new Navigator(this);
     this.#buttons();
     this.#comfort();

@@ -1,13 +1,14 @@
 import { Boss } from './Boss.js';
 import { Halo, Tremor } from '../foes/threats.js';
+import { Cut } from '../foes/threats-grands.js';
 import { HUE } from '../../data/hues.js';
 
 /** Le Chevalier du Silence : rapide, exact. Il éteint la lumière avant de perdre. */
 export class Silence extends Boss {
   choose(player, { x, dy }) {
     const p = this.phase;
-    if (x > 190) return this.pick({ thrust: 3, pursue: p > 1 ? 3 : 1.5, plunge: 2.5, toll: 1.5, vow: p > 1 ? 2.2 : 0 });
-    return this.pick({ chop: 3, sweep: 3, thrust: x > 90 ? 2 : 0.5, plunge: dy < -50 ? 4 : 1.2, toll: x < 120 ? 1.4 : 1, pursue: p > 1 ? 2 : 0, vow: p > 1 ? 1.6 : 0 });
+    if (x > 190) return this.pick({ thrust: 3, pursue: p > 1 ? 3 : 1.5, plunge: 2.5, toll: 1.5, vow: p > 1 ? 2.2 : 0, serve: 1.6, verdict: p > 1 ? 2 : 0 });
+    return this.pick({ chop: 3, sweep: 3, thrust: x > 90 ? 2 : 0.5, plunge: dy < -50 ? 4 : 1.2, toll: x < 120 ? 1.4 : 1, pursue: p > 1 ? 2 : 0, vow: p > 1 ? 1.6 : 0, verdict: p > 1 ? 1.3 : 0 });
   }
 
   stalk({ x, dir }) {
@@ -86,6 +87,41 @@ export class Silence extends Boss {
     yield 1.25;
   }
 
+  /** Un duel d'honneur : la balle va et vient, jusqu'à ce que l'un des deux la manque. */
+  *serve() { yield* this.rally({ ready: 'coil', swing: 'sweep', times: 1 + this.phase, speed: 170 + this.wear * 15, damage: this.stats.toll.damage + 3, from: [34, -40], sound: 'lame' }); }
+
+  /** Le verdict : il disparaît, la salle s'éteint, et des fils de lumière disent où sa lame va passer. */
+  *verdict() {
+    const { scene, field, stats: { thrust } } = this, { lighting, effects, player } = scene, cuts = [0, 6, 9][this.wear];
+    yield* this.ready('coil', 0.7, { glow: [-30, -40], sound: 'silence' });
+    effects.ghost(this, 0xdfe8ff, 0.8);
+    effects.ring(this.x, this.y - 40, 'glow-cold', 4);
+    this.sound('lame');
+    this.enter('strike', 'dash');
+    this.buried = true;
+    this.touch = 0;
+    this.setVisible(false);
+    const day = lighting.alpha;
+    yield* this.during(0.4, (t) => { lighting.alpha = day + (0.84 - day) * t; });
+    for (let i = 0; i < cuts; i++) {
+      const lead = player.body.velocity.x * 0.35, x = Phaser.Math.Clamp(player.x + lead, field.left, field.right);
+      const angle = i % 3 === 2 ? 0 : (i % 2 ? 1 : -1) * (0.35 + Math.random() * 0.75);
+      this.combat.unleash(new Cut(scene, x, player.y - (i % 3 === 2 ? 12 : 18), angle, { delay: 0.72, damage: thrust.damage * 0.85 }));
+      yield i % 3 === 2 ? 0.5 : 0.26;
+    }
+    yield 0.75;
+    this.x = Phaser.Math.Clamp(player.x + (player.x > (field.left + field.right) / 2 ? -1 : 1) * 96, field.left + 30, field.right - 30);
+    this.face(player.x < this.x ? -1 : 1);
+    this.setVisible(true);
+    this.buried = false;
+    this.touch = this.stats.touch;
+    effects.ring(this.x, this.y - 40, 'glow-cold', 3);
+    this.enter('open', 'kneel');
+    this.sound('armure');
+    yield* this.during(0.6, (t) => { lighting.alpha = 0.84 + (day - 0.84) * t; });
+    yield 0.9;
+  }
+
   /** Il disparaît vers la voûte, et retombe sur l'épée. */
   *plunge() {
     const { body, scene, field } = this, { effects } = scene;
@@ -128,16 +164,17 @@ export class Silence extends Boss {
   *shift(wear) {
     const { lighting, effects } = this.scene;
     this.enter('shift', 'kneel');
-    yield 0.8;
+    yield 0.2;
     this.sound('glas');
     effects.ring(this.x, this.y - 40, 'glow-cold', 5);
-    if (wear < 2) { yield* this.toll(); return; }
+    if (wear < 2) { yield* this.verdict(); return; }
     // Dernière phase : il ne reste que sa lame et le cadran d'Eon pour y voir.
     this.dark = lighting.alpha;
     this.glint = lighting.add({ hue: HUE.lune, x: this.x, y: this.y - 40, radius: 90, power: 0.8 });
     yield* this.during(1, (t) => { lighting.alpha = this.dark + (0.86 - this.dark) * t; });
+    yield* this.verdict();
   }
 
   step(dt, player) { super.step(dt, player); if (this.glint) { this.glint.x = this.x + this.facing * 20; this.glint.y = this.y - 44; } }
-  died() { if (this.glint) { this.scene.tweens.add({ targets: this.scene.lighting, alpha: this.dark, duration: 2600 }); this.glint.power = 0; } super.died(); }
+  died() { this.setVisible(true); if (this.glint) { this.scene.tweens.add({ targets: this.scene.lighting, alpha: this.dark, duration: 2600 }); this.glint.power = 0; } super.died(); }
 }

@@ -13,6 +13,7 @@ const PLEAS = ['Elle lève la cloche une dernière fois. Elle ne regarde pas où
  * sait quand. On ne l'abat pas : le dernier coup, il faut accepter de le recevoir.
  */
 export class Colere extends Hoverer {
+  get gentle() { return true; }
   constructor(scene, data) {
     super(scene, data);
     this.halo = scene.lighting.add({ x: this.x, y: this.y - 60, radius: 150, power: 0.5, hue: HUE.or, mist: 1.3 });
@@ -129,7 +130,7 @@ export class Colere extends Hoverer {
   *shift(wear) {
     const { scene, field } = this;
     this.enter('shift', 'hurt');
-    yield 0.6;
+    yield 0.2;
     this.enter('shift', 'cry');
     this.sound('colere');
     scene.effects.shake(5, 1);

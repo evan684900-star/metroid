@@ -15,6 +15,8 @@ const TRACKS = ['boss-silence-1', 'boss-silence-2', 'boss-silence-3'];
  * quelqu'un, dehors, se met à chanter.
  */
 export class GrandSilence extends Boss {
+  get gentle() { return true; }
+  get solemn() { return true; }
   constructor(scene, data) {
     super(scene, data);
     this.crack = scene.lighting.add({ x: this.x, y: this.y - 110, radius: 180, power: 0.4, hue: HUE.or, mist: 1.6 });

@@ -1,3 +1,4 @@
+import { SPELLS, TINTS, hasGrand, spellOf } from '../art/magie.js';
 import { DEPTH } from '../data/constants.js';
 import { settings } from '../core/settings.js';
 import { SLASH_FRAMES } from '../art/slash.js';
@@ -100,8 +101,8 @@ export class Effects {
   }
 
   /** Un filet d'air file d'un point à un autre. */
-  gust(x, y, tx, ty) {
-    const s = this.scene.add.image(x, y, 'dot2').setDepth(DEPTH.glow).setAlpha(0).setTint(Math.random() < 0.5 ? 0xf2e4ff : 0x9adbe8).setScale(3, 1).setRotation(Math.atan2(ty - y, tx - x));
+  gust(x, y, tx, ty, tint = Math.random() < 0.5 ? 0xf2e4ff : 0x9adbe8) {
+    const s = this.scene.add.image(x, y, 'dot2').setDepth(DEPTH.glow).setAlpha(0).setTint(tint).setScale(3, 1).setRotation(Math.atan2(ty - y, tx - x));
     this.flying.push({ life: 0.4, total: 0.4, tick: (t) => { const k = (1 - t) ** 2; s.setPosition(x + (tx - x) * k, y + (ty - y) * k).setAlpha(0.8 * Math.sin(t * Math.PI)); }, end: () => s.destroy() });
   }
 
@@ -131,6 +132,17 @@ export class Effects {
     const s = this.scene.add.sprite(x, y, key, 0).setDepth(depth).setFlipX(flip).setScale(scale).setAngle(angle).play(key);
     if (add) s.setBlendMode(Phaser.BlendModes.ADD);
     s.once('animationcomplete', () => s.destroy());
+    return s;
+  }
+
+  /**
+   * Un sort (art/magie.js), centré sur (x, y) ou posé au sol selon l'effet. `tint` : un nom de couleur,
+   * ou une couleur ; `flat` l'écrase, comme vu de biais ; `back` le glisse derrière les personnages.
+   */
+  spell(name, x, y, tint = 'echo', { scale = 1, flat = 1, angle = 0, back = false, alpha = 1, power = 0.8 } = {}) {
+    const grand = scale > 1.45 && hasGrand(name), s = this.once(spellOf(this.scene, name, tint, grand), Math.round(x), Math.round(y), { depth: back ? DEPTH.player - 1 : DEPTH.glow, angle, add: !back });
+    s.setOrigin(0.5, SPELLS[name].oy / 96).setScale(grand ? scale / 2 : scale, (grand ? scale / 2 : scale) * flat).setAlpha(alpha);
+    if (power) this.scene.lighting.flash(x, y - (SPELLS[name].oy > 60 ? 24 : 0), { hue: (TINTS[tint] ?? [0, tint])[1], radius: 50 + scale * 60, power, life: 0.5 });
     return s;
   }
 

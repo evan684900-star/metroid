@@ -158,7 +158,7 @@ export class MaitreFil extends Hoverer {
 
   *shift(wear) {
     this.enter('shift', 'hurt');
-    yield 0.6;
+    yield 0.2;
     this.enter('shift', 'bow');
     this.sound('maitre-fil');
     yield 0.8;
