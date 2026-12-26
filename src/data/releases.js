@@ -13,6 +13,7 @@ export const RELEASES = [
       'Les commandes répondent plus vite, et un bouton de manette pressé en plein choc n’est plus jamais perdu.',
       'Garder le saut appuyé suffit pour aller haut et loin. Plus besoin de Maj. Un appui bref reste un petit saut.',
       'Les ennemis soufflent entre deux attaques, et n’attaquent plus tous en même temps. Touché, vous avez le temps de vous reprendre.',
+      'Des gardiens plus justes : ils préparent leurs coups plus longtemps, soufflent davantage, frappent moins fort, et vous rendent un peu de vie à chaque changement de phase. Plus ils vous battent, mieux vous encaissez. En Abîme, rien ne change.',
       'Des touches mieux rangées. Clic droit : parer. R : l’Onde. C : la Griffe. A : la Vision. W : le Double. T : le canari. À la manette, la Griffe passe sur la gâchette gauche. Les touches que vous aviez choisies ne bougent pas.',
       'Face à un ennemi, l’esquive part dès que vous appuyez sur Maj. Et une option pour courir tout le temps.',
       'Dans la boutique et le carnet, un article se choisit d’un clic. La souris n’en change plus en passant.',

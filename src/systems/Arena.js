@@ -1,3 +1,4 @@
+import { defeats, grit, lost } from './Grit.js';
 import { TILE } from '../data/constants.js';
 import { BOSSES } from '../data/bosses.js';
 import { SHARDS } from '../data/story.js';
@@ -77,7 +78,7 @@ export class Arena {
     this.clock += dt;
     if (night) { night.time += dt; if (player.dead) night.hits += this.hits; }
     if (boss && !boss.dead) boss.x = Phaser.Math.Clamp(boss.x, field.left + 20, field.right - 20);
-    if (player.dead) { this.state = 'lost'; bus.emit('boss', null); }
+    if (player.dead) { this.state = 'lost'; lost(this.id); bus.emit('boss', null); }
   }
 
   async #open() {
@@ -89,6 +90,7 @@ export class Arena {
     this.boss.unleash();
     this.scene.rig.duel = this.boss;
     this.state = 'fight';
+    if (defeats(this.id) === 2 && grit(this.id) < 1) bus.emit('message', { text: 'Tu commences à connaître ses coups. Ils font un peu moins mal.', seconds: 4 });
   }
 
   /** Annonce le boss : sa barre apparaît, sa musique commence. */

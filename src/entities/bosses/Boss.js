@@ -16,6 +16,7 @@ export class Boss extends Walker {
   constructor(scene, { id, x, y, arena: [ax, ay, w, h] }) {
     super(scene, id, x, y);
     this.field = { left: ax * TILE, right: (ax + w) * TILE, top: ay * TILE, floor: y * TILE };
+    this.maxHp = this.hp = Math.round(this.maxHp * settings.difficulty.girth);
     this.dropping = true;            // les plateformes sont pour Eon, pas pour lui
     this.asleep = true;
     this.sacred = false;
@@ -29,7 +30,8 @@ export class Boss extends Walker {
   }
 
   get phase() { return this.wear + 1; }
-  get tired() { return this.stats.rest * [1, 0.8, 0.62, 0.5][this.wear] * settings.difficulty.lull; }
+  get tired() { return this.stats.rest * [1, 0.85, 0.72, 0.6][this.wear] * settings.difficulty.lull; }
+  get gather() { return settings.difficulty.wind; }
 
   /** Rejoué de mémoire : tout en plus fort. */
   louder({ hp, power, rest }) {
@@ -61,6 +63,7 @@ export class Boss extends Walker {
     this.poise = this.stats.poise;
     this.stunFor = 0;
     this.combat.hush();
+    this.combat.catchBreath();
     this.enter('shift');
     this.begin(this.#turn(wear));
   }

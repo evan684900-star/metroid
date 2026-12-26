@@ -246,6 +246,11 @@ Un ennemi souffle après chaque attaque (`breather`), et une meute n'attaque pas
 (combien à la fois), `turn` (l'écart entre deux départs), `breath` et `lull` (le souffle des ennemis,
 des gardiens). Après un coup reçu, tout le monde laisse à Eon le temps de se reprendre.
 
+Les gardiens, eux, doivent être **épiques sans être décourageants** : leurs élans durent (`wind`),
+leurs pauses aussi (`lull`), leurs coups pèsent moins (`duel`), et chaque changement de phase rend un
+peu de vie à Eon (`relief`). Chaque défaite contre le même gardien allège ses coups suivants
+(`src/systems/Grit.js`). L'Abîme garde tout le tranchant.
+
 ## Répondre au doigt et à l'œil
 
 - Les manettes sont lues à chaque image (`listen`), même pendant un arrêt sur image : rien ne se perd.

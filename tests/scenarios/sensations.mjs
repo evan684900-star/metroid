@@ -50,6 +50,23 @@ async remonte() {
   check('et un simple saut suffit à remonter au Reliquaire', end.startsWith('reliquaire'), end);
 },
 
+// Les gardiens laissent respirer : un peu de vie à chaque phase, des coups qui pèsent moins à force de perdre.
+async indulgence() {
+  const page = await resume(game('mines', 118, 72, { abilities: ['onde', 'dash'], flags: { greatDoorOpen: true, 'met-gardien': true } }), { peace: false });
+  await page.waitForFunction(() => netherion.game.scene.getScene('Game').arena?.fighting, null, { timeout: 25000 });
+  const seen = await page.evaluate(async () => {
+    const { grit, lost } = await import('/src/systems/Grit.js'), s = netherion.game.scene.getScene('Game'), { boss } = s.arena, { vitals } = s.player, pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
+    const blow = () => { s.player.safe = 0; vitals.hp = vitals.maxHp; s.combat.harm(40, s.player.x + 10, { dodged: false }); return vitals.maxHp - vitals.hp; };
+    const first = blow(); for (let i = 0; i < 3; i++) lost('gardien'); const later = blow();
+    s.player.safe = 99; vitals.hp = 30; boss.sacred = false;
+    boss.wound(boss.hp - boss.maxHp * 0.5, { dir: 1, push: 0, stagger: 0, kind: 'coeur' });
+    for (let n = 0; n < 40 && vitals.hp <= 30; n++) await pause(50);
+    return { first, later, floor: (() => { for (let i = 0; i < 20; i++) lost('gardien'); return grit('gardien'); })(), hp: vitals.hp, wear: boss.wear };
+  });
+  check('un gardien frappe moins fort, et encore moins après plusieurs défaites', seen.first === 32 && seen.later < seen.first && seen.floor === 0.65, JSON.stringify(seen));
+  check('changer de phase rend un peu de vie', seen.wear === 1 && seen.hp > 45, JSON.stringify(seen));
+},
+
 // Une erreur au milieu d'une image ne fige pas la partie.
 async increvable() {
   const page = await resume(game('reliquaire', 48, 40, { lanterns: ['vestibule'] }), { peace: false });

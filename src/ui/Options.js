@@ -11,7 +11,7 @@ const held = () => input.pads.length > 0;
 // Chaque réglage : son nom, ses choix en toutes lettres, et ce qu'il change vraiment.
 const CATEGORIES = [
   ['jeu', 'Jeu', [
-    { key: 'difficulty', label: 'Difficulté', names: Object.fromEntries(Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name])), about: { balade: 'Pour l’histoire : Eon encaisse mieux, les ennemis tombent plus vite.', aventure: 'L’équilibre voulu. Ça pique, mais c’est juste.', abime: 'Des ennemis vifs, nombreux et rancuniers. Tu l’auras cherché.' } },
+    { key: 'difficulty', label: 'Difficulté', names: Object.fromEntries(Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name])), about: { balade: 'Pour l’histoire : Eon encaisse mieux, les ennemis tombent plus vite, les gardiens prennent leur temps.', aventure: 'L’équilibre voulu. Ça pique, mais les gardiens laissent le temps de lire leurs coups.', abime: 'Des ennemis vifs, nombreux et rancuniers. Tu l’auras cherché.' } },
     { key: 'hints', label: 'Conseils à l’écran', names: { on: 'Affichés', off: 'Masqués' }, about: 'Les rappels de touches, au moment où ils servent.' },
     { key: 'sprint', label: 'Courir', names: { maj: 'En gardant Maj', toujours: 'Tout le temps' }, about: { maj: 'Maj gardé : courir. Maj bref : esquiver.', toujours: 'Eon court dès qu’il avance, et Maj ne sert plus qu’à esquiver.' }, when: (touch) => !touch },
     { key: 'chrono', label: 'Chrono', names: { on: 'Affiché', off: 'Masqué' }, about: 'Le temps de jeu en haut de l’écran, et l’écart avec ton meilleur passage à chaque gardien.' },

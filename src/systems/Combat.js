@@ -8,6 +8,7 @@ import { Mote } from '../entities/props/Mote.js';
 import { Purse } from './Purse.js';
 import { sparksOf } from '../art/outfit.js';
 import { perk, edgeOf } from './Perks.js';
+import { grit } from './Grit.js';
 import { Parry } from './Parry.js';
 
 const rect = (x, y, facing, [back, front, up, down]) => new Phaser.Geom.Rectangle(facing > 0 ? x - back : x - front, y - up, back + front, up - down);
@@ -286,7 +287,7 @@ export class Combat {
       return false;
     }
     this.starts();                 // touché, Eon a le temps de se reprendre
-    let amount = Math.max(1, Math.round(damage * this.difficulty.harm * (1 - perk('hide'))));
+    let amount = Math.max(1, Math.round(damage * this.difficulty.harm * this.#stakes() * (1 - perk('hide'))));
     const spared = amount >= player.vitals.hp && this.#spare(), dir = Math.sign(player.x - fromX) || -player.facing;
     if (spared) amount = Math.max(1, player.vitals.hp - 1);
     // Tout s'arrête, le monde s'assombrit, la musique s'étouffe : on sait qu'on a eu mal.
@@ -302,6 +303,18 @@ export class Combat {
     if (spared) { this.mend(Math.round(player.vitals.maxHp * 0.3)); effects.ring(player.x, player.y - 18, 'glow-warm', 3); effects.slow(0.5, 0.3); audio.play('ignite'); }
     if (foe && !foe.dead && perk('thorns') && !foe.guards({ kind: 'ronce' }, -dir)) this.#wound(foe, { damage: perk('thorns'), push: 60, stagger: 1 });
     return true;
+  }
+
+  /** Face à un gardien, ce que valent les coups : selon la difficulté, et selon le nombre de fois où il a déjà gagné. */
+  #stakes() {
+    const { arena } = this.scene;
+    return arena?.fighting ? this.difficulty.duel * grit(arena.id) : 1;
+  }
+
+  /** Le gardien vacille et change de phase : Eon reprend son souffle, lui aussi. */
+  catchBreath() {
+    const { vitals } = this.player, { relief } = this.difficulty;
+    if (relief && vitals.hp > 0 && vitals.hp < vitals.maxHp) this.mend(Math.round(vitals.maxHp * relief));
   }
 
   /** La Bougie de secours : une fois, puis il faut une lanterne. */

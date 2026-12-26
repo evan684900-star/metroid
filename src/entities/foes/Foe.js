@@ -112,6 +112,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
 
   /** Prépare un coup : une pose, une lueur, un son, et le temps de réagir. `blow` : le coup qui suit, ou `rush` : la vitesse à laquelle il s'élance, pour l'annoncer au bon moment. */
   *ready(anim, seconds, { glow = [0, -20], sound, still = true, blow = null, rush = 0 } = {}) {
+    seconds *= this.gather;
     this.enter('wind', anim);
     if (glow) this.warn(...glow);
     if (blow?.box && !blow.crushing && !this.stats.crushing) this.foretell(seconds + this.lands(blow), glow ?? undefined);
@@ -119,6 +120,9 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     if (sound) this.sound(sound);
     yield* this.during(seconds, () => { if (still) this.body.setVelocityX(0); });
   }
+
+  /** Ses élans durent-ils plus longtemps que prévu ? */
+  get gather() { return 1; }
 
   /** Un geste d'attaque entier (voir data/foes.js). `at` : { moment de 0 à 1: action }. */
   *strike(blow, at = {}) {
