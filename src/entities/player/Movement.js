@@ -285,8 +285,10 @@ export class Movement {
   #gravity(c) {
     const vy = this.body.velocity.y, { player } = this, { lift } = player.wind;
     // L'Essor : l'écharpe se gonfle dès qu'il retombe, ou dès que l'air monte plus vite que lui.
+    const sailed = this.sailing;
     this.sailing = !!c?.jumpHeld && !this.grounded && !this.wall && player.can('essor') && !player.arsenal.active && !player.committed && (vy > 0 || (lift > 0 && vy > -lift));
     if (this.sailing) {
+      if (!sailed) player.emit('sailed', lift > 0);
       this.body.setGravityY(0).setVelocityY(lift ? approach(vy, -lift, 1100 * this.dt) : Math.min(vy + 9, P.glide * (1 - perk('loft'))));
       this.gliding = false;
       if (lift) this.refreshAir();

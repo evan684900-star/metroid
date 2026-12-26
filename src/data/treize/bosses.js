@@ -52,6 +52,7 @@ const boss = (stats) => ({ boss: true, elite: true, armor: true, anchored: true,
 
 export const TREIZE_BOSS_STATS = {
   nourrice: boss({
+    magic: 'tornade', charms: ['gale'],
     name: 'La Nourrice', purse: 600, body: [44, 96], hp: 1500, touch: 12, poise: 34, floats: true,
     walk: 92, run: 230, rest: 0.55,
     beat: { anim: 'beat', damage: 24, box: [4, 92, 96, 0], hit: [0.24, 0.56], ready: 0.56, lunge: 190, sound: 'espadon' },
@@ -60,6 +61,7 @@ export const TREIZE_BOSS_STATS = {
     ichor: [0xcfe6e4, 0x4a78a8, 0xfff4e8], hurtSound: 'hit', deathSound: 'nourrice-mort',
   }),
   horloger: boss({
+    magic: 'rosace', charms: ['twelve', 'rewind'],
     name: 'L’Horloger', purse: 650, body: [38, 86], hp: 1660, touch: 12, poise: 38,
     walk: 74, run: 300, rest: 0.5,
     pike: { anim: 'pike', damage: 24, box: [0, 132, 60, 22], hit: [0.14, 0.66], ready: 0.5, lunge: 470, drag: 3.6, sound: 'lame' },
@@ -68,6 +70,7 @@ export const TREIZE_BOSS_STATS = {
     ichor: [0xffe0a8, 0xb07a40, 0x7ff0d0], hurtSound: 'hit-fer', deathSound: 'horloger-mort',
   }),
   allumeur: boss({
+    magic: 'flambeau', charms: ['burn', 'dusk'],
     name: 'L’Allumeur', purse: 700, body: [34, 118], hp: 1480, touch: 11, poise: 34,
     walk: 78, run: 260, rest: 0.55,
     sweep: { anim: 'sweep', damage: 21, box: [60, 128, 74, 0], hit: [0.26, 0.7], ready: 0.5, lunge: 110, sound: 'swing-faux' },
@@ -77,6 +80,7 @@ export const TREIZE_BOSS_STATS = {
     ichor: [0xffb060, 0x3a2f50, 0xfff0c0], hurtSound: 'hit-fer', deathSound: 'allumeur-mort',
   }),
   'maitre-fil': boss({
+    magic: 'rideau', charms: ['curtain', 'understudy'],
     name: 'Maître Fil', purse: 750, body: [44, 104], hp: 1580, touch: 12, poise: 36, floats: true,
     walk: 88, run: 240, rest: 0.5,
     drop: { anim: 'drop', damage: 25, box: [44, 84, 90, 0], hit: [0.24, 0.62], ready: 0.6, sound: 'espadon' },
@@ -84,6 +88,7 @@ export const TREIZE_BOSS_STATS = {
     ichor: [0xf0d0a0, 0x9a2c44, 0xffffff], hurtSound: 'hit-bois', deathSound: 'maitre-fil-mort',
   }),
   hier: boss({
+    magic: 'cercles', charms: ['hours', 'surge'],
     name: 'Le Roi d’Hier', purse: 1200, body: [26, 60], hp: 2150, touch: 10, poise: 42,
     walk: 98, run: 470, rest: 0.4,
     chop: { anim: 'chop', damage: 24, box: [8, 84, 84, 0], hit: [0.22, 0.6], ready: 0.4, lunge: 130, sound: 'swing-epee' },

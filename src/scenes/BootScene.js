@@ -6,7 +6,7 @@ import * as hours from '../art/fx-heures.js';
 import * as saga from '../art/fx-saga.js';
 import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '../art/trinkets.js';
 import { canvas } from '../art/pixels.js';
-import { MAGIC_FILES, HANDY, spellOf } from '../art/magie.js';
+import { loadMagic, HANDY, spellOf } from '../art/magie.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { bus } from '../core/bus.js';
 import { recall } from '../core/pace.js';
@@ -24,7 +24,6 @@ export class BootScene extends Phaser.Scene {
       else this.load.image(key, file);
     }
     this.load.image('sheet-props', PROPS_FILE);
-    for (const [key, file] of Object.entries(MAGIC_FILES)) this.load.image(key, file);
     for (const [key, { file, sheet }] of Object.entries(SPRITES)) {
       if (!SPRITE_OVERRIDES[key] && !FOE_SHEETS[key] && !ON_DEMAND.test(key)) this.load.spritesheet(key, file, { frameWidth: sheet.width, frameHeight: sheet.height });
     }
@@ -85,7 +84,7 @@ export class BootScene extends Phaser.Scene {
     add('onde-bronze', saga.knellSheet(), saga.KNELL);
     add('souffle-bleu', saga.firedampSheet(), saga.FIREDAMP);
     add('silence-noir', saga.hushSheet(), saga.HUSH);
-    for (const [key, source] of Object.entries({ schiste: saga.shaleImage, tampon: saga.stampImage, 'plume-noire': saga.quillImage, encrier: saga.inkImage, pli: saga.letterImage })) add(key, source());
+    for (const [key, source] of Object.entries({ schiste: saga.shaleImage, tampon: saga.stampImage, 'plume-noire': saga.quillImage, 'plume-blanche': saga.downImage, encrier: saga.inkImage, pli: saga.letterImage })) add(key, source());
     add('veil', fx.veil());
     add('pluie', fx.rain());
     add('piston', fx.piston());
@@ -97,7 +96,9 @@ export class BootScene extends Phaser.Scene {
     for (const shape of SHAPE_NAMES) add(`sillage-${shape}`, trinket(shape));
     soften(this, [...HOME_BACKDROPS, 'fog', 'mist', 'water', 'glint', 'veil', 'pluie']);
     this.#animations();
-    for (const [name, tint] of HANDY) spellOf(this, name, tint);
+    // Les sorts arrivent quand ils veulent : le jeu n'attend pas après eux pour ouvrir.
+    const { textures, anims } = this;
+    loadMagic().then(() => { for (const [name, tint] of HANDY) spellOf({ textures, anims }, name, tint); });
     recall(this.renderer);
     bus.emit('loading', 1);
     bus.emit('ready');

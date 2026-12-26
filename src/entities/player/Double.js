@@ -38,7 +38,7 @@ export class Double {
     this.from = { x: player.x, y: player.y, facing: player.facing };
     this.#pose(this.body, player.figure, player.x, player.y, player.flipX, 0.4);
     this.arms.setVisible(false);
-    this.scene.effects.ring(player.x, player.y - 18, 'glow-cold', 2);
+    this.scene.effects.spell('tresse', player.x, player.y, 'lune');
     audio.play('double-a');
     bus.emit('cast', { id: 'double', on: true, seconds: this.length });
     return true;
@@ -56,7 +56,7 @@ export class Double {
     player.placeAt(from.x, from.y);
     player.face(from.facing);
     player.shield(0.45, 'rebond');
-    scene.effects.ring(from.x, from.y - 18, 'glow-cold', 2.6);
+    scene.effects.spell('tresse', from.x, from.y, 'echo', { scale: 1.3 });
     audio.play('double-b');
     this.state = 'rejoue';
     this.clock = 0;

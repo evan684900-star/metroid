@@ -18,8 +18,10 @@ import heures from './scenarios/heures.mjs';
 import saga from './scenarios/saga.mjs';
 import paroles from './scenarios/paroles.mjs';
 import grandeur from './scenarios/grandeur.mjs';
+import redite from './scenarios/redite.mjs';
+import guet from './scenarios/guet.mjs';
 
-const scenarios = { ...ruines, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur, ...heures, ...saga, ...paroles, ...grandeur };
+const scenarios = { ...ruines, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur, ...heures, ...saga, ...paroles, ...grandeur, ...redite, ...guet };
 const wanted = process.argv.slice(2), unknown = wanted.filter((n) => !scenarios[n]);
 if (unknown.length) { console.log(`Scénarios inconnus : ${unknown.join(', ')}. Il y a : ${Object.keys(scenarios).join(', ')}.`); process.exit(1); }
 

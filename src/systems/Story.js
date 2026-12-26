@@ -19,6 +19,8 @@ import { Lantern } from '../entities/props/Lantern.js';
 import { GreatDoor } from '../entities/props/GreatDoor.js';
 import { Person } from '../entities/people/Person.js';
 import { Progress } from './Progress.js';
+import { Nights } from './Nights.js';
+import { records } from '../core/records.js';
 import { Purse } from './Purse.js';
 import * as films from '../cinema/cutscenes.js';
 import * as tales from '../cinema/tales.js';
@@ -283,6 +285,7 @@ export class Story {
   /** Fin de la représentation : Eon se retrouve devant le Souffleur. */
   async endDream(won) {
     const { scene } = this, { dream } = scene, { data } = save;
+    if (dream.night) { await Nights.turn(scene, won); return; }
     if (won && !data.encores.includes(dream.id)) { data.encores.push(dream.id); Purse.add(dream.purse); }
     save.commit();
     await this.film(won ? hours.bow : hours.blank);
@@ -396,7 +399,7 @@ export class Story {
   fall(delay = 1.7) {
     const { scene } = this, cam = scene.cameras.main;
     scene.busy = true;
-    if (scene.dream) { scene.time.delayedCall(delay * 700, () => this.endDream(false)); return; }
+    if (scene.dream) { records.add('chutes'); scene.time.delayedCall(delay * 700, () => this.endDream(false)); return; }
     const { safe } = scene.hazards;
     scene.combat.purse.drop(safe.x, safe.y);
     Object.assign(save.data, { deaths: save.data.deaths + 1, spot: null });

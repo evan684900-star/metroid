@@ -8,6 +8,16 @@ export const DOWNLOADS = { windows: latest('Netherion-Setup.exe'), linux: latest
 
 export const RELEASES = [
   {
+    version: '4.3.0', title: 'La Longue Nuit',
+    news: [
+      'La Longue Nuit : tous les gardiens que vous avez vaincus, à la file, contre la montre. Et pour ceux que ça n’a pas calmés, la Nuit noire.',
+      'Trente-quatre exploits, gardés d’une partie à l’autre, dont quatre cachent une parure. Un chrono se règle dans les options.',
+      'Six nouveaux ennemis qui ne ressemblent pas à des ennemis : une urne, un lustre, un chat, une chouette, un étai et un sablier. Méfiez-vous des meubles.',
+      'Chaque pouvoir et chaque gardien a maintenant sa propre magie, dessinée d’après une trentaine d’effets d’Effekseer.',
+      'Les combats de gardiens rejoués avec une vraie basse et une batterie énorme. Et chaque région a son instrument à elle.',
+    ],
+  },
+  {
     version: '4.2.0', title: 'Ceux qui tiennent encore',
     news: [
       'Les gardiens font enfin honneur à leur nom : entrée en lettres gravées, changements de phase qui éclatent, dernier coup au ralenti. Et un grand moment inédit pour ceux de l’acte I.',

@@ -58,6 +58,7 @@ const boss = (stats) => ({ boss: true, elite: true, armor: true, anchored: true,
 
 export const BOSS_STATS = {
   gardien: boss({
+    magic: 'poussiere', charms: ['quarry', 'relief'],
     name: 'Le Gardien Sans Visage', purse: 350, body: [54, 96], hp: 1180, touch: 12, poise: 30, worn: [0.62, 0.3], glows: true,
     walk: 62, run: 300, rest: 0.55,
     slam: { anim: 'slam', damage: 26, box: [6, 104, 96, 0], hit: [0.3, 0.6], ready: 0.66 },
@@ -66,12 +67,14 @@ export const BOSS_STATS = {
     ichor: [0xffc45a, 0x8a94a8, 0xef7d31], hurtSound: 'hit-fer', deathSound: 'gardien-mort',
   }),
   reine: boss({
+    magic: 'plumes', charms: ['call', 'swarm'],
     name: 'La Reine des Murmures', purse: 400, body: [40, 104], hp: 1080, touch: 12, poise: 28, worn: [0.62, 0.3], glows: true, rest: 0.6,
     sweep: { anim: 'sweep', damage: 20, box: [16, 96, 74, 0], hit: [0.25, 0.7], ready: 0.5, sound: 'swing-faux' },
     roots: { damage: 17 }, whisper: { damage: 13, speed: 118 },
     ichor: [0xb8f09a, 0x3d7a5a, 0xf0ffd8], hurtSound: 'hit', deathSound: 'reine-mort',
   }),
   silence: boss({
+    magic: 'lames', charms: ['verdict', 'toll'],
     name: 'Le Chevalier du Silence', purse: 500, body: [28, 72], hp: 1560, touch: 10, poise: 36, worn: [0.62, 0.3], glows: true,
     walk: 84, run: 460, rest: 0.42,
     chop: { anim: 'chop', damage: 25, box: [8, 108, 112, 0], hit: [0.28, 0.6], ready: 0.46, lunge: 120, sound: 'espadon' },
@@ -81,6 +84,7 @@ export const BOSS_STATS = {
     ichor: [0xdfe8ff, 0x3a4260, 0xffffff], hurtSound: 'hit-fer', deathSound: 'silence-mort',
   }),
   devoreur: boss({
+    magic: 'tentacules', charms: ['inhale', 'tide'],
     name: 'Le Dévoreur d’Échos', purse: 450, body: [74, 66], hp: 1240, touch: 13, poise: 30, worn: [0.62, 0.3],
     walk: 58, rest: 0.5,
     bite: { anim: 'bite', damage: 24, box: [0, 74, 66, 0], hit: [0.3, 0.6], ready: 0.34, lunge: 240, sound: 'morsure' },
@@ -88,6 +92,7 @@ export const BOSS_STATS = {
     ichor: [0xb07cf0, 0x2f5f80, 0xf2e4ff], hurtSound: 'hit', deathSound: 'devoreur-mort',
   }),
   coeur: boss({
+    magic: 'sang', charms: ['arrest', 'gaze'],
     name: 'Le Cœur de l’Abîme', purse: 800, body: [84, 118], hp: 2300, touch: 13, poise: 46, worn: [0.75, 0.5, 0.22], glows: true, floats: true, daze: 'hurt', rest: 0.6,
     beat: { speed: 150, reach: 400, damage: 14, tint: 0xff9a8a }, gaze: { damage: 20 }, bone: { damage: 17 }, burst: { damage: 14, speed: 128, count: 14 },
     ichor: [0xff7a6a, 0x7a1430, 0xffe2b0], hurtSound: 'hit', deathSound: 'coeur-mort',
@@ -95,3 +100,5 @@ export const BOSS_STATS = {
   ...TREIZE_BOSS_STATS,
   ...SAGA_BOSS_STATS,
 };
+/** Tous les gardiens, dans l'ordre de l'histoire. */
+export const BOSS_ORDER = ['gardien', 'reine', 'devoreur', 'silence', 'coeur', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'porion', 'terril', 'compagnie', 'colere', 'grisou', 'mains', 'grand-silence'];

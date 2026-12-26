@@ -67,6 +67,7 @@ const boss = (stats) => ({ boss: true, elite: true, armor: true, anchored: true,
 
 export const SAGA_BOSS_STATS = {
   porion: boss({
+    magic: 'nuee', charms: ['crush', 'carts'],
     name: 'Le Porion', purse: 900, body: [46, 112], hp: 2000, touch: 14, poise: 40,
     walk: 66, run: 250, rest: 0.5, glows: false,
     sweep: { anim: 'sweep', damage: 26, box: [20, 128, 92, 4], hit: [0.24, 0.62], ready: 0.5, lunge: 170, sound: 'espadon' },
@@ -78,6 +79,7 @@ export const SAGA_BOSS_STATS = {
     ichor: [0xffc070, 0x2b303c, 0xd8d4c4], hurtSound: 'hit-fer', deathSound: 'porion-mort',
   }),
   terril: boss({
+    magic: 'eau', charms: ['breath', 'cough'],
     name: 'Le Terril', purse: 1000, body: [120, 120], hp: 2300, touch: 16, poise: 60, daze: 'gape', steady: 3,
     walk: 16, rest: 0.6, pierce: 150,
     slam: { anim: 'slam', damage: 30, box: [-40, 142, 150, 0], hit: [0.18, 0.5], ready: 0.74, sound: 'espadon' },
@@ -86,6 +88,7 @@ export const SAGA_BOSS_STATS = {
     ichor: [0xff9a40, 0x2a303c, 0xffe0a0], hurtSound: 'hit-pierre', deathSound: 'terril-mort',
   }),
   compagnie: boss({
+    magic: 'monnaies', charms: ['decree', 'seals'],
     name: 'La Compagnie', purse: 1100, body: [96, 92], hp: 2250, touch: 14, poise: 46, daze: 'hurt',
     walk: 58, rest: 0.5,
     rush: { ready: 0.62, speed: 330, time: 1.5, damage: 27 },
@@ -94,6 +97,7 @@ export const SAGA_BOSS_STATS = {
     ichor: [0xf4f0e4, 0xb0303c, 0x1c1a28], hurtSound: 'hit-bois', deathSound: 'compagnie-mort',
   }),
   colere: boss({
+    magic: 'cri', charms: ['whirl', 'peal'],
     name: 'La Colère', purse: 1200, body: [36, 74], hp: 2350, touch: 14, poise: 44, floats: true, daze: 'hurt',
     walk: 104, run: 290, rest: 0.45,
     swing: { anim: 'swing', damage: 26, box: [24, 104, 96, 4], hit: [0.2, 0.66], ready: 0.4, lunge: 250, sound: 'swing-marteau' },
@@ -101,6 +105,7 @@ export const SAGA_BOSS_STATS = {
     ichor: [0xffe2a0, 0x5c6084, 0xffffff], hurtSound: 'hit-fer', deathSound: 'colere-mort',
   }),
   grisou: boss({
+    magic: 'deflagration', charms: ['chain', 'fill'],
     name: 'Le Grisou', purse: 1300, body: [44, 92], hp: 2300, touch: 14, poise: 40, floats: true, daze: 'hurt',
     walk: 96, run: 270, rest: 0.5,
     clap: { anim: 'clap', damage: 27, box: [10, 92, 92, 0], hit: [0.22, 0.6], ready: 0.5, lunge: 160, sound: 'coup-de-grisou' },
@@ -109,6 +114,7 @@ export const SAGA_BOSS_STATS = {
     ichor: [0x9fc4ff, 0xff9a50, 0xffffff], hurtSound: 'hit', deathSound: 'grisou-mort',
   }),
   mains: boss({
+    magic: 'foudre', charms: ['ray', 'beads'],
     name: 'Les Deux Mains', purse: 1400, body: [58, 104], hp: 2500, touch: 15, poise: 50, daze: 'open',
     walk: 60, rest: 0.5,
     smash: { anim: 'smash', damage: 30, box: [0, 104, 130, 0], hit: [0.22, 0.56], ready: 0.56, sound: 'espadon' },
@@ -118,6 +124,7 @@ export const SAGA_BOSS_STATS = {
     ichor: [0x7ff0e0, 0x443a86, 0xffffff], hurtSound: 'hit', deathSound: 'mains-mort',
   }),
   'grand-silence': boss({
+    magic: 'eclipse', charms: ['knell', 'doors'],
     name: 'Le Grand Silence', purse: 2400, body: [70, 150], hp: 3900, touch: 16, poise: 62, daze: 'hurt', motes: 24, worn: [0.68, 0.36],
     walk: 44, run: 210, rest: 0.5,
     slam: { anim: 'slam', damage: 32, box: [-10, 134, 170, 0], hit: [0.2, 0.52], ready: 0.64, sound: 'espadon' },

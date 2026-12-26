@@ -1,7 +1,7 @@
 // La garde-robe d'Eon : sept façons de se faire remarquer, aucune ne change ses forces.
 //
 // Chaque rayon range ses pièces par identifiant. `price` : grelots ; `after` : gardiens
-// à vaincre avant que Dame Mitaine ne la sorte ; `boss` et `champion` : trophées, ils ne s'achètent pas.
+// à vaincre avant que Dame Mitaine ne la sorte ; `boss`, `champion` et `feat` : trophées, ils ne s'achètent pas.
 //
 // Teintures : du plus sombre au plus clair. Une valeur absente laisse la couleur d'origine.
 
@@ -38,6 +38,7 @@ const MANTEAUX = {
   maree: m('Manteau de marée', 0, 'Le bas ne sèche jamais. Elle te l’a prêté, elle dit que tu reviendras.', { manteau: '06101c 0e2438 1c4a60 3a7c90 78b8bc d8f4ec', pelerine: '0a0e1e 1c2440 38466c 6478a0 9cb0cc e0ecf4', cuir: '12101a 2a2434 4c4456 7a7080 a8a0a8 dcd8d8' }, { champion: 'attente' }),
   escrime: m('Veste d’escrime', 0, 'Blanche, avec une seule petite tache. C’est toi qui l’as faite.', { manteau: '281c24 4c3a40 86706c bcaaa0 e6dacc fffaf0', pelerine: '1a0608 3c1014 742024 b03c38 e07860 fcc8a8', cuir: '100c10 28201e 4a3c34 765e4c a68a6c dcc4a0' }, { champion: 'maitre' }),
   huissier: m('Redingote saisie', 0, 'Saisie sur le saisisseur. Il y a un numéro cousu dedans : le tien.', { manteau: '08080c 14141c 26262e 40424c 6c707c b0b4b8', pelerine: '1c060a 400c14 7c1a24 b83038 e4685c f8b8a0', cuir: '14100c 30261c 5a4830 8c7448 bca070 ecdcac' }, { champion: 'saisie', late: 3 }),
+  veillee: m('Manteau de veillée', 0, 'Taillé dans une nuit entière. On voit encore les plis de l’oreiller.', { manteau: '04061a 0c1238 1c2664 3a4aa0 7c8edc e8ecff', pelerine: '1a1206 3e2c10 74561e b48c34 e8c468 fff4c8', cuir: '08081a 14162e 262a4c 444a78 7c82b0' }, { feat: 'longue' }),
 };
 
 /** `colors` : ombre, corps, lumière. `more` : longueur, motif (voir life/Scarf.js), halo. */
@@ -86,6 +87,7 @@ const AUREOLES = {
   oreiller: a('Bataille d’oreillers', 260, 'Les plumes n’ont jamais touché le sol. C’était dans les règles.', '2a3040 5c6880 a0b0c8 dce4f0 ffffff', { light: 0xf0f4ff, around: 'petales', late: true }),
   veilleuse: a('Veilleuse', 320, 'Pas trop fort. Juste de quoi voir qu’il n’y a rien.', '1c0c08 4c2410 9c5820 f0a848 fff4c8', { light: 0xffd090, around: 'lucioles', late: true }),
   treizieme: a('Une de trop', 640, 'Treize crans. L’Horloger refuse de la regarder en face.', '101420 2c3c54 5c86a0 a8e0e4 fff8e0', { light: 0xc8f4f0, around: 'etoiles', late: true }),
+  entier: a('Cadran entier', 0, 'Plus rien ne manque. Elle donne l’heure, et c’est la bonne.', '2c1404 7c4410 d89a28 ffe068 ffffff', { light: 0xfff0b0, around: 'etoiles', feat: 'tout' }),
 };
 
 /** L'image vient de la planche coiffe-<id> ; voir tools/art/hats-model.js. */
@@ -158,6 +160,7 @@ const REFLETS = {
   croissant: r('Garde de nuit', 0, 'Elle part un peu avant le bras. Il faut lui faire confiance.', [0xffffff, 0xffe8b0, 0xe89a40, 0x4a3a78], '100c20 2a2040 5c4a5c a08060 e4c080 fff4d8', { champion: 'personne' }),
   filon: r('Filon', 0, 'Une veine de braise dans de la pierre noire. Elle bat.', [0xffffe0, 0xffb050, 0xd04820, 0x281820], '0c080a 201416 40282a 803c28 e07030 ffd080', { champion: 'etai' }),
   rampe: r('Feux de la rampe', 0, 'Éclaire surtout celui qui la tient.', [0xffffff, 0xffe0d0, 0xff7890, 0x8c2458], '20081c 4c1434 902c50 d85c68 ffb090 fff4dc', { champion: 'role', late: true }),
+  'nuit-noire': r('Nuit noire', 0, 'Elle ne brille pas. Elle prend la lumière aux autres.', [0xffffff, 0x7040f0, 0x180838, 0x000004], '000002 04030c 0a0818 161030 2c1c60 a080ff', { feat: 'noire' }),
 };
 
 /** Ce qu'Eon laisse derrière lui. `shape` : voir art/trinkets.js ; `ghosts` : couleurs du dash ; `move` : façon de tomber. */
@@ -184,6 +187,8 @@ const SILLAGES = {
   mousses: t('Pousses', 0, 'Là où tu passes, ça repousse. Elles sont pressées.', 'feuille', [0xb8f0a8, 0x5cb060, 0xf0ffd0], { move: 'monte', ghosts: [0x5cb060, 0xb8f0a8], champion: 'bois' }),
   portee: t('Deuxième voix', 0, 'Elle chante un temps après toi. Toujours juste.', 'note', [0xd8b8ff, 0x8f60d8, 0xffffff], { move: 'flotte', glow: true, ghosts: [0x8f60d8, 0xe8d8ff], champion: 'basse' }),
   rouages: t('Petites pièces', 0, 'Il en manque trois. Il marchait très bien sans.', 'piece', [0xffe0a0, 0xc08038, 0xfff8e0], { move: 'gicle', ghosts: [0xc08038, 0xffe0a0], champion: 'un', late: true }),
+  // Ceux des exploits (data/feats.js).
+  veilleurs: t('Moutons comptés', 0, 'Ils sautent la barrière un par un. Le dernier n’arrive jamais.', 'plume', [0xf4f0ff, 0x8088d8, 0xfff0c0], { move: 'monte', glow: true, ghosts: [0x5058b0, 0xf4f0ff], feat: 'blanche' }),
 };
 
 /** Une rangée chacun sur la planche familiers.png. `light` : couleur de sa lueur. */

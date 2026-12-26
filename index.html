@@ -26,6 +26,7 @@
       <div class="lesson" role="status"></div>
       <div class="boss" role="status"><strong></strong><div class="needle"></div></div>
       <p class="purse" role="status"><b></b><small></small></p>
+      <div class="chrono" hidden><b></b><small></small></div>
       <p class="toast" role="status"></p>
       <p class="news" role="status"><small></small><span></span></p>
       <p class="inscription" role="status"></p>
@@ -177,6 +178,7 @@
     <section class="screen folio" data-screen="charms" aria-label="Talismans" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="wardrobe" aria-label="Garde-robe" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="lore" aria-label="Mémoire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="feats" aria-label="Exploits" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <header class="tabs notebook" hidden>
       <button type="button" class="flip" data-flip="-1" aria-label="Page précédente"></button>
       <div role="tablist"></div>
@@ -227,6 +229,19 @@
       </div>
     </section>
 
+    <!-- Le bilan d'une nuit -->
+    <section class="screen panel night" data-screen="night" aria-label="Bilan de la nuit" hidden>
+      <div class="box">
+        <h2></h2>
+        <div></div>
+        <nav>
+          <button type="button" data-action="nightOver">Se réveiller</button>
+          <button type="button" data-action="nightAgain">Se rendormir</button>
+        </nav>
+      </div>
+    </section>
+
+    <div class="feat" role="status"></div>
     <div class="bars" aria-hidden="true"></div>
     <p class="subtitle" role="status"></p>
     <div class="herald" role="status"><strong></strong><i></i><span></span></div>

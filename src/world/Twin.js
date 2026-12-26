@@ -25,7 +25,13 @@ export class Twin {
   }
 
   /** On arrive : rien ne presse, et l'on vient de voir l'autre côté. */
-  settled(kind) { this.wait = REST; bus.emit('turned', kind); }
+  settled(kind) {
+    const { player, effects } = this.scene;
+    this.wait = REST;
+    if (kind === 'temps') effects.spell('cercles', player.x, player.y - 20, 'or', { scale: 1.6, back: true, alpha: 0.7 });
+    else effects.spell('aurore', player.x, player.y - 20, 'faille', { scale: 1.3, back: true });
+    bus.emit('turned', kind);
+  }
 
   get power() { return this.kind === 'temps' ? 'autrefois' : 'envers'; }
   /** Peut-on basculer ici, en général ? */

@@ -5,6 +5,7 @@ import { bus } from './bus.js';
 import { SOUNDS, MARK } from './sounds.js';
 import { LATE_SOUNDS } from './sounds-heures.js';
 import { DEEP_SOUNDS } from './sounds-profondeurs.js';
+import { WATCH_SOUNDS } from './sounds-guet.js';
 
 // `marks` : les deux reprises d'un combat (tools/audio/battles.py), où l'on saute quand le gardien change de phase ;
 // `steady` : le décor bat avec elle, elle ne change jamais de vitesse.
@@ -70,9 +71,10 @@ const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
 let out;                         // nœuds de volume : volume (tout), music, score, sfx
-const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS };
+const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS, ...WATCH_SOUNDS };
 const TAPES = ['effets', 'betes'];         // ouvertes dès le départ
-const TAPE_FILES = [...TAPES, 'heures', 'profondeurs'];     // les suivantes, chacune quand son acte commence
+const TAPE_FILES = [...TAPES, 'heures', 'profondeurs', 'guet'];     // les suivantes, chacune quand son acte commence
+const WATCH = 4;                           // les guetteurs : dès le premier acte, mais après l'écran-titre
 const opening = new Set();
 const tapes = [];                // bandes de bruitages décodées : { buffer, shift }, où `shift` est le décalage ajouté par le décodeur MP3
 let wanted = null;               // morceau demandé : { name, since, fade }
@@ -208,9 +210,9 @@ export const audio = {
     }
   },
 
-  /** L'histoire a passé un cap : les bruitages de l'acte II, puis ceux des actes III et IV peuvent servir. */
-  late(act = 2) {
-    for (let number = TAPES.length; number <= Math.min(act, TAPE_FILES.length - 1); number++) {
+  /** En jeu, il faut les guetteurs ; et si l'histoire a passé un cap, les bruitages de l'acte II, puis ceux des actes III et IV. */
+  late(act = 1) {
+    for (const number of [WATCH, 2, 3].filter((k) => k === WATCH || k <= act)) {
       if (lateTapes.has(number)) continue;
       lateTapes.add(number);
       load(TAPE_FILES[number]).catch(() => {});
@@ -289,7 +291,7 @@ export const audio = {
   },
 
   /** État pour les tests. */
-  get state() { return { context: ctx?.state, music: current?.name ?? null, pitch: current?.source.playbackRate.value ?? 1, veiled: (current?.veil.frequency.value ?? OPEN) < 2000, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[2], deep: !!tapes[3], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
+  get state() { return { context: ctx?.state, music: current?.name ?? null, pitch: current?.source.playbackRate.value ?? 1, veiled: (current?.veil.frequency.value ?? OPEN) < 2000, wanted: wanted?.name ?? null, sounds: TAPES.every((_, i) => tapes[i]), late: !!tapes[2], deep: !!tapes[3], watch: !!tapes[WATCH], shift: tapes[0]?.shift ?? 0, beds: Object.fromEntries(Object.entries(beds).map(([k, b]) => [k, b.value])) }; },
 };
 
 for (const name of TAPES) load(name).catch(() => {});

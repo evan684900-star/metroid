@@ -47,10 +47,10 @@ async carnet() {
   check('talismans', await at(page) === 'charms');
   await press(page, 'KeyE');
   check('garde-robe', await at(page) === 'wardrobe');
-  await press(page, 'KeyE', 'KeyE');
+  await press(page, 'KeyE', 'KeyE', 'KeyE');
   check('le carnet fait le tour', await at(page) === 'map');
   await press(page, 'KeyQ');
-  check('A revient en arrière', await at(page) === 'lore');
+  check('A revient en arrière', await at(page) === 'feats');
   await press(page, 'KeyI');
   check('I le referme', await at(page) === null && await page.evaluate(() => netherion.flow.state === 'playing'));
 

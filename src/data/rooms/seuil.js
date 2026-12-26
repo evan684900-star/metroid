@@ -124,6 +124,7 @@ export const seuil = {
   foes: [
     ['rampant', 58.8, 34], ['rampant', 87.4, 34], ['rampant', 100.4, 16], ['errant', 118, 10], ['rampant', 136, 39], ['errant', 104, 31],
     ['rampant', 156, 34], ['errant', 168, 25], ['rampant', 188.4, 34],
+    ['urne', 106.5, 16], ['urne', 121, 16], ['urne', 109.6, 37], ['urne', 165, 32], ['girandole', 108.6, 11], ['girandole', 104.4, 30], ['girandole', 169, 24],
   ],
 
   hints: [

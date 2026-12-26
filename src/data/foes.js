@@ -8,6 +8,7 @@
 import { BOSS_STATS } from './bosses.js';
 import { TREIZE_FOES } from './treize/foes.js';
 import { SAGA_FOES } from './saga/foes.js';
+import { WATCHERS } from './guet.js';
 
 export const FOES = {
   rampant: {
@@ -103,5 +104,6 @@ export const FOES = {
   },
   ...TREIZE_FOES,
   ...SAGA_FOES,
+  ...WATCHERS,
   ...BOSS_STATS,
 };

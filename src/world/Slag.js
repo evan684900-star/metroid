@@ -16,8 +16,8 @@ export class Slag {
     this.trail = 0;
     const { player } = scene;
     const spray = (dx, dy, n) => { const { effects } = scene; for (let i = 0; i < n; i++) effects.burst(player.x + (Math.random() - 0.5) * 16, player.y - 10 - dy * 10, FLAKES, 2, dx > 0.3 ? 1 : dx < -0.3 ? -1 : 0); };
-    player.on('plunged', (dx, dy) => { spray(-dx, -dy, 7); scene.effects.shake(1.4, 0.1); });
-    player.on('surfaced', (dx, dy) => { spray(dx, dy, 10); scene.effects.shake(1.8, 0.12); });
+    player.on('plunged', (dx, dy) => { spray(-dx, -dy, 7); scene.effects.spell('eau', player.x, player.y - 11, 'os', { scale: 0.8, power: 0.4 }); scene.effects.shake(1.4, 0.1); });
+    player.on('surfaced', (dx, dy) => { spray(dx, dy, 10); scene.effects.spell('eau', player.x, player.y - 11, 'or', { scale: 1.1, power: 0.5 }); scene.effects.shake(1.8, 0.12); });
     player.on('burrowing', () => { this.trail = 1; });
   }
 

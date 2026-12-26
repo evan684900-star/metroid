@@ -144,7 +144,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
 
   /** Rien de solide entre lui et Eon. */
   #clear(player) {
-    const x0 = this.x, y0 = this.y - this.stats.body[1] * 0.7, x1 = player.x, y1 = player.y - 14, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12);
+    const x0 = this.x, y0 = this.y - this.stats.body[1] * (this.roof === true ? -0.7 : 0.7), x1 = player.x, y1 = player.y - 14, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12);
     for (let i = 1; i < n; i++) if (this.grid.solid(Math.floor((x0 + (x1 - x0) * i / n) / TILE), Math.floor((y0 + (y1 - y0) * i / n) / TILE))) return false;
     return true;
   }
@@ -164,7 +164,8 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Encaisse un coup d'Eon. Renvoie vrai s'il en meurt. */
-  wound(amount, { dir, push, stagger }) {
+  wound(amount, { dir, push, stagger, kind }) {
+    this.struckBy = kind;
     this.hp = Math.max(0, this.hp - amount);
     this.noticed = true;
     this.flash = this.hp > 0 ? 0.09 : 0.16;

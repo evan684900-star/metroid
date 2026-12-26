@@ -10,6 +10,8 @@ import numpy as np
 
 from compose import (ROOT, SR, I, arpeggio, band, bass, bass_spic, bell, cello, cello_spic, chord, flute, glock, gong, hall, harp, horn, line, loudness, master,  # noqa: F401
                      Mix, n, oboe, organ, pad, piano, roll, solo, timpani, trombone, viola, viola_spic, violin_spic, violins, write)
+import vcsl  # noqa: E402
+from vcsl import hit  # noqa: E402
 
 clarinet = I(ROOT, 'ClarinetSus.sfz', high=7000)
 bassoon = I(ROOT, 'BassoonVib.sfz', high=5000)
@@ -73,6 +75,13 @@ def foret():
             pluck(m, marimba, n(leaves[(i * 5) % 8]), at, 0.13, 0.7 * np.sin(i * 2.3), 0.7)
     for k, at in [('B5', 12.6), ('E6', 25), ('F#5', 38), ('G5', 55), ('B5', 74), ('E6', 82)]:
         bell(m, n(k), at, 0.08, -0.5)
+    # Une boîte à pouces, posée dans la mousse. Elle reprend la valse quand il n'y a plus personne.
+    for i, h in enumerate(harmony):
+        notes = chord(h)
+        for j, b in enumerate((0, 1.5, 2, 3.5, 4.5, 5) if i % 2 else (0.5, 2, 3, 4.5)):
+            if i % 5 != 4:
+                pluck(m, vcsl.kalimba, notes[1 + (j * 2 + i) % 3] + 12, i * pair + b * beat, 0.26 if j == 0 else 0.18, 0.45 - 0.15 * j, 0.5, 1.6)
+    line(m, vcsl.ocarina, 'E5:2 G5:1 F#5:3 D5:2 E5:1 B4:3', 16 * pair, beat, 0.17, -0.45, 0.8, attack=0.1)
     return m.render(hall(4.4, seed=5, bright=4800), loop=True, wet=1.1)
 
 
@@ -108,6 +117,11 @@ def mines():
     for name, at in [('A3', 7.4), ('Bb4', 16.8), ('E4', 29.3), ('F4', 41), ('A4', 57), ('E5', 66.2), ('Bb3', 79), ('C4', 90.8)]:
         m.add(piano.note(n(name), 5, attack=0.004, release=3), at, 0.30, 0.3 * np.cos(at), 0.8)
     gong(m, 'gong_hit_p.wav', 24 * bar, 0.26, 0.8)
+    # L'enclume, un étage plus bas : elle rate toujours le troisième coup.
+    for i in range(0, 32, 2):
+        for j, g in ((0, 1), (1, .7)):
+            hit(m, vcsl.anvil[(i + j) % 3], i * bar + j * beat, (0.17 if i % 8 < 4 else 0.07) * g, 0.5, 0.75)
+    line(m, vcsl.harmonica, 'E4:3 F4:2 E4:3 C4:2 D4:5 E4:3 G4:2 F4:5 E4:5', 20 * bar, beat, 0.17, -0.45, 0.75, attack=0.18)
     return m.render(hall(3.6, seed=9, bright=3600), loop=True, wet=1.1)
 
 
@@ -135,6 +149,11 @@ def cathedrale():
         pluck(m, tubular, n(k), i * bar + 0.05, 0.30, 0.35, 0.85, 6)
     for k, at in [('C6', 14), ('G5', 31), ('Eb6', 66), ('D6', 79), ('G5', 101.5)]:
         bell(m, n(k), at, 0.10, -0.4)
+    # Le petit orgue du chœur répond au grand, une phrase trop tard.
+    line(m, vcsl.chamber, 'C5:2 D5:1 Eb5:1 G5:4 -:4 F5:2 Eb5:1 D5:1 C5:4 -:4 Eb5:3 D5:1 Bb4:4 -:4', 6 * bar, bar / 4, 0.15, 0.55, 0.9, attack=0.12)
+    for i in (12, 24):
+        for j, k in enumerate(('G5', 'C6', 'Eb5')):
+            m.add(vcsl.glasses.note(n(k), 2.6, attack=1.1, release=2.4), i * bar + 1.2 + j * 0.7, 0.10, -0.5 + j * 0.5, 0.95)
     return m.render(hall(7.2, seed=21, bright=4600), loop=True, wet=1.25)
 
 
@@ -162,6 +181,14 @@ def lac():
     line(m, flute, 'A4:6 C5:3 B4:3 G4:9 -:3 E5:6 D5:3 C5:3 A4:6 G4:6', 8 * bar, eighth, 0.28, 0.35, 0.78, attack=0.35)
     line(m, solo, 'E5:6 F5:3 E5:3 B4:6 D5:6 A4:6 C5:3 E5:3 G5:9 -:3 F5:6 E5:3 D5:3 E5:12', 20 * bar, eighth, 0.30, -0.25, 0.8, attack=0.35)
     line(m, horn, 'A3:12 G3:12 A3:12 G3:12', 32 * bar, eighth, 0.22, 0.5, 0.85, attack=1.4)
+    # L'eau, la vraie : des billes dans un tambour. Et des verres, pour les prénoms.
+    for i, at in enumerate((0, 32, 64)):
+        hit(m, vcsl.sea[i], at, 0.10, 0.3 * (-1) ** i, 0.35, 30)
+    for i in range(0, 20, 2):
+        k = chord(harmony[i])[-1] + 12
+        m.add(vcsl.glasses.note(k if k < 88 else k - 12, 3.4, attack=1.5, release=2.4), i * 2 * bar + 1, 0.13, 0.5 * np.sin(i), 0.9)
+    for i, (name, at) in enumerate(names):
+        pluck(m, vcsl.chimes, n(name), at + 0.4, 0.15, 0.5 * np.cos(at), 0.85, 4)
     return m.render(hall(6.4, seed=33, bright=5200), loop=True, wet=1.25)
 
 
@@ -191,6 +218,14 @@ def royaume():
     for name, at in [('A3', 2.0), ('D4', 38.5), ('Eb4', 45.6), ('G4', 83), ('F4', 92.6), ('D4', 99.4)]:
         m.add(piano.note(n(name), 6, attack=0.004, release=3), at, 0.34, 0.1, 0.8)
     gong(m, 'gong_hit_p.wav', 14 * bar, 0.34, 0.8)
+    # Le clavecin de la reine, et les tambours de la garde. Personne ne leur a dit d'arrêter.
+    for i, h in enumerate(harmony):
+        notes = chord(h)
+        if 6 <= i < 14 or i >= 22:
+            for j in range(8):
+                pluck(m, vcsl.harpsichord, notes[1 + (0, 1, 2, 1, 0, 2, 1, 2)[j] % (len(notes) - 1)] + 12, i * bar + j * beat / 2, 0.14 if j % 4 == 0 else 0.09, 0.4, 0.5, 0.9)
+        for j, (b, g) in enumerate(((0, 1), (1, .5), (1.5, .35), (2, .8), (3, .5), (3.25, .3), (3.5, .45), (3.75, .35))):
+            hit(m, vcsl.snare[(i + j * 3) % 8], i * bar + b * beat, (0.13 if 14 <= i < 22 else 0.05) * g, -0.35, 0.65)
     return m.render(hall(5.4, seed=41, bright=4200), loop=True, wet=1.15)
 
 

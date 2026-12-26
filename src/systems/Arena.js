@@ -5,6 +5,9 @@ import { trophy, WARDROBE } from '../data/wardrobe.js';
 import { LOUDER } from '../data/treize/encores.js';
 import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
+import { records } from '../core/records.js';
+import { settings } from '../core/settings.js';
+import { NIGHTS } from '../data/nights.js';
 import { bus } from '../core/bus.js';
 import { Progress } from './Progress.js';
 import { Purse } from './Purse.js';
@@ -18,7 +21,7 @@ const INSET = 64;            // il faut être bien entré pour que les grilles t
 /** Le lieu d'un combat de boss : grilles, réveil, musique, victoire et récompense. */
 export class Arena {
   constructor(scene, data) {
-    Object.assign(this, { scene, data, id: data.id, sheet: BOSSES[data.id], state: 'waiting', boss: null });
+    Object.assign(this, { scene, data, id: data.id, sheet: BOSSES[data.id], state: 'waiting', boss: null, clock: 0, hits: 0 });
     const [x, y, w, h] = data.arena;
     this.field = { left: x * TILE, right: (x + w) * TILE, top: y * TILE, floor: data.y * TILE };
     this.gates = data.gates.map((g) => new Gate(scene, this.sheet.gate, g));
@@ -37,20 +40,21 @@ export class Arena {
   enlist() {
     if (this.beaten) return;
     const boss = new TITANS[this.id](this.scene, this.data);
-    if (this.dream) boss.louder(LOUDER);
+    if (this.dream && (!this.scene.dream.night || NIGHTS[this.scene.dream.night.kind].loud)) boss.louder(LOUDER);
     this.scene.terrain.collideWith(boss);
     this.scene.combat.foes.push(boss);
     this.boss = boss;
   }
 
   /** De quoi reprendre le combat de l'autre côté, ou null s'il n'y en a pas. */
-  carry() { return this.fighting && this.boss && !this.boss.dead ? { id: this.id, hp: this.boss.hp, wear: this.boss.wear, x: this.boss.x, mind: this.boss.mind?.() ?? null } : null; }
+  carry() { return this.fighting && this.boss && !this.boss.dead ? { id: this.id, hp: this.boss.hp, wear: this.boss.wear, x: this.boss.x, mind: this.boss.mind?.() ?? null, clock: this.clock, hits: this.hits } : null; }
 
   /** On arrive en plein combat, par la salle jumelle. */
-  resume({ hp, wear, x, mind }) {
+  resume({ hp, wear, x, mind, clock = 0, hits = 0 }) {
     const { boss, scene } = this;
     if (!boss) return;
     this.lower(1);
+    Object.assign(this, { clock, hits });
     Object.assign(boss, { hp, wear, x });
     boss.unleash();
     boss.recall?.(mind);
@@ -62,14 +66,16 @@ export class Arena {
 
   lower(t) { for (const g of this.gates) g.lower(t); }
 
-  update() {
-    const { scene, boss, field } = this, { player } = scene;
+  update(dt) {
+    const { scene, boss, field } = this, { player } = scene, night = scene.dream?.night;
     if (this.state === 'waiting') {
       const inside = player.x > field.left + INSET && player.x < field.right - INSET && player.y > field.top && player.y <= field.floor + 2;
       if (boss && inside && player.grounded && !scene.busy && !player.dead) this.#open();
       return;
     }
     if (!this.fighting) return;
+    this.clock += dt;
+    if (night) { night.time += dt; if (player.dead) night.hits += this.hits; }
     if (boss && !boss.dead) boss.x = Phaser.Math.Clamp(boss.x, field.left + 20, field.right - 20);
     if (player.dead) { this.state = 'lost'; bus.emit('boss', null); }
   }
@@ -95,6 +101,7 @@ export class Arena {
   async win() {
     this.state = 'over';
     this.scene.rig.duel = null;
+    this.#tell();
     if (this.dream) { this.scene.player.shield(9, 'victoire'); audio.music(null, { fade: 1.6 }); this.scene.time.delayedCall(700, () => bus.emit('boss', null)); this.scene.time.delayedCall(1500, () => this.scene.story.endDream(true)); return; }
     const { scene } = this, { player, story } = scene, { data } = save;
     data.bosses.push(this.id);
@@ -123,6 +130,18 @@ export class Arena {
     await story.film(silenceTheHeart, this);
     this.#keepVoice();
     story.conclude();
+  }
+
+  /** Ce combat, en chiffres : pour les exploits, les records et le chrono. */
+  #tell() {
+    const { id, scene, clock: time, hits, boss } = this, { data } = save, { hp, maxHp } = scene.player.vitals, night = scene.dream?.night;
+    if (night) { night.hits += hits; night.splits.push({ id, time }); }
+    if (!this.dream) {
+      data.times[id] = Math.round(data.playTime * 10) / 10;
+      bus.emit('mark', { id, time: data.playTime, before: records.time('marks', id, data.playTime).before });
+    }
+    records.time('fights', id, time);
+    bus.emit('guardian', { id, time, hits, left: hp / maxHp, louder: this.dream, blow: boss.struckBy, difficulty: settings.get('difficulty') });
   }
 
   /** La Voix reste là où le Cœur battait. Elle attendra le temps qu'il faut. */

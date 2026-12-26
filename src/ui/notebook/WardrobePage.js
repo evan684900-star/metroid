@@ -16,8 +16,8 @@ export class WardrobePage extends Folio {
     const { slot } = this, { items, name } = WARDROBE[slot], ids = Object.keys(items), mine = ids.filter((id) => Progress.owns(slot, id)), on = piece(save.data.worn, slot).id;
     const rail = SLOTS.map((s) => h('button', { type: 'button', 'data-slot': s, 'aria-label': WARDROBE[s].name, 'aria-pressed': String(s === slot), onclick: () => { this.slot = s; audio.play('page'); this.refresh('rail'); } }, badge(s)));
     const tiles = new Map(mine.map((id) => [id, this.choice(id, [thumb(slot, id)], { 'data-piece': id, 'aria-label': items[id].name, 'aria-pressed': String(id === on), then: () => this.#wear(id) })]));
-    const left = ids.filter((id) => !mine.includes(id)), won = left.filter((id) => items[id].boss || items[id].champion).length, sold = left.length - won;
-    const rest = [sold ? `${sold} chez Dame Mitaine` : '', won ? `${won} chez ceux qui gardent` : ''].filter(Boolean).join(', ');
+    const left = ids.filter((id) => !mine.includes(id)), won = left.filter((id) => items[id].boss || items[id].champion).length, feats = left.filter((id) => items[id].feat).length, sold = left.length - won - feats;
+    const rest = [sold ? `${sold} chez Dame Mitaine` : '', won ? `${won} chez ceux qui gardent` : '', feats ? `${feats} pour un exploit` : ''].filter(Boolean).join(', ');
     this.fill([h('div', { class: 'rail' }, ...rail), section(name, [mine.length, ids.length]), h('div', { class: 'slots' }, ...tiles.values()), rest ? h('p', { class: 'note' }, `Encore ${rest}.`) : null], tiles.get(focus) ?? tiles.get(on));
     if (focus === 'rail') { this.first = rail[SLOTS.indexOf(slot)]; this.first.focus(); } else if (focus) tiles.get(focus)?.focus();
   }

@@ -16,6 +16,7 @@ import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sampler import SR, Instrument, Mix, band, hall, hermite, loudness, master, read  # noqa: E402
+import vcsl  # noqa: E402
 
 ROOT = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/audio')
@@ -138,6 +139,12 @@ def ruines():
     line(m, horn, 'A3:6', 113, 1.0, 0.20, 0.5, 0.85, attack=2)
     for k, at in [('A5', 9), ('E6', 24.5), ('D6', 41), ('Bb5', 56), ('G6', 63), ('A5', 88), ('D6', 104), ('A6', 118.5)]:
         bell(m, n(k), at, 0.11, 0.5 * np.cos(at))
+    # Deux verres frottés, au fond de la nef : quelqu'un trinque encore.
+    for i, h in enumerate(harmony):
+        top = chord(h)[-1]
+        k = top + 12
+        m.add(vcsl.glasses.note(k, 6.4, attack=2.4, release=2.6), i * 8 + 1.4, 0.15, -0.5 + (i % 3) * 0.5, 0.85)
+    line(m, vcsl.psaltery, 'D5:4 F5:2 A5:6 -:2 G5:3 F5:1 E5:6', 90, 0.95, 0.15, 0.45, 0.85, attack=0.5)
     return m.render(hall(5.6, bright=4200), loop=True, wet=1.15)
 
 

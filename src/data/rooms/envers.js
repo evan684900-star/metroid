@@ -78,6 +78,7 @@ export const envers = {
   foes: [
     ['index', 208, 36], ['index', 152, 31], ['chute', 184, 34], ['chute', 168, 34], ['index', 122, 64], ['chute', 130, 20], ['index', 112, 48], ['index', 131, 38], ['chute', 118, 74],
     ['index', 100, 90], ['index', 66, 90], ['chute', 86, 80], ['index', 84, 22], ['index', 79, 48],
+    ['renverse', 224.5, 36], ['renverse', 112, 8], ['renverse', 126.6, 64], ['renverse', 88, 90], ['renverse', 98, 22],
   ],
   hints: [{ id: 'envers', x: 196, y: 24, w: 24, h: 12, item: 'envers' }],
   props: [
@@ -93,7 +94,8 @@ export const envers = {
       { id: 't-paume', type: 'coffre', talisman: 'paume', x: 100, y: 26 },
     ],
     bosses: [{ id: 'mains', x: 41, y: 72, arena: [19, 52, 44, 20], gates: [[16, 64, 12], [64, 64, 12]] }],
-    foes: [['index', 194, 76], ['index', 170, 76], ['chute', 178, 66], ['index', 144, 76], ['index', 128, 92], ['chute', 134, 80], ['index', 122, 33], ['index', 104, 92], ['index', 84, 26], ['index', 70, 21]],
+    foes: [['index', 194, 76], ['index', 170, 76], ['chute', 178, 66], ['index', 144, 76], ['index', 128, 92], ['chute', 134, 80], ['index', 122, 33], ['index', 104, 92], ['index', 84, 26], ['index', 70, 21],
+      ['renverse', 182, 76], ['renverse', 112.4, 92], ['renverse', 160, 76]],
     props: [['main-tendue', 192, 76], ['main-ouverte', 172, 76], ['main-tendue', 142, 76], ['main-ouverte', 130, 92], ['main-tendue', 98, 92], ['main-ouverte', 86, 26]],
   },
 };

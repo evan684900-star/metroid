@@ -4,6 +4,7 @@ import { bus } from '../../core/bus.js';
 import { Walker } from '../foes/Foe.js';
 import { Fall } from '../foes/threats.js';
 import { SHOTS } from '../foes/Projectile.js';
+import { spellOf } from '../../art/magie.js';
 
 /**
  * Un boss. Il dort jusqu'à ce que l'arène le réveille, choisit ses attaques
@@ -23,6 +24,7 @@ export class Boss extends Walker {
     this.anims.setProgress(0);
     this.face(-1);
     this.touch = 0;
+    spellOf(scene, this.stats.magic, this.stats.ichor[0], true);        // sa magie est teinte avant le combat, pas pendant
   }
 
   get phase() { return this.wear + 1; }
@@ -98,6 +100,7 @@ export class Boss extends Walker {
   }
 
   *#attack(name) {
+    if (this.stats.charms.includes(name)) this.scene.effects.charm(this, { scale: 1.9, back: true, alpha: 0.7 });
     yield* this[name]();
     this.rest = this.tired * (0.8 + Math.random() * 0.4);
     this.enter('patrol', this.calm);

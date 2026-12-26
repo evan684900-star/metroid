@@ -20,7 +20,10 @@ async function pool(jobs) { const queue = jobs.slice(); await Promise.all(Array.
 
 await mkdir(OUT, { recursive: true });
 const HEAD = '// Fichier produit par tools/art/bake.mjs : positions, tailles et points d\'appui des images.\nexport const ART = ';
-const known = async () => { try { return JSON.parse((await readFile(MANIFEST, 'utf8')).slice(HEAD.length).replace(/;\s*$/, '')); } catch { return {}; } };
+const known = async () => {
+  const text = await readFile(MANIFEST, 'utf8').catch(() => null);        // pas encore de fiche : on part de rien
+  return text === null ? {} : JSON.parse(text.slice(HEAD.length).replace(/;\s*$/, ''));     // une fiche abîmée arrête tout, plutôt que d'être perdue
+};
 const fresh = {}, BY_NAME = ['foes', 'covers', 'arms'];
 /** Note une fiche, et l'écrit tout de suite : un four coupé en route ne perd que l'image en cours. */
 async function note(kind, value, name) {

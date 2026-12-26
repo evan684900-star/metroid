@@ -74,6 +74,8 @@ export const ledgerSheet = () => sheet(18, 14, 4, (x, y, i) => {
 /** Plume noire d'une corneille. */
 const QUILL = ['..........##', '.......###o#', '....###oob#.', '..##obbbb#..', '.#wwwwb##...', '#.#bbb#.....', '...##.......'];
 export const quillImage = () => letters([QUILL], { '#': 0x0a0a16, o: 0x6a7a9c, b: 0x2c3450, w: 0xb4c0d4 });
+/** Plume blanche d'une effraie. */
+export const downImage = () => letters([QUILL], { '#': 0x4a2c1a, o: 0xe0b878, b: 0xf6f0e4, w: 0xffffff });
 
 /** Onde de cloche : un croissant de bronze. */
 export const KNELL = [26, 40];

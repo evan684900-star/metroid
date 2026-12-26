@@ -29,7 +29,7 @@ export class Drama {
     effects.slow(0.35, 0.35);
     effects.shake(4, 0.3);
     this.#dim(boss);
-    effects.spell('etoile', boss.heart.x, boss.heart.y, boss.stats.ichor[0], { scale: 2 });
+    effects.charm(boss, { scale: 2 });
   }
 
   /** Ce qui traînait dans l'air revient vers lui. `t` : de 0 à 1. */
@@ -54,7 +54,7 @@ export class Drama {
     effects.ring(x, y, 'glow-cold', 6);
     effects.burst(x, y, boss.stats.ichor, 40);
     effects.release(x, y, boss.stats.ichor, 50, 60);
-    effects.spell('sceau', x, y, last ? 'sang' : boss.stats.ichor[0], { scale: 3, alpha: 0.8 });
+    effects.charm(boss, { scale: 3.4, alpha: 0.7, tint: last ? 'sang' : boss.stats.ichor[0] });
     effects.spell('colonne', x, boss.field.floor, last ? 'sang' : boss.stats.ichor[0], { scale: 2.2, back: true });
     this.#rays(x, y, boss.stats.ichor[0]);
     for (let i = -8; i <= 8; i++) effects.puffs.emitParticleAt(x + i * 22, boss.field.floor - 3, 2);
@@ -126,6 +126,7 @@ export class Drama {
     effects.burst(x, y, boss.stats.ichor, 60);
     effects.release(x, y, boss.stats.ichor, 60, 50);
     effects.spell('sceau', x, y, 'or', { scale: 3.4 });
+    effects.charm(boss, { scale: 3.8, tint: 'os' });
     effects.shake(6, 0.7);
     this.#rays(x, y, boss.stats.ichor[0]);
   }

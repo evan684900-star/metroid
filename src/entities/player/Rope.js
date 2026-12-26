@@ -46,6 +46,7 @@ export class Rope {
     m.lastWall = 0;
     this.#rings.grab(ring);
     player.emit('hooked', ring);
+    player.scene.effects.spell('vrille', ring.px ?? ring.x, ring.py ?? ring.y, 'or', { scale: 0.5, power: 0.5 });
     audio.play('filin');
   }
 

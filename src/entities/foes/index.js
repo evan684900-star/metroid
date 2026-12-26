@@ -30,6 +30,12 @@ import { Meche } from './saga/Meche.js';
 import { Estoupee } from './saga/Estoupee.js';
 import { Index } from './saga/Index.js';
 import { Chute } from './saga/Chute.js';
+import { Urne } from './guet/Urne.js';
+import { Girandole } from './guet/Girandole.js';
+import { Matou } from './guet/Matou.js';
+import { Effraie } from './guet/Effraie.js';
+import { Etancon } from './guet/Etancon.js';
+import { Renverse } from './guet/Renverse.js';
 
 export const KINDS = {
   rampant: Rampant, brame: Brame, fouisseur: Fouisseur,                 // bêtes souterraines
@@ -47,6 +53,8 @@ export const KINDS = {
   martelet: Martelet, gargouille: Gargouille,                           // le Clocher
   meche: Meche, estoupee: Estoupee,                                     // la chanson entière : le Quartier Muré
   index: Index, chute: Chute,                                           // l'Envers
+  urne: Urne, girandole: Girandole, matou: Matou,                             // les guetteurs, qu'on prend pour le décor
+  effraie: Effraie, etancon: Etancon, renverse: Renverse,
 };
 
 /** Fait naître un ennemi décrit par la salle : [espèce, x, y] en tuiles. */

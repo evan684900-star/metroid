@@ -182,6 +182,14 @@ kbd {
 .purse.rich .icon { animation: jingle 0.36s; }
 @keyframes jingle { 30% { rotate: -16deg; scale: 1.14; } 65% { rotate: 12deg; } }
 .fps { position: fixed; left: 50%; top: 2px; translate: -50% 0; font-size: 0.75em; color: var(--mist); pointer-events: none; text-shadow: 0 0 3px var(--night), 0 0 3px var(--night); }
+/* Le chrono : petit, en haut, au milieu. */
+.chrono { position: absolute; top: max(0.8em, env(safe-area-inset-top)); left: 50%; translate: -50% 0; display: grid; justify-items: center; line-height: 1.15; text-shadow: 0 0 5px var(--night), 0 2px 0 var(--night); }
+.chrono[hidden] { display: none; }
+.chrono > b { font-weight: 400; font-size: 1.25em; font-variant-numeric: tabular-nums; min-width: 4.4em; text-align: center; }
+.chrono > small { color: var(--mist); font-size: 0.86em; opacity: 0; transition: opacity 0.4s; }
+.chrono > small.on { opacity: 1; }
+.chrono .ahead { font-weight: 400; color: #9ce8b0; }
+.chrono .behind { font-weight: 400; color: #f0907a; }
 .hint, .prompt { bottom: 7%; }
 .prompt { font-size: 1.15em; transition-duration: 0.15s !important; }
 .can-act .hint, .zone.show ~ .hint { opacity: 0; }
@@ -667,4 +675,49 @@ div.touch.grands { --k: 1.18; }
   .ending:has(.real:not([hidden])) .box { width: min(62em, 88vw); gap: 0.35em; font-size: 0.86em; }
   .ending .real:not([hidden]) { display: block; columns: 2; column-gap: 1.6em; padding-block: 0.2em; }
   .ending .real p { break-inside: avoid; margin-bottom: 0.4em; }
+}
+
+/* --- Exploits et nuits --- */
+.feat {
+  position: fixed; z-index: 6; right: max(1.3em, env(safe-area-inset-right)); bottom: calc(max(1.4em, env(safe-area-inset-bottom)) + 5.2em); display: flex; align-items: center; gap: 0.8em; max-width: min(88vw, 24em); padding: 0.55em 1.3em 0.6em 0.8em;
+  background: linear-gradient(90deg, rgb(20 24 58 / 0.96), rgb(10 12 32 / 0.92)); border-left: 4px solid var(--flame); clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
+  pointer-events: none; opacity: 0; translate: 1.4em 0; transition: opacity 0.35s, translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.feat.show { opacity: 1; translate: 0; }
+.feat .icon { flex: none; width: 2.7em; height: 2.7em; }
+.feat span { display: grid; line-height: 1.2; }
+.feat b { font: 400 1.2em/1.15 var(--title); color: var(--bone); }
+.feat small { color: var(--flame); font-size: 0.84em; }
+.feat b + small { color: var(--mist); }
+.touch .feat { right: auto; left: 47%; bottom: calc(max(0.7em, env(safe-area-inset-bottom)) + 2.9em); translate: -50% 1em; }
+.touch .feat.show { translate: -50% 0; }
+:has(> .screen:not([hidden])) > .feat, .screen:not([hidden]) ~ .feat { opacity: 0; }
+[data-screen='feats'] .shelf > button .icon { flex: none; width: 1.8em; height: 1.8em; }
+[data-screen='feats'] .shelf > button.done .icon { filter: grayscale(1) brightness(0.62); }
+[data-screen='feats'] .shelf > button.won small { color: var(--flame); }
+.medal { width: 7em; height: 7em; display: grid; place-items: center; border-radius: 50%; border: 2px dashed #34406e; }
+.medal .icon { width: 4.4em; height: 4.4em; filter: grayscale(1) brightness(0.6); }
+.medal.won { border: 2px solid var(--flame); background: radial-gradient(closest-side, rgb(255 196 90 / 0.24), transparent); }
+.medal.won .icon { filter: none; }
+.gauge { display: flex; align-items: center; gap: 0.8em; }
+.gauge i { flex: 1; max-width: 16em; height: 0.45em; background: linear-gradient(var(--flame), var(--flame)) 0 / calc(var(--now) * 100%) 100% no-repeat #232c50; }
+.night .box h2 { text-align: center; }
+.night .box > div { display: grid; gap: 0.7em; min-width: min(80vw, 25em); }
+.night .total { display: grid; justify-items: center; }
+.night .total b { font: 400 2.6em/1.05 var(--title); font-variant-numeric: tabular-nums; }
+.night .total small, .night .fights small { color: var(--mist); }
+.night .fights { display: grid; margin: 0; padding: 0; list-style: none; max-height: 42vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--stone) transparent; }
+.night .fights li { display: flex; justify-content: space-between; gap: 1.4em; padding: 0.12em 0.5em; color: #56628a; font-variant-numeric: tabular-nums; }
+.night .fights li.won { color: var(--bone); }
+.night .fights li.lost { color: #f0907a; }
+.night .fights li.lost small { color: inherit; }
+.night .record { display: flex; justify-content: center; align-items: center; gap: 0.4em; color: var(--flame); text-align: center; }
+.night .record .icon { flex: none; width: 1.6em; height: 1.6em; }
+[data-screen='feats'] .deal { flex-wrap: wrap; }
+[data-screen='feats'] .deal .act { flex: none; }
+[data-screen='feats'] .deal > small { flex: 1 1 11em; }
+@media (max-height: 480px) {
+  .night .box > div { grid-template-columns: auto 1fr; align-items: center; gap: 0.3em 2em; min-width: min(88vw, 36em); }
+  .night .total { grid-column: 1; }
+  .night .fights { grid-column: 2; grid-row: 1 / span 4; max-height: 52vh; }
 }

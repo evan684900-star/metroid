@@ -4,6 +4,7 @@ import { KNIGHT } from './knight-glsl.js';
 import { WORLD_FOES } from './foes-monde.js';
 import { TREIZE_FOES } from './foes-treize.js';
 import { SAGA_FOES } from './foes-saga.js';
+import { WATCHERS } from './foes-guet.js';
 import { SAGA_BOSSES } from './boss-saga.js';
 import { SAGA_FOLK } from './people-saga.js';
 import { BOSSES } from './boss-model.js';
@@ -139,4 +140,4 @@ errant.paint = (canvas, { params: [, , , , tilt, open] }) => {
   }
 };
 
-export const FOES = { rampant, errant, chevalier, ...WORLD_FOES, ...TREIZE_FOES, ...BOSSES, ...TREIZE_BOSSES, ...FOLK, ...LATE_FOLK, ...SAGA_FOES, ...SAGA_BOSSES, ...SAGA_FOLK };
+export const FOES = { rampant, errant, chevalier, ...WORLD_FOES, ...TREIZE_FOES, ...BOSSES, ...TREIZE_BOSSES, ...FOLK, ...LATE_FOLK, ...SAGA_FOES, ...WATCHERS, ...SAGA_BOSSES, ...SAGA_FOLK };

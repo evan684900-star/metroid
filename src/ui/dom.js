@@ -44,4 +44,10 @@ export function formatTime(seconds) {
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
 }
 
+/** 1:02:03.4 : pour les chronos. */
+export function clock(seconds) {
+  const tenths = Math.floor(seconds * 10 + 1e-6), s = Math.floor(tenths / 10), m = Math.floor(s / 60), two = (n) => String(n).padStart(2, '0');
+  return `${m >= 60 ? `${Math.floor(m / 60)}:${two(m % 60)}` : m}:${two(s % 60)}.${tenths % 10}`;
+}
+
 export const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;

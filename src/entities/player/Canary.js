@@ -35,6 +35,7 @@ export class Canary {
     this.flown = 0;
     this.x = this.player.x + this.way.x * 10; this.y = this.player.y - 26;
     audio.play('envol');
+    this.scene.effects.spell('plumes', this.x, this.y, 'or', { scale: 0.45, power: 0.3 });
     bus.emit('cast', { id: 'canari', on: true, seconds: 3 });
     return true;
   }

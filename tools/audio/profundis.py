@@ -15,6 +15,8 @@ import numpy as np
 
 from compose import (ROOT, SR, I, Mix, arpeggio, bass, bass_spic, bell, cello, cello_spic, chord, flute, glock, gong, hall, harp, horn, line, master, n, oboe,
                      organ, pad, piano, roll, solo, timpani, trombone, viola, viola_spic, violin_spic, violins, write)
+import vcsl  # noqa: E402
+from vcsl import hit  # noqa: E402
 from regions import (bass_pizz, bassoon, cello_pizz, clarinet, fade_out, full, marimba, muted, pluck, tremble, trumpet, tuba, tubular, violin_pizz, xylophone)
 from treizieme import gust, harmon, horn_short, piccolo_short, short, trombone_short, trumpet_short, tuba_short, viola_pizz
 
@@ -132,6 +134,11 @@ def fosse():
     line(m, oboe, 'E5:2 D5:1 B4:4', 98, 1.0, 0.20, 0.3, 0.8, attack=0.3)
     for k, at in (('E5', 5), ('B5', 22), ('F5', 29), ('E6', 46), ('B4', 66), ('E5', 95)):
         bell(m, n(k), at, 0.09, 0.6 * np.sin(at))
+    # Un harmonica, dans la salle d'attente de la cage. Et l'enclume du maréchal, deux galeries plus loin.
+    line(m, vcsl.harmonica, 'E4:3 G4:1 F#4:2 E4:2 B3:5 -:2 C4:2 B3:1 A3:2 B3:5', 26, 1.0, 0.24, -0.4, 0.75, attack=0.2)
+    line(m, vcsl.harmonica, 'G4:2 F4:1 E4:4 -:1 D4:1 E4:4', 88, 1.0, 0.20, -0.4, 0.8, attack=0.2)
+    for i in range(18):
+        hit(m, vcsl.anvil[i % 3], i * 6 + (0.0 if i % 3 else 2.0), 0.045 + 0.025 * (i % 3 == 0), 0.65, 0.9)
     return m.render(hall(5.2, bright=4200), loop=True, wet=1.05)
 
 
@@ -163,6 +170,13 @@ def mer():
     line(m, solo, 'C5:5 B4:1 A4:4 -:2 C5:3 D5:3 E5:5 -:1 E5:4 D5:2 C5:2 B4:4 -:1 A4:3 B4:4 A4:3', 6 * wave + 2 * beat, beat, 0.38, -0.2, 0.7, attack=0.2)
     # La lune, en mineur, si lente qu'on la prend pour le vent
     line(m, flute, 'A4:4 A4:4 A4:4 B4:4 C5:8 B4:8 A4:4 C5:4 B4:4 B4:4 A4:10', 7 * wave + 6 * beat, beat, 0.15, 0.4, 0.95, attack=0.8)
+    # Des galets qui roulent, et une cithare qui tremble comme de la lumière sous l'eau.
+    for i in range(waves):
+        hit(m, vcsl.sea[i % 3], i * wave + 1.5 * beat, 0.12, 0.4 * np.sin(i), 0.4, 8.2)
+        if i % 2:
+            notes = chord(harmony[i])
+            for j, x in enumerate((2, 3, 4, 3)):
+                pluck(m, vcsl.tranh, notes[x] + 12, i * wave + (4 + j * 0.5) * beat, 0.17 - 0.02 * j, -0.55, 0.65, 2.2)
     return m.render(hall(5.6, seed=9, bright=4600), loop=True, wet=1.1)
 
 
@@ -194,6 +208,9 @@ def corons():
     for i in range(26):                                            # la neige ne tombe pas en mesure
         bell(m, n(['E6', 'C6', 'A5', 'B5', 'E5', 'A6'][(i * 5) % 6]), 1.5 + i * 4.31 + 0.9 * np.sin(i * 1.7), 0.055, 0.8 * np.sin(i * 2.3))
     knocks(m, 15.4 * bar, 0.2, 0.6, far=True, pan=0.5)
+    # Un gamin, sur le seuil, avec l'harmonica de son père.
+    line(m, vcsl.harmonica, 'E4:2 A4:1 C5:3 B4:2 A4:1 G4:3 A4:2 C5:1 B4:2 G#4:1 A4:5 -:1', 24 * bar, beat, 0.24, 0.45, 0.6, attack=0.08)
+    line(m, vcsl.harmonica, 'A4:2 A4:1 A4:2 B4:1 C5:3 B4:3 A4:2 C5:1 B4:2 B4:1 A4:5 -:1', 40 * bar, beat, 0.24, 0.45, 0.6, attack=0.08)
     return m.render(hall(3.6, bright=4400), loop=True, wet=0.95)
 
 
@@ -223,6 +240,11 @@ def clocher():
     line(m, violins, 'F5:4 A5:4 G5:4 F5:4 E5:8 C5:4 E5:4 F5:6 -:2', 32 * toll, b, 0.30, -0.4, 0.7, attack=0.5)
     line(m, flute, 'A4:1 A4:1 A4:1 B4:1 C5:2 B4:2 -:8', 28 * toll, b, 0.26, 0.35, 0.8, attack=0.12)      # à moitié seulement : la corde casse là
     line(m, flute, 'C5:1 C5:1 C5:1 D5:1 E5:2 D5:2', 40 * toll, b, 0.30, 0.35, 0.8, attack=0.12)
+    # Les petites cloches à main : elles jouent ce que la grande n'ose pas.
+    for t in range(12, tolls, 2):
+        notes = chord(harmony[t // 4])
+        for j, x in enumerate((3, 2, 1) if t % 4 else (1, 2, 3)):
+            pluck(m, vcsl.chimes, notes[x] + 12, t * toll + (0.5 + j) * toll / 3, 0.15, -0.6 + 0.6 * j, 0.75, 3.2)
     return m.render(hall(5.8, seed=11, bright=6200), loop=True, wet=1.0)
 
 
@@ -273,6 +295,11 @@ def mure():
     line(m, muted, 'B3:3 C4:1 B3:4 -:2 A3:3 G3:1 F3:2 E3:5', 77, 1.1, 0.16, -0.4, 0.95, attack=0.6)
     for at, k in ((11, 'F4'), (23.5, 'B3'), (36, 'E4'), (54, 'C5'), (68, 'F4'), (88, 'E5'), (99, 'B3')):
         m.add(piano.note(n(k), 5, attack=0.004, release=3), at, 0.26, 0.4 * np.sin(at), 0.85)
+    # Une boîte à pouces derrière le mur du fond. Trois notes, jamais la quatrième.
+    for i, at in enumerate((9, 22, 34.5, 48, 61, 75, 86.5, 97)):
+        for j, k in enumerate(chord(('E4 F4 B4', 'B4 F4 E4', 'E4 G4 F4', 'C5 B4 E4')[i % 4])):
+            pluck(m, vcsl.kalimba, k, at + j * 0.62, 0.24, -0.6 if i % 2 else 0.6, 0.85, 2)
+    m.add(vcsl.glasses.note(n('E5'), 9, attack=4, release=4), 50, 0.10, 0.3, 0.95)
     return m.render(hall(6.2, seed=21, bright=3000), loop=True, wet=1.15)
 
 
@@ -307,6 +334,13 @@ def envers():
     line(m, horn, 'C4:8 Eb4:8 F4:8 G4:6 -:2', 20 * 4 * beat, beat, 0.24, 0.45, 0.85, attack=0.9)
     for i in range(16):
         bell(m, n(['C6', 'G6', 'Eb6', 'Bb5', 'D6'][(i * 2) % 5]), 3 + i * 6.3 + np.sin(i), 0.06, 0.7 * np.sin(i * 1.3))
+    # Un archet sur du verre : on ne sait pas dans quel sens il va, lui non plus.
+    line(m, vcsl.vibes_bowed, 'C4:8 Eb4:8 G4:8 F4:8', 2 * 4 * beat, beat, 0.24, 0.4, 0.85, attack=1.6)
+    line(m, vcsl.psaltery, 'G5:3 F5:1 Eb5:4 D5:2 C5:2 G4:4', 8 * 4 * beat, beat, 0.15, -0.55, 0.85, attack=0.3)
+    line(m, vcsl.psaltery, 'C5:4 Bb4:2 G4:2 Ab4:4 G4:4', 24 * 4 * beat, beat, 0.15, -0.55, 0.85, attack=0.3)
+    for i in range(8):
+        k = chord(harmony[(i * 7 // 4) % 7])[2]
+        back(vcsl.chimes, k + 12, (i * 3.5 + 2) * 4 * beat, 0.16, 0.6 * (-1) ** i, 2.6, 0.8)
     return m.render(hall(6.4, seed=31, bright=5800), loop=True, wet=1.15)
 
 

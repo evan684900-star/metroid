@@ -108,6 +108,7 @@ export const clocher = {
     ['martelet', 26, 160], ['martelet', 40, 160], ['gargouille', 48, 138], ['martelet', 30, 178], ['gargouille', 24, 170],
     ['martelet', 80, 128], ['gargouille', 54, 106], ['martelet', 28, 98], ['martelet', 12, 96], ['gargouille', 74, 95],
     ['gargouille', 32, 78], ['martelet', 16, 72], ['gargouille', 60, 48], ['martelet', 76, 64],
+    ['effraie', 52.6, 128], ['effraie', 66, 98], ['effraie', 21, 72], ['effraie', 18, 178], ['effraie', 66.6, 64],
   ],
   hints: [{ id: 'cloche', x: 28, y: 148, w: 24, h: 12 }],
   props: [

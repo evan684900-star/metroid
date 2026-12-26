@@ -1,4 +1,4 @@
-import { SPELLS, TINTS, hasGrand, spellOf } from '../art/magie.js';
+import { SPELLS, TINTS, hasGrand, onlyGrand, spellOf } from '../art/magie.js';
 import { DEPTH } from '../data/constants.js';
 import { settings } from '../core/settings.js';
 import { SLASH_FRAMES } from '../art/slash.js';
@@ -139,12 +139,20 @@ export class Effects {
    * Un sort (art/magie.js), centré sur (x, y) ou posé au sol selon l'effet. `tint` : un nom de couleur,
    * ou une couleur ; `flat` l'écrase, comme vu de biais ; `back` le glisse derrière les personnages.
    */
-  spell(name, x, y, tint = 'echo', { scale = 1, flat = 1, angle = 0, back = false, alpha = 1, power = 0.8 } = {}) {
-    const grand = scale > 1.45 && hasGrand(name), s = this.once(spellOf(this.scene, name, tint, grand), Math.round(x), Math.round(y), { depth: back ? DEPTH.player - 1 : DEPTH.glow, angle, add: !back });
+  spell(name, x, y, tint = 'echo', { scale = 1, flat = 1, angle = 0, flip = false, back = false, alpha = 1, power = 0.8 } = {}) {
+    const grand = onlyGrand(name) || (scale > 1.45 && hasGrand(name)), key = spellOf(this.scene, name, tint, grand);
+    if (!key) return null;
+    const s = this.once(key, Math.round(x), Math.round(y), { depth: back ? DEPTH.player - 1 : DEPTH.glow, angle, flip, add: !back });
     s.setOrigin(0.5, SPELLS[name].oy / 96).setScale(grand ? scale / 2 : scale, (grand ? scale / 2 : scale) * flat).setAlpha(alpha);
     if (grand && settings.is('flashes', 'off')) s.setAlpha(alpha * 0.45);
     if (power) this.scene.lighting.flash(x, y - (SPELLS[name].oy > 60 ? 24 : 0), { hue: (TINTS[tint] ?? [0, tint])[1], radius: 50 + scale * 60, power, life: 0.5 });
     return s;
+  }
+
+  /** Le sort d'un gardien, le sien et à ses couleurs : derrière lui quand il le prépare, devant quand il change. */
+  charm(boss, { scale = 2.4, back = false, alpha = 1, tint = boss.stats.ichor[0] } = {}) {
+    const { magic } = boss.stats, standing = SPELLS[magic].oy > 60, { x, y } = boss.heart;
+    return this.spell(magic, x, standing ? boss.field.floor + 2 : y, tint, { scale, back, alpha });
   }
 
   slash(player, move, id, scale = 1) {

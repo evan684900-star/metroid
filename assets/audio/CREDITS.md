@@ -13,13 +13,20 @@ marimba, cloches tubulaires, cymbales, timbales, gong et grelots de traîneau (l
 jouent en *spiccato* : une note, un coup d'archet sec. Pour la treizième heure s'ajoutent les
 *pizzicati* des violons et des altos, la trompette bouchée, et des bois et des cuivres piqués.
 
-Pendant les combats de gardiens, un groupe de rock rejoint l'orchestre (`tools/audio/rock.py` et
-`battles.py`) : batterie, basse et guitares saturées, à partir de coups et de notes enregistrés un par un,
-tous en CC0 sur [Freesound](https://freesound.org) :
+Chaque région a aussi son instrument à elle, qu'on n'entend nulle part ailleurs ou presque (`tools/audio/vcsl.py`),
+pris dans la [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0) : kalimba et ocarina
+dans la Forêt, enclume et harmonica dans les Mines, orgue de chambre et verres frottés dans la Cathédrale, vagues
+et carillon au Lac, clavecin et caisse claire au Royaume, flûte à bec et psaltérion aux Hauts Vents, crécelle et
+clavecin au Grand Rouage, saxophone et vibraphone dans la Ville, psaltérion et vibraphone à l'archet dans l'Envers,
+trống tranh vietnamien dans la Mer Noire, et l'harmonica encore dans la Fosse, aux Corons et au Théâtre.
 
-- guitare : *DIY birch guitar single notes*, de **ntnvsl** (pack 34051) ;
-- batterie : *Drums Kit Summer 2020*, de **Uberproduktion** (pack 29790), et *Drumset 1shots, Sonor
-  Powerstation*, de **xaq9000** (pack 31213).
+Pendant les combats de gardiens, un groupe de rock rejoint l'orchestre (`tools/audio/rock.py` et
+`battles.py`). Chaque coup et chaque note ont été enregistrés un par un, tous en CC0 :
+
+- batterie : [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums), de **Karoryfer Samples** ;
+- le petit « clac » de la grosse caisse : *Drumset 1shots, Sonor Powerstation*, de **xaq9000** (Freesound, pack 31213) ;
+- basse : [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass), de **Karoryfer Samples** ;
+- guitares : *DIY birch guitar single notes*, de **ntnvsl** ([Freesound](https://freesound.org), pack 34051).
 
 Les actes III et IV reposent sur deux airs réels, tous deux dans le domaine public :
 
@@ -58,7 +65,7 @@ Séparés pendant tout le jeu, les deux airs finissent joués en même temps, l'
 
 ## Bruitages et ambiance
 Prises de [freesound.org](https://freesound.org), découpées et mixées par
-`tools/audio/effects.py` et, pour la treizième heure (`heures.mp3`), `tools/audio/treizieme-heure.py`. Licence CC0 vérifiée sur la page de chaque son.
+`tools/audio/effects.py`, `treizieme-heure.py` pour la treizième heure (`heures.mp3`) et `guet.py` pour les guetteurs (`guet.mp3`). Licence CC0 vérifiée sur la page de chaque son.
 Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises, ralenties, retournées ou superposées.
 
 | Usage | Prise | Auteur |
@@ -168,3 +175,14 @@ Les voix des nouvelles créatures et des boss sont faites avec les mêmes prises
 | treuil de la cage | [winch and metallic chain.wav](https://freesound.org/people/vestibule-door/sounds/669695/) | vestibule-door |
 | treuil de la cage | [old elevator.mp3 by ZHRØ](https://freesound.org/people/ZHR%C3%98/sounds/516082/) | ZHR%C3%98 |
 | sifflet du porion | [TEVENY_Manuel_2019_whistle.wav](https://freesound.org/people/iut_Paris8/sounds/466801/) | iut_Paris8 |
+| l’urne | [Breaking pot short](https://freesound.org/people/anna_bliss/sounds/810043/) | anna_bliss |
+| la girandole | [0005_Crystal Lamp with Swing Front.wav](https://freesound.org/people/Andreas.Mustola/sounds/84526/) | Andreas.Mustola |
+| la girandole, sa chute | [Shattering Chandelier.mp3](https://freesound.org/people/matt_ratz/sounds/541601/) | matt_ratz |
+| le matou | [Cat Growling and Hissing](https://freesound.org/people/dinoroki/sounds/679954/) | dinoroki |
+| le matou qui feule | [catHisses1.wav](https://freesound.org/people/Zabuhailo/sounds/146963/) | Zabuhailo |
+| le matou qui feule | [Angry cat](https://freesound.org/people/xiwire/sounds/500349/) | xiwire |
+| le matou qui bondit | [Cat Call (Meow)](https://freesound.org/people/Jofae/sounds/362953/) | Jofae |
+| le matou, sa mort | [Cat Purr](https://freesound.org/people/msalvado/sounds/509524/) | msalvado |
+| l’effraie | [Barn Owl Hiss 2.aiff](https://freesound.org/people/Proxmo_Kashacir/sounds/583544/) | Proxmo_Kashacir |
+| l’effraie, sa mort | [Bird - Tawny owl, female](https://freesound.org/people/Vrymaa/sounds/735744/) | Vrymaa |
+| l’étançon | [SFX2 - rocking chair creak.wav](https://freesound.org/people/JK129645/sounds/547466/) | JK129645 |

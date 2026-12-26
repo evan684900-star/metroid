@@ -108,6 +108,7 @@ export const ville = {
   foes: [
     ['ombre', 60, 58], ['ombre', 75, 58], ['reverbere', 82, 45], ['ombre', 91, 58], ['reverbere', 101, 51], ['ombre', 108, 58], ['ombre', 123, 58], ['reverbere', 149, 50],
     ['ombre', 78, 26], ['reverbere', 115, 23], ['ombre', 92, 26], ['ombre', 108, 26], ['ombre', 77, 74], ['ombre', 100, 75], ['reverbere', 99, 75], ['ombre', 122, 78], ['ombre', 146, 75], ['ombre', 48, 75],
+    ['matou', 65, 49], ['matou', 97, 51], ['matou', 116.4, 43], ['matou', 124, 26], ['matou', 67.6, 78], ['matou', 109, 78],
   ],
   hints: [{ id: 'braise', x: 47, y: 50, w: 6, h: 8, item: 'braise' }],
   props: [

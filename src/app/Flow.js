@@ -4,6 +4,7 @@ import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { pc } from '../core/platform.js';
 import { wait } from '../ui/dom.js';
+import { Nights } from '../systems/Nights.js';
 
 /** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du chapitre. */
 export class Flow {
@@ -22,6 +23,9 @@ export class Flow {
       play: (slot) => this.play(slot),
       resume: () => this.resume(),
       voyage: (goal) => { this.resume(); bus.emit('voyage', goal); },
+      night: (kind) => { this.resume(); bus.emit('night-begin', kind); },
+      nightAgain: () => this.#fromNight((scene) => Nights.wake(scene, this.lastNight)),
+      nightOver: () => this.#fromNight((scene) => Nights.wake(scene)),
       lantern: () => this.#askLantern(),
       quit: () => this.quitToMenu(),
       keepExploring: () => this.keepExploring(),
@@ -33,6 +37,7 @@ export class Flow {
     bus.on('entered', () => { this.roaming = false; this.landed?.(); if (this.owed) { this.owed = false; this.pause(); } });
     bus.on('pause-request', (screen) => this.pause(screen));
     bus.on('chapter-end', (info) => this.ending(info));
+    bus.on('night-end', (told) => this.#nightEnd(told));
     bus.on('intro-end', () => this.#afterIntro());
     bus.on('cinema', (on) => { if (this.state === 'playing') { input.clear(); input.enabled = !on; } });
     window.addEventListener('blur', () => this.pause());
@@ -144,6 +149,31 @@ export class Flow {
       const there = this.#arrival();
       this.#world.story.resume();
       this.state = 'playing';
+      return there;
+    });
+  }
+
+  // --- Les nuits -------------------------------------------------------------------------
+
+  /** Le dernier gardien est tombé, ou Eon : le bilan, sur fond de nuit. */
+  #nightEnd(told) {
+    if (this.state !== 'playing') return;
+    this.state = 'ending';
+    this.lastNight = told.kind;
+    input.enabled = false;
+    input.clear();
+    audio.music('titre', { fade: 2 });
+    this.ui.night(told);
+  }
+
+  #fromNight(leave) {
+    if (this.state !== 'ending') return undefined;
+    return this.#transition(() => {
+      this.ui.close();
+      const there = this.#arrival();
+      leave(this.#world);
+      this.state = 'playing';
+      input.enabled = true;
       return there;
     });
   }

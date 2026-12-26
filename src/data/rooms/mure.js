@@ -96,6 +96,7 @@ export const mure = {
     ['meche', 166, 36], ['meche', 137, 36], ['estoupee', 152, 35], ['meche', 132, 36],
     ['meche', 107, 20], ['meche', 96, 20], ['estoupee', 80, 19], ['meche', 64, 20], ['meche', 44, 20],
     ['estoupee', 116, 92], ['meche', 96, 92], ['meche', 74, 92], ['estoupee', 50, 92], ['meche', 30, 92], ['meche', 106, 62], ['estoupee', 34, 62],
+    ['etancon', 169, 36], ['etancon', 101, 20], ['etancon', 38.6, 20], ['etancon', 100, 92], ['etancon', 26, 62],
   ],
   hints: [{ id: 'canari', x: 174, y: 24, w: 24, h: 12, item: 'canari' }],
   props: [

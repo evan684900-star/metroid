@@ -56,6 +56,8 @@ import { Explorer } from '../systems/Explorer.js';
 import { Arena } from '../systems/Arena.js';
 import { Story } from '../systems/Story.js';
 import { Progress } from '../systems/Progress.js';
+import { Nights } from '../systems/Nights.js';
+import { Feats } from '../systems/Feats.js';
 import { Keeper } from '../systems/Keeper.js';
 import { Quests } from '../systems/Quests.js';
 import { perk } from '../systems/Perks.js';
@@ -88,13 +90,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute ; `resumed` : partie reprise. */
-  create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false } = {}) {
+  create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false, drowsy = null } = {}) {
     const { room, dream, flipped } = this, { theme } = room, { data } = save;
     // Le royaume est fini, dans un sens ou dans l'autre : la treizième heure peut sonner.
     const struck = !dream && !flipped && !!data.ending && data.bosses.includes('coeur') && !data.flags.treize;
     if (struck) { data.flags.treize = true; save.commit(); }
     if (data.bosses.includes('hier')) audio.late(3);
-    else if (data.bosses.includes('coeur')) audio.late(2);
+    else audio.late(data.bosses.includes('coeur') ? 2 : 1);
     settleRoom(this, room);
     repaint(this.textures);
     this.arena = null;
@@ -175,6 +177,7 @@ export class GameScene extends Phaser.Scene {
     else if (dream) this.story.pass(arrive, arriving);
     else if (arriving) (arriving.first ? this.story.film(arrive, arriving) : this.story.pass(arrive, arriving)).then(() => this.story.announce());
     else if (back) this.story.film(reborn).then(() => this.player.shield(RETURN, 'retour'));
+    else if (drowsy) this.time.delayedCall(700, () => Nights.begin(this, drowsy));
     else this.time.delayedCall(900, () => this.story.announce());
     this.events.once('create', () => bus.emit('entered'));
     this.time.delayedCall(2500, () => foresee(room));
@@ -272,6 +275,7 @@ export class GameScene extends Phaser.Scene {
     this.explorer.update(player);
     this.quests.update(dt, this.busy || this.arena?.state === 'fight');
     this.keeper.update(dt);
+    this.#clock(dt);
     this.decor.update(time, dt, player);
 
     // Devant la Grande Porte, la caméra lève les yeux ; ailleurs, elle suit le regard d'Eon.
@@ -281,6 +285,14 @@ export class GameScene extends Phaser.Scene {
     this.#syncCamera(time);
     const { scrollX, scrollY } = this.cameras.main;
     this.weather.update(dt, scrollX, scrollY, player);
+  }
+
+  /** Le chrono et les exploits. */
+  #clock(dt) {
+    if (!this.dream) Feats.update(dt);
+    if ((this.beat = (this.beat ?? 0) - dt) > 0) return;
+    this.beat = 0.09;
+    bus.emit('tick', { night: this.dream?.night ?? null });
   }
 
   /** Basculer dans la salle jumelle. */
@@ -384,9 +396,10 @@ export class GameScene extends Phaser.Scene {
     player.on('stepped', (speed) => { if (speed > 110 || player.wading) kick(2); });
     const ghosts = () => this.trail.ghosts;
     player.on('dodge', () => { kick(8); effects.ghost(player.figure, ghosts()?.[0] ?? 0x4d5f8f, 0.4); this.trail.puff(player.x, player.y - 12, 7, 20); });
-    player.on('dash', () => { effects.wisps.emitParticleAt(player.x, player.y - 18, 14); this.weather.gust(player.x + player.facing * 40, player.y - 18, player.facing * 170, 0, 90); });
+    player.on('dash', () => { effects.spell('trait', player.x + player.facing * 14, player.y - 18, 'faille', { scale: 1.1, flip: player.facing < 0, power: 0.4 }); effects.wisps.emitParticleAt(player.x, player.y - 18, 14); this.weather.gust(player.x + player.facing * 40, player.y - 18, player.facing * 170, 0, 90); });
     player.on('dashing', () => { if (trail++ % 2 === 0) { const [a, b] = ghosts() ?? [0x8f5fd0, 0x4fd0c8]; effects.ghost(player.figure, trail % 4 ? a : b); } });
-    player.on('doubled', () => { effects.wisps.emitParticleAt(player.x, player.y, 12); effects.ring(player.x, player.y, 'glow-cold', 0.8); this.trail.puff(player.x, player.y, 6, 16); });
+    player.on('doubled', () => { effects.wisps.emitParticleAt(player.x, player.y, 12); effects.spell('poussiere', player.x, player.y, 'echo', { scale: 0.5, back: true, power: 0.4 }); this.trail.puff(player.x, player.y, 6, 16); });
+    player.on('sailed', (lifted) => effects.spell('elan', player.x, player.y + 4, 'echo', { scale: lifted ? 1 : 0.6, back: true, power: 0.3 }));
     player.on('sliding', (side) => { if (Math.random() < 0.3) effects.puffs.emitParticleAt(player.x + side * 6, player.y - 6, 1); });
     player.on('died', () => story.fall());
 
@@ -398,6 +411,8 @@ export class GameScene extends Phaser.Scene {
     const offWield = bus.on('wield', (id) => this.wield(id));
     const offDress = bus.on('dress', () => this.#redress());
     const offSewn = bus.on('sewn', () => { player.vitals.fit(); this.companion.wear(save.data.worn); });
+    const offHurt = bus.on('hurt', () => { if (this.arena?.fighting) this.arena.hits++; });
+    const offNight = bus.on('night-begin', (kind) => Nights.begin(this, kind));
     const offVoyage = bus.on('voyage', (goal) => story.voyage(goal));
     lens(this, () => {
       this.backdrop.resize();
@@ -407,6 +422,6 @@ export class GameScene extends Phaser.Scene {
       this.rig.snap();
       this.#syncCamera(this.time.now);
     });
-    this.events.once('shutdown', () => { for (const off of [offSettings, offPace, offWield, offDress, offSewn, offVoyage]) off(); effects.reset(); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
+    this.events.once('shutdown', () => { for (const off of [offSettings, offPace, offWield, offDress, offSewn, offVoyage, offHurt, offNight]) off(); effects.reset(); bus.emit('hint', null); bus.emit('prompt', null); bus.emit('inscription', null); });
   }
 }

@@ -41,8 +41,8 @@ export class Powers {
       player.cast('cast', power.pause);
       audio.play('onde');
       const x = player.x + player.facing * 16, y = player.y - 20;
+      scene.effects.spell('souffle', x, y, 'echo', { scale: 0.8, flat: 1.3, power: 0 });
       scene.effects.spell('anneau', x, y, 'echo', { scale: 0.62, flat: 1.5, power: 0 });
-      scene.effects.spell('sceau', x - player.facing * 10, y, 'echo', { scale: 0.7, back: true, power: 0 });
       const sprite = scene.add.sprite(x, y, 'wave').setDepth(DEPTH.fx + 1).setFlipX(player.facing < 0).setScale(0.6).play('wave');
       this.waves.push({ sprite, dir: player.facing, life: power.life, struck: new Set(), light: scene.lighting.add({ hue: HUE.sorts, x, y, radius: 80, power: 0.9 }) });
     } else if (id === 'griffe') {
@@ -50,20 +50,20 @@ export class Powers {
       player.shield(0.2, 'griffe');
       audio.play('griffe');
       scene.effects.once('rift', player.x + player.facing * 34, player.y - 24, { depth: DEPTH.player + 2, flip: player.facing < 0 });
-      scene.effects.spell('eclat', player.x + player.facing * 40, player.y - 24, 'faille', { scale: 1.15 });
+      scene.effects.spell('entaille', player.x + player.facing * 40, player.y - 24, 'faille', { scale: 1.1, flip: player.facing < 0 });
       this.cuts = { clock: 0, done: 0, dir: player.facing };
     } else if (id === 'suspens') {
       player.cast('receive', power.pause);
       scene.still.start(power.lasts + perk('still'));
       scene.effects.ring(player.x, player.y - 20, 'glow-cold', 5);
-      scene.effects.spell('sceau', player.x, player.y - 20, 'lune', { scale: 2.6, back: true });
+      scene.effects.spell('rosace', player.x, player.y - 20, 'lune', { scale: 2.6, back: true, alpha: 0.8 });
     } else if (id === 'double') {
       this.double.press();
     } else {
       player.cast('receive', power.pause);
       scene.vision.start(power.lasts);
       scene.effects.ring(player.x, player.y - 20, 'glow-warm', 2.4);
-      scene.effects.spell('sceau', player.x, player.y - 20, 'or', { scale: 1.8, back: true });
+      scene.effects.spell('oeil', player.x, player.y - 30, 'or', { scale: 1.4, back: true });
     }
   }
 
@@ -79,7 +79,7 @@ export class Powers {
     const { grid } = scene.terrain, tx = Math.floor((sprite.x + w.dir * 12) / 16), ty = Math.floor(sprite.y / 16);
     if (w.life > 0 && !grid.solid(tx, ty) && !scene.barriers.stops(sprite.x + w.dir * 12, sprite.y)) return true;
     scene.effects.burst(sprite.x, sprite.y, [0xaef5e6, 0x4fd0c8, 0x1f7d92], 8);
-    scene.effects.spell('sceau', sprite.x, sprite.y, 'echo', { scale: 0.75 * big });
+    scene.effects.spell('souffle', sprite.x, sprite.y, 'echo', { scale: 0.8 * big });
     scene.lighting.remove(w.light);
     sprite.destroy();
     return false;
@@ -114,7 +114,7 @@ export class Powers {
     if (!vitals.spend(FOCUS.cost)) return;
     this.combat.mend(FOCUS.heal + perk('balm'));
     scene.effects.ring(player.x, player.y - 18);
-    scene.effects.spell('colonne', player.x, player.y, 'echo', { scale: 0.8 });
+    scene.effects.spell('etincelles', player.x, player.y - 22, 'seve', { scale: 0.9 });
     audio.play('repos', { near: 0.7 });
   }
 }

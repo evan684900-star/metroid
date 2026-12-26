@@ -2,11 +2,13 @@
 
 Toutes les images sont fabriquées par les outils du dossier `tools/`, sauf l'origine des sorts.
 
-## Les sorts (`magie.png`)
+## Les sorts (dossier `magie/`)
 
-Les formes viennent de cinq effets d'exemple livrés avec **Effekseer** (dépôt EffekseerForWebGL,
-dossier `tests/Resources`) : ToonHit, Light, ToonWater, Cure1 et Arrow1. Ils ont été rendus image par
-image, puis refaits en pixels : 96 × 96, quatre tons, nos couleurs. Rien d'Effekseer n'est chargé par le jeu.
+Les formes viennent d'effets d'exemple d'**Effekseer**, dessinés par NextSoft, Pierre, AndrewFM, Suzuki (ICS) et
+l'équipe d'Effekseer : une trentaine d'effets du dépôt principal et cinq de celui d'EffekseerForWebGL (ToonHit, Light,
+ToonWater, Cure1, Arrow1). Ils ont été joués dans le vrai moteur (`tools/magie/rendre.mjs`), photographiés image par
+image, puis refaits en pixels, quatre tons, nos couleurs (`tools/magie/pixels.py`). Rien d'Effekseer n'est chargé par
+le jeu.
 
 - https://effekseer.github.io · https://github.com/effekseer/EffekseerForWebGL
 - Le dépôt principal d'Effekseer place ses effets d'exemple sous CC0 ; EffekseerForWebGL est sous licence MIT :

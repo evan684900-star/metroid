@@ -7,21 +7,22 @@ import { PowersPage } from './PowersPage.js';
 import { CharmsPage } from './CharmsPage.js';
 import { WardrobePage } from './WardrobePage.js';
 import { LorePage } from './LorePage.js';
+import { FeatsPage } from './FeatsPage.js';
 import { h, badge } from '../dom.js';
 
-const PAGES = [['map', 'Carte', 'carte'], ['quests', 'Quêtes', 'quetes'], ['bag', 'Inventaire', 'sac'], ['arms', 'Armes', 'epee'], ['powers', 'Pouvoirs', 'onde'], ['charms', 'Talismans', 'fil'], ['wardrobe', 'Garde-robe', 'habit'], ['lore', 'Mémoire', 'memoire']];
+const PAGES = [['map', 'Carte', 'carte'], ['quests', 'Quêtes', 'quetes'], ['bag', 'Inventaire', 'sac'], ['arms', 'Armes', 'epee'], ['powers', 'Pouvoirs', 'onde'], ['charms', 'Talismans', 'fil'], ['wardrobe', 'Garde-robe', 'habit'], ['lore', 'Mémoire', 'memoire'], ['feats', 'Exploits', 'laurier']];
 export const NOTEBOOK = PAGES.map(([name]) => name);
 
-/** Le carnet d'Eon : huit pages, des onglets en haut, et on tourne avec les gâchettes ou les touches voisines. */
+/** Le carnet d'Eon : neuf pages, des onglets en haut, et on tourne avec les gâchettes ou les touches voisines. */
 export class Notebook {
-  constructor(screens, bar, open, where, voyage) {
+  constructor(screens, bar, open, where, voyage, night) {
     this.screens = screens;
     this.bar = bar;
     this.where = where;
     this.last = 'quests';
     this.map = new MapScreen(screens.get('map'), voyage);
     this.pages = { quests: new QuestPage(screens.get('quests')), bag: new BagPage(screens.get('bag')), arms: new ArmsPage(screens.get('arms')), powers: new PowersPage(screens.get('powers')),
-      charms: new CharmsPage(screens.get('charms'), () => where().dueling), wardrobe: new WardrobePage(screens.get('wardrobe')), lore: new LorePage(screens.get('lore')) };
+      charms: new CharmsPage(screens.get('charms'), () => where().dueling), wardrobe: new WardrobePage(screens.get('wardrobe')), lore: new LorePage(screens.get('lore')), feats: new FeatsPage(screens.get('feats'), night) };
     this.tabs = new Map(PAGES.map(([name, label, sign]) => [name, h('button', { type: 'button', 'data-tab': name, onclick: () => { if (this.name !== name) { audio.play('page'); open(name); } } }, badge(sign), h('span', {}, label))]));
     bar.querySelector('div').append(...this.tabs.values());
     this.flip = (step) => { const i = NOTEBOOK.indexOf(this.name); audio.play('page'); open(NOTEBOOK[(i + step + NOTEBOOK.length) % NOTEBOOK.length]); };

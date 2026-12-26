@@ -231,10 +231,28 @@ d'un ennemi ordinaire, avec un nom, une musique, et une seule idée en plus : la
 racines qui repoussent dans ses pas, le plafond qui répond, le comédien qui se relève quand on l'a cru mort.
 Tombé, il laisse une parure introuvable en boutique, et un ennemi ordinaire reprend son poste.
 
+## Les guetteurs
+Six ennemis (`src/data/guet.js`) pour les régions qui n'en avaient que deux sortes. Tous ont l'air d'autre chose
+tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui :
+- **l'urne à pattes** (Seuil) bondit, puis se referme : fermée, elle ne craint rien ;
+- **la girandole** (Seuil) tombe du plafond sur qui passe dessous, et remonte se pendre ;
+- **le matou** (Ville) n'attaque que dans le dos. Regarde-le, il fait sa toilette ;
+- **l'effraie** (Clocher) fauche en arc, sans un bruit avant le cri ;
+- **l'étançon** (Quartier Muré), un étai qui en a assez : ses jambes arrêtent la lame, son pied planté non ;
+- **le renversé** (Envers), un sablier qui change de plafond quand son sable est écoulé.
+
+## Rejouer
+- **Les exploits** (`src/data/feats.js`) : trente-quatre, comptés pour le joueur et non pour une partie
+  (`src/core/records.js`) ; effacer une partie ne les efface pas. Quatre donnent une parure.
+- **La Longue Nuit** (`src/systems/Nights.js`) : tous les gardiens déjà vaincus, à la file, avec un peu de vie rendue
+  entre deux. C'est un rêve : la partie ne bouge pas. **La Nuit noire** refait la même en plus dur.
+- **Le chrono** (options) : le temps de la partie, et l'écart avec son meilleur passage à chaque gardien.
+
 ## Les sorts
-Sceaux, colonnes, gerbes, étoiles et anneaux viennent d'effets d'exemple [Effekseer](https://github.com/effekseer/Effekseer),
+Vagues, lames, plumes, éclairs et tous les autres viennent d'effets d'exemple [Effekseer](https://github.com/effekseer/Effekseer),
 libres d'emploi, joués dans le vrai moteur, photographiés image par image, puis réduits en pixel art avec
-quatre tons par couleur (`tools/magie`). Ils habillent les pouvoirs, les renvois parfaits et les gardiens.
+quatre tons par couleur (`tools/magie`). Chaque pouvoir a le sien, et chaque gardien aussi : on reconnaît qui
+frappe à la lumière qu'il fait.
 Provenance exacte : `assets/art/CREDITS.md`.
 
 ## L'histoire (attention, tout est raconté ici)

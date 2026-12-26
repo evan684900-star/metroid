@@ -81,7 +81,7 @@ export class Hearths {
       const near = (x, y, r = 20) => Math.abs(player.x - x) < r && Math.abs(player.y - y) < 34;
       const source = this.list.some((h) => h.burning && near(h.px, h.py)) || story.lanterns.some((l) => l.lit && near(l.x, l.y));
       if (source && this.flame < total - 0.5) {
-        if (this.flame < total * 0.6) { audio.play('flamme'); effects.sparks.emitParticleAt(player.x, player.y - 36, 12); }
+        if (this.flame < total * 0.6) { audio.play('flamme'); effects.sparks.emitParticleAt(player.x, player.y - 36, 12); effects.spell('brasier', player.x, player.y - 34, 'or', { scale: 0.7 }); }
         this.flame = total;
       }
       if (this.burning) for (const h of this.list) if (!h.burning && near(h.px, h.py, 24)) this.#kindle(h);

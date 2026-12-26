@@ -151,6 +151,12 @@ Tournés vers la **droite**, une planche chacun dans `assets/art/`.
 | Estoupée, `estoupee.png` | 80×64, pieds (36, 56) | `idle` 0-7 · `walk` 8-15 · `wind` 16-20 · `engulf` 21-25 · `hold` 26-31 · `hurt` 32-33 · `death` 34-41 |
 | Index, `index.png` | 74×46, pieds (32, 38) | `idle` 0-7 · `walk` 8-15 · `wind` 16-19 · `poke` 20-24 · `leap` 25-27 · `hurt` 28-29 · `death` 30-36 |
 | Celui qui tombe, `chute.png` | 64×98, pieds (32, 74) | `idle` 0-7 · `wind` 8-11 · `fall` 12-15 · `hurt` 16-17 · `death` 18-24 |
+| Urne à pattes, `urne.png` | 72×72, pieds (34, 60) | `idle` 0-7 · `still` 8-14 · `wake` 15-20 · `walk` 21-28 · `wind` 29-33 · `leap` 34-36 · `spit` 37-42 · `hide` 43-46 · `hurt` 47-49 · `death` 50-56 |
+| Girandole, `girandole.png` | 80×80, pieds (40, 60) | `idle` 0-7 · `wind` 8-13 · `fall` 14-17 · `crash` 18-22 · `climb` 23-28 · `hurt` 29-31 · `death` 32-38 |
+| Matou d’imprimerie, `matou.png` | 100×72, pieds (50, 62) | `idle` 0-9 · `lick` 10-17 · `walk` 18-25 · `run` 26-33 · `wind` 34-40 · `leap` 41-43 · `hiss` 44-49 · `hurt` 50-52 · `death` 53-60 |
+| Effraie, `effraie.png` | 120×96, pieds (58, 72) | `idle` 0-7 · `perch` 8-16 · `wake` 17-24 · `wind` 25-30 · `dive` 31-34 · `glide` 35-38 · `screech` 39-44 · `hurt` 45-47 · `death` 48-54 |
+| Étançon, `etancon.png` | 140×112, pieds (68, 100) | `still` 0-1 · `idle` 2-9 · `wake` 10-17 · `walk` 18-27 · `wind` 28-33 · `stomp` 34-42 · `squat` 43-47 · `jump` 48-49 · `hurt` 50-52 · `death` 53-60 |
+| Renversé, `renverse.png` | 80×80, pieds (40, 66) | `idle` 0-9 · `walk` 10-17 · `wind` 18-23 · `turn` 24-29 · `land` 30-34 · `strike` 35-41 · `hurt` 42-44 · `death` 45-52 |
 | **Le Porion**, `porion.png` | 214×172, pieds (92, 156) | `sleep` 0-0 · `rise` 1-7 · `idle` 8-15 · `walk` 16-23 · `draw` 24-28 · `sweep` 29-35 · `brace` 36-39 · `bash` 40-45 · `raise` 46-50 · `slam` 51-57 · `whistle` 58-64 · `stand2` 65-72 · `run2` 73-80 · `draw2` 81-84 · `cut2` 85-91 · `thrust2` 92-97 · `leap` 98-98 · `roar` 99-104 · `hurt` 105-106 · `kneel` 107-111 · `salute` 112-117 · `death` 118-123 |
 | **La Colère**, `colere.png` | 180×162, pieds (84, 142) | `sleep` 0-5 · `rise` 6-12 · `idle` 13-20 · `draw` 21-25 · `swing` 26-34 · `raise` 35-39 · `slam` 40-47 · `whirl` 48-55 · `cry` 56-61 · `hurt` 62-63 · `sob` 64-71 · `death` 72-79 |
 | **Le Grisou**, `grisou.png` | 168×156, pieds (78, 144) | `sleep` 0-5 · `rise` 6-13 · `idle` 14-21 · `wind` 22-26 · `clap` 27-33 · `breathe` 34-39 · `palm` 40-45 · `burn` 46-51 · `hurt` 52-53 · `death` 54-62 |

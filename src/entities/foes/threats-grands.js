@@ -98,7 +98,8 @@ export class Tide {
     Object.assign(this, { scene, x, floor, dir, speed, damage, height, end, clock: 0 });
     this.body = scene.add.graphics().setDepth(DEPTH.propsFront);
     // L'écume : une gerbe figée au plus haut, qui bouillonne à l'avant, et une autre dans son dos.
-    this.foam = [0, 1].map((i) => scene.add.sprite(x, floor + 3, spellOf(scene, 'geyser', 'faille'), 9).setOrigin(0.5, 0.8).setDepth(DEPTH.propsFront + 1 - i * 2).setBlendMode(i ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD));
+    const foam = spellOf(scene, 'geyser', 'faille');
+    this.foam = (foam ? [0, 1] : []).map((i) => scene.add.sprite(x, floor + 3, foam, 9).setOrigin(0.5, 0.8).setDepth(DEPTH.propsFront + 1 - i * 2).setBlendMode(i ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD));
     this.light = scene.lighting.add({ hue: 0xb07cf0, x, y: floor - 24, radius: 110, power: 0.9 });
     audio.play('splash', { near: 0.8, rate: 0.8 });
   }

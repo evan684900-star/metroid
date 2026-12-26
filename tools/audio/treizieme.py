@@ -11,6 +11,8 @@ import numpy as np
 
 from compose import (ROOT, SR, I, Mix, arpeggio, bass, bass_spic, bell, cello, cello_spic, chord, flute, glock, gong, hall, harp, horn, line, master, n, oboe,
                      organ, pad, piano, roll, solo, timpani, trombone, viola, viola_spic, violin_spic, violins, write)
+import vcsl  # noqa: E402
+from vcsl import hit  # noqa: E402
 from regions import (bass_pizz, bassoon, cello_pizz, clarinet, full, marimba, muted, pluck, tremble, trumpet, tuba, tubular, violin_pizz, xylophone)
 
 viola_pizz = I(ROOT, 'ViolaEnsPizz.sfz', sustain=False, shift=0)
@@ -79,6 +81,11 @@ def vents():
     for i in range(20):
         at = i * 4.73 + 0.8 * np.sin(i * 2.1) + 1
         bell(m, n(['A5', 'E6', 'B5', 'C#6', 'A6'][(i * 3) % 5]), at, 0.07, 0.7 * np.sin(i * 1.9))
+    # Une flûte de berger, face au vent. On n'en entend que ce qu'il veut bien laisser.
+    line(m, vcsl.recorder, 'A4:2 B4:1 C#5:4 E5:2 -:6 F#4:2 A4:1 B4:4 A4:2 -:6 E4:3 A4:3 G4:6', 14 * bar, beat, 0.24, 0.5, 0.8, attack=0.1)
+    line(m, vcsl.recorder, 'E5:1 D5:1 C5:1 B4:3 -:3 G4:1 A4:1 B4:1 D5:6', 43 * bar, beat, 0.20, -0.5, 0.85, attack=0.1)
+    for i in range(12):
+        pluck(m, vcsl.psaltery_pluck, chord(harmony[i])[-1] + 12, i * 4 * bar + 2 * beat, 0.10, 0.6 * (-1) ** i, 0.7, 2.4)
     return m.render(hall(5.4, seed=5, bright=5600), loop=True, wet=1.15)
 
 
@@ -125,6 +132,15 @@ def rouage():
     # Douze coups se comptent, si l'on écoute. Le treizième tombe à côté, juste avant que tout recommence.
     m.add(tubular.note(n('B4'), 4, attack=0.002, release=2.5), turns * turn * step - 7 * step, 0.13, -0.5, 0.9)
     gong(m, 'gong_hit_p.wav', 4 * turn * step, 0.3, 0.8)
+    # Le cliquet qu'on remonte, le bois des dents, et un clavecin réglé par un horloger.
+    for t in range(turns):
+        at, notes = t * turn * step, chord(keys[t][1])
+        hit(m, vcsl.ratchet[[0, 1, 4, 5][t % 4]], at + (turn - 6) * step, 0.10, -0.5, 0.5)
+        for i in range(0, turn, 3):
+            hit(m, vcsl.wood[(i * 7 + t) % 10], at + i * step + (0 if i % 2 else 0.004), 0.07 if i % 15 == 0 else 0.03, 0.55, 0.4)
+        if t in (1, 4, 5, 7):
+            for i in range(0, turn, 2):
+                pluck(m, vcsl.harpsichord, notes[(0, 2, 1, 3, 4, 3, 1)[(i // 2) % 7]] + 12, at + i * step, 0.13 if i % 14 == 0 else 0.085, 0.35, 0.35, 0.5)
     return m.render(hall(3.4, bright=4600), loop=True, wet=0.95)
 
 
@@ -158,6 +174,14 @@ def ville():
     line(m, solo, 'B4:4 B4:4 B4:4 A#4:4', 24 * bar, beat, 0.24, -0.35, 0.75, attack=0.4)
     m.add(tubular.note(n('B3'), 5, attack=0.002, release=2.5), 0, 0.18, -0.4, 0.9)
     m.add(tubular.note(n('B3'), 5, attack=0.002, release=2.5), 16 * bar, 0.16, 0.4, 0.9)
+    # Au coin, sous la seule lampe : un ténor. Il répond à la trompette, il n'a que ça à faire.
+    line(m, vcsl.sax, 'B3:1.66 D4:.34 F#4:3 E4:1 D4:2 C#4:3 B3:1 A#3:3 -:1', 8 * bar, beat, 0.36, -0.35, 0.6, attack=0.04, legato=0.12)
+    line(m, vcsl.sax, '-:2 F#4:.66 A4:.34 B4:1 A4:3 F#4:1 E4:1.66 D4:.34 B3:2 C#4:3 -:1', 20 * bar, beat, 0.34, -0.35, 0.65, attack=0.04, legato=0.12)
+    line(m, vcsl.sax, 'B3:4 A#3:3 -:1', 26 * bar, beat, 0.26, -0.4, 0.8, attack=0.08)
+    for i, k in enumerate(plan):
+        if i >= 8:
+            for q, x in enumerate(chord(comp[k][1])[1:]):
+                pluck(m, vcsl.vibes, x + 12, i * bar + (1.64 + q * 0.33) * beat, 0.12, 0.35 + 0.1 * q, 0.6, 2.4)
     return m.render(hall(4.0, bright=4000), loop=True, wet=1.0)
 
 
@@ -201,6 +225,13 @@ def theatre():
         for j, s in enumerate((1.5, 2.25, 3)):
             pluck(m, timpani, n('E2'), b * bar + s * beat, 0.5, 0, 0.45, 0.5)
             pluck(m, marimba, n('E3'), b * bar + s * beat, 0.4, 0, 0.4, 0.2)
+    # L'accordéon n'est pas venu. L'harmonica fait semblant, et personne n'est dupe.
+    line(m, vcsl.harmonica, 'B4:1.5 C5:.25 B4:.25 G4:1 E4:1 F#4:2 D#4:2 E4:1.5 F#4:.25 G4:.25 A4:1 C5:1 B4:3 -:1', 20 * bar, beat, 0.24, 0.4, 0.45, attack=0.04, legato=0.05)
+    line(m, vcsl.harmonica, 'E5:2 D5:1 B4:1 C5:2 A4:2 B4:1.5 A4:.25 G4:.25 F#4:2 E4:3 -:1', 36 * bar, beat, 0.24, 0.4, 0.45, attack=0.04, legato=0.05)
+    for i in range(bars):
+        for b in (0, 1.5, 2, 3):
+            if not (i in (15, 31) and b):
+                hit(m, vcsl.wood[(i + int(b * 2)) % 10], (i * 4 + b) * beat, 0.07 if b == 0 else 0.045, 0.6, 0.3)
     return m.render(hall(2.6, bright=5200), loop=True, wet=0.85)
 
 

@@ -9,6 +9,7 @@ import { save } from './core/save.js';
 import { completion } from './data/completion.js';
 import { stall, STALLS } from './ui/shop/goods.js';
 import { UI } from './ui/UI.js';
+import { Feats } from './systems/Feats.js';
 import { Flow } from './app/Flow.js';
 import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
@@ -17,6 +18,7 @@ import { GameScene } from './scenes/GameScene.js';
 
 const ui = new UI(document.getElementById('ui'));
 input.init();
+Feats.start();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
