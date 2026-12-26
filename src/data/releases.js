@@ -5,6 +5,19 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.7.0', title: 'Se relever',
+    news: [
+      'Se soigner en plein combat : gardez « Agir » appuyé (E au clavier, Y ou Triangle à la manette, le cœur au téléphone). L’Echo redevient de la vie.',
+      'Plus besoin de s’arrêter d’abord : Eon s’immobilise tout seul. Un saut, une esquive, une parade ou un coup d’épée reprend la main aussitôt.',
+      'C’est plus rapide, et un coup reçu avant la fin interrompt le soin sans vous coûter d’Echo.',
+      'Le soin grandit avec votre vie : au moins 32 points, puis presque un tiers de la jauge.',
+      'Il marche dès la première arme, sans attendre l’Onde spectrale.',
+      'Un cœur à côté des pouvoirs s’allume quand vous pouvez vous soigner, et bat quand c’est urgent. Un cercle autour d’Eon montre où en est le soin.',
+      'Une leçon de plus à l’entraînement, et un rappel la première fois que vous en avez besoin.',
+      'Au téléphone, une annonce d’exploit ne cache plus Eon.',
+    ],
+  },
+  {
     version: '4.6.0', title: 'Les petites choses',
     news: [
       'Eon ne disparaît plus dans la lumière des lanternes : on voit enfin son visage quand il s’y repose.',

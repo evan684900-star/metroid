@@ -6,6 +6,8 @@ import { POWERS, CAST } from '../data/powers.js';
 import { h, badge } from './dom.js';
 import { cap } from './caps.js';
 import { fr } from './typo.js';
+import { PLAYER } from '../data/player.js';
+import { canMend, knowsMending } from '../entities/player/Mending.js';
 
 const CALM = 7;               // secondes sans rien lancer avant que les pouvoirs s'effacent
 
@@ -67,7 +69,7 @@ export class Hud {
       if (this.last.hp !== undefined && v.hp > this.last.hp) this.#pulse(life, 'healed');
       if (v.hp < this.last.hp || Math.floor(v.echo) !== Math.floor(this.last.echo ?? -1)) this.#rouse();
       this.last = { ...v };
-      for (const el of this.$('.casts').children) el.classList.toggle('poor', v.echo < POWERS[el.dataset.power].cost);
+      this.#afford();
     });
     bus.on('hurt', () => { this.#pulse(hurt, 'on'); this.#pulse(box, 'shaken'); });
     bus.on('perfect', () => this.#pulse(box, 'perfect'));
@@ -91,6 +93,14 @@ export class Hud {
     bus.on('fallen', (on) => this.$('.fallen').classList.toggle('on', on));
   }
 
+  /** Ce qu'il peut s'offrir maintenant, soin compris. */
+  #afford() {
+    const { last: v } = this;
+    if (v.hp === undefined) return;
+    for (const el of this.$('.casts').children) el.classList.toggle('poor', v.echo < (POWERS[el.dataset.power] ?? PLAYER.focus).cost);
+    this.$('.cast.mend')?.classList.toggle('ready', canMend(v));
+  }
+
   // --- Arme et pouvoirs ---------------------------------------------------------------
 
   #equipment() {
@@ -102,10 +112,12 @@ export class Hud {
     const dial = this.$('.dial');
     dial.replaceChildren(...(weapon ? [badge(weapon)] : []));
     dial.classList.toggle('many', belt.length > 1);
-    this.$('.casts').replaceChildren(...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), this.touch && input.device !== 'manette' ? null : cap(id))));
+    const button = (id) => (this.touch && input.device !== 'manette' ? null : cap(id));
+    this.$('.casts').replaceChildren(...(knowsMending() ? [h('span', { 'data-power': 'soin', class: 'cast mend' }, badge('soin'), button('heal'))] : []), ...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), button(id))));
+    this.#afford();
     this.#rouse();
     this.$('.vitals').classList.toggle('bare', !weapon && !abilities.length);
-    this.$('.echo').classList.toggle('off', !abilities.some((a) => CAST.includes(a)));
+    this.$('.echo').classList.toggle('off', !knowsMending() && !abilities.some((a) => CAST.includes(a)));
   }
 
   // --- La bourse ---------------------------------------------------------------------------

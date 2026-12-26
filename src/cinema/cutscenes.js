@@ -135,7 +135,7 @@ export const receive = (s, relic) => async (d) => {
   rig.shake(2, 0.4);
   audio.duck(6, 0.25);
   const keys = {
-    onde: [['onde', 'Lancer l’onde'], ['interact…', 'Immobile : changer l’Echo en vie']],
+    onde: [['onde', 'Lancer l’onde'], ['interact…', 'Changer l’Echo en vie, même en combat']],
     dash: [['run!', 'Filer droit devant, au sol ou en l’air']],
     saut: [['jump', 'Encore une fois, en l’air']],
     griffe: [['griffe', 'Déchirer']],

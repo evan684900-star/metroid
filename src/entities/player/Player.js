@@ -48,6 +48,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.fade = 1;
     this.script = null;
     this.pose = null;
+    this.mending = false;      // il se soigne : les directions attendent
     this.casting = null;       // geste de pouvoir en cours : { pose, time }
     this.safe = 0;             // secondes d'invulnérabilité restantes
     this.guard = null;         // d'où elle vient : 'dodge', 'dash', 'hurt'
@@ -181,7 +182,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // Au calme, on attend de voir si Maj est gardé (courir) ou non (esquiver). Face à un ennemi, l'esquive part tout de suite.
     if (pressed('run')) this.prompt = always || this.scene.combat.close(this);
     return {
-      axis: (down('right') ? 1 : 0) - (down('left') ? 1 : 0),
+      axis: this.mending ? 0 : (down('right') ? 1 : 0) - (down('left') ? 1 : 0),
       up: down('up'), down: down('down'), downPress: pressed('down'),
       run: always || down('run'),
       jump: pressed('jump'), jumpHeld: down('jump'),

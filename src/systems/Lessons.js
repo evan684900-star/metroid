@@ -12,10 +12,11 @@ const LESSONS = [
   { id: 'renvoi', title: 'Renvoyer', say: ['Il te lance une lumière : frappe-la, elle repart d’où elle vient'], goal: 2 },
   { id: 'esquive', title: 'Esquiver', say: [{ key: 'dodge' }, ' à travers son coup, quand il s’élance'], goal: 1 },
   { id: 'parade', title: 'Parer', say: ['L’étoile d’or annonce son coup : ', { key: 'parry' }, ' au même instant, et il lui revient'], goal: 2 },
+  { id: 'soin', title: 'Se soigner', say: ['Garde ', { key: 'heal' }, ' appuyé : tes coups donnent de l’Echo, et l’Echo redevient de la vie'], goal: 1 },
 ];
 const PLACE = { room: 'seuil', x: 22.5, y: 34, stone: 30.4 };
 const FAR = 300;              // au-delà, on a compris : Eon a mieux à faire
-const PRAISE = ['Tes mains s’en souviennent.', 'Voilà. Comme avant.', 'Plus haut que lui.', 'À l’envoyeur.', 'Il n’a touché que l’air.', 'Le temps lui-même s’est arrêté pour regarder.'];
+const PRAISE = ['Tes mains s’en souviennent.', 'Voilà. Comme avant.', 'Plus haut que lui.', 'À l’envoyeur.', 'Il n’a touché que l’air.', 'Le temps lui-même s’est arrêté pour regarder.', 'On se relève. C’est la leçon la plus longue.'];
 
 /**
  * Le petit entraînement, juste après la première épée : un souvenir de lumière donne la
@@ -30,11 +31,12 @@ export class Lessons {
     if (!this.here) return;
     const { player } = scene, idle = () => !this.partner && !!save.data.weapon && scene.combat.foes.every((f) => f.kind !== 'souvenir');
     guide.offer({ x: PLACE.stone * TILE, y: PLACE.y * TILE, reach: 26, when: () => idle() && !!save.data.flags.lecon, label: () => 'S’entraîner', act: () => this.begin() });
-    guide.offer({ get x() { return player.x; }, get y() { return player.y; }, reach: 10, when: () => !!this.partner && this.pause <= 0, label: () => 'Passer l’entraînement', act: () => this.end(false) });
+    guide.offer({ get x() { return player.x; }, get y() { return player.y; }, reach: 10, when: () => !!this.partner && this.pause <= 0 && this.lesson.id !== 'soin', label: () => 'Passer l’entraînement', act: () => this.end(false) });
     const swing = (move, weapon) => { this.move = move; this.weapon = weapon; };
     player.on('slash', swing);             // annoncé juste avant que le coup ne porte
     const off = bus.on('sent-back', () => { if (this.lesson?.id === 'renvoi') this.#score(); });
-    scene.events.once('shutdown', () => { off(); bus.emit('lesson', null); });
+    const healed = bus.on('mended', () => { if (this.lesson?.id === 'soin') this.#score(); });
+    scene.events.once('shutdown', () => { off(); healed(); bus.emit('lesson', null); });
   }
 
   get lesson() { return this.partner ? LESSONS[this.step] : null; }
@@ -60,8 +62,10 @@ export class Lessons {
     this.step++;
     if (this.step >= LESSONS.length) { this.end(true); return; }
     this.done = 0;
-    this.partner.lesson = this.lesson.id;
+    const { id } = this.lesson;
+    this.partner.lesson = id === 'soin' ? null : id;       // là, il attend
     this.partner.rest = 1.1;
+    if (id === 'soin') { const { vitals } = this.scene.player; vitals.damage(Math.max(0, Math.min(vitals.hp - 20, vitals.hp - vitals.maxHp * 0.66))); }
     this.#tell();
   }
 
@@ -95,6 +99,7 @@ export class Lessons {
     const { partner, scene } = this;
     if (!partner) return;
     if (scene.player.dead || partner.gone || !partner.active || Math.hypot(scene.player.x - partner.home.x, scene.player.y - partner.home.y) > FAR) { this.end(false); return; }
+    if (this.lesson.id === 'soin' && scene.player.vitals.echo < 30) scene.player.vitals.gain(30);
     if (this.pause > 0 && (this.pause -= dt) <= 0) this.#next();
   }
 

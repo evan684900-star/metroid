@@ -260,7 +260,7 @@ export class GameScene extends Phaser.Scene {
     this.winds.update(world, player);
     this.hazards.update(dt);
     const facing = this.guide.update(player);
-    if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); this.#crossing(); }
+    if (!this.busy) { this.#weapons(); this.powers.step(dt, !facing); this.#crossing(); } else this.powers.mending.stop();
     player.step(dt);
     const { velocity } = player.body;
     if (player.shown) this.trail.update(dt, player.x, player.y, Math.hypot(velocity.x, velocity.y));

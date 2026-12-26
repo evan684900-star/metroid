@@ -241,14 +241,18 @@ kbd {
 .echo.off { visibility: hidden; }
 .echo b { display: block; height: 100%; width: calc(var(--now, 0) * 100%); background: linear-gradient(#aef5e6 0 34%, #4fd0c8 34%); transition: width 0.15s; }
 .casts { display: flex; gap: 0.5em; padding-top: 0.1em; transition: opacity 0.3s; }
-.casts.calm { opacity: 0.38; transition-duration: 1.4s; }
+.casts.calm .cast:not(.ready) { opacity: 0.38; transition-duration: 1.4s; }
 .casts kbd, .casts .mouse { transition: opacity 0.3s; }
-.casts.calm kbd, .casts.calm .mouse { opacity: 0; transition-duration: 1.4s; }
+.casts.calm .cast:not(.ready) :is(kbd, .mouse) { opacity: 0; transition-duration: 1.4s; }
 .cast { display: flex; align-items: center; gap: 0.25em; transition: opacity 0.2s; }
 .cast .icon { width: 1.6em; height: 1.6em; }
 .cast kbd { font-size: 0.68em; opacity: 0.85; }
 .cast .mouse { height: 1.15em; vertical-align: 0; }
 .cast.poor { opacity: 0.35; }
+.cast.mend:not(.ready) { opacity: 0.35; }                /* rien à soigner, ou pas de quoi */
+.cast.ready .icon { filter: drop-shadow(0 0 5px rgb(255 120 90 / 0.8)); }
+.low .cast.ready .icon { animation: beat 0.8s ease-in-out infinite; }
+@keyframes beat { 30% { scale: 1.35; filter: drop-shadow(0 0 9px var(--flame)) brightness(1.4); } }
 .cast.running .icon { animation: fading var(--lasts) linear; }
 @keyframes fading { 0% { filter: drop-shadow(0 0 6px var(--flame)) brightness(1.7); } 80% { filter: drop-shadow(0 0 3px var(--flame)) brightness(1.3); } }
 .vitals.shaken { animation: shaken 0.28s steps(5); }
@@ -533,6 +537,7 @@ div.touch.grands { --k: 1.18; }
 .pad[data-hold='bascule'] { --r: 25px; --x: 226px; --y: 80px; }
 .pad[data-hold='canari'] { --r: 23px; --x: 224px; --y: 196px; }
 .pad[data-hold='interact'] { --r: 29px; --x: 40px; --y: 214px; box-shadow: inset 0 0 0 2px var(--flame); background: rgb(90 50 20 / 0.5); animation: appear 0.2s; }
+.pad.urgent { animation: fresh 0.8s ease-in-out infinite; }
 .pad.held { transform: scale(0.9); background: rgb(255 196 90 / 0.34); box-shadow: inset 0 0 0 2px var(--flame); transition-duration: 0s; }
 .pad.poor { opacity: 0.4; }
 .pad.fresh { animation: fresh 0.9s ease-in-out 6; }
@@ -713,7 +718,7 @@ html:not(.touch):has(.inscription.show, .hint.show) .feat { bottom: 62%; }
 .feat b { font: 400 1.2em/1.15 var(--title); color: var(--bone); }
 .feat small { color: var(--flame); font-size: 0.84em; }
 .feat b + small { color: var(--mist); }
-.touch .feat { right: auto; left: 47%; bottom: calc(max(0.7em, env(safe-area-inset-bottom)) + 2.9em); translate: -50% 1em; }
+.touch .feat { right: auto; left: 47%; top: 25%; bottom: auto; translate: -50% -1em; }          /* sous la vie et les messages ; plus bas, elle cacherait Eon */
 .touch .feat.show { translate: -50% 0; }
 :has(> .screen:not([hidden])) > .feat, .screen:not([hidden]) ~ .feat { opacity: 0; }
 [data-screen='feats'] .shelf > button .icon { flex: none; width: 1.8em; height: 1.8em; }

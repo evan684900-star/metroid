@@ -63,4 +63,44 @@ async retenue() {
   check('les deux-points ne commencent jamais une ligne', r.glued);
   await shot(page, '98-annonce');
 },
+// Se soigner au milieu d'un combat : en courant, sans l'Onde, interrompu sans rien perdre.
+async soin() {
+  const page = await resume(game('seuil', 24, 34, { lanterns: ['nef', 'vestibule'], abilities: [], flags: { lecon: true, 'ronces-seuil': true } }));
+  await calm(page);
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(async () => {
+    const s = netherion.game.scene.getScene('Game'), { player } = s, { vitals } = player, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const key = (code, on) => window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, key: 'x', bubbles: true })), icon = () => document.querySelector('.cast.mend').className;
+    const until = async (ok, ms) => { const t = performance.now(); while (!ok() && performance.now() - t < ms) await wait(8); return ok(); };
+    const out = { before: icon() };
+    vitals.hp = 40; vitals.echo = 60; vitals.tell(); player.safe = 0; vitals.step = () => {};
+    out.ready = icon();
+    out.told = await until(() => /pour te soigner/.test(document.querySelector('.toast.show')?.textContent ?? ''), 4500);
+    // Il court : garder « Agir » l'arrête et le soigne.
+    key('KeyD', true); key('ShiftLeft', true); await wait(350);
+    key('KeyE', true);
+    out.kneels = await until(() => player.pose === 'focus' && Math.abs(player.body.velocity.x) < 5, 700);
+    // Un coup l'interrompt : ni vie ni Echo.
+    s.combat.harm(5, player.x + 10); await until(() => player.pose !== 'focus', 400);
+    out.broken = [vitals.echo, player.pose, vitals.hp < 40];
+    const low = vitals.hp;
+    player.safe = 9;
+    out.healed = await until(() => vitals.hp > low, 3500); out.gain = vitals.hp - low; out.echo = vitals.echo;
+    // Une esquive passe avant.
+    vitals.hp = 40; vitals.echo = 60; await until(() => player.pose === 'focus', 900);
+    key('KeyL', true); key('KeyL', false); out.dodges = await until(() => player.movement.state === 'dodge', 400); out.free = await until(() => player.pose !== 'focus', 200);
+    for (const k of ['KeyE', 'KeyD', 'ShiftLeft']) key(k, false);
+    await wait(500); const x = player.x; key('KeyA', true); await wait(400); key('KeyA', false);
+    out.walks = x - player.x > 10;
+    vitals.echo = 10; vitals.tell(); out.poor = icon();
+    return out;
+  });
+  const said = JSON.stringify(r);
+  check('le soin est affiché, et s’allume quand il servirait', !/ready/.test(r.before) && /ready/.test(r.ready) && !/ready/.test(r.poor), said);
+  check('la première fois, le jeu dit comment se soigner', r.told, said);
+  check('garder « Agir » arrête Eon, même en courant', r.kneels, said);
+  check('un coup interrompt le soin sans rien coûter', r.broken[0] === 60 && r.broken[1] !== 'focus' && r.broken[2], said);
+  check('l’Echo redevient de la vie', r.healed && r.gain === 32 && r.echo === 30, said);
+  check('une esquive passe avant le soin', r.dodges && r.free && r.walks, said);
+},
 };

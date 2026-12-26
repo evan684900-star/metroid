@@ -1,21 +1,19 @@
 import { POWERS, CAST } from '../../data/powers.js';
-import { PLAYER } from '../../data/player.js';
 import { DEPTH } from '../../data/constants.js';
 import { input } from '../../core/input.js';
 import { audio } from '../../core/audio.js';
 import { perk, costOf } from '../../systems/Perks.js';
 import { Double } from './Double.js';
+import { Mending } from './Mending.js';
 import { HUE } from '../../data/hues.js';
 
-const { focus: FOCUS } = PLAYER;
-
-/** Les pouvoirs qui dépensent de l'Echo, et le recueillement qui en fait de la vie. */
+/** Les pouvoirs qui dépensent de l'Echo. Celui qui en fait de la vie est à part : voir Mending.js. */
 export class Powers {
   constructor(scene, player, combat) {
     Object.assign(this, { scene, player, combat });
     this.waves = [];
     this.cuts = null;          // griffe en cours
-    this.focus = 0;
+    this.mending = new Mending(scene, player, combat);
     this.double = new Double(scene, player);
   }
 
@@ -24,7 +22,7 @@ export class Powers {
     const { player } = this;
     const ready = !player.script && !player.dead && !player.casting && !player.movement.busy;
     if (ready) for (const id of CAST) if (input.justPressed(id)) this.#use(id);
-    this.#focus(dt, ready && free);
+    this.mending.step(dt, ready && free);
     this.#cutting(dt);
     this.waves = this.waves.filter((w) => this.#wave(w, dt));
   }
@@ -97,24 +95,5 @@ export class Powers {
       combat.strike(new Phaser.Geom.Rectangle(x, player.y - up, back + front, up - down), { damage, crit: 0.2, critPower: 1.6, push: 60, stagger: 1.6, kind: 'griffe' });
     }
     if (cuts.done >= 3) this.cuts = null;
-  }
-
-  /** Garder E appuyé, immobile : l'Echo devient de la vie. Un coup reçu interrompt tout. */
-  #focus(dt, allowed) {
-    const { player, scene } = this, { vitals } = player;
-    const can = allowed && input.isDown('interact') && player.grounded && !input.isDown('left') && !input.isDown('right')
-      && !player.arsenal.active && player.can('onde') && vitals.hp < vitals.maxHp && (this.focus > 0 || vitals.echo >= FOCUS.cost);
-    if (!can) { if (this.focus > 0) { this.focus = 0; if (player.pose === 'focus') player.pose = null; } return; }
-    if (this.focus === 0) audio.play('charge', { rate: 0.7 });
-    this.focus += dt;
-    player.pose = 'focus';
-    if (Math.random() < dt * 34) { const a = Math.random() * 6.28; scene.effects.wisps.emitParticleAt(player.x + Math.cos(a) * 24, player.y - 18 + Math.sin(a) * 22, 1); }
-    if (this.focus < FOCUS.time / (1 + perk('focus'))) return;
-    this.focus = 0.0001;
-    if (!vitals.spend(FOCUS.cost)) return;
-    this.combat.mend(FOCUS.heal + perk('balm'));
-    scene.effects.ring(player.x, player.y - 18);
-    scene.effects.spell('etincelles', player.x, player.y - 22, 'seve', { scale: 0.9 });
-    audio.play('repos', { near: 0.7 });
   }
 }

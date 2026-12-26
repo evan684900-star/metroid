@@ -118,6 +118,15 @@ async lecons() {
     return lessons.step;
   });
   check('trois coups d’affilée passent à la suivante', combo >= 1, String(combo));
+  const heal = await page.evaluate(async () => {
+    const { lessons, player } = netherion.game.scene.getScene('Game'), wounded = [];
+    const t = performance.now(); while (performance.now() - t < 6000 && lessons.pause > 0) await bot.until(60);
+    const { step } = lessons; lessons.step = 6; lessons.partner.lesson = null; await bot.until(2600); player.vitals.damage(30); wounded.push(player.vitals.hp);
+    await bot.tap('KeyE', 0, 1100); wounded.push(player.vitals.hp);
+    const won = lessons.pause > 0; lessons.step = step; lessons.done = 0;
+    return { won, wounded };
+  });
+  check('la leçon du soin se réussit en se soignant', heal.won && heal.wounded[1] > heal.wounded[0], JSON.stringify(heal));
   // Entre deux leçons, il reprend son souffle : la question revient juste après.
   await page.evaluate(async () => { const { lessons } = netherion.game.scene.getScene('Game'); for (let n = 0; n < 12 && lessons.partner; n++) { await bot.tap('KeyE', 0, 60); await bot.until(450); } });
   const left = await scene(page, (s) => ({ partner: !!s.lessons.partner, busy: s.busy, seen: s.guide?.facing?.label?.() ?? null })), kept = (await saved(page)).flags;

@@ -5,11 +5,12 @@ import { POWERS, POWER_ORDER } from '../../data/powers.js';
 import { PLAYER } from '../../data/player.js';
 import { listed } from '../../data/acts.js';
 import { LOCK } from '../../world/atlas.js';
+import { knowsMending } from '../../entities/player/Mending.js';
 import { h, badge } from '../dom.js';
 import { keycaps } from '../caps.js';
 
 const OPENS = { onde: 'Les herses à cristal', dash: 'Les voiles d’ombre', griffe: 'Les murs balafrés', vision: 'Les murs du passé', saut: 'Tout ce qui est trop haut', essor: 'Les courants d’air', suspens: 'Les hachoirs du Rouage', braise: 'Les toiles d’ombre', double: 'Les grilles à deux dalles', filin: 'Les gouffres à anneaux', plongee: 'Le schiste', autrefois: 'Ce qui s’est écroulé depuis', canari: 'Les portes à clochette', envers: 'Ce qui n’a pas de sol' };
-const HEAL = { name: 'Recueillement', text: 'Immobile, tu tiens l’Echo contre toi et il redevient de la vie. Ne le fais pas devant n’importe qui.', key: 'interact…', cost: PLAYER.focus.cost };
+const HEAL = { name: 'Recueillement', text: 'Garde la touche appuyée : tu t’arrêtes, et l’Echo redevient de la vie. Même en plein combat, entre deux coups. Si on te frappe avant la fin, rien n’est dépensé.', key: 'interact…', cost: PLAYER.focus.cost };
 
 /** Les pouvoirs : ce qu'ils font, ce qu'ils coûtent et ce qu'ils ouvrent. */
 export class PowersPage extends Folio {
@@ -21,7 +22,7 @@ export class PowersPage extends Folio {
     const order = listed(POWER_ORDER, POWERS), rows = order.map((id) => (abilities.includes(id)
       ? this.choice(id, [badge(id), h('span', {}, POWERS[id].name), price(POWERS[id].cost)], { 'data-power': id })
       : h('button', { type: 'button', disabled: true }, h('i', { class: 'void' }), h('span', {}, 'Quelque chose te manque'))));
-    if (abilities.includes('onde')) rows.push(this.choice('soin', [badge('soin'), h('span', {}, HEAL.name), price(HEAL.cost)]));
+    if (knowsMending()) rows.push(this.choice('soin', [badge('soin'), h('span', {}, HEAL.name), price(HEAL.cost)]));
     this.fill([section('Pouvoirs', [abilities.length, order.length]), h('div', { class: 'rack' }, ...rows)], null, 'Ta gorge est vide. Quelque chose y habitait, avant.');
   }
 

@@ -295,6 +295,13 @@ tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui 
   entre deux. C'est un rêve : la partie ne bouge pas. **La Nuit noire** refait la même en plus dur.
 - **Le chrono** (options) : le temps de la partie, et l'écart avec son meilleur passage à chaque gardien.
 
+## Se soigner
+Garder « Agir » (`src/entities/player/Mending.js`) : 0,7 s, 30 d'Echo, au moins 32 points ou 30 % de la vie maximale.
+Trois ou quatre coups d'épée paient un soin : on se soigne en attaquant, pas en fuyant.
+- **Eon s'arrête seul**, même en pleine course. Saut, esquive, parade et attaque passent toujours avant.
+- **L'Echo part à la fin** : interrompu, on n'a perdu que du temps.
+- **Ça se voit** : cœur près des pouvoirs, cercle qui se ferme, rappel tant qu'il ne s'est jamais soigné, leçon à l'entraînement.
+
 ## Les petites choses
 Rien de tout ça ne change une règle ; tout ça change l'impression (`src/data/details.js` pour les réglages par région).
 - **Lisibilité d'abord** : la lueur d'une lanterne n'efface jamais Eon ; tout contre elle, sa propre flamme se fait petite.

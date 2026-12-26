@@ -3,7 +3,7 @@ import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { settings } from '../core/settings.js';
 import { POWERS } from '../data/powers.js';
-import { PLAYER } from '../data/player.js';
+import { canMend } from '../entities/player/Mending.js';
 import { badge } from './dom.js';
 
 // Distances en pixels de l'écran, mesurées sur le pouce plutôt que sur l'image.
@@ -162,7 +162,8 @@ export class TouchControls {
 
   #vitals({ hp, maxHp, echo }) {
     for (const [action, el] of this.pads) if (POWERS[action]?.cost) el.classList.toggle('poor', echo < POWERS[action].cost);
-    const wounded = hp > 0 && hp < maxHp && echo >= PLAYER.focus.cost && save.data.abilities.includes('onde');
+    const wounded = canMend({ hp, maxHp, echo });
+    this.pads.get('interact').classList.toggle('urgent', wounded && hp <= maxHp * 0.4);
     if (wounded === this.wounded) return;
     this.wounded = wounded;
     this.#offer();
@@ -175,7 +176,7 @@ export class TouchControls {
     this.use = use;
     el.hidden = !use;
     if (!use) { for (const f of this.fingers.values()) if (f.pad === 'interact') this.#hold(f, null); return; }
-    el.setAttribute('aria-label', { agir: 'Agir', filin: 'S’accrocher', soin: 'Se recueillir' }[use]);
+    el.setAttribute('aria-label', { agir: 'Agir', filin: 'S’accrocher', soin: 'Se soigner' }[use]);
     el.replaceChildren(badge(use));
   }
 

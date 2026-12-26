@@ -42,5 +42,5 @@ export const PLAYER = {
   echo: 100, echoStep: 20,
   echoTrickle: 4, echoTrickleCap: 40,   // l'Echo revient seul, lentement, jusqu'à ce seuil
   hurt: { time: 0.24, safe: 0.95, pushX: 165, pushY: 175 },
-  focus: { time: 0.85, cost: 30, heal: 32 },
+  focus: { time: 0.7, cost: 30, heal: 32, share: 0.3 },     // se soigner : au moins `heal`, ou cette part de la vie maximale
 };
