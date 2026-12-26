@@ -105,7 +105,7 @@ async talismans() {
   await page.keyboard.press('KeyI');
   await page.waitForTimeout(300);
   await page.evaluate(() => document.querySelector('[data-tab=charms]').click());
-  const sew = async (id) => { await page.locator(`[data-screen=charms] [data-charm="${id}"]`).first().click(); await page.waitForTimeout(120); };     // à la souris, survoler montre et cliquer coud
+  const sew = async (id) => { await page.locator(`[data-screen=charms] [data-charm="${id}"]`).first().click(); await page.locator('[data-screen=charms] .act').click(); await page.waitForTimeout(120); };     // un clic montre, le bouton coud
   await sew('coeur-de-rechange');
   check('le Cœur de rechange agrandit la vie', (await data(page)).sewn.includes('coeur-de-rechange') && await scene(page, (s) => s.player.vitals.maxHp) === 140, String(await scene(page, (s) => s.player.vitals.maxHp)));
   await sew('gant-long');

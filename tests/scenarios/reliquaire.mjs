@@ -103,7 +103,7 @@ async epreuve() {
   const page = await resume(game('reliquaire', 94, 53, { abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'], lanterns: ['vestibule', 'puits'] }));
   check('la herse retombe si l’on traîne', await route(page, [['go', 84.9], ['tap', 'KeyR', 1], ['until', 700]]) && await scene(page, (s) => s.barriers.list.find((b) => b.id === 'herse-epreuve').opened)
     && await route(page, [['until', 3000]]) && !(await scene(page, (s) => s.barriers.list.find((b) => b.id === 'herse-epreuve').opened)));
-  check('épreuve : herse, épines, voile', await route(page, [['go', 84.9], ['tap', 'KeyR', 1], ['leap', 74.2, 53, { from: 81.4 }], ['go', 71.8, true], ['leap', 58.8, 53, { from: 71.3, dash: 67.4 }]]));
+  check('épreuve : herse, épines, voile', await route(page, [['go', 84.9], ['tap', 'KeyR', 1], ['leap', 74.2, 53, { from: 81.4 }], ['go', 71.8], ['leap', 58.8, 53, { from: 71.3, dash: 67.4 }], ['go', 59]]));
   await shot(page, '17-epreuve');
   check('épreuve : dalles, cicatrice, sortie', await route(page, [['leap', 55.2, 51, { from: 58.4 }], ['leap', 51, 49, { from: 54.4, run: false }], ['tap', 'KeyC', -1], ['until', 220], ['leap', 46, 48, { run: true, double: 49 }], ['go', 44.6], ['tap', 'KeyR', -1], ['until', 1900], ['go', 40.5]]));
   const data = await saved(page);

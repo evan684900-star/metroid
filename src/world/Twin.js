@@ -61,12 +61,17 @@ export class Twin {
     return null;
   }
 
-  update(dt) { this.wait -= dt; }
+  /** Demandée pendant le petit repos de l'arrivée, la bascule n'est pas perdue : elle part dès qu'elle peut. */
+  update(dt) {
+    this.wait -= dt;
+    if (this.asked && this.wait <= 0) { this.asked = false; this.cross(); }
+  }
 
   /** Bascule, si c'est possible. */
   async cross() {
     const { scene, kind } = this, { player, combat } = scene, { body } = player;
-    if (!this.open || this.wait > 0 || scene.busy || this.leaving) return false;
+    if (!this.open || scene.busy || this.leaving) return false;
+    if (this.wait > 0) { this.asked = true; return false; }
     const spot = this.#spot(player);
     if (!spot) { this.wait = 0.4; audio.play('vide'); scene.effects.ring(player.x, player.y - 20, 'glow-cold', 1); bus.emit('message', { text: kind === 'temps' ? 'De l’autre côté, il y a un mur.' : 'Là-haut, c’est de la pierre.', seconds: 1.6 }); return false; }
     this.leaving = true;

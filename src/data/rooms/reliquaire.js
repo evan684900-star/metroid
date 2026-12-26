@@ -56,7 +56,7 @@ export const reliquaire = {
 
     // L'épreuve des serments : on entre par le puits, on ressort dans le conduit.
     ['carve', 84, 48, 5, 5], ['carve', 48, 45, 36, 8], ['fill', 73, 45, 1, 4],
-    ['carve', 75, 53, 6, 3], ['carve', 60, 53, 11, 3], ['carve', 48, 53, 10, 3],
+    ['carve', 75, 53, 6, 3], ['carve', 61, 53, 10, 3], ['carve', 48, 53, 9, 3],
     ['carve', 40, 45, 8, 3],
 
     // Galerie des voiles.
@@ -164,7 +164,7 @@ export const reliquaire = {
   memories: [[132, 73, 3], [137, 72, 3], [142, 73, 3], [147, 72, 3]],
 
   // Épines [x, y du fond, largeur] et dalles qui s'effondrent sous les pas.
-  thorns: [[75, 56, 6], [60, 56, 11], [48, 56, 10]],
+  thorns: [[75, 56, 6], [61, 56, 10], [48, 56, 9]],
   crumbles: [[54, 51, 3], [50, 49, 3]],
 
   throne: { x: 187, y: 72, to: 'royaume', at: { x: 24, y: 43 } },
