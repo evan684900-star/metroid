@@ -124,6 +124,18 @@ async pouvoirsHeures() {
   const held = !(await gate());
   await route(page, [['go', 69.4, true]]);
   check('l’écho tient la dalle, la grille s’ouvre, Eon passe', held && await scene(page, (s) => s.player.x > 68 * 16), JSON.stringify(held));
+
+  // Il refait un coup de lame : le coup porte, et l'énergie reste un nombre.
+  const blow = await scene(page, async (s) => {
+    const { WEAPONS } = await import('/src/data/weapons.js');
+    const { combat, player } = s, weapon = WEAPONS.epee, { Rampant } = await import('/src/entities/foes/Rampant.js'), foe = new Rampant(s, player.x / 16 + 3, player.y / 16);
+    combat.foes.push(foe);
+    foe.hp = foe.maxHp = 999; foe.guards = () => false;
+    const before = foe.hp;
+    combat.echo({ move: weapon.chain[0], weapon, id: 'epee' }, { x: foe.x - 14, y: foe.body.bottom }, 1, new Set());
+    return { hurt: before - foe.hp, echo: player.vitals.echo };
+  });
+  check('le Double refait un coup, sans dérégler l’Echo', blow?.hurt > 0 && Number.isFinite(blow.echo), JSON.stringify(blow));
 },
 
 // Le Facteur, un pli porté, le Maître de chœur et ses petites voix.

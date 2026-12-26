@@ -249,7 +249,7 @@ export class Combat {
   /** L'écho d'Eon refait un coup déjà donné, de là où il est ; il frappe un peu moins fort. */
   echo({ move, weapon, id }, { x, y }, facing, struck) {
     const [back, front, up, down] = move.box;
-    this.strike(rect(x, y, facing, [back, front, up, down]), { damage: weapon.damage * move.power * edgeOf(id) * 0.7, crit: weapon.crit, critPower: weapon.critPower, push: move.push, stagger: move.stagger, kind: 'arme' }, struck);
+    this.strike(rect(x, y, facing, [back, front, up, down]), { damage: weapon.damage * move.power * edgeOf(id) * 0.7, crit: weapon.crit, critPower: weapon.critPower, push: move.push, stagger: move.stagger, echo: 0, kind: 'arme' }, struck);
   }
 
   mend(amount) { this.player.vitals.heal(amount); this.effects.mend(this.player, amount > 10); }

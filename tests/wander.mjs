@@ -63,7 +63,7 @@ async function wander({ home, seconds, seed }) {
     if (!scene().room || side(scene()) !== last || !e.body) continue;
 
     const where = { room: last, x: +(e.x / TILE).toFixed(1), y: +(e.y / TILE).toFixed(1), state: e.movement.state, t: +(i / 60).toFixed(0) };
-    if (![e.x, e.y, body.velocity.x, body.velocity.y, e.vitals.hp, e.vitals.echo].every(Number.isFinite)) { report('valeur impossible', where); break; }
+    if (![e.x, e.y, body.velocity.x, body.velocity.y, e.vitals.hp, e.vitals.echo].every(Number.isFinite)) { report('valeur impossible', { ...where, vx: String(body.velocity.x), vy: String(body.velocity.y), hp: String(e.vitals.hp), echo: String(e.vitals.echo) }); break; }
     cells.add(`${last}${Math.floor(where.x / 4)},${Math.floor(where.y / 4)}`);
     anims.add(e.anims.currentAnim?.key);
     if (e.dead) deaths++;

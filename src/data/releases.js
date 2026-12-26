@@ -12,6 +12,7 @@ export const RELEASES = [
       'Pas d’étoile, pas de parade : ce coup-là s’esquive.',
       'La Griffe dimensionnelle change de place : touche T, ou clic du stick droit. Vos réglages à vous ne bougent pas.',
       'Une sixième leçon dans le petit entraînement, et deux exploits de plus.',
+      'Réparé : le Double pouvait dérégler l’énergie Echo, et un projectile rendu pouvait figer un combat de gardien.',
     ],
   },
   {
