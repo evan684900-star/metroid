@@ -8,6 +8,17 @@ export const DOWNLOADS = { windows: latest('Netherion-Setup.exe'), linux: latest
 
 export const RELEASES = [
   {
+    version: '4.2.0', title: 'Ceux qui tiennent encore',
+    news: [
+      'Les gardiens font enfin honneur à leur nom : entrée en lettres gravées, changements de phase qui éclatent, dernier coup au ralenti. Et un grand moment inédit pour ceux de l’acte I.',
+      'Dans chaque combat de gardien, un groupe de rock rejoint l’orchestre. La musique saute à la reprise quand il change de phase.',
+      'L’épée renvoie tout ce qui vole à son envoyeur. Au tout dernier moment, c’est un renvoi parfait. Certains gardiens vous renvoient la balle.',
+      'Neuf champions cachés dans les régions : un nom, une musique, un tour bien à eux, et une parure introuvable en boutique.',
+      'Un petit entraînement juste après la première épée : cinq leçons, qu’on peut passer ou reprendre.',
+      'De vrais sorts en pixels : sceaux, colonnes de lumière, gerbes et étoiles, dessinés d’après des effets d’Effekseer.',
+    ],
+  },
+  {
     version: '4.1.0', title: 'On y voit plus clair',
     news: [
       'Les régions trop sombres se lisent enfin : les Mines, la Ville sans Fenêtres, le Quartier Muré et une dizaine d’autres ont été repeintes.',

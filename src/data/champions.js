@@ -7,9 +7,9 @@ import { HUE } from './hues.js';
 
 export const CHAMPIONS = {
   personne: {
-    room: 'reliquaire', post: ['chevalier', 67, 40], name: 'Sire Personne', epithet: 'Celui qui a oublié pour qui il monte la garde',
+    room: 'reliquaire', post: ['chevalier', 137, 19], name: 'Sire Personne', epithet: 'Celui qui a oublié pour qui il monte la garde',
     trick: 'croissant', every: 1, hp: 330, purse: 150, hue: HUE.or, dye: 0xffd9a0, gift: ['reflet', 'croissant'],
-    trail: 'Dans les Ruines, une armure monte la garde devant rien. Sa lame part sans lui.',
+    trail: 'Au Reliquaire, près de la cloche, une armure monte la garde devant rien. Sa lame part sans lui.',
     cry: 'Qui va là ? Qui va là ? Qui…', farewell: 'Il s’est assis. Il a demandé la relève. Elle est arrivée.',
   },
   bois: {

@@ -102,6 +102,7 @@ export class Lessons {
     if (!partner) return;
     this.partner = null;
     save.data.flags.lecon = true;
+    save.commit();
     if (partner.active) partner.leave();
     bus.emit('lesson', null);
     if (!whole) return;

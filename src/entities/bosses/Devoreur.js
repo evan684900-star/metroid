@@ -96,7 +96,9 @@ export class Devoreur extends Boss {
 
   /** Il se jette contre le bord, et tout le lac se lève : des vagues de voix d'un mur à l'autre. */
   *tide() {
-    const { body, scene, field, stats } = this, { effects, player } = scene, side = player.x > (field.left + field.right) / 2 ? -1 : 1, goal = side < 0 ? field.left + 52 : field.right - 52;
+    const { body, scene, field, stats } = this, { effects, player } = scene, side = player.x > (field.left + field.right) / 2 ? -1 : 1, reach = scene.cameras.main.width * 0.6;
+    // Loin, mais jamais hors de l'image : une vague doit se voir partir.
+    const goal = side < 0 ? Math.max(field.left + 52, player.x - reach) : Math.min(field.right - 52, player.x + reach);
     this.face(side);
     yield* this.ready('crouch', 0.6, { glow: [0, -60], sound: 'devoreur' });
     this.enter('strike', 'leap');

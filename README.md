@@ -54,6 +54,7 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Attaquer | clic gauche ou J | X | bouton de l'arme |
 | Coup vers le haut, vers le bas | Z ou S + attaque | croix + X | stick + arme |
 | Coup chargé | attaque maintenue, puis relâchée | X maintenu | arme maintenue |
+| Renvoyer un projectile | une attaque, au bon moment | X | bouton de l'arme |
 | Changer d'arme | A, molette ou 1 à 4 | clic d’un stick | toucher l'arme, en haut à gauche |
 | Interagir | E | Y | main (apparaît à côté d'un objet) |
 | Changer l'Echo en vie | E maintenu, immobile | Y maintenu | cœur maintenu (apparaît si tu es blessé) |
@@ -150,6 +151,7 @@ Les images et les sons sont déjà fabriqués, dans `assets/`. Pour modifier :
   (lots possibles : `eon`, `coups`, `port`, `coiffes`, `familiers`, `ennemis`, `props`, `fonds`,
   `salles`, ou une partie : `ennemis:reine`). Le plan d'une salle a changé ? Refabriquer `salles:son-nom`, puis lancer
   `npm run test:monde` ;
+  Les sorts viennent d'effets d'exemple d'Effekseer, refaits en pixels (`tools/magie`) : [assets/art/CREDITS.md](assets/art/CREDITS.md) ;
 - **polices** : les lettres sont dessinées dans `tools/font/texte.txt` et `titre.txt`,
   puis assemblées par `python3 tools/font/build.py` ;
 - **musique et bruitages** : `tools/audio`, à partir d'instruments et de lieux réels.

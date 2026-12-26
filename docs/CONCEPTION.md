@@ -98,9 +98,9 @@ pardonne un peu plus les sauts en retard (`touchEase`).
   touche pas en plein duel.
 - **Les armes** : quatre à trouver, quatre à acheter (ciseaux, marteau-cloche, plume, ombrelle). Quatre
   à la ceinture. L'affûtage a quatre crans et vaut pour une arme à la fois.
-- **La garde-robe** (`src/data/wardrobe.js`) ne donne **aucun avantage** : 119 pièces en sept rayons,
+- **La garde-robe** (`src/data/wardrobe.js`) ne donne **aucun avantage** : 156 pièces en sept rayons,
   manteaux, écharpes, auréoles, coiffes, reflets de lame, sillages et compagnons. Chaque gardien
-  vaincu laisse une coiffe qui ne se vend pas.
+  vaincu laisse une coiffe qui ne se vend pas, et chaque champion une parure.
 
 ## L'équilibre des armes
 Dégâts par seconde sans affûtage, en frappant sans arrêt : toutes entre 78 et 96. Les plus fortes sont
@@ -198,6 +198,44 @@ caméra lève les yeux (`crown`, dans `CameraRig`). Sa musique perd un instrumen
 Les quatre premiers laissent aussi un éclat du cadran. Trois phases chacun. Eux seuls ont une barre :
 un nom, un trait d'or, un cran par phase, jamais de chiffre. L'Onde fait s'étrangler le Dévoreur
 quand il aspire. Tombé, on recommence depuis la dernière lanterne, sans revoir toute l'entrée en scène.
+
+### Ce qui les rend grands
+Demande du joueur : des combats épiques, jamais redondants, avec une musique « style Ultrakill ».
+- **Le réveil** : le nom se grave lettre par lettre, l'entaille passe dessous (`src/ui/Herald.js`).
+- **Le changement de phase** (`src/systems/Drama.js`) : il vacille, la musique passe sous l'eau, le noir
+  se fait, sa force lui revient ; puis tout éclate d'un coup, il crie, et le groupe repart sur la reprise.
+  La dernière phase monte d'un demi-ton. Les cris sont `turns`, les derniers mots `farewell`.
+- **Le dernier coup** : tout s'arrête, deux silhouettes noires sur fond clair, une entaille d'un bord à
+  l'autre. La Colère et le Grand Silence n'y ont pas droit : ils ne tombent pas, ils finissent.
+- **Un grand moment à chacun** : les frères du Gardien se relèvent et frappent avec lui ; la nuée de la
+  Reine traverse la salle, avec un trou dedans ; la vague du Dévoreur se saute ; le Chevalier trace ses
+  entailles avant de les donner ; le Cœur arrête le temps.
+- **La balle d'un duel** : le Chevalier et le Roi d'Hier reprennent ce qu'on leur renvoie, de plus en plus
+  vite. Quand ils la manquent, ils tombent à genoux.
+- **La musique** : le groupe (batterie, basse, deux guitares) joue par-dessus l'orchestre de chacun.
+
+L'option « éclairs » réduits remplace le blanc par du sombre partout.
+
+## Renvoyer
+Tout ce qui vole se renvoie d'un coup d'épée, même les pierres, et file droit sur celui qui l'a lancé. Frappé
+au tout dernier moment, c'est un renvoi parfait : double dégâts, critique, et aucune garde ne tient.
+
+## Le petit entraînement
+Juste après la première épée, un souvenir de lumière donne la réplique à Eon (`src/systems/Lessons.js`) :
+enchaîner, charger, rebondir, renvoyer, esquiver. Une leçon à la fois, avec les vraies touches du joueur. On
+le passe d'un mot, on le retrouve près de la pierre. Il ne blesse jamais.
+
+## Ceux qui tiennent encore
+Neuf champions (`src/data/champions.js`) contre la répétition entre deux gardiens. Chacun prend la place
+d'un ennemi ordinaire, avec un nom, une musique, et une seule idée en plus : la lame qui part sans lui, les
+racines qui repoussent dans ses pas, le plafond qui répond, le comédien qui se relève quand on l'a cru mort.
+Tombé, il laisse une parure introuvable en boutique, et un ennemi ordinaire reprend son poste.
+
+## Les sorts
+Sceaux, colonnes, gerbes, étoiles et anneaux viennent d'effets d'exemple [Effekseer](https://github.com/effekseer/Effekseer),
+libres d'emploi, joués dans le vrai moteur, photographiés image par image, puis réduits en pixel art avec
+quatre tons par couleur (`tools/magie`). Ils habillent les pouvoirs, les renvois parfaits et les gardiens.
+Provenance exacte : `assets/art/CREDITS.md`.
 
 ## L'histoire (attention, tout est raconté ici)
 Chaque soir, Nétherion chantait vers le bas pour que l'Abîme dorme. L'Abîme ne dormait pas : il
