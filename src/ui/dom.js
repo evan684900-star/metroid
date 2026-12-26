@@ -2,6 +2,7 @@
 import { EMBLEM, emblem } from '../art/emblems.js';
 import { ART } from '../art/manifest.js';
 import { PROPS_FILE } from '../art/kit.js';
+import { fr } from './typo.js';
 
 export const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -14,7 +15,7 @@ export function h(tag, props = {}, ...children) {
     else if (k in el && k !== 'class') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  el.append(...children.filter((c) => c !== null && c !== undefined));
+  el.append(...children.filter((c) => c !== null && c !== undefined).map(fr));
   return el;
 }
 

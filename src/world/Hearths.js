@@ -89,9 +89,12 @@ export class Hearths {
     for (const h of this.list) if (h.burning) h.glow.setAlpha(0.7 + 0.15 * Math.sin(time * 0.006 + h.px));
     for (const r of this.rain) { r.sheet.tilePositionY = -time * 0.42; r.sheet.tilePositionX = time * 0.03; if (Math.random() < dt * 14) effects.drops.emitParticleAt(r.area.x + Math.random() * r.area.width, r.area.bottom - 2, 1); }
     // La flamme vit au bord de l'auréole, et rapetisse avec le temps qui reste.
-    const k = this.burning ? 0.45 + 0.55 * (this.flame / total) : 0, tired = this.flame < 3 && Math.floor(time / 90) % 2;
-    this.torch.setVisible(this.burning && player.shown).setPosition(player.x - player.facing * 2, player.y - 40).setScale(k * (tired ? 0.7 : 1));
-    this.torchGlow.setVisible(this.burning && player.shown).setPosition(player.x, player.y - 40).setAlpha(0.75 * k).setScale(0.8 + k * 0.7);
+    // Tout contre une autre flamme, la sienne se fait petite : deux feux au même endroit effaçaient son visage.
+    const beside = this.burning && story.lanterns.some((l) => l.lit && Math.hypot(l.x - player.x, l.y - player.y) < 46);
+    this.meek = (this.meek ?? 0) + ((beside ? 1 : 0) - (this.meek ?? 0)) * Math.min(1, dt * 5);
+    const k = this.burning ? 0.45 + 0.55 * (this.flame / total) : 0, shy = 1 - this.meek * 0.6, tired = this.flame < 3 && Math.floor(time / 90) % 2;
+    this.torch.setVisible(this.burning && player.shown).setPosition(player.x - player.facing * 2, player.y - 40).setScale(k * shy * 0.8 * (tired ? 0.7 : 1));
+    this.torchGlow.setVisible(this.burning && player.shown).setPosition(player.x, player.y - 40).setAlpha(0.5 * k * shy).setScale(0.8 + k * 0.7);
     scene.eonLight.radius = 112 + (this.burning ? 96 * k * (tired ? 0.8 : 1) : 0);
     if (this.burning && Math.random() < dt * 16) effects.sparks.emitParticleAt(player.x + (Math.random() - 0.5) * 8, player.y - 44, 1);
   }

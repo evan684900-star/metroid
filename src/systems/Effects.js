@@ -45,9 +45,19 @@ export class Effects {
     this.drops = manual('dot2', { lifespan: { min: 350, max: 800 }, speedX: { min: -60, max: 60 }, speedY: { min: -170, max: -50 }, gravityY: 460, alpha: { start: 0.95, end: 0.1 }, tint: [0xbfe6da, 0x5fa3b0] }, DEPTH.propsFront);
     this.sparks = manual('dot2', { lifespan: { min: 700, max: 1900 }, speed: { min: 15, max: 95 }, gravityY: -34, alpha: { start: 1, end: 0 }, tint: [0xffc45a, 0xef7d31, 0xfff4c8], blendMode: 'ADD' }, DEPTH.glow);
     this.shards = manual('dot2', { lifespan: { min: 260, max: 620 }, speed: { min: 60, max: 230 }, gravityY: 420, alpha: { start: 1, end: 0.2 }, tint: ink }, DEPTH.propsFront);
+    this.beads = manual('dot', { lifespan: { min: 160, max: 320 }, speedX: { min: -32, max: 32 }, speedY: { min: -62, max: -22 }, gravityY: 380, alpha: { start: 0.8, end: 0 }, tint: ink });
     this.wisps = manual('dot2', { lifespan: { min: 500, max: 1200 }, speed: { min: 8, max: 46 }, gravityY: -26, alpha: { start: 0.9, end: 0 }, tint: [0xb07cf0, 0x5a2a9a, 0x7fe3d8], blendMode: 'ADD' }, DEPTH.glow);
     this.vapor = manual('dot2', { lifespan: { min: 260, max: 520 }, speedX: { min: -14, max: 14 }, speedY: { min: -200, max: -120 }, scale: { start: 1, end: 3.4 }, alpha: { start: 0.6, end: 0 }, tint: [0xdfe6ee, 0xaab6c6] }, DEPTH.propsFront);
     this.souls = manual('dot2', { lifespan: { min: 600, max: 1700 }, speed: { min: 12, max: 90 }, gravityY: -70, alpha: { start: 1, end: 0 }, tint: ink, blendMode: 'ADD' }, DEPTH.glow);
+  }
+
+  /** La poussière prend la couleur du sol. */
+  dust(colors) { if (colors) this.puffs.setParticleTint(colors); }
+
+  /** Une goutte s'écrase. */
+  splat(x, y, tint) {
+    this.ink = tint;
+    this.beads.emitParticleAt(x, y, 3);
   }
 
   /** Éclats colorés projetés dans une direction. */

@@ -5,6 +5,21 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.6.0', title: 'Les petites choses',
+    news: [
+      'Eon ne disparaît plus dans la lumière des lanternes : on voit enfin son visage quand il s’y repose.',
+      'Chacun a son ombre sous les pieds. En l’air, elle dit où vous allez retomber.',
+      'L’eau fait des ronds quand on y marche, et Eon s’y reflète.',
+      'Fougères, roseaux et champignons plient à votre passage, puis se redressent.',
+      'Des scarabées et des souris vaquent un peu partout. Ils ne vous veulent aucun mal, et ils n’ont pas confiance.',
+      'Les plafonds gouttent, le froid fait de la buée, et la poussière des pas prend la couleur du sol.',
+      'Regardez dans la roche, sous vos pieds : il y a des choses, là-dedans.',
+      'Le cadre remonte quand il n’y a que de la pierre sous Eon : plus de décor, moins de noir.',
+      'Le nom des régions a sa propre entrée, et les pouvoirs s’effacent quand tout est calme.',
+      'Une annonce ne passe plus devant une inscription, et la carte ne cache plus Eon derrière son titre.',
+    ],
+  },
+  {
     version: '4.5.0', title: 'La vaisselle',
     news: [
       'Perdu ? La carte plante un fanion sur la prochaine étape et explique par où passer. Le journal et Dame Mitaine aussi.',

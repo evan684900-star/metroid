@@ -295,6 +295,18 @@ tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui 
   entre deux. C'est un rêve : la partie ne bouge pas. **La Nuit noire** refait la même en plus dur.
 - **Le chrono** (options) : le temps de la partie, et l'écart avec son meilleur passage à chaque gardien.
 
+## Les petites choses
+Rien de tout ça ne change une règle ; tout ça change l'impression (`src/data/details.js` pour les réglages par région).
+- **Lisibilité d'abord** : la lueur d'une lanterne n'efface jamais Eon ; tout contre elle, sa propre flamme se fait petite.
+- **Le poids** : une ombre tramée sous chaque vivant (`src/life/Shades.js`), qui dit aussi où l'on retombe.
+- **La réponse du décor** : ronds et reflet dans l'eau (`src/world/Water.js`), tiges qui plient (`src/world/Decor.js`), poussière
+  à la couleur du sol, buée dans les régions froides.
+- **La vie** : gouttes du plafond, scarabées et souris qui se terrent. Jamais dangereux, jamais comptés.
+- **L'épaisseur** : des objets d'un autre âge pris dans la roche (`src/world/Depths.js`), et une caméra qui remonte de
+  10 % quand il n'y a que de la pierre dessous. Les silhouettes du premier plan sont presque noires : elles bordent l'image.
+- **La retenue** : pouvoirs effacés après sept secondes de calme, jauges en retrait devant le nom d'une région, une annonce
+  ne couvre jamais une phrase à lire, espaces insécables devant les ponctuations doubles (`src/ui/typo.js`).
+
 ## Les sorts
 Vagues, lames, plumes, éclairs et tous les autres viennent d'effets d'exemple [Effekseer](https://github.com/effekseer/Effekseer),
 libres d'emploi, joués dans le vrai moteur, photographiés image par image, puis réduits en pixel art avec

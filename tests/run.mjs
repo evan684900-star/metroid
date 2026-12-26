@@ -8,6 +8,7 @@ import { check, errors, opened, score, server } from './robot.mjs';
 import ruines from './scenarios/ruines.mjs';
 import reliquaire from './scenarios/reliquaire.mjs';
 import combat from './scenarios/combat.mjs';
+import details from './scenarios/details.mjs';
 import regions from './scenarios/regions.mjs';
 import boss from './scenarios/boss.mjs';
 import menus from './scenarios/menus.mjs';
@@ -23,7 +24,7 @@ import guet from './scenarios/guet.mjs';
 import parade from './scenarios/parade.mjs';
 import sensations from './scenarios/sensations.mjs';
 
-const scenarios = { ...ruines, ...parade, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur, ...heures, ...saga, ...paroles, ...grandeur, ...redite, ...guet, ...sensations };
+const scenarios = { ...ruines, ...parade, ...reliquaire, ...combat, ...regions, ...boss, ...menus, ...marchand, ...telephone, ...ordinateur, ...heures, ...saga, ...paroles, ...grandeur, ...redite, ...guet, ...sensations, ...details };
 const wanted = process.argv.slice(2), unknown = wanted.filter((n) => !scenarios[n]);
 if (unknown.length) { console.log(`Scénarios inconnus : ${unknown.join(', ')}. Il y a : ${Object.keys(scenarios).join(', ')}.`); process.exit(1); }
 

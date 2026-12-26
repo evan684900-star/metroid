@@ -40,6 +40,10 @@ const SHADES = {
 };
 const FRONT = /^(rubble|remains|urns|tonneaux|caisse-horloges|candles|fougere|champi|cristaux-[13]|minerai|roseaux|oeuf|cote-2|banc|glowcaps)/;
 
+/** Ce qui a une tige : ça ondule, et ça plie quand on passe. */
+const STEMS = /^(fougere|roseaux|champi|glowcaps)/;
+const NIGHT = 0x5a5e6c;          // les silhouettes déjà sombres le sont encore plus : elles bordent l'image, elles ne la remplissent pas
+
 const STOCK_GAP = 15;           // tuiles entre deux choses à casser
 const STOCK_LOW = 5;            // en dessous, on regarde moins à la place
 
@@ -51,6 +55,7 @@ export class Decor {
     this.soft = [...terrain.soft];
     this.beams = [];
     this.fragile = [];        // ce qu'un coup casse : Breakables s'en charge
+    this.stems = [];          // herbes et roseaux
     this.hung = [];           // lampes et lustres au bout de leur crochet
     for (const [type, x, y, options = {}] of room.props) this.#object(type, x, y, options);
     if (room.scatter) this.#scatter(room, terrain.grid);
@@ -84,6 +89,7 @@ export class Decor {
     } else {
       const image = dye(place(scene, type, px, o.hang ? py - 2 : py + 1, o.front ? DEPTH.propsFront : FRONT.test(type) ? DEPTH.props : DEPTH.propsBack).setFlipX(!!o.flip));
       if (WARES[type]) this.fragile.push({ type, image, x: px, y: py });
+      if (STEMS.test(type) && !o.hang) this.stems.push({ image, bend: 0, push: 0, phase: x * 0.7, sway: /^(fougere|roseaux)/.test(type) ? 0.03 : 0 });
       if (o.hang) this.hung.push({ image, phase: x });
       if (GLOWS[type]) this.#glow(px, py, ...GLOWS[type]);
       if (type.startsWith('candles')) this.ember(px, py - 12, 58);
@@ -176,9 +182,24 @@ export class Decor {
     for (let i = 0; i < room.width / 16; i++) {
       const x = 330 + i * 330 + hash(i, 0, 61) * 150, key = kinds[i % kinds.length];
       const image = place(this.scene, key, x, 0, DEPTH.foreground).setScrollFactor(1.25, 0).setFlipX(hash(i, 1, 61) > 0.5);
-      if (tint && !key.startsWith('foreground')) image.setTint(tint);
+      image.setTint(key.startsWith('foreground') ? NIGHT : tint ?? 0x20242e);
       // Ce qui dépasse du bas de l'écran : assez pour deviner la forme, jamais assez pour cacher Eon.
       this.shades.push({ image, sink: image.displayOriginY - Math.min(image.height * 0.62, 34 + hash(i, 2, 61) * 16) });
+    }
+  }
+
+  /** Un ressort par tige : le passage d'Eon la couche, elle se redresse en tremblant. */
+  #bend(time, dt, player, scrollX, scrollY) {
+    if (!player) return;
+    const { velocity } = player.body;
+    for (const s of this.stems) {
+      const { image } = s;
+      if (image.x < scrollX - 40 || image.x > scrollX + view.width + 40 || image.y < scrollY - 10 || image.y > scrollY + view.height + 60) continue;
+      if (Math.abs(player.x - image.x) < 20 && Math.abs(player.y - image.y) < 26) s.push += velocity.x * dt * 0.16;
+      s.push += -s.bend * 130 * dt;
+      s.push *= Math.exp(-5 * dt);
+      s.bend = Phaser.Math.Clamp(s.bend + s.push * dt, -0.32, 0.32);
+      image.rotation = s.bend + Math.sin(time * 0.0014 + s.phase) * s.sway;
     }
   }
 
@@ -190,6 +211,7 @@ export class Decor {
     for (const { image, sink } of this.shades) image.y = height + sink;
     for (const s of this.soft) if (s.x > scrollX - 60 && s.x < scrollX + width + 60 && s.y < scrollY + height && s.y + s.height > scrollY) s.update(time, dt, player);
     for (const { image, phase } of this.hung) image.rotation = Math.sin(time * 0.0011 + phase) * 0.035;
+    this.#bend(time, dt, player, scrollX, scrollY);
     this.birds = this.birds.filter((b) => b.update(time, dt, player));
   }
 }

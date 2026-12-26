@@ -1,3 +1,4 @@
+import { fr } from './typo.js';
 import { bus } from '../core/bus.js';
 import { h, icon, badge } from './dom.js';
 import { EMBLEMS } from '../art/emblems.js';
@@ -18,7 +19,7 @@ export class Cinema {
       if (!on) this.#disarm();
     });
     bus.on('subtitle', (text) => {
-      if (text) subtitle.textContent = text;
+      if (text) subtitle.textContent = fr(text);
       subtitle.classList.toggle('show', !!text);
     });
     bus.on('card', (data) => {

@@ -18,7 +18,7 @@ export class Hazards {
   update(dt) {
     const { scene } = this, { player, water, effects, traps } = scene;
     const area = water.at(player.x, player.y - 3), shallow = !!area && !area.deep;
-    if (shallow && !player.wading && player.body.velocity.y > 120 && !scene.busy) { effects.drops.emitParticleAt(player.x, area.top, 16); audio.play('splash'); }
+    if (shallow && !player.wading && player.body.velocity.y > 120 && !scene.busy) { effects.drops.emitParticleAt(player.x, area.top, 16); water.ripple(player.x, 2); audio.play('splash'); }
     player.wading = shallow;
     if (scene.busy || player.dead) return;
     this.#rescue(dt);
@@ -54,7 +54,7 @@ export class Hazards {
     player.script = {};
     const left = player.vitals.damage(COST[kind] * settings.difficulty.harm);
     bus.emit('hurt', COST[kind]);
-    if (kind === 'eau') { effects.drops.emitParticleAt(player.x, top, 34); audio.play('splash'); } else { effects.burst(player.x, player.y - 12, [0xec7150, 0xc13a3f, 0x851d35], 22); audio.play('hurt'); }
+    if (kind === 'eau') { effects.drops.emitParticleAt(player.x, top, 34); this.scene.water.ripple(player.x, 3); audio.play('splash'); } else { effects.burst(player.x, player.y - 12, [0xec7150, 0xc13a3f, 0x851d35], 22); audio.play('hurt'); }
     effects.shake(3, 0.3);
     player.setVisible(false);
     player.body.moves = false;

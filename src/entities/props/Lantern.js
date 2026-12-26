@@ -3,6 +3,7 @@ import { place, regional } from '../../art/kit.js';
 import { Moths } from '../../life/Critters.js';
 
 const REACH = 26, GLOW = 170;
+const HALO = 0.5;                   // assez pour la voir de loin, pas assez pour éblouir
 const CAGE = { x: 11, y: -40 };     // centre de la cage, le même pour toutes les régions
 
 /** Lanterne : une cage vide, tenue autrement dans chaque région. Eon rallume la flamme. */
@@ -41,12 +42,12 @@ export class Lantern {
     const goal = { radius: GLOW, power: 1 };
     if (instant) {
       Object.assign(this.light, goal);
-      this.halo.setAlpha(0.85);
+      this.halo.setAlpha(HALO);
       return;
     }
     this.flame.setScale(0.1);
     this.scene.tweens.add({ targets: this.flame, scale: 0.75, duration: 700, ease: 'Back.Out' });
     this.scene.tweens.add({ targets: this.light, ...goal, duration: 1700, ease: 'Cubic.Out' });
-    this.scene.tweens.add({ targets: this.halo, alpha: { from: 1, to: 0.85 }, duration: 1300, ease: 'Cubic.Out' });
+    this.scene.tweens.add({ targets: this.halo, alpha: { from: 1, to: HALO }, duration: 1300, ease: 'Cubic.Out' });
   }
 }

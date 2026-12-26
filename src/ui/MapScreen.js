@@ -39,6 +39,7 @@ export class MapScreen {
     this.button = root.querySelector('.voyage');
     this.button.addEventListener('click', () => this.go());
     this.canvas = root.querySelector('canvas');
+    this.middle = 0.56;                     // le titre occupe le haut : le centre de la carte est un peu plus bas
     this.title = root.querySelector('.where');
     this.legend = root.querySelector('.legend');
     this.signs = Object.fromEntries(Object.keys(SIGNS).map((k) => [k, sign(k)]));
@@ -150,7 +151,7 @@ export class MapScreen {
 
   #touch(e) {
     if (!this.ports) return;
-    const box = this.canvas.getBoundingClientRect(), x = (e.clientX - box.left - box.width / 2) / this.scale + this.view.x, y = (e.clientY - box.top - box.height / 2) / this.scale + this.view.y;
+    const box = this.canvas.getBoundingClientRect(), x = (e.clientX - box.left - box.width / 2) / this.scale + this.view.x, y = (e.clientY - box.top - box.height * this.middle) / this.scale + this.view.y;
     const gap = (m) => Math.hypot(m.x - x, m.y - y), near = this.ports.reduce((a, b) => (gap(b) < gap(a) ? b : a));
     if (gap(near) * this.scale < 34) this.#pick(near);
   }
@@ -190,7 +191,7 @@ export class MapScreen {
   #draw(time) {
     const { canvas, view, world, scale } = this, dpr = Math.min(2, devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
     if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
-    const g = canvas.getContext('2d'), at = (x, y) => [(x - view.x) * scale + W / 2, (y - view.y) * scale + H / 2];
+    const g = canvas.getContext('2d'), at = (x, y) => [(x - view.x) * scale + W / 2, (y - view.y) * scale + H * this.middle];
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     g.imageSmoothingEnabled = false;

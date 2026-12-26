@@ -3,6 +3,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { NAME, tidy } from '../core/save.js';
 import { h } from './dom.js';
+import { fr } from './typo.js';
 
 const PACE = 46;                                       // lettres par seconde
 const REST = { '.': 0.26, '?': 0.26, '!': 0.26, '…': 0.34, ',': 0.11, ':': 0.16, ';': 0.16 };
@@ -23,7 +24,7 @@ export class Dialogue {
   }
 
   #open({ who, speaker, lines, choices, entry = null }) {
-    Object.assign(this, { on: true, who, lines, choices, entry, page: -1, choosing: false, field: null });
+    Object.assign(this, { on: true, who, lines: lines.map(fr), choices, entry, page: -1, choosing: false, field: null });
     this.name.textContent = speaker;
     this.box.hidden = false;
     this.#turn();

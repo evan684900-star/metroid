@@ -5,7 +5,9 @@ import { settings } from '../core/settings.js';
 import { POWERS, CAST } from '../data/powers.js';
 import { h, badge } from './dom.js';
 import { cap } from './caps.js';
+import { fr } from './typo.js';
 
+const CALM = 7;               // secondes sans rien lancer avant que les pouvoirs s'effacent
 
 /**
  * Ce qui s'affiche pendant le jeu : l'écharpe de vie, le fil d'Echo, l'arme en
@@ -40,6 +42,14 @@ export class Hud {
 
   #pulse(el, name) { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); }
 
+  /** Les pouvoirs se rappellent au joueur quand ça bouge ; au calme, ils laissent la place au décor. */
+  #rouse() {
+    const casts = this.$('.casts');
+    casts.classList.remove('calm');
+    clearTimeout(this.resting);
+    this.resting = setTimeout(() => casts.classList.add('calm'), CALM * 1000);
+  }
+
   // --- Vie et Echo ----------------------------------------------------------------
 
   #vitals() {
@@ -55,7 +65,8 @@ export class Hud {
       echo.setAttribute('aria-valuemax', v.maxEcho);
       box.classList.toggle('low', v.hp > 0 && v.hp <= v.maxHp * 0.3);
       if (this.last.hp !== undefined && v.hp > this.last.hp) this.#pulse(life, 'healed');
-      this.last = v;
+      if (v.hp < this.last.hp || Math.floor(v.echo) !== Math.floor(this.last.echo ?? -1)) this.#rouse();
+      this.last = { ...v };
       for (const el of this.$('.casts').children) el.classList.toggle('poor', v.echo < POWERS[el.dataset.power].cost);
     });
     bus.on('hurt', () => { this.#pulse(hurt, 'on'); this.#pulse(box, 'shaken'); });
@@ -92,6 +103,7 @@ export class Hud {
     dial.replaceChildren(...(weapon ? [badge(weapon)] : []));
     dial.classList.toggle('many', belt.length > 1);
     this.$('.casts').replaceChildren(...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), this.touch && input.device !== 'manette' ? null : cap(id))));
+    this.#rouse();
     this.$('.vitals').classList.toggle('bare', !weapon && !abilities.length);
     this.$('.echo').classList.toggle('off', !abilities.some((a) => CAST.includes(a)));
   }
@@ -118,26 +130,26 @@ export class Hud {
 
   #texts() {
     const toast = this.$('.toast'), inscription = this.$('.inscription'), hint = this.$('.hint'), prompt = this.$('.prompt'), zone = this.$('.zone');
-    bus.on('message', ({ text, seconds }) => { toast.replaceChildren(...[text].flat().map((t) => (t.key ? cap(t.key) : t))); this.#flash(toast, seconds); });
+    bus.on('message', ({ text, seconds }) => { toast.replaceChildren(...[text].flat().map((t) => (t.key ? cap(t.key) : fr(t)))); this.#flash(toast, seconds); });
     bus.on('lantern', ({ count, total, persistent }) => {
       toast.textContent = `Lanterne rallumée, ${count} sur ${total}. ${persistent ? 'Partie sauvegardée.' : 'Sauvegarde bloquée par le navigateur.'}`;
       this.#flash(toast, 3.6);
     });
     bus.on('inscription', (text) => {
       if (!text) { inscription.classList.remove('show'); return; }
-      inscription.textContent = text;
+      inscription.textContent = fr(text);
       this.#flash(inscription);
     });
     const news = this.$('.news');
     bus.on('quest', ({ kind, title }) => {
       news.children[0].textContent = kind;
-      news.children[1].textContent = title;
+      news.children[1].textContent = fr(title);
       this.#flash(news, 3.8);
     });
     bus.on('hint', (id) => {
       const content = id && settings.is('hints', 'on') && this.#hint(id);
       if (!content) { hint.classList.remove('show'); return; }
-      hint.replaceChildren(...content);
+      hint.replaceChildren(...content.map(fr));
       this.#flash(hint);
     });
     bus.on('prompt', (text) => {
@@ -149,7 +161,7 @@ export class Hud {
     bus.on('travelling', () => zone.classList.remove('show'));       // on ne garde pas le nom de l'endroit quitté
     bus.on('zone', ({ title, subtitle }) => {
       zone.children[0].textContent = title;
-      zone.children[1].textContent = subtitle;
+      zone.children[1].textContent = fr(subtitle);
       this.#flash(zone, 4.2);
     });
   }

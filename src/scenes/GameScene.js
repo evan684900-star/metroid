@@ -1,3 +1,9 @@
+import { DUST } from '../data/details.js';
+import { bury } from '../world/Depths.js';
+import { Shades } from '../life/Shades.js';
+import { Vermin } from '../life/Vermin.js';
+import { Drips } from '../life/Drips.js';
+import { Breath } from '../life/Breath.js';
 import { TILE, DEPTH } from '../data/constants.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { BOSSES } from '../data/bosses.js';
@@ -113,6 +119,11 @@ export class GameScene extends Phaser.Scene {
     this.terrain = new Terrain(this, room, grid);
     this.water = new Water(this, room.water ?? []);
     this.decor = new Decor(this, room, this.terrain);
+    bury(this, room, grid);
+    this.vermin = new Vermin(this, room, grid);
+    this.drips = new Drips(this, room);
+    this.breath = new Breath(this, room);
+    this.shades = new Shades(this);
     this.breakables = new Breakables(this, room, this.decor.fragile);
     this.weather = new Weather(this, room);
     this.vision = new Vision(this, room.memories, theme?.style);
@@ -148,6 +159,7 @@ export class GameScene extends Phaser.Scene {
 
     // Les règles
     this.effects = new Effects(this, this.rig);
+    this.effects.dust(DUST[room.scenery]);
     this.drama = new Drama(this, this.effects);
     this.combat = new Combat(this, { player: this.player, effects: this.effects, barriers: this.barriers });
     this.champions = new Champions(this);
@@ -281,10 +293,14 @@ export class GameScene extends Phaser.Scene {
     this.#clock(dt);
     this.decor.update(time, dt, player);
     this.breakables.update(dt, player);
+    this.vermin.update(dt, player);
+    this.drips.update(dt);
+    this.breath.update(dt, player);
 
     // Devant la Grande Porte, la caméra lève les yeux ; ailleurs, elle suit le regard d'Eon.
     this.rig.look(this.story.door?.isNear(player, 170) ? 70 : 0, this.busy ? 0 : player.movement.look);
     this.rig.update(dt);
+    this.shades.update();
     this.#ambience();
     this.#syncCamera(time);
     const { scrollX, scrollY } = this.cameras.main;
@@ -391,15 +407,17 @@ export class GameScene extends Phaser.Scene {
     const { player, effects, story } = this;
     /** Poussière ou gouttes sous les pieds d'Eon. */
     const kick = (count) => (player.wading ? effects.drops : effects.puffs).emitParticleAt(player.x, player.y - 2, count);
+    const ripple = (force) => { if (player.wading) this.water.ripple(player.x, force); };
     let trail = 0;
     player.on('jumped', () => kick(4));
     player.on('landed', (speed) => {
+      ripple(speed > 260 ? 2 : 1.3);
       kick(speed > 260 ? 12 : 6);
       if (speed > 260) this.trail.puff(player.x, player.y - 4, 8, 22);
       if (speed > 260) this.weather.gust(player.x, player.y, 0, -60, 80);
     });
     player.on('skidded', (side) => { for (let i = 0; i < 5; i++) effects.puffs.emitParticleAt(player.x + side * (4 + i * 2), player.y - 1, 1); });
-    player.on('stepped', (speed) => { if (speed > 110 || player.wading) kick(2); });
+    player.on('stepped', (speed) => { if (speed > 110 || player.wading) kick(2); ripple(speed > 110 ? 1.1 : 0.7); });
     const ghosts = () => this.trail.ghosts;
     player.on('dodge', () => { kick(8); effects.ghost(player.figure, ghosts()?.[0] ?? 0x4d5f8f, 0.4); this.trail.puff(player.x, player.y - 12, 7, 20); });
     player.on('dash', () => { effects.spell('trait', player.x + player.facing * 14, player.y - 18, 'faille', { scale: 1.1, flip: player.facing < 0, power: 0.4 }); effects.wisps.emitParticleAt(player.x, player.y - 18, 14); this.weather.gust(player.x + player.facing * 40, player.y - 18, player.facing * 170, 0, 90); });

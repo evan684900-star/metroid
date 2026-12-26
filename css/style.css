@@ -161,13 +161,20 @@ kbd {
 .hud { pointer-events: none; }
 .hud > p, .zone { position: absolute; left: 50%; width: min(88vw, 30em); transform: translateX(-50%); opacity: 0; transition: opacity 0.6s; text-align: center; text-wrap: balance; text-shadow: 0 0 6px var(--night), 0 2px 0 var(--night); }
 .hud .show { opacity: 1; }
-.zone { top: 17%; }
+.zone { top: 24%; }
+/* Le temps de lire où l'on est, les jauges reculent d'un pas. */
+.vitals { transition: opacity 0.7s; }
+.hud:has(.zone.show):not(:has(.vitals.low)) .vitals { opacity: 0.3; }
 /* Une ombre douce derrière le nom de la région : il se lit même devant un trône. */
 .zone::before { content: ''; position: absolute; z-index: -1; inset: -1.6em -5em -2em; background: radial-gradient(closest-side, rgb(4 5 15 / 0.86), rgb(4 5 15 / 0.66) 45%, transparent); }
-.zone strong { display: block; font: 400 3.1em/1.05 var(--title); }
+.zone strong { display: block; font: 400 3.1em/1.05 var(--title); clip-path: inset(-20% 50%); transition: clip-path 1.1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.zone.show strong { clip-path: inset(-20% -5%); }
+/* Un fil d'écharpe se tend sous le nom. */
+.zone span::before { content: ''; display: block; height: 0.2em; width: 0; margin: 0 auto 0.6em; background: var(--scarf); clip-path: polygon(0 50%, 12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%); transition: width 1.2s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.zone.show span::before { width: 11em; }
 .zone span { display: block; margin-top: 0.25em; color: #dfe6ea; text-shadow: 0 0 4px var(--night), 0 0 9px var(--night), 0 1px 0 var(--night); }
-.hud > .toast { top: 19%; color: var(--flame); }          /* sous les jauges, même quand la vie est longue */
-.zone.show ~ .toast { top: 34%; }
+.hud > .toast { top: 21%; color: var(--flame); }          /* sous les jauges, même quand la vie est longue */
+.zone.show ~ .toast { top: 45%; }
 /* Le journal de quêtes tourne une page. */
 .hud > .news { left: auto; right: max(1.3em, env(safe-area-inset-right)); top: max(1.1em, env(safe-area-inset-top)); width: auto; max-width: min(56vw, 17em); transform: translateX(1.2em); transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); text-align: end; padding: 0.35em 0.8em 0.45em 1.4em; border-right: 4px solid var(--scarf); background: linear-gradient(270deg, rgb(4 5 15 / 0.82), rgb(4 5 15 / 0.5) 70%, transparent); }
 .hud > .news.show { transform: none; }
@@ -233,7 +240,10 @@ kbd {
 .echo { width: min(var(--max, 100) * 0.09em, var(--room, 42vw) * 0.8); height: 0.42em; background: rgb(10 8 26 / 0.8); box-shadow: 0 2px 0 var(--night); clip-path: polygon(0 0, 100% 0, calc(100% - 0.42em) 100%, 0 100%); }
 .echo.off { visibility: hidden; }
 .echo b { display: block; height: 100%; width: calc(var(--now, 0) * 100%); background: linear-gradient(#aef5e6 0 34%, #4fd0c8 34%); transition: width 0.15s; }
-.casts { display: flex; gap: 0.5em; padding-top: 0.1em; }
+.casts { display: flex; gap: 0.5em; padding-top: 0.1em; transition: opacity 0.3s; }
+.casts.calm { opacity: 0.38; transition-duration: 1.4s; }
+.casts kbd, .casts .mouse { transition: opacity 0.3s; }
+.casts.calm kbd, .casts.calm .mouse { opacity: 0; transition-duration: 1.4s; }
 .cast { display: flex; align-items: center; gap: 0.25em; transition: opacity 0.2s; }
 .cast .icon { width: 1.6em; height: 1.6em; }
 .cast kbd { font-size: 0.68em; opacity: 0.85; }
@@ -474,7 +484,7 @@ body:has(.herald.on) .zone, body:has(.outcry.on) .zone { opacity: 0; }
 .where span { color: var(--mist); font-size: 0.86em; }
 .where .way { display: block; margin-top: 0.45em; color: var(--bone); font-size: 0.95em; line-height: 1.35; }
 .where .way i { display: inline-block; width: 0.62em; height: 0.7em; margin-right: 0.5em; background: var(--scarf); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.legend { position: absolute; left: max(1.3em, env(safe-area-inset-left)); bottom: max(1em, env(safe-area-inset-bottom)); max-width: min(62vw, 46em); padding: 0.45em 0.8em; background: rgb(6 7 22 / 0.82); list-style: none; display: flex; flex-wrap: wrap; gap: 0.15em 1.1em; pointer-events: none; font-size: 0.82em; color: var(--mist); text-shadow: 0 0 5px var(--night), 0 2px 0 var(--night); }
+.legend { position: absolute; left: max(1.3em, env(safe-area-inset-left)); bottom: max(1em, env(safe-area-inset-bottom)); max-width: min(56vw, 46em); padding: 0.45em 0.8em; background: rgb(6 7 22 / 0.82); list-style: none; display: flex; flex-wrap: wrap; gap: 0.15em 1.1em; pointer-events: none; font-size: 0.82em; color: var(--mist); text-shadow: 0 0 5px var(--night), 0 2px 0 var(--night); }
 .legend li { display: flex; align-items: center; gap: 0.4em; }
 .legend canvas { width: auto; height: 0.95em; image-rendering: pixelated; }
 .legend i { width: 0.28em; height: 1em; background: var(--ink, var(--scarf)); box-shadow: 0 0 0 1px var(--night); }
@@ -693,8 +703,10 @@ div.touch.grands { --k: 1.18; }
 .feat {
   position: fixed; z-index: 6; right: max(1.3em, env(safe-area-inset-right)); bottom: calc(max(1.4em, env(safe-area-inset-bottom)) + 5.2em); display: flex; align-items: center; gap: 0.8em; max-width: min(88vw, 24em); padding: 0.55em 1.3em 0.6em 0.8em;
   background: linear-gradient(90deg, rgb(20 24 58 / 0.96), rgb(10 12 32 / 0.92)); border-left: 4px solid var(--flame); clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
-  pointer-events: none; opacity: 0; translate: 1.4em 0; transition: opacity 0.35s, translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none; opacity: 0; translate: 1.4em 0; transition: opacity 0.35s, bottom 0.3s, translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+/* Une inscription se lit : l'annonce monte d'un étage. */
+html:not(.touch):has(.inscription.show, .hint.show) .feat { bottom: 62%; }
 .feat.show { opacity: 1; translate: 0; }
 .feat .icon { flex: none; width: 2.7em; height: 2.7em; }
 .feat span { display: grid; line-height: 1.2; }

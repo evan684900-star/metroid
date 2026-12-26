@@ -2,12 +2,14 @@
 // et reste calée sur les pixels de l'écran pour éviter tout tremblement.
 import { view, snap } from '../core/viewport.js';
 import { settings } from '../core/settings.js';
+import { TILE } from '../data/constants.js';
 
 const SHAKE = { normales: 1, douces: 0.4, aucune: 0 };
 const approach = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
 
 export class CameraRig {
   constructor(scene, target, bounds) {
+    this.scene = scene;
     this.camera = scene.cameras.main;
     this.target = target;
     this.bounds = bounds;
@@ -20,6 +22,7 @@ export class CameraRig {
     this.shakeForce = 0;
     this.duel = null;       // adversaire à garder dans le cadre avec Eon
     this.pull = 0;
+    this.deep = 0;          // combien le bas de l'image ne montrerait que de la pierre (0 à 1)
     this.tilt = 0;          // on lève les yeux quand l'adversaire dépasse du cadre (`crown` : sa hauteur)
     this.cine = { x: 0, y: 0, mix: 0 };   // point visé par une cinématique (mix : 0 = Eon, 1 = le point)
     this.snap();
@@ -29,6 +32,17 @@ export class CameraRig {
     this.lookX = this.target.facing * 20;
     this.anchorY = this.target.y;
     this.update(0);
+  }
+
+  /** Quand il n'y a que de la roche sous Eon, l'image remonte : autant montrer le ciel. */
+  #ground(h) {
+    const { target, scene } = this, grid = scene.terrain?.grid, rows = Math.floor(h * 0.4 / TILE);
+    if (!grid || this.lifted < -4) return 0;
+    if (!target.grounded) return this.deep;
+    const tx = Math.floor(target.x / TILE), ty = Math.floor((target.y + 2) / TILE);
+    let bare = 0, seen = 0;
+    for (let i = -12; i <= 12; i += 2) for (let j = 2; j < rows; j += 2) { seen++; if (grid.stone(tx + i, ty + j)) bare++; }
+    return Math.max(0, Math.min(1, (bare / seen - 0.6) / 0.35));
   }
 
   /** Regard : `scenery`, ce que le lieu impose ; `eye`, ce que le joueur demande (-1 en bas, 1 en haut). */
@@ -58,7 +72,8 @@ export class CameraRig {
     const duel = this.duel ? Phaser.Math.Clamp((this.duel.x - target.x) * 0.5, -w * 0.3, w * 0.3) - this.lookX * 0.6 : 0;
     this.pull = approach(this.pull, duel, 2.2, dt);
     let x = snap(target.x) + snap(this.lookX + this.pull) - Math.round(w / 2);
-    const seat = h > w ? 0.52 : 0.6;                                     // en portrait, les pouces couvrent le bas
+    this.deep = approach(this.deep, h > w || this.cine.mix > 0 ? 0 : this.#ground(h), 1.5, dt);
+    const seat = (h > w ? 0.52 : 0.6) + this.deep * 0.1;                                     // en portrait, les pouces couvrent le bas
     const tilt = Phaser.Math.Clamp((this.duel?.crown ?? 0) + 14 - h * seat, 0, Math.max(0, h * (1 - seat) - 50));
     this.tilt = approach(this.tilt, tilt, 1.8, dt);
     let y = this.anchorY - this.lifted - this.tilt - h * seat;
