@@ -40,7 +40,7 @@ try {
       electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, onlyLoadAppFromAsar: true, enableEmbeddedAsarIntegrityValidation: true },
       publish: { provider: 'github', owner, repo },
       win: { target: [{ target: 'nsis', arch: ['x64'] }], icon: 'icon.ico', artifactName: 'Netherion-Setup.${ext}' },
-      nsis: { oneClick: true, perMachine: false, shortcutName: 'Nétherion', uninstallDisplayName: 'Nétherion', installerLanguages: ['fr_FR', 'en_US'], installerIcon: 'icon.ico', deleteAppDataOnUninstall: false },
+      nsis: { include: 'installer.nsh', oneClick: true, perMachine: false, shortcutName: 'Nétherion', uninstallDisplayName: 'Nétherion', installerLanguages: ['fr_FR', 'en_US'], installerIcon: 'icon.ico', deleteAppDataOnUninstall: false },
       linux: { target: [{ target: 'AppImage', arch: ['x64'] }], icon: 'icon.png', category: 'Game', artifactName: 'Netherion.${ext}', executableName: 'netherion', desktop: { entry: { Name: 'Nétherion' } } },
     },
   });

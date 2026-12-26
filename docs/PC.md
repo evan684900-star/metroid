@@ -40,6 +40,11 @@ Les jeux installés cherchent une mise à jour au lancement puis toutes les quat
 télécharge pendant qu'on joue (seulement ce qui a changé), s'installe en quittant, et une copie des
 parties est faite avant. Options, Ordinateur permet de tout faire à la main.
 
+`pc/installer.nsh` complète l'installateur d'electron-builder : si un fichier de l'ancienne version est
+encore tenu (antivirus, reste du jeu), il attend qu'il se libère au lieu de s'arrêter sur « Échec de
+désinstallation des anciens fichiers : 2 ». `tests/installateur.ps1` rejoue la panne sous Windows, avec
+la 4.7.0 qui l'avait, puis avec la version à sortir.
+
 ## Fabriquer et essayer ici
 ```sh
 npm ci && cd pc && npm ci

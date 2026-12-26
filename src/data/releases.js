@@ -5,6 +5,13 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.7.1', title: 'Se relever',
+    news: [
+      'Sur PC, l’installation ne s’arrête plus sur « Échec de désinstallation des anciens fichiers d’application : 2 ». Si un fichier est encore occupé, elle ferme ce qui reste du jeu, patiente, puis installe.',
+      'Et si elle a vraiment besoin de vous, elle dit quel fichier bloque et quoi faire.',
+    ],
+  },
+  {
     version: '4.7.0', title: 'Se relever',
     news: [
       'Se soigner en plein combat : gardez « Agir » appuyé (E au clavier, Y ou Triangle à la manette, le cœur au téléphone). L’Echo redevient de la vie.',
