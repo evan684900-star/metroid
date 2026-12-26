@@ -1,10 +1,7 @@
 // Les versions de Nétherion, la plus récente d'abord. Le jeu en tire la page
 // « Nouveautés », et GitHub le texte de chaque version (voir .github/workflows/pc.yml).
 // Sortir une version PC : ajouter une entrée ici, puis mettre le même numéro dans pc/package.json.
-export const REPO = 'evan684900-star/metroid';
-
-const latest = (file) => `https://github.com/${REPO}/releases/latest/download/${file}`;
-export const DOWNLOADS = { windows: latest('Netherion-Setup.exe'), linux: latest('Netherion.AppImage'), all: `https://github.com/${REPO}/releases` };
+export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/windows', linux: 'https://netherion.vercel.app/telecharger/linux' };      // voir api/telecharger.js
 
 export const RELEASES = [
   {

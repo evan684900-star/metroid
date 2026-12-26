@@ -4,6 +4,12 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/telecharger/:pour(windows|linux)",
+      "destination": "/api/telecharger?pour=:pour"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

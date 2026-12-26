@@ -1,4 +1,4 @@
-# Vercel ne reçoit que de quoi préparer le jeu (npm run build) ; seul dist/ est mis en ligne.
+# Vercel ne reçoit que de quoi préparer le jeu (npm run build) ; seuls dist/ et la fonction api/telecharger.js sont mis en ligne.
 /tools/*
 !/tools/site.mjs
 /tests

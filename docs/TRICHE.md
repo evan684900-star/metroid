@@ -13,11 +13,13 @@ pas être inviolable, et Nétherion n'a pas de classement : tricher ne gâche qu
 | Modifier la partie rangée | `src/core/seal.js` : la partie est brouillée et porte une empreinte. Touchée, elle est refusée et son double prend le relais ; sans double intact, on lit « Sceau brisé », et rien n'est effacé sans demander. |
 | Modifier le texte « Emporter » | Le même sceau. |
 | Fabriquer une « vieille » partie, d'avant les scellés | `src/core/legacy.js` : elle est reprise, mais bornée à ce que l'acte I pouvait donner. |
+| Trouver le dépôt en regardant le bouton « Télécharger » | Il mène à `/telecharger/…` : `api/telecharger.js` suit GitHub à la place du joueur et ne lui donne que l'adresse du fichier. |
 | Ouvrir les outils de développement sur PC | Fermés dans l'application livrée, qui refuse aussi un autre jeu que le sien (`electronFuses`). |
 
 ## Ce qui reste possible
 - Lire `jeu.js`, y retrouver la clé et sceller une fausse partie. La clé est aussi dans ce dépôt, public
-  pour que les mises à jour PC fonctionnent.
+  pour que les mises à jour PC fonctionnent. Le site ne cite plus le dépôt, mais la version PC installée
+  garde son adresse pour se mettre à jour.
 - Installer une extension qui agit avant le jeu, ou mettre le jeu en pause avec un vrai débogueur.
 - Une partie en clair très avancée, mais plausible, est acceptée comme une ancienne.
 

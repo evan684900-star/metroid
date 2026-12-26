@@ -8,7 +8,7 @@ Le même jeu que le site, dans sa propre fenêtre (Electron), avec ce qu'un navi
   « Exécuter quand même »).
 - **Linux et Steam Deck** : `Netherion.AppImage`, un seul fichier à rendre exécutable.
 - Les deux sont dans les [Releases](https://github.com/evan684900-star/metroid/releases) ; le bouton
-  « Télécharger le jeu » du site y mène.
+  « Télécharger le jeu » du site y mène sans montrer cette adresse (`api/telecharger.js`).
 - **Raccourcis** : F11 ou Alt + Entrée pour le plein écran, F12 pour une photo (dossier Images, Netherion).
 - **Les parties** sont des fichiers : `%APPDATA%\Netherion\parties` sous Windows,
   `~/.config/Netherion/parties` sous Linux. Des copies datées sont gardées à côté, et « Charger une

@@ -2,7 +2,7 @@
 // ce qu'on trouve en deux minutes, et ne doit rien obtenir.
 //   node tests/triche.mjs
 import { createRequire } from 'node:module';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { site } from '../tools/site.mjs';
@@ -53,6 +53,8 @@ try {
     return { kept: now.every((f, i) => f === was[i]), trap: 'vitals' in {} || 'grelots' in {} };
   });
   check('les outils du navigateur ne se laissent pas remplacer', swaps.kept && !swaps.trap, JSON.stringify(swaps));
+
+  check('le jeu ne cite pas son dépôt', !['jeu.js', 'index.html', 'css/style.css'].some((f) => /github\.com|evan684900|star\/metroid/i.test(readFileSync(join(out, f), 'utf8'))));
 
   // --- La partie rangée ---------------------------------------------------------------------
   await menu(page);

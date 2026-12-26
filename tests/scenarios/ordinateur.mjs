@@ -11,7 +11,7 @@ async telecharger() {
   await shot(page, '62-telecharger');
   const links = await page.$$eval('[data-screen=download] [data-get]', (all) => all.map((a) => [a.dataset.get, a.href, a.target, a.rel]));
   check('le site propose la version PC', links.some(([id, href]) => id === 'windows' && href === DOWNLOADS.windows) && links.some(([id, href]) => id === 'linux' && href === DOWNLOADS.linux), JSON.stringify(links));
-  check('les liens mènent à la dernière version', links.every(([, href, target, rel]) => href.includes('/releases/latest/download/') && target === '_blank' && rel === 'noopener'), JSON.stringify(links));
+  check('les liens passent par le site, sans citer le dépôt', links.every(([id, href, target, rel]) => href === `https://netherion.vercel.app/telecharger/${id}` && target === '_blank' && rel === 'noopener'), JSON.stringify(links));
   check('Windows est prévenu que le jeu n’est pas signé', (await page.locator('[data-screen=download] .note').textContent()).includes('Exécuter quand même'));
   check('le site garde son éclairage léger', await page.evaluate(() => netherion.game.scene.getScene('Title').lighting.rich === false));
   await page.keyboard.press('Escape');
