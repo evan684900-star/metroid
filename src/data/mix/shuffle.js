@@ -7,6 +7,8 @@ import { WAYS } from './logic.js';
 
 /** La première arme doit savoir trancher de près : ni l'arc ni le cadran. */
 const FAR = ['arc', 'cadran'];
+/** L'âge du royaume : il monte d'un cran quand un passage se ferme, et que les mélanges d'avant sont à revoir. */
+export const AGE = 2;
 const PURSES = [40, 60, 90, 120, 180, 260, 400], PURSE_SHARE = 0.08, TRIES = 200;
 
 /** Un hasard qui se répète : même texte, mêmes tirages. */
@@ -58,21 +60,24 @@ export function deal(seed) {
   const clothes = shuffle(CLOTHES);
   while (rest.length < empty.length) rest.push(clothes.length && roll() > PURSE_SHARE ? clothes.pop() : `grelots:${pick(PURSES)}`);
   empty.forEach((place, i) => { table[place] = rest[i]; });
-  return { seed, table };
+  return { seed, table, age: AGE };
 }
 
 const SPOTS = new Set(PLACES.map((p) => p.id));
 /** Un mélange lu dans une sauvegarde : ce qui n'a pas de sens est oublié, et la cachette retrouve ce qu'elle avait. */
 export function sound(mix) {
   if (!mix || typeof mix.seed !== 'string' || !mix.table || typeof mix.table !== 'object') return null;
-  return { seed: mix.seed.slice(0, SEED), table: Object.fromEntries(Object.entries(mix.table).filter(([place, word]) => SPOTS.has(place) && prize(word))) };
+  return { seed: mix.seed.slice(0, SEED), age: mix.age === AGE ? AGE : 1, table: Object.fromEntries(Object.entries(mix.table).filter(([place, word]) => SPOTS.has(place) && prize(word))) };
 }
 
 /**
  * Une partie commencée avant que le royaume ne change : un pouvoir s'y trouve peut-être derrière
  * un passage refermé depuis. On l'échange alors contre un lot qu'Eon peut aller chercher.
  */
-export function mend({ mix: { seed, table }, abilities, items }) {
+export function mend({ mix, abilities, items }) {
+  if (mix.age === AGE) return;
+  mix.age = AGE;
+  const { seed, table } = mix;
   const { shuffle } = dice(seed), full = (id) => !items.includes(`@${id}`);
   for (let moved = true; moved;) {
     moved = false;

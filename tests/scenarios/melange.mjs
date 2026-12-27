@@ -1,6 +1,6 @@
 // Le Grand Mélange et le bestiaire.
 import { boot, calm, check, game, openGame, resume, saved, scene, shot, waitState } from '../robot.mjs';
-import { mend, deal, needs, within } from '../../src/data/mix/shuffle.js';
+import { AGE, mend, deal, needs, within } from '../../src/data/mix/shuffle.js';
 import { KEYS, PLACES } from '../../src/data/mix/places.js';
 import { prize, TREASURE_IDS } from '../../src/data/mix/prizes.js';
 
@@ -73,7 +73,7 @@ async tirages() {
 // N'importe quoi dans n'importe quoi.
 async surprises() {
   const table = { ...deal('essai').table, epee: 'arme:marteau', 'vie-2': 'dash', 'echo-2': 'tenue:manteau:craie', 't-lunette': 'grelots:120', 't-aiguille': 'o-masque', 'm-horloger': 'vie-1', 'v-seuil-1': 'onde', 'echo-3': 't-battant' };
-  const page = await resume(game('seuil', 27, 33, { weapons: [], weapon: '', items: [], abilities: [], mix: { seed: 'essai', table }, flags: { tutored: true, bestiaire: true } }));
+  const page = await resume(game('seuil', 27, 33, { weapons: [], weapon: '', items: [], abilities: [], mix: { seed: 'essai', table, age: AGE }, flags: { tutored: true, bestiaire: true } }));
   await empty(page, ['epee']);
   let d = await saved(page); check('la pierre rend une autre arme', d.weapon === 'marteau', JSON.stringify([d.weapon, d.items]));
   await empty(page, ['vie-2', 'echo-2']);
@@ -94,7 +94,7 @@ async surprises() {
 // Un autel, un éclat, un double déjà acheté.
 async doubles() {
   const table = { ...deal('essai').table, onde: 'tenue:manteau:craie', 'vie-1': 'arme:faux', spectrale: 'saut', 'm-voiles': 'griffe', 'echo-1': 'vision' };
-  const page = await resume(game('reliquaire', 76, 37, { items: ['@epee'], mix: { seed: 'essai', table }, owned: ['manteau:craie'], flags: { tutored: true, bestiaire: true } }));
+  const page = await resume(game('reliquaire', 76, 37, { items: ['@epee'], mix: { seed: 'essai', table, age: AGE }, owned: ['manteau:craie'], flags: { tutored: true, bestiaire: true } }));
   const before = await page.evaluate(() => netherion.save.data.grelots);
   await empty(page, ['onde', 'vie-1', 'echo-1', 'm-voiles']);
   const d = await page.evaluate(() => structuredClone(netherion.save.data));

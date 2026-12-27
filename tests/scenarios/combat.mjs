@@ -38,13 +38,13 @@ async armes() {
     const { player } = netherion.game.scene.getScene('Game'), out = {};
     let log = [];
     player.on('slash', (move) => log.push(move.anim));
-    for (const [i, id] of ['epee', 'spectrale', 'lance', 'faux'].entries()) {
+    for (const [i, id] of ['epee', 'spectrale', 'lance', 'faux'].entries()) for (let go = 0; go < 3 && !out[id]?.includes(`${id}-charge`); go++) {          // trois essais : un accroc d'image avale une touche
       await bot.tap(`Digit${i + 1}`); await bot.until(60);
       log = [];
       for (let n = 0; n < 9; n++) { await bot.tap('KeyJ', 1 - 2 * (i % 2), 40); await bot.until(110); }
       await bot.until(700);
-      await bot.hold('KeyJ', 1 - 2 * (i % 2), 1.1); await bot.until(600);
-      out[id] = [...new Set(log)];
+      await bot.hold('KeyJ', 1 - 2 * (i % 2), 1.8); await bot.until(600);
+      out[id] = [...new Set([...(out[id] ?? []), ...log])];
     }
     return out;
   });
