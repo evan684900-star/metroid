@@ -62,6 +62,9 @@ export const slab = (style, w, v = 0) => { const key = `platform-${style}-${w}-$
 /** La version de la région (`lantern-foret`) si elle existe, sinon l'objet commun. */
 export const regional = (key, room) => (ART.props[`${key}-${room}`] ? `${key}-${room}` : key);
 
+/** Retourne une image autour de son point d'appui : ce qui était posé pend. */
+export const overturn = (image) => image.setOrigin(image.originX, 1 - image.originY).setFlipY(!image.flipY);
+
 /** Pose un objet par son point d'appui (pied, clou ou crochet). */
 export function place(scene, key, x, y, depth) {
   const f = ART.props[key];

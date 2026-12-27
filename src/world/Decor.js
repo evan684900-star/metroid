@@ -1,11 +1,13 @@
 import { TILE, DEPTH } from '../data/constants.js';
-import { place, columnTexture, chainTexture } from '../art/kit.js';
+import { place, overturn, columnTexture, chainTexture } from '../art/kit.js';
 import { hash } from '../art/pixels.js';
 import { view } from '../core/viewport.js';
 import { Sway } from '../life/Sway.js';
 import { Bird } from '../life/Critters.js';
 import { GLOW_HUE, HUE } from '../data/hues.js';
 import { WARES, stockOf } from '../data/wares.js';
+import { ROOMS } from '../data/rooms/index.js';
+import { RoomGrid, fence } from './RoomGrid.js';
 
 // Ce qui éclaire : [hauteur de la lumière, rayon, halo, vacille, couleur si ce n'est pas celle du halo]
 const GLOWS = {
@@ -57,13 +59,28 @@ export class Decor {
     this.fragile = [];        // ce qu'un coup casse : Breakables s'en charge
     this.stems = [];          // herbes et roseaux
     this.hung = [];           // lampes et lustres au bout de leur crochet
-    for (const [type, x, y, options = {}] of room.props) this.#object(type, x, y, options);
-    if (room.scatter) this.#scatter(room, terrain.grid);
-    if ((!scene.dream || scene.dream.pit) && !room.upside) this.#stock(room, terrain.grid);
+    this.wet = (x, y) => !!scene.water.at(x, y);
+    this.#furnish(room, terrain.grid, (!scene.dream || !!scene.dream.pit) && !room.upside);
+    if (room.upside) this.#overhead(ROOMS[room.id], room.height * TILE);
     for (const wall of room.walls) for (const w of wall.windows ?? []) this.#window(w);
     for (const [x, y, wide = 1, tall = 1] of room.shafts ?? []) this.#shaft(x * TILE, y * TILE, wide, tall, x, room.theme?.fog);
     this.#silhouettes(room);
     this.birds = (room.birds ?? []).map(([x, y]) => new Bird(scene, x * TILE, y * TILE + 1));
+  }
+
+  #furnish(room, grid, stocked) {
+    for (const [type, x, y, options = {}] of room.props) this.#object(type, x, y, options);
+    if (room.scatter) this.#scatter(room, grid);
+    if (stocked) this.#stock(room, grid);
+  }
+
+  /** À l'Envers, tout ce qui meublait la salle est encore là : au plafond, la tête en bas. Dans le même ordre, pour que ce qui est cassé le reste. */
+  #overhead(home, height) {
+    const pools = (home.water ?? []).map((w) => new Phaser.Geom.Rectangle(w.x * TILE, w.y * TILE, w.w * TILE, w.h * TILE));
+    this.wet = (x, y) => pools.some((p) => p.contains(x, y));
+    this.over = height;
+    this.#furnish(home, fence(new RoomGrid(home), home), true);
+    this.over = 0;
   }
 
   /** Petite source chaude : bougies, encensoirs. */
@@ -73,29 +90,31 @@ export class Decor {
     scene.add.image(x, y, 'glow-warm').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.5).setScale(radius / 110);
   }
 
-  #hang(key, x, y, options) { this.soft.push(new Sway(this.scene, key, x, y, { depth: DEPTH.propsBack, tint: this.tint, ...options })); }
+  #hang(key, x, y, options) { this.soft.push(new Sway(this.scene, key, x, y, { depth: DEPTH.propsBack, tint: this.tint, up: !!this.over, ...options })); }
 
   #object(type, x, y, o) {
-    const { scene } = this, px = Math.round(x * TILE), py = y * TILE, seed = Math.floor(x * 3);
+    const { scene } = this, px = Math.round(x * TILE), up = this.over ? -1 : 1, py = this.over ? this.over - y * TILE : y * TILE, seed = Math.floor(x * 3);
     const dye = (image) => (this.tint ? image.setTint(this.tint) : image);
     if (type === 'chain') {
-      this.#hang(chainTexture(scene, o.h, o.end), px, py - 3, { amp: o.end === undefined ? 1.5 : 3, speed: 0.8, strip: 6 });
-      if (o.end === 2) this.ember(px, py + o.h + 22, 50);
+      this.#hang(chainTexture(scene, o.h, o.end), px, py - 3 * up, { amp: o.end === undefined ? 1.5 : 3, speed: 0.8, strip: 6 });
+      if (o.end === 2) this.ember(px, py + (o.h + 22) * up, 50);
     } else if (type === 'banner') {
-      if (o.drop) this.#hang(chainTexture(scene, o.drop), px, py - 3, { amp: 0, strip: 32 });
-      this.#hang(`banner-${o.v}`, px, py + (o.drop ?? 0) - 4, { mode: 'cloth', amp: 2.2, speed: 0.7, depth: DEPTH.propsBack - 1 });
+      if (o.drop) this.#hang(chainTexture(scene, o.drop), px, py - 3 * up, { amp: 0, strip: 32 });
+      this.#hang(`banner-${o.v}`, px, py + ((o.drop ?? 0) - 4) * up, { mode: 'cloth', amp: 2.2, speed: 0.7, depth: DEPTH.propsBack - 1 });
     } else if (type === 'column') {
-      dye(scene.add.image(px, py + 1, columnTexture(scene, o.h, { broken: o.broken, seed })).setOrigin(0.5, o.h / (o.h + 4)).setDepth(DEPTH.propsBack - 2));
+      const column = dye(scene.add.image(px, py + up, columnTexture(scene, o.h, { broken: o.broken, seed })).setOrigin(0.5, o.h / (o.h + 4)).setDepth(DEPTH.propsBack - 2));
+      if (this.over) overturn(column);
     } else {
-      const image = dye(place(scene, type, px, o.hang ? py - 2 : py + 1, o.front ? DEPTH.propsFront : FRONT.test(type) ? DEPTH.props : DEPTH.propsBack).setFlipX(!!o.flip));
-      if (WARES[type]) this.fragile.push({ type, image, x: px, y: py });
+      const image = dye(place(scene, type, px, o.hang ? py - 2 * up : py + up, o.front ? DEPTH.propsFront : FRONT.test(type) ? DEPTH.props : DEPTH.propsBack).setFlipX(!!o.flip));
+      if (this.over) overturn(image);
+      if (WARES[type]) this.fragile.push({ type, image, x: px, y: py, up });
       if (STEMS.test(type) && !o.hang) this.stems.push({ image, bend: 0, push: 0, phase: x * 0.7, sway: /^(fougere|roseaux)/.test(type) ? 0.03 : 0 });
       if (o.hang) this.hung.push({ image, phase: x });
-      if (GLOWS[type]) this.#glow(px, py, ...GLOWS[type]);
-      if (type.startsWith('candles')) this.ember(px, py - 12, 58);
+      if (GLOWS[type]) { const [high, ...rest] = GLOWS[type]; this.#glow(px, py, high * up, ...rest); }
+      if (type.startsWith('candles')) this.ember(px, py - 12 * up, 58);
       if (type.startsWith('glowcaps') || type === 'lotus') {
-        scene.lighting.add({ x: px, y: py - 8, radius: 46, power: 0.8, hue: HUE.sorts });
-        scene.add.image(px, py - 8, 'glow-cold').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.55).setScale(0.7);
+        scene.lighting.add({ x: px, y: py - 8 * up, radius: 46, power: 0.8, hue: HUE.sorts });
+        scene.add.image(px, py - 8 * up, 'glow-cold').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0.55).setScale(0.7);
       }
     }
   }
@@ -128,13 +147,13 @@ export class Decor {
       if (Number.isFinite(x) && Number.isFinite(y)) keep(x + (Number.isFinite(w) ? w / 2 : 0), y, 3 + (Number.isFinite(w) ? w / 2 : 0));
     }
     for (const [type, x, y] of room.props) if (type !== 'chain' && type !== 'banner') keep(x, y, 2.6);
-    const arenas = (room.bosses ?? []).map((b) => b.arena), far = (x, y) => !this.fragile.some((f) => Math.hypot(f.x / TILE - x, (f.y / TILE - y) * 1.6) < STOCK_GAP);
+    const arenas = (room.bosses ?? []).map((b) => b.arena), far = (x, y) => !this.fragile.some((f) => Math.hypot(f.x / TILE - x, ((this.over ? this.over - f.y : f.y) / TILE - y) * 1.6) < STOCK_GAP);
     for (const choosy of [true, false]) for (let y = 4; y < grid.height - 1; y++) for (let x = 3; x < grid.width - 3; x++) {
       if (!choosy && this.fragile.length >= STOCK_LOW) return;
       if ((choosy && hash(x, y, 81) > 0.5) || ![-1, 0, 1].every((i) => solid(x + i, y) && [1, 2, 3].every((k) => grid.at(x + i, y - k) < 0))) continue;
       const wall = [-3, -2, 2, 3].some((i) => solid(x + i, y - 1) && solid(x + i, y - 2)), edge = !solid(x - 3, y) || !solid(x + 3, y);
       if (!wall && !(edge && (!choosy || hash(x, y, 82) < 0.35))) continue;
-      if (arenas.some(([ax, ay, aw, ah]) => x > ax - 2 && x < ax + aw + 2 && y > ay && y <= ay + ah + 1) || !free(x + 0.5, y) || !far(x, y) || this.scene.water.at((x + 0.5) * TILE, y * TILE - 3)) continue;
+      if (arenas.some(([ax, ay, aw, ah]) => x > ax - 2 && x < ax + aw + 2 && y > ay && y <= ay + ah + 1) || !free(x + 0.5, y) || !far(x, y) || this.wet((x + 0.5) * TILE, y * TILE - 3)) continue;
       const r = hash(x, y, 83), type = stock[r < 0.62 ? 0 : r < 0.9 ? Math.min(1, stock.length - 1) : stock.length - 1];
       this.#object(type, x + 0.5, y, { flip: hash(x, y, 84) > 0.5 });
     }
@@ -149,7 +168,7 @@ export class Decor {
       let next = 0;
       for (let x = 2; x < grid.width - 2; x++) {
         const flat = [-1, 0, 1].every((i) => grid.solid(x + i, y) && grid.at(x + i, y - base) < 0 && grid.at(x + i, y - base * 2) < 0);
-        if (!flat || x < next || !free(x + 0.5, base > 0 ? y : y + 1) || this.scene.water.at((x + 0.5) * TILE, y * TILE - 3)) continue;
+        if (!flat || x < next || !free(x + 0.5, base > 0 ? y : y + 1) || this.wet((x + 0.5) * TILE, y * TILE - 3)) continue;
         if (hash(x, y, 71) < 0.35) { next = x + 2; continue; }
         const type = pick(table, hash(x, y, 72));
         this.#object(type, x + 0.5, base > 0 ? y : y + 1, { flip: hash(x, y, 73) > 0.5, hang: base < 0 });
@@ -209,7 +228,7 @@ export class Decor {
   update(time, dt, player) {
     const { scrollX, scrollY } = this.scene.cameras.main, { width, height } = view;
     for (const { image, sink } of this.shades) image.y = height + sink;
-    for (const s of this.soft) if (s.x > scrollX - 60 && s.x < scrollX + width + 60 && s.y < scrollY + height && s.y + s.height > scrollY) s.update(time, dt, player);
+    for (const s of this.soft) if (s.x > scrollX - 60 && s.x < scrollX + width + 60 && s.top < scrollY + height && s.top + s.height > scrollY) s.update(time, dt, player);
     for (const { image, phase } of this.hung) image.rotation = Math.sin(time * 0.0011 + phase) * 0.035;
     this.#bend(time, dt, player, scrollX, scrollY);
     this.birds = this.birds.filter((b) => b.update(time, dt, player));

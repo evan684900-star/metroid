@@ -168,6 +168,34 @@ async bascules() {
   check('à l’Envers, une porte n’est qu’un creux', edge.up && edge.ground && edge.x < 199.2 && edge.x > 197, JSON.stringify(edge));
 },
 
+// Basculer ne refait pas la salle : les morts le restent, les vivants attendent où ils étaient, et ce qui meublait la salle pend au plafond.
+async enversMeuble() {
+  const page = await resume(game('mines', 30, 72, upstairs(undefined, { items: ['epee', 'aube', 'o-listes'] })), { peace: false });
+  await page.waitForTimeout(600);
+  const state = () => scene(page, (s) => ({ up: !!s.room.upside, foes: s.combat.foes.filter((f) => !f.dead).map((f) => [f.index, Math.round(f.x), Math.round(f.hp)]), whole: s.breakables.list.filter((p) => p.whole).length, all: s.breakables.list.length }));
+  await scene(page, (s) => {
+    s.combat.harm = () => false;
+    const [dead, hurt] = s.combat.foes.filter((f) => !f.floats && !f.buried);
+    dead.wound(99999, { dir: 1, push: 0, stagger: 0 });
+    hurt.hp = 7; hurt.body.reset(hurt.x + 20, hurt.y);
+    window.tracked = { dead: dead.index, hurt: hurt.index, x: Math.round(hurt.x) };
+    s.breakables.strike(s.breakables.list[0].area, new Set());
+  });
+  await page.waitForTimeout(500);
+  const before = await state(), mark = await page.evaluate(() => window.tracked);
+  await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(700);
+  const over = await state();
+  await shot(page, 's-envers-meuble');
+  check('à l’Envers, le décor est toujours là, au plafond', over.up && over.all === before.all && over.whole === before.whole, JSON.stringify([before.all, before.whole, over.all, over.whole]));
+  const hung = await scene(page, (s) => s.children.list.filter((o) => o.flipY && /^coffre/.test(o.texture?.key)).map((o) => o.texture.key));
+  check('les coffres aussi, ouverts s’ils l’étaient', hung.includes('coffre-ouvert') && hung.includes('coffre'), JSON.stringify(hung));
+  await press(page, 'KeyV', 900); await side(page); await page.waitForTimeout(300);
+  const back = await state(), hurt = back.foes.find(([i]) => i === mark.hurt);
+  check('l’ennemi abattu ne revient pas', !back.up && back.foes.length === before.foes.length && !back.foes.some(([i]) => i === mark.dead), JSON.stringify([before.foes.length, back.foes.length]));
+  check('l’ennemi blessé est resté blessé, au même endroit', hurt?.[2] === 7 && Math.abs(hurt[1] - mark.x) < 60, JSON.stringify([hurt, mark]));
+  check('ce qui est cassé l’est encore', back.whole === before.whole && back.whole < back.all, JSON.stringify([before.whole, back.whole]));
+},
+
 // Trois coups contre un mur qui sonne creux : celui de la Chambre, puis celui de la Fosse.
 async mursCreux() {
   const page = await resume(game('chambre', 9, 46, upstairs('porion', { flags: { fosse: false, mure: false } })));

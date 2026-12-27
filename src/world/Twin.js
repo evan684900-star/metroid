@@ -8,7 +8,7 @@ import { bus } from '../core/bus.js';
 import { save } from '../core/save.js';
 
 const HALF = 5, TALL = 22, REST = 0.35;
-/** Ce qu'on a laissé derrière soi : les ennemis abattus d'un côté y restent tant qu'on ne fait que basculer. */
+/** Ce qu'on a laissé derrière soi, tant qu'on ne fait que basculer : les ennemis abattus le restent, les autres nous attendent où ils étaient, avec leurs blessures. */
 const left = new Map();
 const keyOf = (room) => `${room.id}${room.upside ? '*' : ''}`;
 
@@ -20,7 +20,10 @@ export class Twin {
   constructor(scene, room, flipped) {
     Object.assign(this, { scene, room, wait: REST });
     if (!flipped) left.clear();
-    this.gone = new Set(left.get(keyOf(room)));
+    const { gone, kept } = left.get(keyOf(room)) ?? {};
+    this.gone = new Set(gone);
+    this.kept = new Map(kept);
+    this.roll = [];              // ceux qui se sont levés en arrivant
     this.kind = room.twin ? 'temps' : 'envers';
   }
 
@@ -32,6 +35,28 @@ export class Twin {
     else effects.spell('aurore', player.x, player.y - 20, 'faille', { scale: 1.3, back: true });
     bus.emit('turned', kind);
   }
+
+  /** Un mort s'efface vite de la mêlée : c'est à l'appel qu'on voit qui manque. */
+  #remember(foes) {
+    const alive = new Map(foes.filter((f) => !f.dead && f.index >= 0).map((f) => [f.index, f])), kept = new Map();
+    for (const i of this.roll) if (!alive.has(i)) this.gone.add(i);
+    for (const [i, f] of alive) kept.set(i, { hp: f.hp, facing: f.facing, noticed: f.noticed, at: !f.buried && (f.floats || f.body.blocked.down) ? [f.x, f.y] : null });
+    left.set(keyOf(this.room), { gone: this.gone, kept });
+  }
+
+  /** Remet un ennemi comme on l'avait laissé. */
+  greet(foe) {
+    this.roll.push(foe.index);
+    const was = this.kept.get(foe.index);
+    if (!was) return;
+    foe.hp = Math.min(foe.hp, was.hp);
+    foe.noticed = was.noticed;
+    if (was.at) foe.body.reset(...was.at);
+    foe.face(was.facing);
+  }
+
+  /** Eon s'est reposé : tout le monde se relève, des deux côtés. */
+  forget() { left.clear(); this.gone.clear(); this.kept.clear(); }
 
   get power() { return this.kind === 'temps' ? 'autrefois' : 'envers'; }
   /** Peut-on basculer ici, en général ? */
@@ -75,8 +100,7 @@ export class Twin {
     const spot = this.#spot(player);
     if (!spot) { this.wait = 0.4; audio.play('vide'); scene.effects.ring(player.x, player.y - 20, 'glow-cold', 1); bus.emit('message', { text: kind === 'temps' ? 'De l’autre côté, il y a un mur.' : 'Là-haut, c’est de la pierre.', seconds: 1.6 }); return false; }
     this.leaving = true;
-    combat.foes.forEach((f) => { if (f.dead && f.index >= 0) this.gone.add(f.index); });
-    left.set(keyOf(this.room), this.gone);
+    this.#remember(combat.foes);
     const { velocity } = body, flipped = {
       room: this.other.id, upside: !!this.other.upside, kind, ...spot, vx: velocity.x, vy: kind === 'temps' ? velocity.y : -velocity.y, facing: player.facing,
       soar: player.movement.soar, safe: player.safe, fight: scene.arena?.carry?.() ?? null, flame: scene.hearths.flame,

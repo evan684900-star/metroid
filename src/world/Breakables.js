@@ -26,8 +26,8 @@ export class Breakables {
     this.flying = [];
     this.wait = 1.5;
     this.gone = (!scene.dream && broken.get(this.key)) || new Set();
-    this.list = list.map(({ type, image, x, y }, index) => {
-      const ware = WARES[type], pot = { type, ware, image, x, y, index, whole: !this.gone.has(index), area: new Phaser.Geom.Rectangle(x - ware.w / 2, y - ware.h, ware.w, ware.h) };
+    this.list = list.map(({ type, image, x, y, up = 1 }, index) => {
+      const ware = WARES[type], pot = { type, ware, image, x, y, up, mid: y - up * ware.h / 2, index, whole: !this.gone.has(index), area: new Phaser.Geom.Rectangle(x - ware.w / 2, up > 0 ? y - ware.h : y, ware.w, ware.h) };
       if (!pot.whole) image.setTexture(shatter(scene, type).remains);
       return pot;
     });
@@ -53,7 +53,7 @@ export class Breakables {
   }
 
   #smash(pot) {
-    const { scene } = this, { effects, player } = scene, { ware, type, x, y, image } = pot, dir = Math.sign(x - player.x) || player.facing;
+    const { scene } = this, { effects, player } = scene, { ware, type, x, y, up, mid, image } = pot, dir = Math.sign(x - player.x) || player.facing;
     const { shards, sheet, remains } = shatter(scene, type), share = PIECES[settings.get('particles')];
     pot.whole = false;
     this.gone.add(pot.index);
@@ -62,10 +62,10 @@ export class Breakables {
     const flip = image.flipX ? -1 : 1, shift = image.flipX ? image.width - 2 * image.displayOriginX : 0;     // retournée, l'image reste dans son cadre
     for (const s of shards) {
       if (Math.random() > share) continue;
-      const piece = scene.add.image(x + shift + s.x * flip, y + s.y, sheet, s.frame).setDepth(DEPTH.propsFront).setFlipX(image.flipX).setTint(image.tintTopLeft);
-      this.flying.push({ piece, half: Math.min(s.w, s.h) / 2, age: -Math.random() * 0.5, vx: dir * (40 + Math.random() * 110) + s.x * flip * 2.4, vy: s.y * 3.4 - 50 - Math.random() * 90, spin: (Math.random() - 0.5) * 16 });
+      const piece = scene.add.image(x + shift + s.x * flip, y + s.y * up, sheet, s.frame).setDepth(DEPTH.propsFront).setFlip(image.flipX, image.flipY).setTint(image.tintTopLeft);
+      this.flying.push({ piece, half: Math.min(s.w, s.h) / 2, age: -Math.random() * 0.5, vx: dir * (40 + Math.random() * 110) + s.x * flip * 2.4, vy: s.y * up * 3.4 - 50 - Math.random() * 90, spin: (Math.random() - 0.5) * 16 });
     }
-    effects.burst(x, y - ware.h / 2, ware.dust, 9, dir);
+    effects.burst(x, mid, ware.dust, 9, dir);
     effects.puffs.emitParticleAt(x, y - 4, 7);
     effects.hold(0.035);
     effects.shake(1.4, 0.12);
@@ -75,12 +75,12 @@ export class Breakables {
   }
 
   /** Ce qu'il y avait dedans. Toujours le même genre de contenu au même endroit : le magot se retient. */
-  #pour({ x, y, ware }) {
+  #pour({ x, y, mid }) {
     const { combat, player } = this.scene, rich = hash(Math.round(x), Math.round(y), 31) < RICH, { hp, maxHp } = player.vitals;
     const worth = (rich ? 26 + Math.random() * 12 : 4 + Math.random() * 5) * (1 + save.data.bosses.length * 0.08);
-    combat.purse.spill(x, y - ware.h / 2, worth);
-    if (rich) { this.scene.effects.ring(x, y - ware.h / 2, 'glow-warm', 0.9); audio.play('bourse', { near: 0.5 }); }
-    if (hp < maxHp * 0.6 && Math.random() < LIFE) combat.motes.push(new Mote(this.scene, x, y - ware.h / 2, 'vie'));
+    combat.purse.spill(x, mid, worth);
+    if (rich) { this.scene.effects.ring(x, mid, 'glow-warm', 0.9); audio.play('bourse', { near: 0.5 }); }
+    if (hp < maxHp * 0.6 && Math.random() < LIFE) combat.motes.push(new Mote(this.scene, x, mid, 'vie'));
   }
 
   update(dt, player) {
@@ -107,7 +107,7 @@ export class Breakables {
     });
     if ((this.wait -= dt) > 0) return;
     this.wait = 1.1 + Math.random() * 1.6;
-    const near = this.list.filter((p) => p.whole && Math.abs(p.x - player.x) < HINT && Math.abs(p.y - player.y) < 120);
-    if (near.length) { const p = near[Math.floor(Math.random() * near.length)]; this.scene.effects.release(p.x, p.y - p.ware.h + 3, [0xffdc82, 0xfff4c8], 1, 10); }
+    const near = this.list.filter((p) => p.whole && Math.abs(p.x - player.x) < HINT && Math.abs(p.mid - player.y) < 130);
+    if (near.length) { const p = near[Math.floor(Math.random() * near.length)]; this.scene.effects.release(p.x, p.mid - p.ware.h / 2 + 3, [0xffdc82, 0xfff4c8], 1, 10); }
   }
 }

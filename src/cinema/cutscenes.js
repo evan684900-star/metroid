@@ -249,6 +249,7 @@ export const rest = (s, lantern) => async (d) => {
   if (!d.skipping) { cam.fadeOut(420, ...NIGHT); await d.wait(0.5); }
   player.vitals.fill({ flame: true });
   player.vitals.gain(999);
+  s.twin.forget();
   s.populate();
   s.breakables.mend();
   if (!d.skipping) cam.fadeIn(520, ...NIGHT); else cam.resetFX();

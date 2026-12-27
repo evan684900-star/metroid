@@ -12,7 +12,7 @@ export function mirror(room) {
   const flipped = {
     ...room, upside: true, width, height,
     rows: rows.map((r) => [...r]).reverse(), slabs: platforms.map((p) => ({ ...p, y: turn(p.y, 1) })),
-    walls: room.walls.map((w) => ({ ...w, y: turn(w.y, w.h) })),
+    walls: room.walls.map((w) => ({ ...w, y: turn(w.y, w.h), windows: w.windows?.map(([x, y, ww, wh]) => [x, turn(y, wh), ww, wh]) })),
     spawn: { x: room.spawn.x, y: turn(room.spawn.y) },
     lanterns: [], inscriptions: [], exits: [], door: null, throne: null, return: null, relics: [], barriers: [], people: [], foes: [], bosses: [], props: [], hints: [], memories: [], crows: [],
     water: [], thorns: [], crumbles: [], movers: [], springs: [], pendulums: [], winds: [], presses: [], jets: [], hearths: [], showers: [], plates: [], rings: [], fireflies: [], gas: [], notes: [], scatter: null, beams: [], motes: room.motes,

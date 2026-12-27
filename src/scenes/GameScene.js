@@ -44,6 +44,7 @@ import { Gas } from '../world/Gas.js';
 import { Tolls } from '../world/Tolls.js';
 import { Twin, footingNear } from '../world/Twin.js';
 import { mirror } from '../world/mirror.js';
+import { overhead } from '../world/Overhead.js';
 import { Canary } from '../entities/player/Canary.js';
 import { turn } from '../cinema/turn.js';
 import { Plates } from '../world/Plates.js';
@@ -188,6 +189,7 @@ export class GameScene extends Phaser.Scene {
     Graves.plant(this, room, this.guide);
     this.story = new Story(this, room);
     this.story.offerTo(this.guide);
+    if (room.upside) overhead(this, ROOMS[room.id], this.guide);
     this.lessons = new Lessons(this, room, this.guide);
     this.knacks = new Knacks(this);
     this.score = new Score(this, room.music, flipped?.fight ? BOSSES[flipped.fight.id].music : null);
@@ -260,10 +262,12 @@ export class GameScene extends Phaser.Scene {
     for (const foe of this.combat.foes) foe.destroy();
     this.combat.foes = [];
     this.champions.clear();
+    this.twin.roll = [];
     if (this.registry.get('peace')) return;      // essais automatiques sans ennemis
     this.combat.foes = (this.dream ? [] : Trials.has('meute') ? pack(this.room.foes, this.terrain.grid) : this.room.foes).map((spec, i) => [spec, i]).filter(([, i]) => !this.twin.gone.has(i)).map(([spec, index]) => {
       const foe = this.muster(spec, index);
       this.champions.crown(foe, spec);
+      this.twin.greet(foe);
       return foe;
     });
     this.arena?.enlist();
