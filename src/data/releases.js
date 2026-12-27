@@ -5,6 +5,19 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.10.0', title: 'Le Puits sans fond',
+    news: [
+      'Le Puits sans fond, dès le menu : on descend, salle après salle, et ça ne s’arrange jamais. Entre deux étages, une carte à choisir parmi trois : un pouvoir, une arme, un talisman. Tomber ramène en haut ; le record, lui, reste.',
+      'Une seule vie : toute l’histoire, sans filet. Tomber laisse une tombe avec votre prénom, votre temps, et celui qui vous a eu.',
+      'Poings nus : aucune arme, jamais. On gagne en parant, et en renvoyant ce qui vole.',
+      'Les malédictions : la Soif, la Hâte, le Verre, le Noir, la Meute, la Fidèle, l’Avare. Plus on en prend, plus le royaume paie.',
+      'Nouvelle partie + : une histoire finie se recommence avec ses armes et ses talismans. En face, des ennemis aguerris, et des gardiens qui ont appris de nouvelles attaques.',
+      'Sept exploits et sept parures de plus, pour ceux qui remontent.',
+      'Corrigé : basculer à l’Envers ne vide plus la salle. Coffres, lanternes et décor sont toujours là, au plafond. Et les ennemis restent où vous les avez laissés : les morts aussi.',
+      'Corrigé : sur un petit écran, le haut de certains menus restait hors d’atteinte.',
+    ],
+  },
+  {
     version: '4.9.0', title: 'Le Grand Mélange',
     news: [
       'Le Grand Mélange : une nouvelle façon de jouer, à choisir en commençant une partie. Coffres, autels, éclats, bocaux : n’importe quoi peut contenir n’importe quoi. Un pouvoir, une arme, un talisman, un chapeau. Et on peut toujours aller au bout.',

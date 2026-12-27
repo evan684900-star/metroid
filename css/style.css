@@ -68,7 +68,7 @@ nav :is(button, a)::before {
 }
 nav :is(button, a):focus::before { width: 0.95em; }
 
-.panel { align-items: safe center; justify-content: center; background: rgb(4 5 15 / 0.74); overflow-y: auto; }
+.panel { align-items: safe center; justify-content: safe center; background: rgb(4 5 15 / 0.74); overflow-y: auto; }
 .box { width: min(100%, 21em); margin: auto; display: grid; gap: 1em; }
 .box.wide { width: min(100%, 30em); gap: 0.8em; }
 .box.broad { width: min(100%, 44em); }

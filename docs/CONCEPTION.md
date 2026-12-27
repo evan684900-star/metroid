@@ -307,7 +307,7 @@ tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui 
 - **le renversé** (Envers), un sablier qui change de plafond quand son sable est écoulé.
 
 ## Rejouer
-- **Les exploits** (`src/data/feats.js`) : trente-neuf, comptés pour le joueur et non pour une partie
+- **Les exploits** (`src/data/feats.js`) : quarante-six, comptés pour le joueur et non pour une partie
   (`src/core/records.js`) ; effacer une partie ne les efface pas. Six donnent une parure.
 - **La Longue Nuit** (`src/systems/Nights.js`) : tous les gardiens déjà vaincus, à la file, avec un peu de vie rendue
   entre deux. C'est un rêve : la partie ne bouge pas. **La Nuit noire** refait la même en plus dur.
@@ -320,7 +320,22 @@ tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui 
   - La première lanterne du Seuil brûle dès le départ : si l'on tombe là d'où ces pouvoirs-là ne remontent pas, la carte ramène.
   - Dans la sauvegarde, `@id` veut dire « cachette vidée », et `id` tout seul « Eon a la chose ».
   - Le fil rouge (`lead.js`) nomme la région où chercher, jamais l'endroit. Un double devient des grelots.
+- **Corser la partie** (`src/data/trials.js`, `src/systems/Trials.js`) : une seule vie, poings nus, sept malédictions. Chaque règle
+  est une ligne de données ; `Trials` plie les nombres de la partie, le reste du code demande `Trials.has('meute')`.
+  - Poings nus : tout ce qui voulait une lame (ronces, jarres) cède aux coups rendus, sinon la partie serait impossible à finir.
+  - Une seule vie : la partie est effacée **avant** l'écran de la tombe ; recharger la page ne sauve personne.
+- **La Nouvelle partie +** : armes, talismans et vêtements suivent, pas les pouvoirs. Un ennemi sur six est **aguerri**
+  (`src/data/veterans.js`) et joue un tour de champion ; les gardiens gagnent des attaques.
+- **Le Puits sans fond** (`src/systems/Pit.js`) : vagues, haltes, un gardien tous les cinq étages, six étages tordus. Il vit
+  dans sa propre sauvegarde ; la dernière vague gagnée est notée avant les cartes, recharger ne la fait pas rejouer.
 - **Le chrono** (options) : le temps de la partie, et l'écart avec son meilleur passage à chaque gardien.
+
+## Basculer
+`src/world/Twin.js` change de salle en un clin d'œil, et se souvient de ce qu'on laisse : les morts le restent, les vivants
+attendent où ils étaient, avec leurs blessures. Se reposer remet tout le monde debout, des deux côtés.
+À l'Envers, `Decor` et `Terrain` posent les mêmes meubles au plafond, dans le même ordre (ce qui est cassé d'un côté l'est de
+l'autre), et `src/world/Overhead.js` y pend coffres, autels, lanternes et stèles. On les voit, on ne s'en sert pas : ce qui
+s'ouvre là-haut est écrit dans `room.envers`, et la logique du Grand Mélange en dépend.
 
 ## Se soigner
 Garder « Agir » (`src/entities/player/Mending.js`) : 0,7 s, 30 d'Echo, au moins 32 points ou 30 % de la vie maximale.

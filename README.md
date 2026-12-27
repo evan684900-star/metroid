@@ -95,6 +95,10 @@ En commençant une partie, on choisit **l'histoire** ou **le Grand Mélange** : 
 peut donner n'importe quoi (pouvoir, arme, talisman, vêtement, grelots), et la partie reste toujours
 finissable. La même graine donne la même partie, chez n'importe qui.
 
+« Corser la partie » ajoute des règles, dans les deux : **une seule vie**, **poings nus**, et sept **malédictions**
+qui rapportent d'autant plus qu'on en prend. Une histoire finie ouvre la **Nouvelle partie +**. Au menu,
+**le Puits sans fond** est une partie à part : une descente d'étage en étage, sans toucher aux trois parties.
+
 Les options règlent la difficulté, les conseils, la taille du texte, le volume général, la musique,
 les effets sonores, le plein écran, la finesse de l'image, les lumières, les particules, les
 secousses, la luminosité et le compteur d'images.

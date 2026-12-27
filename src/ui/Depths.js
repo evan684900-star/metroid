@@ -2,7 +2,6 @@ import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
 import { culprit } from '../data/blame.js';
 import { roomOf } from '../data/pit/rooms.js';
-import { BOSSES } from '../data/bosses.js';
 import { Pit } from '../systems/Pit.js';
 import { h, badge, formatTime, plural } from './dom.js';
 import { signs } from './Trials.js';
