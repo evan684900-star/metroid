@@ -141,6 +141,7 @@ Tournés vers la **droite**, une planche chacun dans `assets/art/`.
 | **L’Allumeur**, `allumeur.png` | 232×192, pieds (96, 178) | `sleep` 0-3 · `rise` 4-9 · `idle` 10-17 · `walk` 18-25 · `draw` 26-30 · `sweep` 31-37 · `wind` 38-43 · `chop` 44-50 · `snuff` 51-59 · `stamp` 60-68 · `light` 69-72 · `burn` 73-79 · `roar` 80-86 · `hurt` 87-88 · `kneel` 89-93 · `death` 94-105 |
 | **Maître Fil**, `maitre-fil.png` | 184×178, pieds (76, 172) | `sleep` 0-5 · `rise` 6-11 · `idle` 12-21 · `wind` 22-27 · `drop` 28-35 · `play` 36-43 · `stitch` 44-47 · `bow` 48-52 · `roar` 53-59 · `hurt` 60-61 · `kneel` 62-66 · `death` 67-78 |
 | **Le Roi d’Hier**, `hier.png` | 196×144, pieds (82, 128) | `sleep` 0-3 · `rise` 4-9 · `idle` 10-17 · `walk` 18-25 · `dash` 26-28 · `wind` 29-33 · `chop` 34-40 · `draw` 41-44 · `sweep` 45-51 · `coil` 52-55 · `thrust` 56-62 · `cast` 63-68 · `leap` 69-70 · `stab` 71-76 · `roar` 77-83 · `hurt` 84-85 · `kneel` 86-90 · `death` 91-101 |
+| Quelqu'un, `inconnu.png` (ouverture et épilogue) | 116×188, pieds (44, 180) | `idle` 0-9 · `baisse` 10-17 · `visage` 18-29 · `parle` 30-37 |
 | Le Facteur, `facteur.png` | 60×62, pieds (30, 57) | `idle` 0-9 · `talk` 10-15 |
 | Le Lampiste, `lampiste.png` | 60×58, pieds (27, 52) | `idle` 0-11 · `talk` 12-17 |
 | Le Souffleur, `souffleur.png` | 62×46, pieds (32, 40) | `idle` 0-11 · `talk` 12-17 |

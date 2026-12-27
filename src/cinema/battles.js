@@ -4,6 +4,7 @@ import { SHARDS } from '../data/story.js';
 import { EON, place } from '../art/kit.js';
 import { audio } from '../core/audio.js';
 import { stand, release, present } from './cutscenes.js';
+import { lesson } from './lessons.js';
 import { HUE } from '../data/hues.js';
 
 /** Hauteur à laquelle la caméra regarde un boss. */
@@ -100,6 +101,8 @@ export const victory = (s, arena) => async (d) => {
   player.vitals.fill();
   player.vitals.gain(999);
   if (piece) await present(s, d, `cadran-${id}`, { icon: `cadran-${id}`, title: piece.name, text: piece.text }); else player.pose = null;
+  await lesson(s, arena, d);
+  player.pose = null;
   d.sound('grille');
   await d.run(0.9, (t) => arena.lower(1 - t));
   arena.lower(0);

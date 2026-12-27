@@ -99,15 +99,20 @@ async poings() {
   await calm(page);
   const start = await scene(page, (s) => ({ held: netherion.save.data.weapon, arms: !!s.player.arsenal.weapon }));
   check('rien en main, même avec des armes au râtelier', start.held === '', JSON.stringify(start));
-  await page.keyboard.press('KeyJ'); await page.waitForTimeout(150);
-  check('attaquer lève la main pour parer', await scene(page, (s) => s.player.arsenal.active?.weapon ?? null) === null);
-  const [before, after] = await scene(page, (s) => {
+  // La parade ne dure qu'un instant : on guette l'image où le poing part, et le coup arrive à celle-là.
+  const struck = scene(page, async (s) => {
+    const { parry } = s.combat, end = performance.now() + 8000;
+    while (parry.open <= 0 && performance.now() < end) await new Promise(requestAnimationFrame);
+    const fist = parry.open > 0;
     const foe = s.combat.foes.find((f) => !f.dead); foe.body.reset(s.player.x + 26, s.player.y); foe.noticed = true;
     const from = foe.hp; s.player.safe = 0;
-    s.player.arsenal.guard?.();
     s.combat.harm(10, foe.x, { foe, by: foe.kind });
-    return [from, foe.hp];
+    return [from, foe.hp, fist];
   });
+  await page.waitForTimeout(200);
+  await page.keyboard.press('KeyJ');
+  const [before, after, fist] = await struck;
+  check('attaquer lève la main pour parer', fist && await scene(page, (s) => s.player.arsenal.active?.weapon ?? null) === null);
   check('un coup paré fait mal à celui qui l’a donné', after < before, `${before} -> ${after}`);
 },
 

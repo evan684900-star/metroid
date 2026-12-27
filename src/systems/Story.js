@@ -28,6 +28,7 @@ import { records } from '../core/records.js';
 import { Purse } from './Purse.js';
 import { forgetBroken } from '../world/Breakables.js';
 import * as films from '../cinema/cutscenes.js';
+import { epilogue } from '../scenes/CodaScene.js';
 import { lineOf } from '../cinema/finds.js';
 import * as tales from '../cinema/tales.js';
 import * as hours from '../cinema/hours.js';
@@ -271,6 +272,7 @@ export class Story {
     if (!beaten('grand-silence')) { say('Treize. Mais la plus grande des portes est encore fermée.'); return; }
     await this.film(saga.fourteenth, rack);
     this.scene.busy = true;
+    await epilogue(this.scene);
     this.#close('quatorze');
   }
 

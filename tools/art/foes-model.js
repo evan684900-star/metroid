@@ -7,6 +7,7 @@ import { SAGA_FOES } from './foes-saga.js';
 import { WATCHERS } from './foes-guet.js';
 import { SAGA_BOSSES } from './boss-saga.js';
 import { SAGA_FOLK } from './people-saga.js';
+import { WATCHER_FOLK } from './people-inconnu.js';
 import { BOSSES } from './boss-model.js';
 import { TREIZE_BOSSES } from './boss-treize.js';
 import { FOLK } from './people-model.js';
@@ -140,4 +141,4 @@ errant.paint = (canvas, { params: [, , , , tilt, open] }) => {
   }
 };
 
-export const FOES = { rampant, errant, chevalier, ...WORLD_FOES, ...TREIZE_FOES, ...BOSSES, ...TREIZE_BOSSES, ...FOLK, ...LATE_FOLK, ...SAGA_FOES, ...WATCHERS, ...SAGA_BOSSES, ...SAGA_FOLK };
+export const FOES = { rampant, errant, chevalier, ...WORLD_FOES, ...TREIZE_FOES, ...BOSSES, ...TREIZE_BOSSES, ...FOLK, ...LATE_FOLK, ...SAGA_FOES, ...WATCHERS, ...SAGA_BOSSES, ...SAGA_FOLK, ...WATCHER_FOLK };

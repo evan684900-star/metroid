@@ -7,7 +7,8 @@ import { HUE } from '../data/hues.js';
 import { place, FOE_SHEETS, EON } from '../art/kit.js';
 import { stand, release, present } from './cutscenes.js';
 
-const ADD = Phaser.BlendModes.ADD, DAY = [255, 236, 190];
+export const DAY = [255, 236, 190];
+const ADD = Phaser.BlendModes.ADD;
 const sheetOf = (key) => (key === 'ghost' ? EON : FOE_SHEETS[key]);
 
 /** Quelqu'un, en chair ou en lumière (`tint`). */

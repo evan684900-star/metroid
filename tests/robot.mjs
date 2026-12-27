@@ -18,7 +18,7 @@ export const score = { failures: 0 };
 export const check = (name, ok, detail = '') => { if (!ok) score.failures++; console.log(`${ok ? '  ok ' : 'ÉCHEC'}  ${name}${ok ? '' : `  ${detail}`}`); };
 
 /** Une partie déjà avancée ; `more` complète ou remplace. */
-export const game = (room, x, y, more = {}) => ({ version: 1, playTime: 60, room, position: { x: x * 16, y: y * 16 }, weapons: ['epee'], weapon: 'epee', items: ['epee'], flags: { 'ronces-seuil': true, greatDoorOpen: true, prologueDone: true }, zones: ['ruines', 'reliquaire'], ...more });
+export const game = (room, x, y, more = {}) => ({ version: 1, playTime: 60, playedAt: Date.now(), room, position: { x: x * 16, y: y * 16 }, weapons: ['epee'], weapon: 'epee', items: ['epee'], flags: { 'ronces-seuil': true, greatDoorOpen: true, prologueDone: true }, zones: ['ruines', 'reliquaire'], ...more });
 
 /** `peace` : aucun ennemi, pour les parcours où seul le décor compte. `pc` : comme dans l'application, avec cette partie-là. */
 export async function openGame(options, store, { peace = true, query, pc, clock } = {}) {

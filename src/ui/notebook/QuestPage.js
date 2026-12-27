@@ -13,7 +13,7 @@ export class QuestPage extends Folio {
     const main = all.filter((q) => q.main), open = all.filter((q) => !q.main && !q.finished), over = all.filter((q) => !q.main && q.finished);
     this.fill([
       section('Ce qui t’appelle'), ...main.map(line),
-      open.length ? section('En chemin') : null, ...open.map(line),
+      open.length ? section('À côté, quand tu veux') : null, ...open.map(line),
       over.length ? section('Accompli') : null, ...over.map(line),
     ]);
   }

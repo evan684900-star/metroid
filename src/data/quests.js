@@ -53,28 +53,28 @@ const readings = (list) => list.map((r) => ({ text: !has(r.id) ? 'Un objet atten
 /** Les étapes d'une quête principale, jusqu'à celle du moment. */
 const trail = (list) => { const now = list.findIndex((q) => !q.done()); return list.slice(0, now + 1).map((q, i) => ({ text: q.text, done: i < now || !!q.last, count: i === now ? q.count?.() : undefined })); };
 
-/** `steps` : { text, done, count? }. `loud` : chaque étape franchie s'annonce, pas seulement le début et la fin. */
+/** `steps` : { text, done, count? }. `main` : chaque étape s'annonce ; les autres ne disent que leur début et leur fin. */
 const QUESTS = [
   {
-    id: 'silence', title: 'Le Grand Silence', main: true, loud: true, hook: 'Quelqu’un t’a appelé par ton nom. Personne d’autre ici n’en a un.',
+    id: 'silence', title: 'Le Grand Silence', main: true, hook: 'Quelqu’un t’a appelé par ton nom. Personne d’autre ici n’en a un.',
     when: () => true,
     steps: () => trail(QUEST),
     over: () => beaten('coeur'),
   },
   {
-    id: 'treize', title: 'La treizième heure', main: true, loud: true, hook: 'Douze coups, et puis un autre, tout petit. Le roi a caché une heure entière. On ne cache pas une heure vide.',
+    id: 'treize', title: 'La treizième heure', main: true, hook: 'Douze coups, et puis un autre, tout petit. Le roi a caché une heure entière. On ne cache pas une heure vide.',
     when: () => late(),
     steps: () => trail(HOUR),
     over: () => !!save.data.flags.fosse,
   },
   {
-    id: 'la-haut', title: 'Là-haut', main: true, loud: true, hook: 'Derrière le dessin, un puits. En haut du puits, du gris. Après le gris, quelqu’un qui sonne une cloche depuis cent ans.',
+    id: 'la-haut', title: 'Là-haut', main: true, hook: 'Derrière le dessin, un puits. En haut du puits, du gris. Après le gris, quelqu’un qui sonne une cloche depuis cent ans.',
     when: () => reached(3),
     steps: () => trail(ABOVE),
     over: () => !!save.data.flags.mure,
   },
   {
-    id: 'entiere', title: 'La chanson entière', main: true, loud: true, hook: 'Chaque soir, Aube sonne trois coups. Chaque soir, trois coups répondent, en dessous. Ce n’était pas toi.',
+    id: 'entiere', title: 'La chanson entière', main: true, hook: 'Chaque soir, Aube sonne trois coups. Chaque soir, trois coups répondent, en dessous. Ce n’était pas toi.',
     when: () => reached(4),
     steps: () => trail(WHOLE),
     over: () => !!save.data.flags.quatorze,
@@ -86,20 +86,20 @@ const QUESTS = [
     count: () => tally(PLACES, (p) => Mix.emptied(p.id)),
   },
   {
-    id: 'lampes', title: 'Tant qu’il en manque une', loud: true, hook: 'Treize personnes ont marché dans le noir en se tenant par la manche. Chacune a laissé sa lampe quelque part dans le royaume. Il faut les anciens pouvoirs, et les nouveaux.',
+    id: 'lampes', title: 'Tant qu’il en manque une', hook: 'Treize personnes ont marché dans le noir en se tenant par la manche. Chacune a laissé sa lampe quelque part dans le royaume. Il faut les anciens pouvoirs, et les nouveaux.',
     when: () => reached(4),
     steps: () => RELICS.filter((r) => r.type === 'lampe').sort((a, b) => LAMP_IDS.indexOf(a.id) - LAMP_IDS.indexOf(b.id)).map((r) => ({ text: has(r.id) ? `${LAMPS[r.id].title}. ${r.room.title}.` : `Une lampe brûle quelque part, ${r.room.where ?? r.room.title}.`, done: has(r.id) })),
     count: () => tally(LAMP_IDS, has),
   },
   {
-    id: 'jetons', title: 'Douze jetons', loud: true, hook: 'Chaque matin on laissait son jeton au râtelier, chaque soir on le reprenait. Il en reste douze dehors.',
+    id: 'jetons', title: 'Douze jetons', hook: 'Chaque matin on laissait son jeton au râtelier, chaque soir on le reprenait. Il en reste douze dehors.',
     when: () => TOKEN_IDS.some(has),
     steps: () => [{ text: 'Des jetons de cuivre, perdus Là-haut.', count: tally(TOKEN_IDS, has), done: TOKEN_IDS.every(has) }, { text: 'Les raccrocher au râtelier, tout au fond de la Fosse 13.', done: told('jetons-rendus') }],
     count: () => tally(TOKEN_IDS, has),
     over: () => told('jetons-rendus'),
   },
   {
-    id: 'soupe', title: 'Avant que ça refroidisse', loud: true, hook: 'Le Galibot a quatorze ans, un seul soulier, et il a promis de rentrer pour la soupe.',
+    id: 'soupe', title: 'Avant que ça refroidisse', hook: 'Le Galibot a quatorze ans, un seul soulier, et il a promis de rentrer pour la soupe.',
     when: () => told('galibot-3') || told('mere-1'),
     steps: () => [
       { text: 'Parler au Galibot, au fond de la Fosse 13, une fois la grille ouverte.', done: told('galibot-3') },
@@ -111,31 +111,31 @@ const QUESTS = [
     over: () => told('galibot-4'),
   },
   {
-    id: 'lettres', title: 'Quatre lettres', loud: true, hook: 'Quatre personnes ont élevé quelqu’un, puis reçu l’ordre d’oublier. Chacune a gardé un petit bout de désobéissance.',
+    id: 'lettres', title: 'Quatre lettres', hook: 'Quatre personnes ont élevé quelqu’un, puis reçu l’ordre d’oublier. Chacune a gardé un petit bout de désobéissance.',
     when: () => late(),
     steps: () => KEEPER_ORDER.map((id) => { const k = KEEPERS[id], done = has(k.letter); return { text: done ? k.found : k.trail, done }; }),
     count: () => [letters().length, 4],
   },
   {
-    id: 'cadran', title: 'Le cadran brisé', loud: true, hook: 'Ton auréole a une encoche. Quatre personnes en gardent chacune un morceau.',
+    id: 'cadran', title: 'Le cadran brisé', hook: 'Ton auréole a une encoche. Quatre personnes en gardent chacune un morceau.',
     when: () => can('dash') || SHARD_ORDER.some(beaten),
     steps: () => SHARD_ORDER.map((id) => ({ text: beaten(id) ? `${SHARDS[id].name}, retrouvé.` : TRAILS[id], done: beaten(id) })),
   },
   {
-    id: 'scribe', title: 'Six objets, six histoires', loud: true, hook: 'Le Scribe donnerait cher pour des objets qui ont quelque chose à dire. Il les lit comme des lettres.',
+    id: 'scribe', title: 'Six objets, six histoires', hook: 'Le Scribe donnerait cher pour des objets qui ont quelque chose à dire. Il les lit comme des lettres.',
     when: () => told('scribe-1') || objects(false).some((r) => has(r.id)),
     steps: () => [...readings(objects(false)), { text: told('scribe-don') ? 'Son marque-page brillait. Il te l’a donné.' : 'Revenir le voir quand il aura tout lu.', done: told('scribe-don') }],
     count: () => tally(objects(false), (r) => told(`lu-${r.object}`)),
     over: () => told('scribe-don'),
   },
   {
-    id: 'enfant', title: 'L’enfant sans prénom', loud: true, hook: 'Il apparaît, il pose une question, il n’est plus là. Il a l’air de te connaître.',
+    id: 'enfant', title: 'L’enfant sans prénom', hook: 'Il apparaît, il pose une question, il n’est plus là. Il a l’air de te connaître.',
     when: () => MEETINGS.some(([id]) => told(id)),
     steps: () => [...MEETINGS.filter(([id]) => told(id)).map(([, text]) => ({ text, done: true })), ...(MEETINGS.every(([id]) => told(id)) ? [] : [{ text: 'Il est ailleurs. Il est toujours ailleurs.', done: false }])],
     count: () => tally(MEETINGS, ([id]) => told(id)),
   },
   {
-    id: 'voix', title: 'Les petites voix', loud: true, hook: 'Le soir du Silence, on a mis chaque petit choriste dans un bocal, pour son bien. Puis on a oublié où.',
+    id: 'voix', title: 'Les petites voix', hook: 'Le soir du Silence, on a mis chaque petit choriste dans un bocal, pour son bien. Puis on a oublié où.',
     when: () => late() && (told('chef-1') || Object.keys(VOICES).some(has)),
     steps: () => [
       ...visited().map((r) => [r, tally(Object.keys(VOICES).filter((id) => id.startsWith(`v-${r.id}-`)), has)]).filter(([, c]) => c[1]).map(([r, count]) => ({ text: r.title, count, done: count[0] === count[1] })),
@@ -145,20 +145,20 @@ const QUESTS = [
     over: () => told('chef-32'),
   },
   {
-    id: 'courrier', title: 'Cent ans de retard', loud: true, hook: 'Le Facteur ne perd jamais une lettre. Il ne les donne pas toujours, mais il ne les perd jamais.',
+    id: 'courrier', title: 'Cent ans de retard', hook: 'Le Facteur ne perd jamais une lettre. Il ne les donne pas toujours, mais il ne les perd jamais.',
     when: () => MAIL_ORDER.some((id) => told(`pli-${id}`)),
     steps: () => MAIL_ORDER.filter((id) => told(`pli-${id}`)).map((id) => { const done = id === 'eon' || told(`remis-${id}`); return { text: id === 'eon' ? 'À papa. C’était pour toi.' : `${MAIL[id].to}${done ? ', remise.' : ', à remettre en main propre.'}`, done }; }).concat(told('pli-eon') ? [] : [{ text: 'Il reste quelque chose, au fond du sac.', done: false }]),
     count: () => tally(MAIL_ORDER, (id) => (id === 'eon' ? told('pli-eon') : told(`remis-${id}`))),
   },
   {
-    id: 'objets', title: 'À hauteur de genou', loud: true, hook: 'Quatre objets que personne n’a jetés, et que personne ne sait expliquer. Le Scribe s’est assis avant de demander à les voir.',
+    id: 'objets', title: 'À hauteur de genou', hook: 'Quatre objets que personne n’a jetés, et que personne ne sait expliquer. Le Scribe s’est assis avant de demander à les voir.',
     when: () => objects(true).some((r) => has(r.id)),
     steps: () => [...readings(objects(true)), { text: told('scribe-don-2') ? 'Il a trouvé le trou dans ses livres.' : 'Revenir le voir quand il aura tout lu.', done: told('scribe-don-2') }],
     count: () => tally(objects(true), (r) => told(`lu-${r.object}`)),
     over: () => told('scribe-don-2'),
   },
   {
-    id: 'doutes', title: 'Quelqu’un avant lui', loud: true, hook: 'L’Enfant a trouvé des affaires à sa taille. Elles ne sont pas à lui.',
+    id: 'doutes', title: 'Quelqu’un avant lui', hook: 'L’Enfant a trouvé des affaires à sa taille. Elles ne sont pas à lui.',
     when: () => DOUBTS.some(([id]) => told(id)),
     steps: () => [...DOUBTS.filter(([id]) => told(id)).map(([, text]) => ({ text, done: true })), ...(DOUBTS.every(([id]) => told(id)) ? [] : [{ text: 'Il cherche, lui aussi. Il va plus vite que toi.', done: false }])],
     count: () => tally(DOUBTS, ([id]) => told(id)),
@@ -170,7 +170,7 @@ const QUESTS = [
     count: () => [save.data.encores.length, ENCORES.length],
   },
   {
-    id: 'champions', title: 'Ceux qui tiennent encore', loud: true, hook: 'Le royaume est tombé. Quelques-uns n’ont pas reçu la nouvelle, ou l’ont refusée.',
+    id: 'champions', title: 'Ceux qui tiennent encore', hook: 'Le royaume est tombé. Quelques-uns n’ont pas reçu la nouvelle, ou l’ont refusée.',
     when: () => CHAMPION_IDS.some((id) => save.data.flags[met(id)]),
     steps: () => CHAMPION_IDS.filter((id) => reached(CHAMPIONS[id].late) && (save.data.flags[met(id)] || save.data.explored[CHAMPIONS[id].room]?.length)).map((id) => { const c = CHAMPIONS[id], done = !!save.data.flags[fallen(id)]; return { text: done ? `${c.name}. ${c.farewell}` : c.trail, done }; }),
     count: () => tally(CHAMPION_IDS.filter((id) => reached(CHAMPIONS[id].late)), (id) => save.data.flags[fallen(id)]),
@@ -181,7 +181,7 @@ const QUESTS = [
     steps: () => Object.entries(DOCKS).map(([id, dock]) => (save.data.docks.includes(id) ? { text: `${dock.name}, un quai connu.`, done: true } : { text: 'Il parle d’un autre quai, sans dire où.', done: false })).sort((a, b) => b.done - a.done),
   },
   {
-    id: 'lames', title: 'Les lames perdues', loud: true, hook: 'Des armes ont survécu au royaume. Aucune n’est restée au même endroit.',
+    id: 'lames', title: 'Les lames perdues', hook: 'Des armes ont survécu au royaume. Aucune n’est restée au même endroit.',
     when: () => save.data.weapons.length > 0,
     steps: () => listed(FOUND, WEAPONS).map((id) => { const mine = save.data.weapons.includes(id); return { text: mine ? `${WEAPONS[id].name}, à toi.` : save.data.mix ? 'Une lame a changé de cachette.' : WHERE[id], done: mine }; }),
   },
@@ -221,6 +221,6 @@ const QUESTS = [
 export function journal() {
   return QUESTS.filter((q) => q.when()).map((q) => {
     const steps = q.steps(), made = steps.filter((s) => s.done).length, count = q.count?.() ?? (q.main ? null : [made, steps.length]);
-    return { id: q.id, title: q.title, main: !!q.main, loud: !!q.loud, hook: q.hook, steps, made, count, finished: q.over ? q.over() : count[0] >= count[1], next: steps.find((s) => !s.done) ?? steps.at(-1) };
+    return { id: q.id, title: q.title, main: !!q.main, hook: q.hook, steps, made, count, finished: q.over ? q.over() : count[0] >= count[1], next: steps.find((s) => !s.done) ?? steps.at(-1) };
   });
 }

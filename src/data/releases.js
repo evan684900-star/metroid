@@ -5,6 +5,16 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.11.0', title: 'Quelqu’un, une lampe à la main',
+    news: [
+      'Une nouvelle ouverture : quelqu’un vous attend dans le noir, une lampe à la main. On ne voit presque rien, mais on sait enfin qui l’on est, et quoi faire. On se reverra à la fin.',
+      '« Jusqu’ici… » : après une absence, le jeu rappelle en trois phrases où vous en étiez, ce que vous veniez d’apprendre, et ce que vous alliez faire.',
+      'La page Histoire, dans le carnet : ce que l’on sait, qui est qui, et les questions encore ouvertes. Elle s’écrit à mesure, et ne dévoile jamais la suite.',
+      'Après chaque gardien, ceux d’autrefois reviennent un instant, et l’on apprend clairement ce qu’il portait.',
+      'Les quêtes d’à-côté parlent tout bas : elles s’annoncent en commençant et en finissant, et laissent l’histoire passer devant.',
+    ],
+  },
+  {
     version: '4.10.0', title: 'Le Puits sans fond',
     news: [
       'Le Puits sans fond, dès le menu : on descend, salle après salle, et ça ne s’arrange jamais. Entre deux étages, une carte à choisir parmi trois : un pouvoir, une arme, un talisman. Tomber ramène en haut ; le record, lui, reste.',

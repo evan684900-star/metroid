@@ -264,6 +264,7 @@
       </div>
     </section>
     <section class="screen folio" data-screen="quests" aria-label="Journal de quêtes" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="story" aria-label="Histoire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="bag" aria-label="Inventaire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="arms" aria-label="Armes" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="powers" aria-label="Pouvoirs" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
@@ -300,6 +301,15 @@
         <div class="rows"></div>
         <p class="about" role="status"></p>
         <nav><button type="button" data-back>Retour</button></nav>
+      </div>
+    </section>
+
+    <!-- Au retour, après une absence -->
+    <section class="screen recap" data-screen="recap" aria-label="Jusqu’ici" hidden>
+      <div class="box">
+        <h2>Jusqu’ici…</h2>
+        <div class="told"></div>
+        <nav><button type="button" data-action="resume" data-first>Reprendre</button></nav>
       </div>
     </section>
 

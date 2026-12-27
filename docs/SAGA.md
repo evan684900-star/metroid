@@ -171,6 +171,12 @@ Une piste pour elle, « Les treize jours » : treize chapitres courts, sans ép�
 fondateur un jour de la marche, avec une règle propre à chacun (la lampe qui baisse, l'eau qui monte, le toit qui
 tombe au bruit, la corde à deux…).
 
+**Quelqu'un, une lampe à la main.** Depuis la 4.11, une silhouette ouvre le jeu et le referme : manteau bleu à capuche,
+aiguille de cadran en guise de bâton, lampe bleue, corde à cent nœuds, un morceau de l'écharpe d'Eon. À l'épilogue on
+voit son visage, une mèche blanche, et l'on apprend une seule chose : des portes étaient déjà ouvertes sur la route
+d'Eon, et ce n'était pas lui. Son nom et son histoire sont gardés pour la suite (« viens voir derrière les miens »).
+C'est, naturellement, l'allié ci-dessous.
+
 Une autre, demandée pour une prochaine mise à jour : **l'allié**. Eon ne serait plus seul, et l'on choisirait
 qui l'on incarne. Deux personnages, deux histoires vraiment différentes, qui se croisent aux mêmes endroits
 sans raconter la même chose : ce que l'une laisse dans l'ombre, l'autre l'éclaire. Il faut finir les deux pour

@@ -1116,6 +1116,8 @@ export const ART = {
   "etancon": { "width": 140, "height": 112, "ox": 68, "oy": 100, "anims": { "still": { "start": 0, "count": 2, "fps": 2, "loop": true}, "idle": { "start": 2, "count": 8, "fps": 6, "loop": true}, "wake": { "start": 10, "count": 8, "fps": 11, "loop": false}, "walk": { "start": 18, "count": 10, "fps": 9, "loop": true}, "wind": { "start": 28, "count": 6, "fps": 11, "loop": false}, "stomp": { "start": 34, "count": 9, "fps": 15, "loop": false}, "squat": { "start": 43, "count": 5, "fps": 11, "loop": false}, "jump": { "start": 48, "count": 2, "fps": 10, "loop": false}, "hurt": { "start": 50, "count": 3, "fps": 11, "loop": false}, "death": { "start": 53, "count": 8, "fps": 10, "loop": false}}
  },
   "renverse": { "width": 80, "height": 80, "ox": 40, "oy": 66, "anims": { "idle": { "start": 0, "count": 10, "fps": 7, "loop": true}, "walk": { "start": 10, "count": 8, "fps": 12, "loop": true}, "wind": { "start": 18, "count": 6, "fps": 12, "loop": false}, "turn": { "start": 24, "count": 6, "fps": 15, "loop": false}, "land": { "start": 30, "count": 5, "fps": 14, "loop": false}, "strike": { "start": 35, "count": 7, "fps": 14, "loop": false}, "hurt": { "start": 42, "count": 3, "fps": 12, "loop": false}, "death": { "start": 45, "count": 8, "fps": 11, "loop": false}}
+ },
+  "inconnu": { "width": 116, "height": 188, "ox": 44, "oy": 180, "anims": { "idle": { "start": 0, "count": 10, "fps": 6, "loop": true}, "baisse": { "start": 10, "count": 8, "fps": 9, "loop": false}, "visage": { "start": 18, "count": 12, "fps": 6, "loop": true}, "parle": { "start": 30, "count": 8, "fps": 7, "loop": true}}
  }
 },
  "carry": {

@@ -88,6 +88,22 @@ pardonne un peu plus les sauts en retard (`touchEase`).
 - Les touches se changent dans Options, Commandes : deux par action. Une touche prise change de
   main, et rien ne peut rester sans commande.
 
+## Se souvenir de l'histoire
+Le retour d'un vrai joueur, après trois heures : « il y a tellement de choses à faire qu'on en oublie l'histoire ».
+Les dialogues ont gardé leur mystère, mais ce que l'on a **vécu** se dit désormais simplement. Tout part d'un seul
+fichier, `src/data/chronicle.js` : des pages, des visages et des questions, chacun avec la condition qui l'écrit.
+- **L'ouverture** : une silhouette dit qui l'on est, ce qui s'est passé et quoi faire. On ne voit d'elle que sa lampe
+  et un bout d'étoffe ; son visage attend l'épilogue (`src/cinema/stranger.js`, `src/scenes/CodaScene.js`).
+- **« Jusqu'ici… »** : trois phrases au retour, après dix minutes d'absence ou plus. Jamais dans le Puits.
+- **La page Histoire** du carnet : ce que tu sais, ce que tu ignores, qui est qui. Elle n'annonce rien d'avance :
+  une question ne se pose que lorsqu'Eon peut se la poser, un portrait change quand on comprend mieux.
+- **La scène d'après** (`src/cinema/lessons.js`) : le gardien et ceux d'autrefois reviennent en lumière, et l'on dit en
+  quelques phrases ce qu'il portait. La Colère, le Cœur et le Grand Silence ont déjà la leur.
+- **Les à-côtés** ne s'annoncent qu'en commençant et en finissant, en petit, sans bruit, et après l'histoire.
+
+Règle d'écriture : on doit enfin comprendre la question, pas recevoir la réponse. Une page ne dit jamais ce qu'une scène
+à venir révèle.
+
 ## Dame Mitaine, les grelots et la garde-robe
 - **Les grelots** sont la monnaie : les ennemis en lâchent (`purse` dans `src/data/foes.js`), les
   gardiens beaucoup plus. En tombant, Eon en laisse 30 % dans un baluchon, à reprendre sur place ;

@@ -7,6 +7,7 @@ import { pc } from '../core/platform.js';
 import { ROOMS } from '../data/rooms/index.js';
 import { SHARD_ORDER, SHARDS, beaten, objective } from '../data/story.js';
 import { completion, explored } from '../data/completion.js';
+import { recap } from '../data/chronicle.js';
 import { Hud } from './Hud.js';
 import { Options } from './Options.js';
 import { TouchControls } from './TouchControls.js';
@@ -96,7 +97,7 @@ export class UI {
   get current() { return this.stack.at(-1) ?? null; }
   get cinema() { return this.film.on; }
   /** L'écran ouvert l'a été depuis le jeu. */
-  get paused() { return this.stack[0] === 'pause' || this.stack[0] === 'shop' || NOTEBOOK.includes(this.stack[0]); }
+  get paused() { return this.stack[0] === 'pause' || this.stack[0] === 'recap' || this.stack[0] === 'shop' || NOTEBOOK.includes(this.stack[0]); }
   /** Tourne les onglets de l'écran ouvert, s'il en a. */
   get flip() { return this.notebook.name ? this.notebook.flip : this.current === 'shop' ? this.shop.flip : this.current === 'options' ? (step) => this.options.flip(step) : null; }
   /** Où se trouve Eon, et s'il reprendrait la partie à cet endroit ; branchés par main.js. */
@@ -180,6 +181,13 @@ export class UI {
   showHud(on) {
     this.hud.show(on);
     if (on) this.pads.refresh(); else this.pads.release();
+  }
+
+  /** « Jusqu'ici… » : trois phrases, pour qui a laissé passer du temps. */
+  recap() {
+    const { who, learnt, next } = recap(), told = this.screens.get('recap').querySelector('.told');
+    told.replaceChildren(h('p', {}, who), h('p', {}, h('small', {}, 'La dernière chose apprise'), learnt), h('p', { class: 'next' }, h('small', {}, 'Et maintenant'), next));
+    this.open('recap');
   }
 
   ending({ ending, playTime, kills, deaths, items }) {

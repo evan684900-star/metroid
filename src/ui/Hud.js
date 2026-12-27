@@ -164,10 +164,11 @@ export class Hud {
       this.#flash(inscription);
     });
     const news = this.$('.news');
-    bus.on('quest', ({ kind, title }) => {
+    bus.on('quest', ({ kind, title, minor = false }) => {
+      news.classList.toggle('minor', minor);
       news.children[0].textContent = kind;
       news.children[1].textContent = fr(title);
-      this.#flash(news, 3.8);
+      this.#flash(news, minor ? 2.4 : 3.8);
     });
     bus.on('hint', (id) => {
       const content = id && settings.is('hints', 'on') && this.#hint(id);

@@ -27,7 +27,9 @@ async carnet() {
   await press(page, 'ArrowDown');
   check('descendre change la page de droite', (await page.locator('[data-screen=quests] .page strong').innerText()) === (await focus(page)).split('\n')[0]);
   await press(page, 'KeyE');
-  check('E tourne la page : inventaire', await at(page) === 'bag' && (await page.locator('[data-screen=bag] .page').innerText()).includes('Éclat du Gardien'));
+  check('E tourne la page : histoire', await at(page) === 'story' && (await page.locator('[data-screen=story] .page').innerText()).includes('La corde coupée'));
+  await press(page, 'KeyE');
+  check('et encore : inventaire', await at(page) === 'bag' && (await page.locator('[data-screen=bag] .page').innerText()).includes('Éclat du Gardien'));
   check('les cases vides le restent', await page.locator('[data-screen=bag] .slots button:disabled').count() >= 3);
   const under = await page.evaluate(() => { const r = document.querySelector('[data-screen=bag] .shelf').getBoundingClientRect(); return [r.x + r.width / 2, r.y + 170]; });
   await page.mouse.move(...under); await page.locator('[data-screen=bag] .slots button').first().focus();
@@ -54,13 +56,15 @@ async carnet() {
   await press(page, 'KeyI');
   check('I le referme', await at(page) === null && await page.evaluate(() => netherion.flow.state === 'playing'));
 
-  // Une quête qui avance s'annonce, une seule fois.
-  await page.waitForTimeout(400);
-  const news = () => page.evaluate(() => (document.querySelector('.news.show') ? document.querySelector('.news').innerText : ''));
+  // L'histoire s'annonce d'abord ; une quête d'à-côté, tout bas, et seulement quand elle commence ou finit.
   await page.waitForFunction(() => !document.querySelector('.news.show'), null, { timeout: 40000 });
   await page.waitForTimeout(6000);
-  await page.evaluate(async () => { const { save } = netherion; save.data.talks.push('scribe-1', 'lu-masque'); });
-  await page.waitForFunction(() => document.querySelector('.news.show')?.innerText.includes('Six objets'), null, { timeout: 12000 }).then(() => check('une quête nouvelle s’annonce', true), async () => check('une quête nouvelle s’annonce', false, await news()));
+  await page.evaluate(() => { globalThis.news = []; const line = document.querySelector('.news'); new MutationObserver(() => { const t = line.innerText.replace(/\s+/g, ' '); if (news.at(-1)?.[0] !== t) news.push([t, line.classList.contains('minor')]); }).observe(line, { childList: true, subtree: true, attributes: true }); const { data } = netherion.save; data.bosses.push('reine'); data.talks.push('scribe-1', 'lu-masque', 'enfant-1'); });
+  await page.waitForFunction(() => news.some(([t]) => t.includes('sans prénom')), null, { timeout: 25000 }).catch(() => {});
+  await page.waitForTimeout(3500);
+  const told = await page.evaluate(() => news), at2 = (w) => told.findIndex(([t]) => t.includes(w));
+  check('l’histoire s’annonce, puis l’à-côté', at2('La place vide') >= 0 && at2('sans prénom') > at2('La place vide') && told[at2('sans prénom')][1], JSON.stringify(told));
+  check('une étape d’à-côté ne dérange personne', at2('Six objets') < 0, JSON.stringify(told));
 },
 
 // Réglages : chacun change vraiment quelque chose.

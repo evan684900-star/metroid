@@ -128,7 +128,7 @@ export class Arena {
       await story.film(victory, this);
       this.boss.gone = true;
       scene.score.stage(null);
-      bus.emit('quest', { kind: 'Nouvelle coiffe', title: WARDROBE.coiffe.items[hat].name });
+      bus.emit('quest', { kind: 'Nouvelle coiffe', title: WARDROBE.coiffe.items[hat].name, minor: true });
       return;
     }
     await story.film(silenceTheHeart, this);

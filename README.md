@@ -8,7 +8,7 @@ qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 cinq boss, deux fins. *La Treizième Heure* : cinq régions, quatre pouvoirs, cinq gardiens. *Là-haut* :
 quatre régions, trois pouvoirs, quatre gardiens. *La chanson entière* : trois régions, deux pouvoirs, trois
 gardiens et treize lampes à retrouver. Autour : une marchande, treize armes, quatre pouvoirs cachés, une quarantaine de talismans, une
-garde-robe de plus de cent pièces, un carnet et son bestiaire, un mode où tout change de place, trois parties sauvegardées et des commandes réglables. La
+garde-robe de plus de cent pièces, un carnet qui raconte l'histoire à mesure qu'on la vit, son bestiaire, un mode où tout change de place, trois parties sauvegardées et des commandes réglables. La
 version PC a ses propres lumières et se met à jour toute seule : voir [docs/PC.md](docs/PC.md). Reste la
 revue des modèles.
 
@@ -77,7 +77,7 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Envoyer le canari (acte IV) | T (avec Z ou S : en haut, en bas) | stick droit vers la droite | son icône |
 | Carte | Tab ou M | Select (Vue) | bouton carte |
 | Savoir où aller | la carte : le fanion rouge | pareil | pareil |
-| Carnet : quêtes, inventaire, armes, pouvoirs, talismans, garde-robe | I | menu pause | menu pause |
+| Carnet : quêtes, histoire, inventaire, armes, pouvoirs, talismans, garde-robe | I | menu pause | menu pause |
 | Voyager vers une autre lanterne | la carte, une lanterne allumée, puis « Voyager » | pareil | pareil |
 | Regarder plus haut, plus bas | Z ou S maintenu, à l'arrêt | croix ou stick maintenu | stick maintenu |
 | Pause | Échap ou P | Start | bouton pause |
@@ -158,7 +158,7 @@ node tests/sons.mjs    # chaque bruit demandé existe-t-il ?
 
 Le robot demande Playwright et Chromium. Ses scénarios sont rangés par thème dans
 `tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `heures` (l'acte II), `saga` (III et IV), `menus`,
-`marchand`, `telephone`, `ordinateur`, `melange` (le Grand Mélange et le bestiaire). `SHOTS=dossier npm test` garde des images, et
+`marchand`, `telephone`, `ordinateur`, `melange` (le Grand Mélange et le bestiaire), `histoire` (ouverture, rappel, page Histoire, scènes d'après). `SHOTS=dossier npm test` garde des images, et
 `JEU=dossier npm test` joue une version préparée par `node tools/site.mjs dossier --atelier`.
 
 ## Images et sons

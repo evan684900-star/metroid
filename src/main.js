@@ -15,6 +15,7 @@ import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { IntroScene } from './scenes/IntroScene.js';
 import { GameScene } from './scenes/GameScene.js';
+import { CodaScene } from './scenes/CodaScene.js';
 
 const ui = new UI(document.getElementById('ui'));
 input.init();
@@ -32,7 +33,7 @@ const game = new Phaser.Game({
   // `customUpdate` : c'est GameScene qui fait avancer la physique, juste après avoir lu les touches.
   physics: { default: 'arcade', arcade: { fps: 120, customUpdate: true, gravity: { x: 0, y: 0 } } },
   loader: { imageLoadType: 'HTMLImageElement' },
-  scene: [BootScene, TitleScene, IntroScene, GameScene],
+  scene: [BootScene, TitleScene, IntroScene, GameScene, CodaScene],
 });
 
 keepViewportFitted(game);

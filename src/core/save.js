@@ -58,6 +58,8 @@ function blank() {
     said: {},              // réplique → geste choisi, voir data/replies.js
     docks: [],             // quais où la barque sait revenir
     quests: {},            // quête → nombre d'étapes faites, voir data/quests.js
+    chronicle: [],         // pages d'histoire, dans l'ordre où on les a vécues, voir data/chronicle.js
+    playedAt: 0,           // quand on a joué pour la dernière fois : au retour, « Jusqu'ici… »
     ending: '',            // dernier choix fait au fond de l'Abîme
     times: {},             // gardien → temps de jeu quand il est tombé
     encores: [],           // gardiens revaincus de mémoire, au Théâtre
@@ -175,6 +177,7 @@ export const save = {
   bury() { this.over = true; this.erase(this.slot); },
   commit() {
     if (this.over) return this.persistent;
+    this.data.playedAt = Date.now();
     const kept = seal(this.data);
     if (Date.now() - doubled > DOUBLE) { doubled = Date.now(); storage.write(twinOf(this.slot), kept); }
     this.persistent = storage.write(keyOf(this.slot), kept);

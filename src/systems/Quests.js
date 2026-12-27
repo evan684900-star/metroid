@@ -3,6 +3,7 @@ import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
 import { journal } from '../data/quests.js';
 import { objective } from '../data/story.js';
+import { write } from '../data/chronicle.js';
 
 const EVERY = 0.7;            // secondes entre deux relectures du journal
 const LEAD = 3.5;             // on laisse d'abord s'afficher le nom de la région
@@ -15,7 +16,15 @@ export class Quests {
     this.wait = LEAD;
     this.news = [];
     // Partie commencée avant le journal : tout ce qui est déjà fait se range sans bruit.
-    if (!Object.keys(save.data.quests).length && save.data.playTime > 30) this.#review(true);
+    const { quests, chronicle, playTime } = save.data;
+    if (!chronicle.length) write();                     // la première page, ou toutes celles d'une partie d'avant le livre
+    if (!Object.keys(quests).length && playTime > 30) this.#review(true);
+  }
+
+  /** L'histoire passe devant : une quête d'à-côté attend son tour, et ne parle qu'en commençant et en finissant. */
+  #tell(news) {
+    const at = news.minor ? -1 : this.news.findIndex((n) => n.minor);
+    this.news.splice(at < 0 ? this.news.length : at, 0, news);
   }
 
   update(dt, busy) {
@@ -25,8 +34,8 @@ export class Quests {
     this.#review(false);
     const news = this.news.shift();
     if (!news) return;
-    this.wait = 4.4;                                  // une nouvelle à la fois
-    audio.play('page');
+    this.wait = news.minor ? 3 : 4.4;                 // une nouvelle à la fois
+    if (!news.minor) audio.play('page');
     bus.emit('quest', news);
   }
 
@@ -41,14 +50,16 @@ export class Quests {
 
   #review(quiet) {
     const { quests } = save.data;
+    for (const page of write()) if (!quiet) this.#tell({ kind: 'Une page d’histoire', title: page.title });
     for (const q of journal()) {
       const mark = q.finished ? -1 : q.made, before = quests[q.id];
       if (before === mark) continue;
       quests[q.id] = mark;
       if (quiet) continue;
-      if (before === undefined) this.news.push({ kind: 'Nouvelle quête', title: q.title });
-      else if (q.finished) this.news.push({ kind: 'Quête accomplie', title: q.title });
-      else if (q.loud && mark > before) this.news.push(q.main ? { kind: q.title, title: q.next.text } : { kind: q.title, title: `${q.count[0]} sur ${q.count[1]}` });
+      const minor = !q.main;
+      if (before === undefined) this.#tell({ kind: minor ? 'À côté' : 'Nouvelle quête', title: q.title, minor });
+      else if (q.finished) this.#tell({ kind: minor ? 'À côté, accompli' : 'Quête accomplie', title: q.title, minor });
+      else if (q.main && mark > before) this.#tell({ kind: q.title, title: q.next.text });
     }
   }
 }

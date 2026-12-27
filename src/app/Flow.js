@@ -8,6 +8,8 @@ import { deal, sprout } from '../data/mix/shuffle.js';
 import { Nights } from '../systems/Nights.js';
 import { Pit } from '../systems/Pit.js';
 
+const AWAY = 10 * 60e3;       // une absence plus longue mérite un rappel de l'histoire
+
 /** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du chapitre. */
 export class Flow {
   constructor(game, ui) {
@@ -109,7 +111,16 @@ export class Flow {
   /** Reprend une partie là où on l'avait laissée. */
   play(slot) {
     if (this.moving || !save.load(slot)) return undefined;
-    return this.#transition(() => { this.ui.close(); return this.#enterWorld({ resumed: true }); });
+    const { pit, playedAt, playTime } = save.data, away = !pit && (playedAt ? playTime > 120 && Date.now() - playedAt > AWAY : playTime > 600);
+    return this.#transition(async () => { this.ui.close(); await this.#enterWorld({ resumed: true }); if (away) this.#remind(); });
+  }
+
+  /** On a eu le temps d'oublier : le monde attend derrière trois phrases. */
+  #remind() {
+    this.state = 'paused';
+    this.scenes.pause('Game');
+    input.enabled = false;
+    this.ui.recap();
   }
 
   #afterIntro() {

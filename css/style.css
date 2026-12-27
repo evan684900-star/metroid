@@ -180,6 +180,10 @@ kbd {
 .hud > .news.show { transform: none; }
 .news small { display: block; font-size: 0.84em; color: var(--flame); }
 .news span { display: block; line-height: 1.15; }
+/* Un à-côté : il se dit tout bas, et ne prend la place de rien. */
+.hud > .news.minor { font-size: 0.86em; }
+.news.minor small, .news.minor span { display: inline; color: var(--mist); }
+.news.minor small::after { content: ' : '; }
 /* La bourse : elle ne se montre que quand elle sonne. */
 .hud > .purse { left: max(1.3em, env(safe-area-inset-left)); top: calc(max(1.1em, env(safe-area-inset-top)) + 5.6em); width: auto; transform: none; display: flex; align-items: center; gap: 0.35em; font-size: 1.05em; transition: opacity 0.35s; }
 .purse .icon { width: 1.6em; height: 1.6em; }
@@ -416,6 +420,22 @@ body:has(.herald.on) .zone, body:has(.outcry.on) .zone { opacity: 0; }
   padding: calc(var(--tabs) + env(safe-area-inset-top) + 1.3em) max(5vw, (100vw - 62em) / 2) max(1.2em, env(safe-area-inset-bottom)); background: rgb(4 5 15 / 0.93);
 }
 @keyframes page { from { opacity: 0; translate: 0.8em 0; } }
+/* L'histoire se lit comme un livre : plus large, plus d'air. */
+[data-screen='story'] .page { max-width: 35em; gap: 0.7em; }
+.page h4 { margin-top: 0.5em; font-weight: 400; color: var(--scarf-light, #ec7150); }
+.page .ask { color: var(--bone); padding-left: 0.9em; border-left: 4px solid var(--scarf); }
+.page .ask.known { color: var(--mist); border-color: var(--stone); }
+/* « Jusqu'ici… » : trois phrases qui arrivent l'une après l'autre. */
+.recap { display: grid; place-items: center; background: rgb(4 5 15 / 0.9); padding: 1.2em max(5vw, env(safe-area-inset-left)); overflow-y: auto; }
+.recap .box { width: min(34em, 100%); display: grid; gap: 1.1em; }
+.recap h2 { font: 400 2.8em/1 var(--title); color: var(--flame); }
+.recap .told { display: grid; gap: 0.9em; line-height: 1.35; }
+.recap .told p { opacity: 0; animation: told 0.7s 0.35s forwards; }
+.recap .told p:nth-child(2) { animation-delay: 1.3s; }
+.recap .told p:nth-child(3) { animation-delay: 2.3s; }
+.recap .told small { display: block; color: var(--mist); font-size: 0.86em; }
+.recap .next { padding-left: 0.9em; border-left: 4px solid var(--scarf); }
+@keyframes told { from { opacity: 0; translate: 0 0.5em; } to { opacity: 1; translate: 0 0; } }
 /* En filigrane, le cadran brisé. */
 .folio::before { content: ''; position: absolute; right: -7em; bottom: -9em; width: 34em; height: 34em; border-radius: 50%; opacity: 0.09; pointer-events: none; background: conic-gradient(from 200deg, var(--flame) 0 78%, transparent 78% 84%, var(--flame) 84% 91%, transparent 91%); mask: repeating-conic-gradient(#000 0 6deg, transparent 6deg 7.5deg), radial-gradient(closest-side, transparent 78%, #000 78.3% 84%, transparent 84.3% 94%, #000 94.3%); mask-composite: intersect; }
 .shelf, .page { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--stone) transparent; min-height: 0; padding-bottom: 1.4em; mask: linear-gradient(#000 calc(100% - 1.4em), transparent); }
@@ -746,7 +766,7 @@ div.touch.grands { --k: 1.18; }
   .tabs.notebook [aria-selected='true'] span { display: none; }
 }
 @media (max-height: 640px) and (pointer: fine) { .box.wide { gap: 0.35em; } .box.wide h2 { font-size: 1.9em; } .rows > * { min-height: 0 !important; } input[type='range'] { height: 26px; } .keys { gap: 0.15em 1.4em; } .box.wide nav button { min-height: 0; } .panel { padding-block: 2vh; } }
-@media (prefers-reduced-motion: reduce) { .herald.on b, .herald.on i, .outcry.on { animation: none; } .press { animation: none; } nav button { transition: none; } .folio { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .recap .told p { opacity: 1; animation: none; } .herald.on b, .herald.on i, .outcry.on { animation: none; } .press { animation: none; } nav button { transition: none; } .folio { animation: none; } }
 
 /* La carte sobre, après la fin de l'acte IV : ce qui est vrai. */
 .ending:has(.real:not([hidden])) .box { width: min(50em, 92vw); gap: 0.7em; }

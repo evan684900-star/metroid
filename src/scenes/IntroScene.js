@@ -6,7 +6,9 @@ import { bus } from '../core/bus.js';
 import { view, glide, soften, lens } from '../core/viewport.js';
 import { pace } from '../core/pace.js';
 import { Backdrop } from '../world/Backdrop.js';
+import { save } from '../core/save.js';
 import { Director } from '../cinema/Director.js';
+import { Stranger, loadStranger, watch } from '../cinema/stranger.js';
 
 const LIGHT_GROUPS = 8;
 const FALL = 16;      // seconde où la musique se brise (voir tools/audio/compose.py)
@@ -14,6 +16,8 @@ const FALL = 16;      // seconde où la musique se brise (voir tools/audio/compo
 /** Cinématique d'ouverture : la dernière nuit où Nétherion a chanté. */
 export class IntroScene extends Phaser.Scene {
   constructor() { super('Intro'); }
+
+  preload() { loadStranger(this); }
 
   create() {
     const { width: w, height: h } = view;
@@ -45,6 +49,8 @@ export class IntroScene extends Phaser.Scene {
     this.flash = this.add.rectangle(0, 0, w, h, 0xfff1cf).setOrigin(0).setDepth(DEPTH.foreground + 2).setAlpha(0);
     this.dark = this.add.rectangle(0, 0, w, h, 0x04050f).setOrigin(0).setDepth(DEPTH.foreground + 1).setAlpha(1);
     this.night = this.add.rectangle(0, 0, w, h, 0x050720).setOrigin(0).setDepth(DEPTH.foreground - 3).setAlpha(0);
+
+    this.stranger = new Stranger(this, DEPTH.foreground + 3);      // par-dessus le noir
 
     this.director = new Director(this);
     this.director.play((d) => this.#story(d)).then(() => this.scene.isActive() && bus.emit('intro-end'));
@@ -128,6 +134,9 @@ export class IntroScene extends Phaser.Scene {
     await at(35.2);
     await d.say('Et personne n’est venu compter les années.', 3.4);
     await d.to(this.dark, { alpha: 1 }, 1.6);
+    // Si. Quelqu'un les a comptées.
+    audio.ambience({ wind: 0.4, drips: 0.5 });
+    await watch(this.stranger, save.data.trials.cycle > 0)(d);
   }
 
   update(time, delta) {
@@ -136,6 +145,7 @@ export class IntroScene extends Phaser.Scene {
     this.clock += dt;
     this.pan += dt * this.panSpeed;
     this.director.update(dt);
+    this.stranger.update(dt);
     this.backdrop.update(time, 0, 0);
     const [far, mid] = this.backdrop.layers, { strip } = far;
     strip.tilePositionX = glide(this.pan);
