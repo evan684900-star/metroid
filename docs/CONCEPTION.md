@@ -336,6 +336,8 @@ attendent où ils étaient, avec leurs blessures. Se reposer remet tout le monde
 À l'Envers, `Decor` et `Terrain` posent les mêmes meubles au plafond, dans le même ordre (ce qui est cassé d'un côté l'est de
 l'autre), et `src/world/Overhead.js` y pend coffres, autels, lanternes et stèles. On les voit, on ne s'en sert pas : ce qui
 s'ouvre là-haut est écrit dans `room.envers`, et la logique du Grand Mélange en dépend.
+Les obstacles à pouvoir (`barriers`) existent des deux côtés, avec la même mémoire : un voile, une cicatrice ou une herse barre
+aussi le plafond. L'Envers sert à aller plus haut, jamais à passer sans le pouvoir.
 
 ## Se soigner
 Garder « Agir » (`src/entities/player/Mending.js`) : 0,7 s, 30 d'Echo, au moins 32 points ou 30 % de la vie maximale.

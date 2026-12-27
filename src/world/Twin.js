@@ -73,8 +73,12 @@ export class Twin {
   /** Les pieds d'Eon, de l'autre côté. */
   #image({ x, y }) { return this.kind === 'temps' ? { x, y } : { x, y: this.room.height * TILE - y + TALL }; }
 
+  /** Ce qui barre encore la route, de l'autre côté. Un voile aussi : on ne s'y réveille pas. */
+  get #shut() { return (this.shut ??= (this.other.barriers ?? []).filter((b) => !save.data.flags[b.id]).map((b) => new Phaser.Geom.Rectangle(b.x * TILE, (b.y - b.h) * TILE, b.w * TILE, b.h * TILE))); }
+
   #free(x, y) {
     const grid = this.#grid;
+    if (this.#shut.some((r) => x + HALF > r.x && x - HALF < r.right && y > r.y && y - TALL < r.bottom)) return false;
     for (const px of [x - HALF, x + HALF - 0.01]) for (const py of [y - TALL, y - TALL / 2, y - 0.01]) if (grid.solid(Math.floor(px / TILE), Math.floor(py / TILE))) return false;
     return true;
   }

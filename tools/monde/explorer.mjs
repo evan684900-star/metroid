@@ -211,7 +211,8 @@ export function explore(ROOMS, { without = [], start = 'seuil', caps = [], shard
     again = false;
     for (const [id, points] of [...entries]) {
       const room = ROOMS_UP.get(id) ?? ROOMS[id];
-      const opened = (b) => (b.type === 'herse' ? rung.has(b.id) : b.type === 'grille' ? b.needs.every((k) => rung.has(k)) && (!b.by || have.has(b.by)) : have.has(NEEDS[b.type]) && (!b.letters || LETTERS.every((l) => found.has(l))));
+      const opened = (b) => (b.over && ((b.type === 'grille' && b.hold) || b.time) ? false      // à l'Envers, personne ne tient la dalle
+        : b.type === 'herse' ? rung.has(b.id) : b.type === 'grille' ? b.needs.every((k) => rung.has(k)) && (!b.by || have.has(b.by)) : have.has(NEEDS[b.type]) && (!b.letters || LETTERS.every((l) => found.has(l))));
       const fresh = new Place(room, have, (b, caps) => (b.type === 'sonnette' ? rung.has(b.id) : opened(b, caps)));
       // Rien de neuf depuis la dernière visite : inutile de la refaire.
       // (Seulement ce qui compte dans cette salle : refaire tout le monde à chaque trouvaille coûterait des minutes.)

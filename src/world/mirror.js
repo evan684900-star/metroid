@@ -1,8 +1,8 @@
 import { RoomGrid, PLATFORM } from './RoomGrid.js';
 
 /**
- * Une salle la tête en bas. Seule la pierre y reste : à l'Envers, il n'y a personne, et aucune
- * porte. Ce qu'on y pose quand même est décrit dans `room.envers`, déjà en coordonnées
+ * Une salle la tête en bas. Il y reste la pierre et ce qui barre la route : à l'Envers, il n'y a
+ * personne et aucune sortie, mais un voile y est encore un voile. Ce qu'on y pose quand même est décrit dans `room.envers`, déjà en coordonnées
  * retournées (la hauteur 0 est l'ancien sol le plus bas).
  */
 const cache = new Map();
@@ -14,7 +14,9 @@ export function mirror(room) {
     rows: rows.map((r) => [...r]).reverse(), slabs: platforms.map((p) => ({ ...p, y: turn(p.y, 1) })),
     walls: room.walls.map((w) => ({ ...w, y: turn(w.y, w.h), windows: w.windows?.map(([x, y, ww, wh]) => [x, turn(y, wh), ww, wh]) })),
     spawn: { x: room.spawn.x, y: turn(room.spawn.y) },
-    lanterns: [], inscriptions: [], exits: [], door: null, throne: null, return: null, relics: [], barriers: [], people: [], foes: [], bosses: [], props: [], hints: [], memories: [], crows: [],
+    lanterns: [], inscriptions: [], exits: [], door: null, throne: null, return: null, relics: [],
+    barriers: (room.barriers ?? []).map((b) => ({ ...b, over: true, y: turn(b.y - b.h), ...(b.crystal && { crystal: { x: b.crystal.x, y: turn(b.crystal.y) } }), ...(b.bell && { bell: { x: b.bell.x, y: turn(b.bell.y) } }) })),
+    people: [], foes: [], bosses: [], props: [], hints: [], memories: [], crows: [],
     water: [], thorns: [], crumbles: [], movers: [], springs: [], pendulums: [], winds: [], presses: [], jets: [], hearths: [], showers: [], plates: [], rings: [], fireflies: [], gas: [], notes: [], scatter: null, beams: [], motes: room.motes,
     ...room.envers,
   };

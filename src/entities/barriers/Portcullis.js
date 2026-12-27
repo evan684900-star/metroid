@@ -1,6 +1,6 @@
 import { snap } from '../../core/viewport.js';
 import { DEPTH, TILE } from '../../data/constants.js';
-import { place } from '../../art/kit.js';
+import { place, overturn } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
 import { Barrier } from './Barrier.js';
 import { HUE } from '../../data/hues.js';
@@ -16,8 +16,9 @@ export class Portcullis extends Barrier {
     this.remaining = 0;                  // temps avant la fermeture
     this.gate = place(scene, 'herse', this.x, this.bottom, DEPTH.props);
     const { x, y } = data.crystal;
-    this.crystal = { x: x * TILE, y: y * TILE - 18 };
-    this.gem = place(scene, this.opened ? 'cristal-vif' : 'cristal', x * TILE, y * TILE + 1, DEPTH.props);
+    this.crystal = { x: x * TILE, y: y * TILE + (this.over ? 18 : -18) };
+    this.gem = place(scene, this.opened ? 'cristal-vif' : 'cristal', x * TILE, y * TILE + (this.over ? -1 : 1), DEPTH.props);
+    if (this.over) overturn(this.gem);
     this.halo = scene.add.image(this.crystal.x, this.crystal.y, 'glow-cold').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(this.opened ? 0.9 : 0.25);
     this.light = scene.lighting.add({ hue: HUE.sorts, ...this.crystal, radius: this.opened ? 90 : 46, power: 0.85 });
     this.#raise();

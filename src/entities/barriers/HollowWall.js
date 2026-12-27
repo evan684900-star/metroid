@@ -29,7 +29,8 @@ export class HollowWall extends Barrier {
     if (this.opened || this.falling) return false;
     const y = effects.scene.player.y - 18;
     effects.burst(this.x, y, BRICK, 6);
-    if (!this.hollow) { audio.play('hit-pierre', { near: 0.6 }); return true; }
+    // Ceux qu'il enferme ne vivent pas la tête en bas : à l'Envers, il sonne plein.
+    if (!this.hollow || this.over) { audio.play('hit-pierre', { near: 0.6 }); return true; }
     this.life--;
     audio.play('toc', { rate: 1 - (KNOCKS - this.life) * 0.05 });
     effects.shake(1.4, 0.12);

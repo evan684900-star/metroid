@@ -8,7 +8,7 @@ async debut() {
   await shot(page, '01-titre');
   await page.keyboard.press('Enter');
   check('« Continuer » est désactivé sans sauvegarde', await page.locator('[data-continue]').isDisabled());
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');      // après le Puits
   await page.keyboard.press('Enter');
   check('les options s’ouvrent au clavier', await page.locator('[data-screen=options]').isVisible());
   await page.keyboard.press('KeyE'); await page.keyboard.press('ArrowDown');

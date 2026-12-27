@@ -1,5 +1,4 @@
 import { DEPTH } from '../../data/constants.js';
-import { place } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
 import { bus } from '../../core/bus.js';
 import { Barrier } from './Barrier.js';
@@ -12,7 +11,7 @@ export class Slab extends Barrier {
     super(scene, data);
     this.parts = [];
     if (this.opened) return;
-    for (let i = 0; i < data.w / TILES; i++) this.parts.push(place(scene, 'dalle-fendue', this.left + (i + 0.5) * TILES * 16, this.bottom, DEPTH.terrain + 1));
+    for (let i = 0; i < data.w / TILES; i++) this.parts.push(this.stand('dalle-fendue', this.left + (i + 0.5) * TILES * 16, 0, DEPTH.terrain + 1));
   }
 
   struck(kind, effects) {

@@ -1,5 +1,4 @@
 import { DEPTH } from '../../data/constants.js';
-import { COVERS } from '../../art/kit.js';
 import { audio } from '../../core/audio.js';
 import { Barrier } from './Barrier.js';
 
@@ -7,8 +6,7 @@ import { Barrier } from './Barrier.js';
 export class MemoryWall extends Barrier {
   constructor(scene, data) {
     super(scene, data);
-    const at = COVERS[this.id];
-    this.wall = scene.add.image(at.x, at.y, this.id).setOrigin(0).setDepth(DEPTH.terrain + 1).setAlpha(this.opened ? 0.16 : 1);
+    this.wall = this.cover(DEPTH.terrain + 1).setAlpha(this.opened ? 0.16 : 1);
     this.wait = 0;
   }
 

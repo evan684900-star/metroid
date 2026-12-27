@@ -1,5 +1,4 @@
 import { DEPTH } from '../../data/constants.js';
-import { COVERS } from '../../art/kit.js';
 import { scar } from '../../art/fx.js';
 import { audio } from '../../core/audio.js';
 import { Barrier } from './Barrier.js';
@@ -10,8 +9,8 @@ export class Scar extends Barrier {
   constructor(scene, data) {
     super(scene, data);
     if (this.opened) return;
-    const at = COVERS[this.id], key = `scar-${this.id}`, w = Math.max(30, this.width + 12);
-    this.wall = scene.add.image(at.x, at.y, this.id).setOrigin(0).setDepth(DEPTH.terrain + 1);
+    const key = `scar-${this.id}`, w = Math.max(30, this.width + 12);
+    this.wall = this.cover(DEPTH.terrain + 1);
     if (!scene.textures.exists(key)) scene.textures.addCanvas(key, scar(w, this.height - 6));
     this.mark = scene.add.image(this.x, this.top + this.height / 2, key).setDepth(DEPTH.terrain + 2);
     this.halo = scene.add.image(this.x, this.top + this.height / 2, 'glow-rift').setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow);
