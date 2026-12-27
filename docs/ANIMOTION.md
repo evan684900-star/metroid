@@ -82,11 +82,16 @@ y = 90. Eon **et** son arme sont sur l'image ; le tracé lumineux du coup est aj
 | Marteau-cloche | `coups-marteau.png` | `1` 0-7 · `2` 8-15 · `haut` 16-21 · `air` 22-29 · `bas` 30-33 · `tenir` 34-37 · `charge` 38-45 |
 | Plume du Scribe | `coups-plume.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-47 |
 | Ombrelle | `coups-ombrelle.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-49 |
+| Arc-harpe | `coups-arc.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-25 · `air` 26-31 · `bas` 32-36 · `tenir` 37-40 · `charge` 41-48 |
+| Rivelaine | `coups-rivelaine.png` | `1` 0-5 · `2` 6-13 · `3` 14-21 · `haut` 22-27 · `air` 28-35 · `bas` 36-39 · `tenir` 40-43 · `charge` 44-51 |
+| Encensoir | `coups-encensoir.png` | `1` 0-7 · `2` 8-15 · `3` 16-24 · `haut` 25-30 · `air` 31-38 · `bas` 39-42 · `tenir` 43-50 · `charge` 51-61 |
+| Cadran tranchant | `coups-cadran.png` | `1` 0-5 · `2` 6-11 · `3` 12-19 · `haut` 20-24 · `air` 25-30 · `bas` 31-34 · `tenir` 35-38 · `charge` 39-46 |
+| Archet | `coups-archet.png` | `1` 0-4 · `2` 5-9 · `3` 10-14 · `4` 15-19 · `haut` 20-24 · `air` 25-29 · `bas` 30-33 · `tenir` 34-39 · `charge` 40-47 |
 
 ### Eon qui porte son arme
-`eon-<arme>.png` (huit planches) : images de **124 × 100 px**, pieds en x = 60, y = 82. Ce sont **les
+`eon-<arme>.png` (treize planches) : images de **124 × 100 px**, pieds en x = 60, y = 82. Ce sont **les
 mêmes images, dans le même ordre**, que la planche `eon`, avec l'arme en main. Si tu redessines
-`eon.png`, refais donc aussi ces huit planches : dès qu'Eon a une arme, ce sont elles qu'on voit.
+`eon.png`, refais donc aussi ces treize planches : dès qu'Eon a une arme, ce sont elles qu'on voit.
 
 ### La garde-robe
 - **Manteaux et écharpes ne sont pas des planches** : le jeu change les couleurs une par une, à partir
@@ -190,7 +195,7 @@ chacun est `ox`, `oy` dans `src/art/manifest.js` : le modèle doit rester posé 
 | Suspendus | `banner-0` 48×128 · `banner-1` 48×104 · `chain-link` 11×28 · `chain-end-0` 20×34 · `chain-end-1` 34×66 · `chain-end-2` 24×50 · `stalactite-0` 34×52 · `stalactite-1` 34×34 · `stalactite-2` 34×44 · `stalactite-3` 34×28 |
 | Reliquaire | `trone` 100×156 · `bourdon` 80×118 · `rocher` 60×30 · `coffre` 44×32 · `coffre-ouvert` 44×40 · `autel` 56×40 · `epee-plantee` 24×54 |
 | Obstacles | `herse` 26×96 · `ronces` 48×86 · `cristal` 40×44 · `cristal-vif` 40×44 |
-| Icônes d'armes | `arme-epee` 54×54 · `arme-spectrale` 54×54 · `arme-lance` 56×56 · `arme-faux` 56×56 · `arme-ciseaux` 54×54 · `arme-marteau` 56×56 · `arme-plume` 56×56 · `arme-ombrelle` 56×56 |
+| Icônes d'armes | `arme-epee` 54×54 · `arme-spectrale` 54×54 · `arme-lance` 56×56 · `arme-faux` 56×56 · `arme-ciseaux` 54×54 · `arme-marteau` 56×56 · `arme-plume` 56×56 · `arme-ombrelle` 56×56 · `arme-arc` 58×58 · `arme-rivelaine` 58×58 · `arme-encensoir` 56×56 · `arme-cadran` 56×56 · `arme-archet` 58×58 |
 | Boutique | `etal` 124×104 |
 | Reliques | `relique-onde` · `relique-dash` · `relique-saut` · `relique-griffe` · `relique-vision` 32×32 · `eclat-vie` · `eclat-echo` 18×22 |
 | Plantes | `glowcaps-0` 34×24 · `glowcaps-1` 26×18 · `lotus` 58×20 |

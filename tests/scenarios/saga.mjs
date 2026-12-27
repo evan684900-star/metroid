@@ -4,7 +4,7 @@ import { calm, check, game, landed, resume, route, saved, scene, shot } from '..
 import { arena, duel } from './boss.mjs';
 import { put, tableau, trajet } from './regions.mjs';
 
-const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 'braise', 'double', 'filin', 'plongee', 'autrefois', 'canari', 'envers'];
+const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 'braise', 'double', 'filin', 'plongee', 'autrefois', 'canari', 'envers', 'gerbe', 'glas', 'faille', 'ricochet'];
 const KEEPERS = ['gardien', 'reine', 'devoreur', 'silence', 'coeur', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'porion', 'terril', 'compagnie', 'colere', 'grisou', 'mains', 'grand-silence'];
 const ZONES = [...new Set(Object.values(ROOMS).map((r) => r.zone))];          // déjà vues : sinon chaque arrivée joue son film
 /** Une partie arrivée là-haut, juste avant le gardien `id` (ou après tout le monde). */

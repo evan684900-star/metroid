@@ -47,6 +47,7 @@ export const RAMPS = {
   45: r('110b18 27182b 4c2d32 7d4d37 b9834a e9c17b fff0b9'),                     // cloche du marteau
   46: r('16122e 3b3560 7f7aa0 c4c0d0 f0ece8 fffdf4'),                            // barbes de la plume
   47: r('1c0c24 3e173c 74295a a8456c dc7f86 ffcdb8'),                            // toile de l'ombrelle
+  50: r('1e0f16 4c2824 8c5030 cc8a48 f2c67c fff0c6'),                            // bois verni de l'arc-harpe
   28: r('0a0614 1a1030 341d4a 5c3360 93536f d18e86'),                           // chair des abysses
   29: r('c1283a ff6a4d ffd9a0', { weight: 1.9, glow: true }),                    // regard hostile
   30: r('16243a 2c4a63 4f7f92 86b7b8 c9ebd9', { weight: 0.9 }),                  // voile d'esprit

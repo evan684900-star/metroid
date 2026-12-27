@@ -37,9 +37,12 @@ export const theatre = {
     ['carve', 100, 60, 5, 6], ['plat', 100, 60, 5], ['carve', 50, 66, 126, 14], ['fill', 50, 76, 10, 4], ['fill', 72, 77, 7, 3], ['fill', 92, 78, 6, 2], ['fill', 124, 77, 8, 3], ['fill', 150, 76, 6, 4], ['plat', 100, 72, 5], ['plat', 96, 69, 4], ['plat', 104, 76, 4],
     ['carve', 30, 68, 20, 8], ['fill', 48, 68, 2, 3], ['fill', 174, 66, 2, 8], ['plat', 38, 72, 4], ['carve', 176, 70, 18, 10], ['fill', 184, 78, 10, 2],
     ['carve', 60, 20, 10, 8], ['fill', 68, 20, 2, 3],                                      // la loge d'Aube
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 77, 10, 11, 5], ['carve', 86, 10, 3, 8],
   ],
 
   walls: [
+    { x: 77, y: 10, w: 12, h: 8 },
     { x: 0, y: 46, w: 70, h: 14, windows: [[6, 49, 4, 8], [22, 49, 4, 8]] },
     { x: 70, y: 18, w: 56, h: 42, windows: [[86, 22, 6, 16], [98, 22, 6, 16]] },
     { x: 126, y: 26, w: 46, h: 30 }, { x: 172, y: 44, w: 28, h: 12 },
@@ -101,6 +104,7 @@ export const theatre = {
     { id: 'v-theatre-2', type: 'bocal', x: 170, y: 7.6 },
     { id: 'v-theatre-3', type: 'bocal', x: 40, y: 70.4 },
     { id: 'v-theatre-4', type: 'bocal', x: 153, y: 73.4 },
+    { id: 'archet', type: 'coffre', weapon: 'archet', x: 79, y: 15 },
   ],
   bosses: [{ id: 'maitre-fil', x: 149, y: 56, arena: [127, 27, 44, 29], gates: [[126, 56, 8], [171, 56, 8]] }],
   people: [
@@ -112,7 +116,8 @@ export const theatre = {
     ['pantin', 26, 60], ['masque', 60, 53], ['pantin', 79, 58], ['masque', 94, 40], ['pantin', 97, 60], ['pantin', 74, 38], ['masque', 104, 28], ['masque', 80, 24],
     ['pantin', 132, 13], ['masque', 146, 8], ['pantin', 157, 13], ['pantin', 55, 76], ['masque', 84, 70], ['pantin', 110, 80], ['masque', 122, 70], ['pantin', 147, 80], ['chevalier', 168, 80], ['pantin', 195, 56],
   ],
-  hints: [{ id: 'double', x: 47, y: 52, w: 7, h: 8, item: 'double' }],
+  fireflies: [[85.5, 29.5], [88.5, 25], [86, 20.5], [87.5, 15.5]],
+  hints: [{ id: 'luciole', x: 80, y: 18, w: 14, h: 17, power: 'ricochet' }, { id: 'double', x: 47, y: 52, w: 7, h: 8, item: 'double' }],
   props: [
     ['affiche', 24, 56], ['affiche', 5.4, 56], ['portemanteau', 13, 59], ['portemanteau', 19, 59], ['rideau', 32, 60], ['rideau', 46, 60],
     ['siege', 80, 58], ['siege', 88, 60], ['siege', 91, 60], ['siege', 94, 60], ['siege', 97, 60], ['siege', 72, 56], ['siege', 75.6, 56], ['siege', 78, 38], ['siege', 81, 38],

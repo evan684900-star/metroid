@@ -16,7 +16,8 @@ CHECK, PAPER, INK, MIST, GOLD, LINE = ((70, 76, 100), (62, 68, 92)), (16, 18, 34
 BOSSES = ('gardien', 'reine', 'silence', 'devoreur', 'coeur', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'porion', 'terril', 'compagnie', 'colere', 'grisou', 'mains', 'grand-silence')
 PEOPLE = ('scribe', 'enfant', 'passeur', 'mitaine', 'facteur', 'lampiste', 'souffleur', 'chef', 'galibot', 'trieuse', 'mere', 'aube', 'marcheurs')
 GEAR = {'epee': 'l’Épée ancienne', 'spectrale': 'la Lame spectrale', 'lance': 'la Lance abyssale', 'faux': 'la Faux maudite',
-        'ciseaux': 'les Ciseaux de Mitaine', 'marteau': 'le Marteau-cloche', 'plume': 'la Plume du Scribe', 'ombrelle': 'l’Ombrelle'}
+        'ciseaux': 'les Ciseaux de Mitaine', 'marteau': 'le Marteau-cloche', 'plume': 'la Plume du Scribe', 'ombrelle': 'l’Ombrelle',
+        'arc': 'l’Arc-harpe', 'rivelaine': 'la Rivelaine', 'encensoir': 'l’Encensoir', 'cadran': 'le Cadran tranchant', 'archet': 'l’Archet'}
 WORDS = {'bg': 'Les Ruines Englouties', 'foret': 'La Forêt des Murmures', 'mines': 'Les Mines Oubliées', 'cathedrale': 'La Cathédrale Noire', 'lac': 'Le Lac des Âmes', 'royaume': 'Le Royaume Déchu', 'coeur': 'Le Cœur de l’Abîme', 'vents': 'Les Hauts Vents', 'rouage': 'Le Grand Rouage', 'ville': 'La Ville sans Fenêtres', 'theatre': 'Le Théâtre des Ombres', 'chambre': 'La Chambre', 'fosse': 'La Fosse 13', 'mer': 'La Mer Noire', 'corons': 'Les Corons', 'jadis': 'Les Corons, autrefois', 'clocher': 'Le Clocher', 'mure': 'Le Quartier Muré', 'envers': 'L’Envers', 'remontee': 'La Remontée'}
 
 

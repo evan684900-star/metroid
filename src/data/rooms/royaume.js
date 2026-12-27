@@ -30,9 +30,12 @@ export const royaume = {
     ['carve', 160, 44, 4, 8], ['carve', 164, 36, 32, 16], ['carve', 188, 52, 4, 22], ['plat', 188, 52, 4], ['plat', 188, 56, 4], ['plat', 188, 60, 4], ['plat', 188, 64, 4], ['plat', 188, 68, 4],
     // Quais
     ['carve', 55, 52, 3, 9], ['plat', 55, 52, 3], ['plat', 55, 56, 3], ['cave', 30, 58, 70, 12], ['plat', 55, 60, 3], ['plat', 58, 64, 4], ['carve', 60, 70, 40, 3],
+    // 4.8 : une cachette que seul le Ricochet ouvre
+    ['carve', 65, 7, 11, 4], ['carve', 73, 7, 3, 9],
   ],
 
   walls: [
+    { x: 65, y: 7, w: 11, h: 9 },
     { x: 4, y: 22, w: 36, h: 22, windows: [[8, 25, 5, 16], [17, 24, 8, 18], [30, 25, 5, 16]] },
     { x: 40, y: 16, w: 66, h: 41, ruin: 14, windows: [[60, 34, 8, 16], [74, 34, 5, 16], [98, 32, 5, 18]] },
     { x: 106, y: 30, w: 54, h: 22, windows: [[114, 33, 5, 17], [123, 32, 8, 18], [135, 32, 8, 18], [147, 33, 5, 17]] },
@@ -67,6 +70,7 @@ export const royaume = {
     { id: 'o-couronne', type: 'coffre', object: 'couronne', x: 168, y: 26 },
     { id: 'echo-9', type: 'eclat', gain: 'echo', x: 34, y: 68 },
     { id: 't-lame-d-air', type: 'coffre', talisman: 'lame-d-air', x: 5, y: 44 },
+    { id: 't-bocal', type: 'coffre', talisman: 'bocal-perce', x: 67, y: 11 },
   ],
   barriers: [
     { id: 'voile-palais', type: 'voile', x: 112, y: 52, w: 2, h: 22 },
@@ -83,6 +87,7 @@ export const royaume = {
     ['duelliste', 124, 52], ['duelliste', 140, 52], ['choriste', 154, 52], ['duelliste', 120, 26], ['choriste', 142, 26],
     ['veilleur', 178, 52], ['noye', 48, 70], ['noye', 36, 70],
   ],
+  fireflies: [[86, 29.5], [82.5, 26], [79, 22.5], [75.5, 19], [74.5, 14]],
   hints: [],
   props: [
     ['trone', 19, 43], ['column', 7, 44, { h: 350 }], ['column', 37, 44, { h: 350 }], ['banner', 12, 22, { v: 0, drop: 30 }], ['banner', 27, 22, { v: 0, drop: 30 }], ['garde-or', 10, 44], ['garde-or', 28, 44, { flip: true }],

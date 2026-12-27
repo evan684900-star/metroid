@@ -11,6 +11,7 @@ import { place } from '../art/kit.js';
 import { charmImage } from '../art/charms.js';
 import { TALISMANS } from '../data/talismans.js';
 import { audio } from '../core/audio.js';
+import { save } from '../core/save.js';
 import { Choir } from '../life/Choir.js';
 import { HUE } from '../data/hues.js';
 
@@ -136,6 +137,10 @@ export const receive = (s, relic) => async (d) => {
   audio.duck(6, 0.25);
   const keys = {
     onde: [['onde', 'Lancer l’onde'], ['interact…', 'Changer l’Echo en vie, même en combat']],
+    gerbe: [['up+onde', 'Lancer l’onde vers le ciel']],
+    glas: [['down+onde', 'En l’air : tomber comme une cloche']],
+    faille: [['down+griffe', 'Laisser une déchirure'], ['down+griffe', 'Y revenir, d’un trait']],
+    ricochet: [['interact…', 'Viser, en l’air'], ['up', 'Choisir où partir, et lâcher']],
     dash: [['run!', 'Filer droit devant, au sol ou en l’air']],
     saut: [['jump', 'Encore une fois, en l’air']],
     griffe: [['griffe', 'Déchirer']],
@@ -172,7 +177,7 @@ export const openChest = (s, relic) => async (d) => {
   await camera;
   const w = WEAPONS[weapon];
   await present(s, d, relic.icon, w
-    ? { icon: weapon, title: w.name, text: w.text, keys: [['swap', 'Changer d’arme']] }
+    ? { icon: weapon, title: w.name, text: w.text, keys: [['swap', 'Changer d’arme'], ...(save.data.weapons.length > 1 ? [['swap', 'En plein enchaînement : elle arrive déjà lancée']] : [])] }
     : charm ? { icon: talisman, title: charm.name, text: `${charm.text} ${charm.does}.`, keys: [['bag', 'Le coudre dans ton manteau']] }
     : object ? { icon: relic.icon, title: OBJECTS[object].name, text: OBJECTS[object].text }
       : gain === 'vie' ? { icon: 'eclat-vie', title: 'Éclat de vie', text: 'Quelqu’un l’avait mis de côté pour toi. Ta vie maximale augmente.' }

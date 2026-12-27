@@ -83,6 +83,7 @@ export class Arena {
 
   async #open() {
     this.state = 'intro';
+    this.scene.powers.faille.close();           // la grille va tomber : pas de porte dérobée
     const { flags } = save.data, met = `met-${this.id}`, known = !!flags[met] || this.dream;
     if (!this.dream) flags[met] = true;
     await this.scene.story.film(challenge, this, known);

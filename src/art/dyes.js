@@ -23,6 +23,11 @@ const BLADES = {
   marteau: ['110b18 27182b 4c2d32 7d4d37 b9834a e9c17b fff0b9'],
   plume: ['16122e 3b3560 7f7aa0 c4c0d0 f0ece8 fffdf4'],
   ombrelle: ['1c0c24 3e173c 74295a a8456c dc7f86 ffcdb8'],
+  arc: ['1e0f16 4c2824 8c5030 cc8a48 f2c67c fff0c6'],
+  rivelaine: ['08080e 151623 262a3c 414b5f 6f7f8f aebfc1'],
+  encensoir: ['110b18 27182b 4c2d32 7d4d37 b9834a e9c17b fff0b9'],
+  cadran: ['08080e 151623 262a3c 414b5f 6f7f8f aebfc1'],
+  archet: ['241d32 4f4558 8f8287 cfc2ad fdf3d5', '08080e 151623 262a3c 414b5f 6f7f8f aebfc1'],
 };
 
 const mix = (a, b, t) => [16, 8, 0].reduce((n, k) => n | (Math.round(((a >> k) & 255) * (1 - t) + ((b >> k) & 255) * t) << k), 0);

@@ -21,7 +21,7 @@ export const check = (name, ok, detail = '') => { if (!ok) score.failures++; con
 export const game = (room, x, y, more = {}) => ({ version: 1, playTime: 60, room, position: { x: x * 16, y: y * 16 }, weapons: ['epee'], weapon: 'epee', items: ['epee'], flags: { 'ronces-seuil': true, greatDoorOpen: true, prologueDone: true }, zones: ['ruines', 'reliquaire'], ...more });
 
 /** `peace` : aucun ennemi, pour les parcours où seul le décor compte. `pc` : comme dans l'application, avec cette partie-là. */
-export async function openGame(options, store, { peace = true, query, pc } = {}) {
+export async function openGame(options, store, { peace = true, query, pc, clock } = {}) {
   // Un navigateur par scénario : ils ne se volent pas les images par seconde.
   const browser = await playwright.chromium.launch();
   opened.getStore().push(browser);
@@ -32,6 +32,7 @@ export async function openGame(options, store, { peace = true, query, pc } = {})
     await context.addInitScript((d) => { bridge.box.save ??= JSON.stringify(d); }, seal(pc));
   }
   const page = await context.newPage();
+  if (clock) await page.clock.install();
   page.on('pageerror', (e) => errors.push(e.stack));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await boot(page, false, query);
@@ -65,6 +66,25 @@ export const info = (page) => page.evaluate(() => {
   return { x: s.player.x / 16, y: s.player.y / 16, grounded: s.player.grounded, vx: s.player.body.velocity.x, anim: s.player.anims.currentAnim.key, busy: s.busy };
 });
 export const saved = async (page) => { const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('netherion:save'))); return typeof kept === 'string' ? unseal(kept) : kept; };
+
+/**
+ * L'horloge à la main (partie ouverte avec `clock: true`) : le jeu n'avance que quand on le dit, d'une image
+ * à la fois, et se comporte pareil sur une machine lente. Renvoie `play(touches, secondes, instants, mesure)`,
+ * où une touche est [début, code, durée] et où `mesure` est lue à chacun des `instants`.
+ */
+export async function handClock(page) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 300));
+  return async (keys, seconds, times = [], read = () => null, arg) => {
+    const frame = (t) => Math.round(t * 62.5), when = keys.flatMap(([t, code, d = 0.05]) => [[frame(t), 'keydown', code], [frame(t + d), 'keyup', code]]), at = new Set(times.map(frame)), out = [];
+    for (let f = 0; f <= frame(seconds); f++) {
+      const now = when.filter((e) => e[0] === f);
+      if (now.length) await page.evaluate((list) => { for (const [, type, code] of list) window.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true })); }, now);
+      await page.clock.runFor(16);
+      if (at.has(f)) out.push(await scene(page, read, arg));
+    }
+    return out;
+  };
+}
 
 /** De vrais doigts : `set([id, x, y], …)` pose, déplace ou lève selon ce qui était déjà posé. */
 export async function thumbs(page) {

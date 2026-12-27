@@ -7,7 +7,7 @@ qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 État du projet : **quatre actes jouables, du réveil à la vraie fin**. *Le Grand Silence* : sept régions,
 cinq boss, deux fins. *La Treizième Heure* : cinq régions, quatre pouvoirs, cinq gardiens. *Là-haut* :
 quatre régions, trois pouvoirs, quatre gardiens. *La chanson entière* : trois régions, deux pouvoirs, trois
-gardiens et treize lampes à retrouver. Autour : une marchande, huit armes, une quarantaine de talismans, une
+gardiens et treize lampes à retrouver. Autour : une marchande, treize armes, quatre pouvoirs cachés, une quarantaine de talismans, une
 garde-robe de plus de cent pièces, un carnet, trois parties sauvegardées et des commandes réglables. La
 version PC a ses propres lumières et se met à jour toute seule : voir [docs/PC.md](docs/PC.md). Reste la
 revue des modèles.
@@ -54,14 +54,19 @@ Celles du départ : tout se change dans Options, Commandes, au clavier, à la so
 | Attaquer | clic gauche ou J | X | bouton de l'arme |
 | Coup vers le haut, vers le bas | Z ou S + attaque | croix + X | stick + arme |
 | Coup chargé | attaque maintenue, puis relâchée | X maintenu | arme maintenue |
+| Relève : la nouvelle arme arrive déjà lancée | changer d'arme en plein enchaînement | pareil | pareil |
+| Treizième Coup | douze coups variés, puis un coup chargé | pareil | pareil |
 | Renvoyer un projectile | une attaque, au bon moment | X | bouton de l'arme |
 | Parer, quand une étoile d'or s'allume sur l'ennemi | clic droit ou F | LB | bouton poing |
 | Changer d'arme | molette, 1 à 4 ou G | clic du stick droit | toucher l'arme, en haut à gauche |
 | Casser une jarre, un tonneau, une caisse | n'importe quel coup | X | bouton de l'arme |
 | Interagir | E | Y | main (apparaît à côté d'un objet) |
-| Changer l'Echo en vie | E maintenu, immobile | Y maintenu | cœur maintenu (apparaît si tu es blessé) |
+| Changer l'Echo en vie | E maintenu | Y maintenu | cœur maintenu (apparaît si tu es blessé) |
 | Onde spectrale | R ou K | RB | son icône |
+| Gerbe, Glas (pouvoirs cachés) | Z ou, en l'air, S + Onde | haut ou bas + RB | stick + icône de l'Onde |
 | Griffe dimensionnelle | C | gâchette gauche | son icône |
+| Faille, puis y revenir (pouvoir caché) | S + Griffe | bas + gâchette gauche | stick + icône de la Griffe |
+| Ricochet (pouvoir caché) | E maintenu en l'air, près d'un tir, d'un ennemi ou d'une luciole | Y maintenu | main maintenue |
 | Vision des souvenirs | A | gâchette droite | son icône |
 | Suspens, qui arrête le temps (acte II) | X | stick droit vers le haut | son icône |
 | Double (acte II) | W | stick droit vers le bas | son icône |

@@ -9,7 +9,7 @@ import { knowsMending } from '../../entities/player/Mending.js';
 import { h, badge } from '../dom.js';
 import { keycaps } from '../caps.js';
 
-const OPENS = { onde: 'Les herses à cristal', dash: 'Les voiles d’ombre', griffe: 'Les murs balafrés', vision: 'Les murs du passé', saut: 'Tout ce qui est trop haut', essor: 'Les courants d’air', suspens: 'Les hachoirs du Rouage', braise: 'Les toiles d’ombre', double: 'Les grilles à deux dalles', filin: 'Les gouffres à anneaux', plongee: 'Le schiste', autrefois: 'Ce qui s’est écroulé depuis', canari: 'Les portes à clochette', envers: 'Ce qui n’a pas de sol' };
+const OPENS = { gerbe: 'Les cristaux haut perchés', glas: 'Les dalles fendues', ricochet: 'Les chemins de lucioles', onde: 'Les herses à cristal', dash: 'Les voiles d’ombre', griffe: 'Les murs balafrés', vision: 'Les murs du passé', saut: 'Tout ce qui est trop haut', essor: 'Les courants d’air', suspens: 'Les hachoirs du Rouage', braise: 'Les toiles d’ombre', double: 'Les grilles à deux dalles', filin: 'Les gouffres à anneaux', plongee: 'Le schiste', autrefois: 'Ce qui s’est écroulé depuis', canari: 'Les portes à clochette', envers: 'Ce qui n’a pas de sol' };
 const HEAL = { name: 'Recueillement', text: 'Garde la touche appuyée : tu t’arrêtes, et l’Echo redevient de la vie. Même en plein combat, entre deux coups. Si on te frappe avant la fin, rien n’est dépensé.', key: 'interact…', cost: PLAYER.focus.cost };
 
 /** Les pouvoirs : ce qu'ils font, ce qu'ils coûtent et ce qu'ils ouvrent. */

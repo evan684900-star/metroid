@@ -133,8 +133,13 @@ const STEP = 0.1, HEAD = [0, 30, 0];
 export const SWINGS = 5;
 export const attitudes = [];
 const known = new Map();
+const gapOf = (a, yaw, bend) => Math.abs(a.yaw - yaw) * 3 + Math.abs(a.bend - bend);
+let sealed = false;
+/** Fini de compter : ce qu'on dessinera ensuite prendra l'attitude la plus proche, et les coiffes n'ont pas à être refaites. */
+export const seal = () => { sealed = true; };
 export function attitude(frame) {
   const yaw = Math.round((frame.yaw ?? eonModel.yaw) * 20) / 20, bend = Math.round((frame.nod - (frame.roll ?? 0)) / STEP) * STEP, key = `${yaw.toFixed(2)} ${bend.toFixed(1)}`;
+  if (sealed && !known.has(key)) known.set(key, attitudes.reduce((best, a, i) => (gapOf(a, yaw, bend) < gapOf(attitudes[best], yaw, bend) ? i : best), 0));
   if (!known.has(key)) { known.set(key, attitudes.length); attitudes.push({ yaw: Math.abs(yaw - eonModel.yaw) < 0.03 ? eonModel.yaw : yaw, bend }); }
   return known.get(key);
 }

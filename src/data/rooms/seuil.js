@@ -59,10 +59,13 @@ export const seuil = {
     ['carve', 161, 40, 3, 8], ['plat', 161, 40, 3],              // et son puits vers les Mines
     ['fill', 180, 31, 4, 3], ['fill', 184, 32, 2, 2],
     ['fill', 192, 33, 23, 1], ['fill', 195, 32, 20, 2], ['fill', 198, 31, 17, 3],
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 68, 5, 10, 4], ['carve', 76, 5, 3, 9],
   ],
 
   // Murs du fond : fenêtres [x, y, largeur, hauteur], `ruin` = hauteur rongée.
   walls: [
+    { x: 68, y: 5, w: 11, h: 9 },
     { x: 3, y: 20, w: 38, h: 14, windows: [[17, 22, 3, 8], [22, 22, 3, 8]] },
     { x: 41, y: 14, w: 40, h: 20, ruin: 3, windows: [[44, 17, 5, 13], [54, 17, 5, 13], [64, 17, 5, 13], [74, 17, 5, 13]] },
     { x: 47, y: 34, w: 3, h: 12 }, { x: 62, y: 34, w: 5, h: 12 },
@@ -113,6 +116,7 @@ export const seuil = {
     { id: 'echo-3', type: 'coffre', gain: 'echo', x: 166.4, y: 40 },
     { id: 'm-horloger', type: 'souvenir', x: 113.8, y: 12.6 },
     { id: 't-lunette', type: 'coffre', talisman: 'lunette', x: 210, y: 31 },
+    { id: 't-aiguille', type: 'coffre', talisman: 'grande-aiguille', x: 70, y: 9 },
   ],
 
   barriers: [
@@ -127,6 +131,7 @@ export const seuil = {
     ['urne', 106.5, 16], ['urne', 121, 14], ['urne', 109.6, 37], ['urne', 165, 32], ['girandole', 108.6, 11], ['girandole', 104.4, 30], ['girandole', 169, 24],
   ],
 
+  fireflies: [[77.5, 14.5], [77.5, 9.8]],
   hints: [
     { id: 'sword', x: 34, y: 25, w: 3.4, h: 9 },
     { id: 'move', x: 3, y: 20, w: 20, h: 14 },

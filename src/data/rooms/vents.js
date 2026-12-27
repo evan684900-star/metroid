@@ -48,9 +48,12 @@ export const vents = {
     ['carve', 146, 24, 20, 8], ['plat', 152, 28, 4],
     // La lucarne, et le grenier de la Nourrice
     ['carve', 40, 8, 28, 8], ['fill', 40, 14, 6, 2], ['carve', 20, 6, 18, 10], ['carve', 37, 10, 4, 4], ['plat', 26, 12, 4],
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 97, 105, 10, 5],
   ],
 
   walls: [
+    { x: 97, y: 105, w: 10, h: 5, cave: 0 },
     { x: 0, y: 117, w: 30, h: 7, cave: 0.2 },
     { x: 30, y: 112, w: 36, h: 12, windows: [[36, 113, 4, 6], [50, 113, 4, 7], [57, 113, 4, 7]] },
     { x: 66, y: 84, w: 14, h: 42, windows: [[71, 110, 4, 9], [71, 90, 4, 9]] },
@@ -108,6 +111,7 @@ export const vents = {
     { id: 'v-vents-2', type: 'bocal', x: 113, y: 56 },
     { id: 'v-vents-3', type: 'bocal', x: 73, y: 7.6 },
     { id: 'v-vents-4', type: 'bocal', x: 28, y: 34.5 },
+    { id: 'gerbe', type: 'autel', power: 'gerbe', x: 101, y: 110 },
   ],
   barriers: [
     { id: 'mur-vents', type: 'mur', x: 6, y: 88, w: 2, h: 5 },

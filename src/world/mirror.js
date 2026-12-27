@@ -15,7 +15,7 @@ export function mirror(room) {
     walls: room.walls.map((w) => ({ ...w, y: turn(w.y, w.h) })),
     spawn: { x: room.spawn.x, y: turn(room.spawn.y) },
     lanterns: [], inscriptions: [], exits: [], door: null, throne: null, return: null, relics: [], barriers: [], people: [], foes: [], bosses: [], props: [], hints: [], memories: [], crows: [],
-    water: [], thorns: [], crumbles: [], movers: [], springs: [], pendulums: [], winds: [], presses: [], jets: [], hearths: [], showers: [], plates: [], rings: [], gas: [], notes: [], scatter: null, beams: [], motes: room.motes,
+    water: [], thorns: [], crumbles: [], movers: [], springs: [], pendulums: [], winds: [], presses: [], jets: [], hearths: [], showers: [], plates: [], rings: [], fireflies: [], gas: [], notes: [], scatter: null, beams: [], motes: room.motes,
     ...room.envers,
   };
   // Une plateforme se tient sur son dessus : retournée, elle garde sa tuile.

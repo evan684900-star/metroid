@@ -5,6 +5,10 @@ import { audio } from '../../core/audio.js';
 import { perk, costOf } from '../../systems/Perks.js';
 import { Double } from './Double.js';
 import { Mending } from './Mending.js';
+import { Gerbe } from './arts/Gerbe.js';
+import { Glas } from './arts/Glas.js';
+import { Faille } from './arts/Faille.js';
+import { Ricochet } from './arts/Ricochet.js';
 import { HUE } from '../../data/hues.js';
 
 /** Les pouvoirs qui dépensent de l'Echo. Celui qui en fait de la vie est à part : voir Mending.js. */
@@ -15,6 +19,10 @@ export class Powers {
     this.cuts = null;          // griffe en cours
     this.mending = new Mending(scene, player, combat);
     this.double = new Double(scene, player);
+    this.gerbe = new Gerbe(this);
+    this.glas = new Glas(this);
+    this.faille = new Faille(this);
+    this.ricochet = new Ricochet(this);
   }
 
   /** `free` : Eon n'est face à aucun objet, E peut servir à se recueillir. */
@@ -27,8 +35,30 @@ export class Powers {
     this.waves = this.waves.filter((w) => this.#wave(w, dt));
   }
 
+  /** Ce qui vit même quand Eon ne tient plus les commandes. */
+  update(dt, time) {
+    this.gerbe.update(dt);
+    this.faille.update(dt, time);
+    this.ricochet.update(dt, time);
+  }
+
+  /** Une direction change le pouvoir : l'Onde vers le haut ou en piqué, la Griffe vers le sol. */
+  #art(id) {
+    const { player } = this, up = input.isDown('up'), down = input.isDown('down');
+    if (id === 'onde' && up && player.can('gerbe')) return 'gerbe';
+    if (id === 'onde' && down && !player.grounded && player.can('glas')) return 'glas';
+    return id === 'griffe' && down && player.can('faille') ? 'faille' : null;
+  }
+
+  #practise(art) {
+    if (art === 'faille' && this.faille.open) { this.faille.back(); return; }
+    if (!this.player.vitals.spend(costOf(art))) { audio.play('vide'); return; }
+    if (art === 'gerbe') this.gerbe.cast(); else if (art === 'glas') this.glas.start(); else this.faille.cut();
+  }
+
   #use(id) {
-    const { player, scene } = this, power = POWERS[id];
+    const { player, scene } = this, power = POWERS[id], art = this.#art(id);
+    if (art) { this.#practise(art); return; }
     if (!player.can(id) || (id === 'vision' && scene.vision.active)) return;
     // Couper la scène, ou relancer le temps, ne coûte rien.
     if (id === 'double' && this.double.recording) { this.double.press(); return; }
@@ -72,7 +102,7 @@ export class Powers {
     w.life -= dt;
     sprite.setScale(Math.min(big, sprite.scale + dt * 5)).setAlpha(Math.min(1, w.life * 5));
     if (Math.random() < dt * 40) scene.effects.wisps.emitParticleAt(sprite.x, sprite.y + (Math.random() - 0.5) * 44, 1);
-    combat.strike(new Phaser.Geom.Rectangle(sprite.x - 16 * big, sprite.y - 24 * big, 32 * big, 46 * big), { damage: damage * big, critPower: 1.6, push: 80, stagger: 1.6, kind: 'onde' }, w.struck);
+    combat.strike(new Phaser.Geom.Rectangle(sprite.x - 16 * big, sprite.y - 24 * big, 32 * big, 46 * big), { damage: damage * big, critPower: 1.6, push: 80, stagger: 1.6, kind: 'onde', power: 'onde' }, w.struck);
     scene.barriers.sing(sprite.x, sprite.y);
     const { grid } = scene.terrain, tx = Math.floor((sprite.x + w.dir * 12) / 16), ty = Math.floor(sprite.y / 16);
     if (w.life > 0 && !grid.solid(tx, ty) && !scene.barriers.stops(sprite.x + w.dir * 12, sprite.y)) return true;
@@ -92,7 +122,7 @@ export class Powers {
     while (cuts.done < 3 && cuts.clock > 0.06 + cuts.done * 0.08) {
       cuts.done++;
       const x = cuts.dir > 0 ? player.x - back : player.x - front;
-      combat.strike(new Phaser.Geom.Rectangle(x, player.y - up, back + front, up - down), { damage, crit: 0.2, critPower: 1.6, push: 60, stagger: 1.6, kind: 'griffe' });
+      combat.strike(new Phaser.Geom.Rectangle(x, player.y - up, back + front, up - down), { damage, crit: 0.2, critPower: 1.6, push: 60, stagger: 1.6, kind: 'griffe', power: 'griffe' });
     }
     if (cuts.done >= 3) this.cuts = null;
   }

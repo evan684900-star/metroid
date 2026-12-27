@@ -27,6 +27,9 @@ const LOCKS = {
   griffe: { shut: ['silence', 'coeur', 'vie-6'], open: ['gardien', 'reine', 'lance'] },
   vision: { shut: ['coeur', 'faux', 'm-bal', 'vie-7'], open: ['silence', 'reine', 'devoreur'] },
   onde: { shut: ['spectrale', 'dash', 'reine'], open: ['epee'] },
+  // Les gestes de la 4.8 : ils ouvrent des cachettes, jamais la route.
+  glas: { shut: ['rivelaine', 'cadran', 't-battant'], open: ['coeur', 'hier', 'arc'] },
+  ricochet: { shut: ['arc', 'encensoir', 'archet', 't-bocal'], open: ['coeur', 'hier', 'rivelaine'] },
   // La treizième heure : avant le Cœur, tout l'acte II reste derrière ses portes peintes.
   heure: { shut: ['essor', 'suspens', 'braise', 'double', 'nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier', 'v-seuil-1'], open: ['coeur', 'faux', 'vie-8', 'echo-10'] },
   essor: { shut: ['v-reliquaire-2', 'v-cathedrale-1', 'v-mines-2'], open: ['horloger', 'allumeur', 'maitre-fil'] },
@@ -101,7 +104,7 @@ const QUESTIONS = {
   },
   ...Object.fromEntries(Object.entries(LOCKS).map(([power, { shut, open }]) => [`sans ${power}`, () => {
     // Les pouvoirs de l'acte II se jugent sans ceux de l'acte III, qui servent de raccourcis plus tard.
-    const { found } = explore(ROOMS, { without: ['essor', 'suspens', 'braise', 'double'].includes(power) ? [power, 'fosse'] : [power] });
+    const { found } = explore(ROOMS, { without: ['essor', 'suspens', 'braise', 'double'].includes(power) ? [power, 'fosse'] : ['glas', 'ricochet'].includes(power) ? [power, 'envers'] : [power] });
     return [...shut.filter((id) => found.has(id)).map((id) => `${id} devrait être fermé`), ...open.filter((id) => !found.has(id)).map((id) => `${id} devrait être ouvert`)];
   }])),
 };

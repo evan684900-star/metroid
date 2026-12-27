@@ -5,12 +5,12 @@ import { canvas } from './pixels.js';
 
 const SIDE = 96, FPS = 26, ROOT = 'assets/art/magie/';
 
-/** `count` : images ; `oy` : où se pose l'effet, en pixels du haut ; `strip`, `from` : un morceau d'une autre bande. */
+/** `count` : images ; `oy` : où se pose l'effet, en pixels du haut ; `strip`, `from` : un morceau d'une autre bande ; `frays` : hauteur sur laquelle le haut s'effiloche. */
 export const SPELLS = {
   sceau: { count: 14 },                                      // un cercle gravé, qui s'ouvre et se défait
   colonne: { count: 16, oy: 76, fps: 20 },                   // la lumière monte du sol
   gerbe: { count: 4, oy: 76, fps: 14 },                      // ce que l'eau fait quand on tombe dedans
-  geyser: { strip: 'gerbe', from: 4, count: 14, oy: 76, fps: 18 },
+  geyser: { strip: 'gerbe', from: 4, count: 14, oy: 76, fps: 18, frays: 44 },
   etoile: { count: 17 },                                     // tout se rassemble, puis éclate
   eclat: { strip: 'etoile', from: 8, count: 9 },             // seulement la fin de l'étoile
   anneau: { count: 12, fps: 30 },
@@ -51,18 +51,22 @@ const mix = (a, b, t) => [16, 8, 0].reduce((n, s) => n | Math.round(((a >> s) & 
 /** Quatre tons tirés d'une seule couleur, pour les gardiens. */
 const rampOf = (hue) => [mix(hue, 0x0c0820, 0.62), hue, mix(hue, 0xffffff, 0.55), 0xffffff];
 
+/** Des mèches verticales, au hasard mais toujours les mêmes. */
+const torn = (x, y) => { const n = Math.sin((x >> 1) * 12.9898 + (y >> 3) * 78.233) * 43758.5453; return n - Math.floor(n); };
+
 /** Prépare un effet dans une couleur (un nom de TINTS, ou une couleur) et rend le nom de son animation, ou rien si ses images ne sont pas arrivées. */
 export function spellOf(scene, name, tint, grand = false) {
   const key = `sort-${name}-${tint}${grand ? '-grand' : ''}`;
   if (scene.textures.exists(key)) return key;
-  const { strip, from, count, fps } = SPELLS[name], side = grand ? SIDE * 2 : SIDE, image = strips.get(grand ? `${strip}-grand` : strip);
+  const { strip, from, count, fps, frays = 0 } = SPELLS[name], side = grand ? SIDE * 2 : SIDE, image = strips.get(grand ? `${strip}-grand` : strip);
   if (!image) return null;
   const ramp = TINTS[tint] ?? rampOf(tint), c = canvas(side * count, side), ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(image, from * side, 0, side * count, side, 0, 0, side * count, side);
   const inked = ctx.getImageData(0, 0, c.width, side), d = inked.data;
   for (let i = 0; i < d.length; i += 4) {
     const tone = Math.round(d[i] / 60);
-    if (!tone) { d[i + 3] = 0; continue; }
+    const x = (i >> 2) % c.width, y = Math.floor((i >> 2) / c.width);
+    if (!tone || (y < frays && torn(x % side, y + Math.floor(x / side) * 9) > y / frays)) { d[i + 3] = 0; continue; }
     const color = ramp[tone - 1];
     d[i] = color >> 16; d[i + 1] = (color >> 8) & 255; d[i + 2] = color & 255; d[i + 3] = [120, 205, 245, 255][tone - 1];
   }

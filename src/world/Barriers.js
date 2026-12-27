@@ -9,11 +9,12 @@ import { HourDoor } from '../entities/barriers/HourDoor.js';
 import { HollowWall } from '../entities/barriers/HollowWall.js';
 import { BellDoor } from '../entities/barriers/BellDoor.js';
 import { MemoryWall } from '../entities/barriers/MemoryWall.js';
+import { Slab } from '../entities/barriers/Slab.js';
 import { BARRED, POWER_OF } from '../data/barred.js';
 import { bus } from '../core/bus.js';
 import { save } from '../core/save.js';
 
-const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor, sonnette: BellDoor, creux: HollowWall, scelle: HollowWall };
+const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor, sonnette: BellDoor, creux: HollowWall, scelle: HollowWall, dalle: Slab };
 const PUSH = 0.35;            // secondes à pousser un obstacle avant qu'il s'explique
 
 /** Tous les obstacles d'une salle, et ce qui les fait céder. */
@@ -56,11 +57,12 @@ export class Barriers {
   /** Eon pousse un passage qu'il ne sait pas encore ouvrir : on lui dit ce qui manque, une fois. */
   #explain(dt) {
     const { player, busy } = this.scene, { body } = player, push = body.blocked.right || body.touching.right ? 1 : body.blocked.left || body.touching.left ? -1 : 0;
-    const wall = push && !busy && !player.dead ? this.list.find((b) => !b.told && !b.opened && b.bottom > body.top + 4 && b.top < body.bottom - 4 && Math.abs(push > 0 ? body.right - b.left : body.left - (b.left + b.width)) < 4) : null;
+    const under = !busy && player.grounded && this.list.find((b) => b instanceof Slab && !b.told && !b.opened && Math.abs(b.top - body.bottom) < 3 && player.x > b.left && player.x < b.left + b.width);
+    const wall = under || (push && !busy && !player.dead ? this.list.find((b) => !b.told && !b.opened && b.bottom > body.top + 4 && b.top < body.bottom - 4 && Math.abs(push > 0 ? body.right - b.left : body.left - (b.left + b.width)) < 4) : null);
     if (!wall) { this.pushed = 0; return; }
     if ((this.pushed = (this.pushed ?? 0) + dt) < PUSH) return;
     wall.told = true;
     const power = wall.data.by ?? POWER_OF[wall.data.type], { weapons, abilities } = save.data;
-    if (BARRED[power] && !(power === 'weapon' ? weapons.length : abilities.includes(power))) bus.emit('message', { text: [`${BARRED[power]} Pas encore : la carte `, { key: 'map' }, ' montre où aller d’abord.'], seconds: 6 });
+    if (BARRED[power] && !(power === 'weapon' ? weapons.length : abilities.includes(power) || (power === 'glas' && weapons.includes('rivelaine')))) bus.emit('message', { text: [`${BARRED[power]} Pas encore : la carte `, { key: 'map' }, ' montre où aller d’abord.'], seconds: 6 });
   }
 }

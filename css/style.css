@@ -227,6 +227,15 @@ kbd {
 }
 .dial::after { content: ''; position: absolute; inset: 0.32em; border-radius: 50%; background: rgb(4 5 15 / 0.66); z-index: -1; }
 .dial .icon { width: 62%; height: 62%; }
+/* L'aiguille du Treizième Coup : douze crans, du haut, dans le sens de l'horloge. */
+.hours { position: absolute; inset: 0.36em; border-radius: 50%; pointer-events: none; opacity: calc(min(1, var(--hour, 0)) * 0.95); transition: opacity 0.4s; background: conic-gradient(#aef5e6 calc(var(--hour, 0) * 30deg), rgb(174 245 230 / 0.12) 0); mask: repeating-conic-gradient(from 3deg, #000 0 24deg, transparent 24deg 30deg), radial-gradient(closest-side, transparent 84%, #000 86%); mask-composite: intersect; }
+.hours.tick { animation: tick 0.24s ease-out; }
+@keyframes tick { from { filter: brightness(2); scale: 1.06; } }
+.dial.noon .hours { background: #ffe39a; animation: noon 0.9s ease-in-out infinite; }
+.dial.noon .icon { filter: drop-shadow(0 0 5px rgb(255 212 120 / 0.95)) brightness(1.15); }
+@keyframes noon { 50% { filter: brightness(1.7) drop-shadow(0 0 6px var(--flame)); scale: 1.07; } }
+.dial.relay .icon { animation: relay 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes relay { from { scale: 1.7; rotate: -60deg; filter: brightness(2.2); } }
 .life { position: relative; width: min(var(--max, 100) * 0.115em, var(--room, 42vw)); height: 1.25em; filter: drop-shadow(0 2px 0 var(--night)); }
 .life::before, .life i, .life b { content: ''; position: absolute; inset: 0 auto 0 0; width: 100%; clip-path: polygon(0 14%, 50% 0, 100% 10%, calc(100% - 0.55em) 50%, 100% 92%, 50% 84%, 0 100%); }
 .life::before { background: rgb(10 8 26 / 0.8); }

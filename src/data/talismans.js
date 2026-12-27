@@ -14,6 +14,7 @@
 //   greed, purse, nose                           : grelots en plus, bourse gardée, trésors sur la carte
 //   blade, pet                                   : lame d'air à pleine vie, le compagnon se bat
 //   fling, swim, parry, lamps, perch, turn       : Filin, Plongée, parade, lampes, Canari, protégé quand tout bascule
+//   hours, knell, bounce                         : aiguille du Treizième Coup, Glas, Echo rendu par le Ricochet
 //   loft, still, wick, encore, hum               : Essor plus lent, Suspens, Braise et Double plus longs, Echo qui revient
 export const TALISMANS = {
   'gant-long': { name: 'Gant trop long', cost: 2, price: 220, text: 'Tricoté pour quelqu’un de plus grand. Tes coups portent plus loin.', does: 'Portée des armes +18 %', gives: { reach: 0.18 } },
@@ -42,6 +43,9 @@ export const TALISMANS = {
   frolement: { name: 'Aile de frôlement', cost: 2, text: 'Une phalène l’a laissée en gage.', does: 'Traverser un ennemi en esquive le blesse', gives: { graze: 16 } },
   berceuse: { name: 'Berceuse', cost: 1, text: 'Six notes. Le temps s’endort toujours à la cinquième.', does: 'L’esquive parfaite ralentit le temps bien plus longtemps', gives: { lull: 0.5 } },
   'lame-d-air': { name: 'Souffle retenu', cost: 3, text: 'Quelqu’un a inspiré avant le Grand Silence, et n’a pas fini.', does: 'À pleine vie, tes coups lancent une lame d’air', gives: { blade: 0.55 } },
+  'grande-aiguille': { name: 'Grande aiguille', cost: 2, text: 'Arrachée à une horloge du Seuil. Elle indique toujours l’heure d’après.', does: 'L’aiguille du Treizième Coup avance 35 % plus vite', gives: { hours: 0.35 } },
+  battant: { name: 'Battant de cloche', cost: 2, text: 'La cloche est partie sans lui. Il cherche encore quelque chose à faire sonner.', does: 'Le Glas frappe plus large, et 40 % plus fort', gives: { knell: 0.4 } },
+  'bocal-perce': { name: 'Bocal percé', cost: 1, text: 'Sept petits trous dans le couvercle, pour qu’elles respirent. Puis quelqu’un a ouvert.', does: 'Chaque Ricochet rend 10 points d’Echo', gives: { bounce: 10 } },
   lunette: { name: 'Lunette d’opéra', cost: 1, text: 'Pour voir ce que les autres avaient laissé tomber.', does: 'La carte montre les trésors des salles visitées', gives: { nose: 1 } },
 
   // --- La treizième heure ------------------------------------------------------------

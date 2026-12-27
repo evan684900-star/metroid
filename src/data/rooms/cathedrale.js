@@ -35,9 +35,12 @@ export const cathedrale = {
     ['carve', 71, 20, 3, 14], ['plat', 71, 20, 3], ['plat', 98, 15, 5], ['plat', 135, 15, 5],
     // Derrière l'orgue (Vision)
     ['carve', 8, 40, 16, 12], ['carve', 24, 48, 6, 4],
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 93, 23, 10, 5], ['carve', 101, 23, 3, 11],
   ],
 
   walls: [
+    { x: 93, y: 23, w: 11, h: 11 },
     { x: 0, y: 62, w: 30, h: 14, windows: [[6, 64, 4, 9], [19, 64, 4, 9]] },
     { x: 30, y: 34, w: 84, h: 42, windows: [[40, 38, 6, 30], [52, 38, 6, 30], [64, 36, 12, 34], [82, 38, 6, 30], [94, 38, 6, 30]] },
     { x: 114, y: 66, w: 14, h: 10 },
@@ -77,6 +80,8 @@ export const cathedrale = {
     { id: 'm-ordre', type: 'souvenir', x: 76, y: 18.4 },
     { id: 'o-langue', type: 'coffre', object: 'langue', x: 67, y: 20 },
     { id: 't-berceuse', type: 'coffre', talisman: 'berceuse', x: 161, y: 50 },
+    { id: 'glas', type: 'autel', power: 'glas', x: 25, y: 52 },
+    { id: 'encensoir', type: 'coffre', weapon: 'encensoir', x: 95.5, y: 28 },
   ],
   barriers: [
     { id: 'herse-cloitre', type: 'herse', x: 121, y: 76, w: 1, h: 10, crystal: { x: 117.4, y: 76 } },
@@ -93,7 +98,8 @@ export const cathedrale = {
     ['chevalier', 138, 76], ['errant', 148, 66], ['rampant', 152, 76],
     ['choriste', 117.6, 50], ['chevalier', 155, 50], ['errant', 158, 34], ['veilleur', 156, 26],
   ],
-  hints: [],
+  fireflies: [[98, 44.5], [102.5, 39.5], [102.5, 34], [102.5, 29]],
+  hints: [{ id: 'luciole', x: 88, y: 34, w: 20, h: 17, power: 'ricochet' }],
   props: [
     ['candelabre', 5, 76], ['statue-1', 15, 76], ['candelabre', 28, 76], ['banner', 14, 62, { v: 0 }],
     ['column', 36, 76, { h: 384 }], ['column', 49, 76, { h: 672 }], ['column', 61, 76, { h: 672 }], ['column', 79, 76, { h: 672 }], ['column', 91, 74, { h: 640 }], ['column', 103, 76, { h: 368 }],

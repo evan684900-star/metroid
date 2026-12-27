@@ -105,12 +105,22 @@ export class Hud {
 
   #equipment() {
     bus.on('equipment', () => this.refresh());
+    // Le Treizième Coup : douze crans autour de l'arme, et tout s'allume à midi.
+    this.hours = h('i', { class: 'hours', 'aria-hidden': 'true' });
+    const dial = this.$('.dial');
+    bus.on('hour', ({ hour, full }) => {
+      this.hours.style.setProperty('--hour', hour);
+      if (hour > (this.hour ?? 0)) this.#pulse(this.hours, 'tick');
+      this.hour = hour;
+      dial.classList.toggle('noon', full);
+    });
+    bus.on('relay', () => this.#pulse(dial, 'relay'));
   }
 
   refresh() {
     const { weapon, belt, abilities } = save.data;
     const dial = this.$('.dial');
-    dial.replaceChildren(...(weapon ? [badge(weapon)] : []));
+    dial.replaceChildren(...(weapon ? [badge(weapon), this.hours] : []));
     dial.classList.toggle('many', belt.length > 1);
     const button = (id) => (this.touch && input.device !== 'manette' ? null : cap(id));
     this.$('.casts').replaceChildren(...(knowsMending() ? [h('span', { 'data-power': 'soin', class: 'cast mend' }, badge('soin'), button('heal'))] : []), ...CAST.filter((id) => abilities.includes(id)).map((id) => h('span', { 'data-power': id, class: 'cast' }, badge(id), button(id))));
@@ -199,6 +209,8 @@ export class Hud {
       canari: [k('canari'), ' pour lancer le canari vers les clochettes, ou ', k('up'), ' et ', k('down'), ' avec. S’il se tait, cours à l’abri'],
       envers: [k('bascule'), ' pour que le plafond devienne le sol'],
       parade: ['Frappe au moment où il frappe : les lames se bloquent, et c’est lui qui chancelle'],
+      dalle: save.data.abilities.includes('glas') ? ['Une dalle fendue. Saute, puis ', k('down'), ' et ', k('onde'), ' : tombe dessus comme une cloche'] : ['Une dalle fendue. Elle sonne creux, mais tes pieds ne pèsent pas assez'],
+      luciole: ['En l’air, près d’une luciole, garde ', k('interact'), ' : le temps se retient. Vise, puis lâche pour rebondir'],
       timed: ['La herse retombe vite. Réveille le cristal avec ', k('onde'), ', puis file'],
     }[id] ?? null;
   }

@@ -47,6 +47,7 @@ export class TouchControls {
     bus.on('equipment', () => this.refresh());
     bus.on('prompt', (text) => { this.near = !!text; this.#offer(); });
     bus.on('hook', (on) => { this.hooked = on; this.#offer(); });
+    bus.on('footing', (on) => { this.footing = on; this.#offer(); });
     bus.on('vitals', (v) => this.#vitals(v));
     bus.on('cinema', () => this.release());
     bus.on('settings', ({ key }) => { if (key === 'pads') this.#size(); });
@@ -171,12 +172,12 @@ export class TouchControls {
 
   /** « Agir » n'existe que s'il sert : devant un objet, ou pour se soigner. */
   #offer() {
-    const el = this.pads.get('interact'), use = this.hooked ? 'filin' : this.near ? 'agir' : this.wounded ? 'soin' : null;
+    const el = this.pads.get('interact'), use = this.hooked ? 'filin' : this.footing ? 'ricochet' : this.near ? 'agir' : this.wounded ? 'soin' : null;
     if (use === this.use) return;
     this.use = use;
     el.hidden = !use;
     if (!use) { for (const f of this.fingers.values()) if (f.pad === 'interact') this.#hold(f, null); return; }
-    el.setAttribute('aria-label', { agir: 'Agir', filin: 'S’accrocher', soin: 'Se soigner' }[use]);
+    el.setAttribute('aria-label', { agir: 'Agir', filin: 'S’accrocher', ricochet: 'Rebondir', soin: 'Se soigner' }[use]);
     el.replaceChildren(badge(use));
   }
 

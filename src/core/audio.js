@@ -8,6 +8,7 @@ import { DEEP_SOUNDS } from './sounds-profondeurs.js';
 import { WATCH_SOUNDS } from './sounds-guet.js';
 import { PARRY_SOUNDS } from './sounds-parade.js';
 import { WRECK_SOUNDS } from './sounds-casse.js';
+import { ARM_SOUNDS } from './sounds-armes.js';
 
 // `marks` : les deux reprises d'un combat (tools/audio/battles.py), où l'on saute quand le gardien change de phase ;
 // `steady` : le décor bat avec elle, elle ne change jamais de vitesse.
@@ -73,10 +74,10 @@ const SCORE = 1.8;               // niveau de la musique face aux bruitages
 
 let ctx = null;
 let out;                         // nœuds de volume : volume (tout), music, score, sfx
-const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS, ...WATCH_SOUNDS, ...PARRY_SOUNDS, ...WRECK_SOUNDS };
+const EFFECTS = { ...SOUNDS, ...LATE_SOUNDS, ...DEEP_SOUNDS, ...WATCH_SOUNDS, ...PARRY_SOUNDS, ...WRECK_SOUNDS, ...ARM_SOUNDS };
 const TAPES = ['effets', 'betes'];         // ouvertes dès le départ
-const TAPE_FILES = [...TAPES, 'heures', 'profondeurs', 'guet', 'parade', 'casse'];     // les suivantes, chacune quand son acte commence
-const EARLY = [4, 5, 6];                   // les guetteurs, la parade, les jarres : dès le premier acte, mais après l'écran-titre
+const TAPE_FILES = [...TAPES, 'heures', 'profondeurs', 'guet', 'parade', 'casse', 'armes'];     // les suivantes, chacune quand son acte commence
+const EARLY = [4, 5, 6, 7];                // les guetteurs, la parade, les jarres, les armes : dès le premier acte, mais après l'écran-titre
 const opening = new Set();
 const tapes = [];                // bandes de bruitages décodées : { buffer, shift }, où `shift` est le décalage ajouté par le décodeur MP3
 let wanted = null;               // morceau demandé : { name, since, fade }

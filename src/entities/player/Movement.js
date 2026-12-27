@@ -80,7 +80,7 @@ export class Movement {
     if (this.state !== 'free') this.sailing = false;
     const before = this.grounded, floor = this.#perch();
     this.clock += dt;
-    this.grounded = !['hang', 'climb', 'swing', 'dive'].includes(this.state) && (body.blocked.down || !!floor) && body.velocity.y >= Math.min(0, floor?.velocity.y ?? 0) - 1;
+    this.grounded = !['hang', 'climb', 'swing', 'dive', 'aim', 'slam'].includes(this.state) && (body.blocked.down || !!floor) && body.velocity.y >= Math.min(0, floor?.velocity.y ?? 0) - 1;
     if (this.grounded) {
       if (!before) this.#land();
       this.coyote = P.coyoteTime * c.ease;
@@ -109,7 +109,7 @@ export class Movement {
   // --- États -----------------------------------------------------------------
 
   _free(c, dt) {
-    if (this.rope.catch(c) || this.burrow.enter(c) || this.#wantsDodge(c)) return;
+    if (this.rope.catch(c) || this.player.scene.powers?.ricochet.catch(c) || this.burrow.enter(c) || this.#wantsDodge(c)) return;
     if (c.downPress && this.grounded && this.#onPlatform()) this.#drop();
     this.#walk(c, dt);
     if (this.#catchLedge(c)) return;
@@ -129,6 +129,9 @@ export class Movement {
 
   /** Au bout du filin. */
   _swing(c, dt) { this.rope.step(c, dt); }
+  /** Suspendu à un appui, le temps de viser ; en chute, comme une cloche. */
+  _aim(c) { this.player.scene.powers.ricochet.step(c); }
+  _slam() { this.player.scene.powers.glas.step(); }
   /** Dans le schiste. */
   _dive(c, dt) { this.burrow.step(c, dt); }
 
@@ -187,6 +190,7 @@ export class Movement {
   // --- Actions venues d'ailleurs ------------------------------------------------
 
   knock(dir) {
+    if (this.state === 'slam') this.player.scene.powers.glas.stop();
     this.#release();
     this.rope.let();
     if (this.state === 'dive') this.burrow.leave();
@@ -202,6 +206,9 @@ export class Movement {
     this.jumping = false;
     this.body.setVelocityY(-speed);
   }
+
+  /** Un coup qui porte en l'air, sur quelqu'un qui y est aussi : on ne retombe pas tout de suite. */
+  hover() { this.body.setVelocityY(Math.min(this.body.velocity.y, -105)); }
 
   /** Élan d'un coup d'arme ; jamais plus lent que la course en cours. */
   lunge(speed) {
@@ -439,7 +446,7 @@ export class Movement {
     if (this.gesture && (this.gesture.time -= dt) <= 0) this.gesture = null;
     this.#rest(c, vx, dt);
     if (this.show && (this.show.time -= dt) <= 0) this.show = null;
-    if (this.state !== 'free') return { hang: 'hang', climb: 'climb', dodge: 'dodge', dash: 'dash', swing: this.rope.pose, dive: 'dash', hurt: 'hurt', dead: 'death' }[this.state];
+    if (this.state !== 'free') return { hang: 'hang', climb: 'climb', dodge: 'dodge', dash: 'dash', swing: this.rope.pose, dive: 'dash', aim: 'apex', slam: 'fall', hurt: 'hurt', dead: 'death' }[this.state];
     if (this.sailing) return 'hang';
     if (!this.grounded) return this.wall ? 'wall' : this.show?.key ?? (vy < -70 ? 'jump' : vy < 90 ? 'apex' : 'fall');
     if (this.gesture) return this.gesture.key;

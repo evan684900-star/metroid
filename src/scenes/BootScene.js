@@ -6,6 +6,7 @@ import * as fx from '../art/fx.js';
 import * as hours from '../art/fx-heures.js';
 import * as saga from '../art/fx-saga.js';
 import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '../art/trinkets.js';
+import { ARMORY } from '../art/armory.js';
 import { canvas } from '../art/pixels.js';
 import { loadMagic, HANDY, spellOf } from '../art/magie.js';
 import { ROOMS } from '../data/rooms/index.js';
@@ -98,6 +99,7 @@ export class BootScene extends Phaser.Scene {
     for (const [kind, size] of Object.entries(BELL_SIZES)) add(`grelot-${kind}`, bellSheet(kind), size);
     add('baluchon', bundle());
     add('lame-air', airBlade());
+    for (const [key, [draw, size]] of Object.entries(ARMORY)) add(key, draw(), size);
     for (const shape of SHAPE_NAMES) add(`sillage-${shape}`, trinket(shape));
     soften(this, [...HOME_BACKDROPS, 'fog', 'mist', 'water', 'glint', 'veil', 'pluie']);
     this.#animations();

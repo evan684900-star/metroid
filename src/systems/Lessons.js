@@ -79,7 +79,7 @@ export class Lessons {
       const i = weapon.chain.indexOf(move);
       if (i < 0) return;
       this.#score(i + 1);
-    } else if ((lesson.id === 'charge' && move === weapon.heavy) || (lesson.id === 'rebond' && move === weapon.down)) this.#score();
+    } else if ((lesson.id === 'charge' && (move === weapon.heavy || move === weapon.launch)) || (lesson.id === 'rebond' && move === weapon.down)) this.#score();
   }
 
   /** `now` : où l'on en est, si ça ne s'additionne pas. */

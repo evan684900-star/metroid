@@ -44,9 +44,12 @@ export const foret = {
     ['fill', 66, 56, 8, 2], ['fill', 150, 56, 9, 2],
     ['carve', 18, 50, 10, 8], ['carve', 28, 54, 5, 4],                // alcôve blessée (Griffe)
     ['carve', 8, 24, 12, 6], ['carve', 20, 26, 4, 4],                 // cellule oubliée (Vision)
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 64, 2, 13, 4], ['carve', 74, 2, 3, 8],
   ],
 
   walls: [
+    { x: 64, y: 2, w: 13, h: 7, cave: 0 },
     { x: 0, y: 9, w: 24, h: 10, cave: 0.55 },
     { x: 24, y: 6, w: 88, h: 41, cave: 0.9 },
     { x: 112, y: 6, w: 22, h: 52, cave: 0.12 },
@@ -90,6 +93,8 @@ export const foret = {
     { id: 'm-table', type: 'souvenir', x: 190, y: 40.4 },
     { id: 'o-peigne', type: 'coffre', object: 'peigne', x: 188, y: 13 },
     { id: 't-frolement', type: 'coffre', talisman: 'frolement', x: 192, y: 58 },
+    { id: 'ricochet', type: 'autel', power: 'ricochet', x: 140, y: 13 },
+    { id: 'arc', type: 'coffre', weapon: 'arc', x: 67, y: 6 },
   ],
   barriers: [
     { id: 'voile-clairiere', type: 'voile', x: 63, y: 47, w: 2, h: 41 },
@@ -107,7 +112,8 @@ export const foret = {
     ['rampant', 50, 58], ['phalene', 60, 52], ['brame', 90, 58], ['rampant', 152, 56], ['phalene', 164, 51], ['brame', 178, 58],
     ['phalene', 146, 8], ['rampant', 152, 13], ['rampant', 176, 13], ['phalene', 182, 8],
   ],
-  hints: [{ id: 'spring', x: 70, y: 34, w: 9, h: 9 }],
+  fireflies: [[80.5, 20], [77.5, 14.5], [75.5, 9.5], [144.5, 9]],
+  hints: [{ id: 'luciole', x: 74, y: 12, w: 14, h: 13, power: 'ricochet' }, { id: 'spring', x: 70, y: 34, w: 9, h: 9 }],
   props: [
     ['arbre-0', 9.5, 19], ['arbre-1', 36, 42], ['arbre-2', 55, 42], ['arbre-0', 80, 42, { flip: true }], ['arbre-1', 101, 42, { flip: true }],
     ['arbre-2', 140, 42], ['arbre-0', 175, 42], ['souche', 28.5, 42], ['souche', 184, 42],

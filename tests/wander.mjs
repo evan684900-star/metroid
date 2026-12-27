@@ -8,7 +8,7 @@ import { errors, game, openGame, opened, score, server, check, waitState } from 
 import { ROOMS } from '../src/data/rooms/index.js';
 import { availableParallelism } from 'node:os';
 
-const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 'braise', 'double', 'filin', 'plongee', 'autrefois', 'canari', 'envers'];
+const POWERS = ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 'braise', 'double', 'filin', 'plongee', 'autrefois', 'canari', 'envers', 'gerbe', 'glas', 'faille', 'ricochet'];
 const MINUTES = Number(process.env.MINUTES ?? 4), SEED = Number(process.env.SEED ?? Date.now() % 1e6);
 const wanted = process.argv.slice(2), queue = Object.keys(ROOMS).filter((id) => !wanted.length || wanted.includes(id));
 console.log(`graine ${SEED}`);

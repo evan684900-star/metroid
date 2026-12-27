@@ -36,6 +36,7 @@ import { Winds } from '../world/Winds.js';
 import { Stillness } from '../world/Stillness.js';
 import { Machines } from '../world/Machines.js';
 import { Hearths } from '../world/Hearths.js';
+import { Fireflies } from '../world/Fireflies.js';
 import { Rings } from '../world/Rings.js';
 import { Slag } from '../world/Slag.js';
 import { Gas } from '../world/Gas.js';
@@ -58,6 +59,7 @@ import { Combat } from '../systems/Combat.js';
 import { Hazards } from '../systems/Hazards.js';
 import { Guide } from '../systems/Guide.js';
 import { Lessons } from '../systems/Lessons.js';
+import { Knacks } from '../systems/Knacks.js';
 import { Score } from '../systems/Score.js';
 import { Explorer } from '../systems/Explorer.js';
 import { Arena } from '../systems/Arena.js';
@@ -137,6 +139,7 @@ export class GameScene extends Phaser.Scene {
     this.movers = new Movers(this, room);
     this.pendulums = new Pendulums(this, room.pendulums);
     this.rings = new Rings(this, room.rings);
+    this.fireflies = new Fireflies(this, room.fireflies);
     this.gas = new Gas(this, room);
     this.tolls = room.tolls ? new Tolls(this, room) : null;
 
@@ -170,6 +173,7 @@ export class GameScene extends Phaser.Scene {
     this.story = new Story(this, room);
     this.story.offerTo(this.guide);
     this.lessons = new Lessons(this, room, this.guide);
+    this.knacks = new Knacks(this);
     this.score = new Score(this, room.music, flipped?.fight ? BOSSES[flipped.fight.id].music : null);
     this.explorer = new Explorer(room);
     this.quests = new Quests();
@@ -266,12 +270,14 @@ export class GameScene extends Phaser.Scene {
     if (player.shown) this.trail.update(dt, player.x, player.y, Math.hypot(velocity.x, velocity.y));
     this.companion.update(dt);
     this.rings.update(dt, world, player, time);
+    this.fireflies.update(world, still.clock);
     this.slag.update(dt, player, time);
     this.gas.update(world, player);
     this.tolls?.update(world, player);
     this.canary.update(dt, time);
     this.twin.update(dt);
     this.powers.double.update(dt);
+    this.powers.update(dt, time);
     this.champions.update(world);
     this.combat.update(dt, time, world);
     this.story.update(time);

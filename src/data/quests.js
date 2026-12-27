@@ -29,7 +29,12 @@ const WHERE = {
   epee: 'Une épée attendait dans la pierre, au Seuil.',
   spectrale: 'On parle d’une lame trop légère, enterrée sous le Reliquaire, plus bas que la crypte.',
   lance: 'Un mineur jurait avoir vu une lance briller derrière les étais.',
-  faux: 'La dernière dort là où il faut se souvenir d’un sol pour marcher dessus.',
+  faux: 'Une faux dort là où il faut se souvenir d’un sol pour marcher dessus.',
+  encensoir: 'À la Cathédrale, un encensoir se balance encore. Personne ne le pousse.',
+  rivelaine: 'Dans les Mines, une galerie s’est refermée sur un mineur et sur son outil. La dalle est fendue, mais il faudrait tomber dessus de très haut.',
+  arc: 'Dans la Forêt, une harpe a perdu son musicien. Les lucioles, tout en haut, savent où.',
+  cadran: 'Le Grand Rouage a perdu une roue. Elle tournait trop vite pour qu’on la rattrape.',
+  archet: 'Un violoniste du Théâtre a laissé son archet. Il s’en était déjà servi contre quelqu’un.',
 };
 const MEETINGS = [
   ['enfant-1', 'Au Seuil, il soufflait sur tes paupières.'], ['enfant-2', 'Au clocher du Reliquaire, il comptait ses doigts.'], ['enfant-3', 'Dans la Forêt, il répétait ton nom avec les arbres.'],
@@ -168,9 +173,9 @@ const QUESTS = [
     steps: () => Object.entries(DOCKS).map(([id, dock]) => (save.data.docks.includes(id) ? { text: `${dock.name}, un quai connu.`, done: true } : { text: 'Il parle d’un autre quai, sans dire où.', done: false })).sort((a, b) => b.done - a.done),
   },
   {
-    id: 'lames', title: 'Les lames perdues', loud: true, hook: 'Quatre armes ont survécu au royaume. Aucune n’est restée au même endroit.',
+    id: 'lames', title: 'Les lames perdues', loud: true, hook: 'Des armes ont survécu au royaume. Aucune n’est restée au même endroit.',
     when: () => save.data.weapons.length > 0,
-    steps: () => FOUND.map((id) => { const mine = save.data.weapons.includes(id); return { text: mine ? `${WEAPONS[id].name}, à toi.` : WHERE[id], done: mine }; }),
+    steps: () => listed(FOUND, WEAPONS).map((id) => { const mine = save.data.weapons.includes(id); return { text: mine ? `${WEAPONS[id].name}, à toi.` : WHERE[id], done: mine }; }),
   },
   {
     id: 'doublure', title: 'Tout ce qui tient dans une doublure', hook: 'Des sorts minuscules, cousus à l’envers du manteau. Dame Mitaine en vend, le royaume en cache.',

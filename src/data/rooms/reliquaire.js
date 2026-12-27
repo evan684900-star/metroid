@@ -81,9 +81,12 @@ export const reliquaire = {
     ['carve', 113, 69, 4, 5], ['carve', 117, 57, 78, 17],
     ['fill', 117, 57, 5, 5], ['carve', 130, 74, 24, 7],
     ['fill', 176, 73, 19, 1], ['fill', 179, 72, 16, 1],
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 145, 40, 3, 5], ['carve', 142, 44, 9, 4], ['plat', 145, 44, 3],
   ],
 
   walls: [
+    { x: 142, y: 40, w: 9, h: 8 },
     { x: 3, y: 22, w: 26, h: 18 },
     { x: 29, y: 28, w: 13, h: 12, windows: [[33, 30, 4, 8]] },
     { x: 42, y: 24, w: 43, h: 16, ruin: 2, windows: [[46, 27, 5, 11], [61, 27, 6, 11], [76, 27, 5, 9]] },
@@ -144,6 +147,7 @@ export const reliquaire = {
     { id: 'faux', type: 'coffre', weapon: 'faux', x: 159, y: 74 },
     { id: 'vie-4', type: 'eclat', gain: 'vie', x: 46.4, y: 46.8 },
     { id: 'echo-4', type: 'eclat', gain: 'echo', x: 44.8, y: 46.8 },
+    { id: 't-battant', type: 'coffre', talisman: 'battant', x: 143.5, y: 48 },
   ],
 
   // Obstacles : `x` colonne de gauche, `y` ligne du sol, en tuiles.
@@ -159,6 +163,7 @@ export const reliquaire = {
     { id: 'cicatrice-clocher', type: 'cicatrice', x: 160, y: 19, w: 2, h: 5 },
     { id: 'mur-trone', type: 'mur', x: 113, y: 74, w: 4, h: 5 },
     { id: 'voile-trone', type: 'voile', x: 140, y: 78, w: 2, h: 21 },      // au milieu des dalles oubliées
+    { id: 'dalle-reliquaire', type: 'dalle', x: 145, y: 41, w: 3, h: 1 },
   ],
   // Dalles qui n'existent que dans la mémoire (pouvoir Vision).
   memories: [[132, 73, 3], [137, 72, 3], [142, 73, 3], [147, 72, 3]],

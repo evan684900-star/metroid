@@ -41,9 +41,12 @@ export const mines = {
     ['cave', 106, 50, 50, 22], ['carve', 154, 66, 24, 6], ['carve', 174, 58, 7, 14], ['plat', 175, 68, 4], ['plat', 179, 64, 3],
     ['plat', 112, 67, 5], ['plat', 145, 67, 5],
     ['carve', 24, 64, 12, 8], ['carve', 36, 68, 4, 4],               // le nom des mineurs (Vision)
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 41, 44, 3, 5], ['carve', 38, 48, 10, 4], ['plat', 41, 48, 3],
   ],
 
   walls: [
+    { x: 38, y: 44, w: 10, h: 8, cave: 0 },
     { x: 118, y: 0, w: 60, h: 26, cave: 0.5 }, { x: 174, y: 17, w: 19, h: 7, cave: 0 }, { x: 98, y: 16, w: 20, h: 10, cave: 0.1 },
     { x: 84, y: 6, w: 14, h: 66, cave: 0.3 },
     { x: 20, y: 0, w: 64, h: 30, cave: 0.35 }, { x: 8, y: 32, w: 76, h: 12, cave: 0.4 },
@@ -85,6 +88,7 @@ export const mines = {
     { id: 'm-coups', type: 'souvenir', x: 48, y: 70.6 },
     { id: 'o-listes', type: 'coffre', object: 'liste', x: 28, y: 72 },
     { id: 't-bougie-cire', type: 'coffre', talisman: 'bougie-cire', x: 161, y: 44 },
+    { id: 'rivelaine', type: 'coffre', weapon: 'rivelaine', x: 46, y: 52 },
   ],
   barriers: [
     { id: 'herse-mines', type: 'herse', x: 110, y: 26, w: 1, h: 10, crystal: { x: 114, y: 26 } },
@@ -93,6 +97,7 @@ export const mines = {
     { id: 'cicatrice-treuils', type: 'cicatrice', x: 180, y: 24, w: 2, h: 4 },
     { id: 'cicatrice-lac', type: 'cicatrice', x: 192, y: 64, w: 2, h: 6 },
     { id: 'mur-mines', type: 'mur', x: 36, y: 72, w: 3, h: 4 },
+    { id: 'dalle-mines', type: 'dalle', x: 41, y: 45, w: 3, h: 1 },
   ],
   bosses: [{ id: 'gardien', x: 136, y: 72, arena: [110, 52, 42, 20], gates: [[106, 72, 6], [155, 72, 6]] }],
   people: [
@@ -106,7 +111,7 @@ export const mines = {
     ['fouisseur', 106, 44], ['errant', 130, 38], ['veilleur', 156, 42], ['fouisseur', 170, 44], ['rampant', 186, 64],
     ['rampant', 56, 72], ['fouisseur', 166, 72],
   ],
-  hints: [{ id: 'lift', x: 84, y: 18, w: 14, h: 10 }],
+  hints: [{ id: 'dalle', x: 36, y: 38, w: 13, h: 7 }, { id: 'lift', x: 84, y: 18, w: 14, h: 10 }],
   props: [
     ['roue', 138, 26], ['etai', 124, 26], ['etai', 157, 26], ['wagonnet', 153, 26], ['cristaux-0', 176, 26], ['cristaux-1', 161, 26],
     ['etai', 102, 26], ['etai', 116, 26], ['etai', 78, 26], ['etai', 57, 26], ['etai', 34, 26], ['wagonnet', 29, 26],

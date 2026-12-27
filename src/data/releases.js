@@ -5,6 +5,19 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.8.0', title: 'Le treizième coup',
+    news: [
+      'Cinq armes à trouver, chacune avec sa façon de jouer. L’Arc-harpe tire, et chaque flèche est une note. La Rivelaine fêle, puis fait tout éclater. L’Encensoir met le feu et tourne autour de vous. Le Cadran se lance et se rattrape au vol. L’Archet se joue en mesure.',
+      'Quatre pouvoirs cachés, sans une touche de plus. La Gerbe : haut et Onde. Le Glas : en l’air, bas et Onde. La Faille : bas et Griffe, puis encore pour y revenir. Le Ricochet : « Agir » maintenu en l’air, près d’un tir, d’un ennemi ou d’une luciole.',
+      'Le Treizième Coup : une aiguille fait le tour de votre arme. Variez les gestes et parez, elle court. À midi, le prochain coup chargé est une tempête.',
+      'La Relève : changez d’arme au milieu d’un enchaînement, la nouvelle arrive déjà lancée.',
+      'L’Envolée : un coup chargé vers le haut envoie les ennemis légers en l’air. À vous de les y garder.',
+      'Dix cachettes neuves dans des régions que vous croyiez connaître : cherchez les lucioles, et les dalles qui sonnent creux.',
+      'Trois talismans de plus, et une page « Le métier » dans le carnet, avec une démonstration de chaque geste.',
+      'Votre partie en cours a déjà tout ça : le journal vous dira où commencer.',
+    ],
+  },
+  {
     version: '4.7.1', title: 'Se relever',
     news: [
       'Sur PC, l’installation ne s’arrête plus sur « Échec de désinstallation des anciens fichiers d’application : 2 ». Si un fichier est encore occupé, elle ferme ce qui reste du jeu, patiente, puis installe.',

@@ -44,9 +44,12 @@ export const rouage = {
     ['carve', 28, 76, 9, 6], ['carve', 48, 76, 9, 6],
     // La graisserie
     ['carve', 144, 64, 34, 12], ['fill', 160, 74, 6, 2], ['carve', 168, 56, 10, 9], ['plat', 170, 65, 4], ['fill', 144, 64, 2, 5], ['fill', 38, 62, 2, 5],
+    // 4.8 : les cachettes que seuls les nouveaux pouvoirs ouvrent
+    ['carve', 35, 46, 3, 5], ['carve', 32, 50, 11, 4], ['plat', 35, 50, 3],
   ],
 
   walls: [
+    { x: 32, y: 46, w: 11, h: 8 },
     { x: 0, y: 38, w: 34, h: 8 }, { x: 34, y: 36, w: 32, h: 10 },
     { x: 66, y: 30, w: 19, h: 16, windows: [[70, 32, 4, 9], [76, 32, 4, 9]] },
     { x: 84, y: 10, w: 60, h: 33, ruin: 6, windows: [[92, 14, 6, 14], [104, 14, 6, 14], [118, 14, 6, 14], [128, 14, 5, 14]] },
@@ -106,12 +109,14 @@ export const rouage = {
     { id: 'v-rouage-2', type: 'bocal', x: 52.5, y: 74 },
     { id: 'v-rouage-3', type: 'bocal', x: 161, y: 33.6 },
     { id: 'v-rouage-4', type: 'bocal', x: 68.5, y: 38.4 },
+    { id: 'cadran', type: 'coffre', weapon: 'cadran', x: 41, y: 54 },
   ],
   barriers: [
     { id: 'hachoir-1', type: 'hachoir', x: 82, y: 46, w: 2, h: 6 },
     { id: 'hachoir-2', type: 'hachoir', x: 144, y: 76, w: 2, h: 7 },
     { id: 'hachoir-3', type: 'hachoir', x: 178, y: 26, w: 2, h: 8 },
     { id: 'hachoir-4', type: 'hachoir', x: 38, y: 76, w: 2, h: 9 },
+    { id: 'dalle-rouage', type: 'dalle', x: 35, y: 47, w: 3, h: 1 },
   ],
   bosses: [{ id: 'horloger', x: 50, y: 28, arena: [27, 7, 46, 21], gates: [[73, 28, 8], [25, 28, 8]] }],
   people: [

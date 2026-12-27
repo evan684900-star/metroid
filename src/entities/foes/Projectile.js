@@ -31,6 +31,9 @@ export const SHOTS = {
   // `punchable` : à peine parti, un coup de poing le relance bien plus fort.
   encre: { key: 'orb-encre', punchable: true, fall: 620, glow: 'glow-rift', debris: [0xc8c0ff, 0x7a6ad8, 0x2c2068], life: 1.6 },
   lame: { key: 'lame-air', punchable: true, glow: 'glow-cold', debris: [0xffffff, 0xd8f4f0, 0x8cc8d0], life: 0.62, pierces: true, flips: true },
+  fleche: { key: 'fleche', aims: true, punchable: true, size: 0.9, scale: 1, glow: 'glow-cold', debris: [0xffffff, 0xd8fff4, 0xf2c67c], life: 0.85 },
+  trait: { key: 'trait-or', aims: true, punchable: true, size: 1.5, scale: 1, glow: 'glow-warm', debris: [0xffffff, 0xfff0c6, 0xf2c67c], life: 1.1, pierces: true },
+  tison: { key: 'escarbille-vive', fall: 1500, spin: 5, glow: 'glow-warm', debris: [0xfff4c8, 0xffc45a, 0xef7d31], life: 1.7 },
   ami: { key: 'orb-ami', glow: 'glow-warm', debris: [0xffffff, 0xfff0c0, 0xf0c060], life: 1.2 },
 };
 

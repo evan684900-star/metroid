@@ -2,6 +2,7 @@
 import { calm, check, game, landed, openGame, resume, saved, scene, shot, waitState } from '../robot.mjs';
 
 const FLAME = { lanterns: ['vestibule'], abilities: ['onde', 'dash', 'saut', 'griffe', 'vision'] };
+const EVERY = ['epee', 'spectrale', 'lance', 'faux', 'ciseaux', 'marteau', 'plume', 'ombrelle', 'rivelaine', 'encensoir', 'cadran', 'archet'];
 const EIGHT = ['epee', 'spectrale', 'lance', 'faux', 'ciseaux', 'marteau', 'plume', 'ombrelle'];
 const purse = (page) => page.evaluate(async () => netherion.save.data.grelots);
 const data = (page) => page.evaluate(async () => netherion.save.data);
@@ -62,9 +63,9 @@ async boutique() {
   check('la tenue est sauvegardée', kept.worn.coiffe === 'sorcier' && kept.owned.length === 3, JSON.stringify(kept.worn));
 },
 
-// Les huit armes : chacune frappe, enchaîne, charge et blesse.
+// Toutes les armes de main (l'Arc a son propre essai, dans metiers.mjs) : chacune frappe, enchaîne, charge et blesse.
 async armurerie() {
-  const page = await resume(game('reliquaire', 62, 40, { ...FLAME, weapons: EIGHT, belt: EIGHT.slice(4), weapon: 'ciseaux' }), { peace: false });
+  const page = await resume(game('reliquaire', 62, 40, { ...FLAME, weapons: EVERY, belt: EIGHT.slice(4), weapon: 'ciseaux' }), { peace: false });
   const result = await page.evaluate(async (ids) => {
     const s = netherion.game.scene.getScene('Game'), { player } = s, out = {};
     out.belt = [];
@@ -91,8 +92,8 @@ async armurerie() {
       out[id] = { moves: [...new Set(log)], combo: Math.round(combo), heavy: Math.round(9999 - foe.hp - combo) };
     }
     return out;
-  }, EIGHT);
-  for (const id of EIGHT) { const r = result[id]; check(`${id} : enchaîne, charge et blesse`, r.moves.includes(`${id}-1`) && r.moves.includes(`${id}-2`) && r.moves.includes(`${id}-charge`) && r.combo > 0 && r.heavy > 0, JSON.stringify(r)); }
+  }, EVERY);
+  for (const id of EVERY) { const r = result[id]; check(`${id} : enchaîne, charge et blesse`, r.moves.includes(`${id}-1`) && r.moves.includes(`${id}-2`) && r.moves.includes(`${id}-charge`) && r.combo > 0 && r.heavy > 0, JSON.stringify(r)); }
   await shot(page, '62-armurerie');
   check('la ceinture tient quatre armes', result.belt.join() === EIGHT.slice(4).join(), result.belt.join(' '));
 },

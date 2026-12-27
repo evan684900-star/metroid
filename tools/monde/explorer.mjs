@@ -37,6 +37,8 @@ export class Place {
     this.air = new Set();
     // Les marches de lumière du Clocher : il y en a toujours une sur deux, on finit par passer.
     for (const [x, y, w] of room.notes ?? []) put(x, y, w, 1, PLATFORM);
+    // Une luciole : on ne s'y pose pas, mais on en repart. On compte un appui juste en dessous, un peu moins haut que le vrai geste.
+    if (caps.has('ricochet')) for (const [x, y] of room.fireflies ?? []) put(Math.floor(x), Math.floor(y) + 1, 1, 1, PLATFORM);
     this.lift = room.tolls ? Math.sqrt(1.24) : 1;
     // Un anneau qui voyage passe partout sur son trajet.
     this.rings = !caps.has('filin') ? [] : (room.rings ?? []).flatMap((d) => { const r = Array.isArray(d) ? { x: d[0], y: d[1] } : d, n = r.to ? 4 : 0; return Array.from({ length: n + 1 }, (_, i) => ({ x: (r.x + (r.to ? (r.to[0] - r.x) * i / n : 0)) * T, y: (r.y + (r.to ? (r.to[1] - r.y) * i / n : 0)) * T })); });
@@ -193,7 +195,7 @@ export class Place {
 const near = (nodes, x, y, rx = 1.6, ry = 1.2) => { for (const n of nodes.values()) if (n.kind === 's' && Math.abs(n.x + 0.5 - x) <= rx && Math.abs(n.y - y) <= ry) return n; return null; };
 
 /** Obstacle ouvert avec ces pouvoirs ? Les herses attendent en plus que leur cristal soit à portée. */
-const NEEDS = { ronces: 'arme', voile: 'dash', cicatrice: 'griffe', mur: 'vision', herse: 'onde', toile: 'braise', hachoir: 'suspens', heure: 'heure', creux: 'fosse', scelle: 'mure' };
+const NEEDS = { ronces: 'arme', voile: 'dash', cicatrice: 'griffe', mur: 'vision', herse: 'onde', toile: 'braise', hachoir: 'suspens', heure: 'heure', creux: 'fosse', scelle: 'mure', dalle: 'glas' };
 export const LETTERS = ['lettre-a', 'lettre-u', 'lettre-b', 'lettre-e'];
 
 /**
@@ -213,7 +215,7 @@ export function explore(ROOMS, { without = [], start = 'seuil', caps = [], shard
       const fresh = new Place(room, have, (b, caps) => (b.type === 'sonnette' ? rung.has(b.id) : opened(b, caps)));
       // Rien de neuf depuis la dernière visite : inutile de la refaire.
       // (Seulement ce qui compte dans cette salle : refaire tout le monde à chaque trouvaille coûterait des minutes.)
-      const matters = ['arme', 'dash', 'saut', 'essor', ...(room.presses || room.movers?.some((m) => m.orbit) ? ['suspens'] : []), ...(room.barriers?.some((b) => b.type === 'herse') ? ['onde'] : []), ...(room.hearths ? ['braise'] : []), ...(room.rings ? ['filin'] : []), ...(fresh.cells.some((r) => r.includes(SLAG)) ? ['plongee'] : []), ...(room.twin ? ['autrefois'] : []), ...(room.envers ? ['envers'] : []), ...(room.barriers?.some((b) => b.type === 'sonnette') ? ['canari'] : [])].filter((c) => have.has(c));
+      const matters = ['arme', 'dash', 'saut', 'essor', ...(room.presses || room.movers?.some((m) => m.orbit) ? ['suspens'] : []), ...(room.barriers?.some((b) => b.type === 'herse') ? ['onde'] : []), ...(room.hearths ? ['braise'] : []), ...(room.fireflies ? ['ricochet'] : []), ...(room.rings ? ['filin'] : []), ...(fresh.cells.some((r) => r.includes(SLAG)) ? ['plongee'] : []), ...(room.twin ? ['autrefois'] : []), ...(room.envers ? ['envers'] : []), ...(room.barriers?.some((b) => b.type === 'sonnette') ? ['canari'] : [])].filter((c) => have.has(c));
       const state = [matters, fresh.shut.map((b) => b.id), (room.relics ?? []).filter((r) => r.after && found.has(r.after)).map((r) => r.id), room.throne ? ['reine', 'gardien', 'silence', 'devoreur'].filter((b) => found.has(b)) : ''].join('|');
       // Une nouvelle entrée dans une salle inchangée : on repart de ce qu'on y connaît déjà.
       const last = seenAs.get(id), same = last?.state === state;

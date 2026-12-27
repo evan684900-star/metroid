@@ -3,13 +3,16 @@ import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { bus } from '../core/bus.js';
 import { view } from '../core/viewport.js';
-import { Projectile, SHOTS } from '../entities/foes/Projectile.js';
+import { Projectile } from '../entities/foes/Projectile.js';
 import { Mote } from '../entities/props/Mote.js';
 import { Purse } from './Purse.js';
 import { sparksOf } from '../art/outfit.js';
 import { perk, edgeOf } from './Perks.js';
 import { grit } from './Grit.js';
 import { Parry } from './Parry.js';
+import { Ailments } from './Ailments.js';
+import { Armory } from './Armory.js';
+import { Thirteenth } from './Thirteenth.js';
 
 const rect = (x, y, facing, [back, front, up, down]) => new Phaser.Geom.Rectangle(facing > 0 ? x - back : x - front, y - up, back + front, up - down);
 const overlap = Phaser.Geom.Intersects.RectangleToRectangle;
@@ -35,9 +38,11 @@ export class Combat {
     this.grazed = new Set();       // frôlés pendant l'esquive en cours
     this.purse = new Purse(scene);
     this.parry = new Parry(scene, { player, effects, combat: this });
+    this.ailments = new Ailments(scene, this);
+    this.armory = new Armory(scene, { player, effects, barriers, combat: this, ailments: this.ailments });
+    this.thirteenth = new Thirteenth(scene, { player, effects, combat: this });
 
     player.on('strike', (move, weapon, struck) => this.#swing(move, weapon, struck));
-    player.on('slash', (move, weapon, id) => { effects.slash(player, move, id, 1 + perk('reach')); this.#follow(move, weapon, id); });
     player.on('charged', () => effects.ring(player.x, player.y - 20, 'glow-cold', 1));
   }
 
@@ -46,40 +51,14 @@ export class Combat {
   // --- Eon frappe -----------------------------------------------------------------
 
   #swing(move, weapon, struck) {
+    if (!move.box.some(Boolean)) return;                 // un arc ne touche que par ses flèches
     const { player } = this, far = 1 + perk('reach'), [back, front, up, down] = move.box;
     const area = rect(player.x, player.y, player.facing, [back * far, front * far, up * (1 + perk('reach') / 2), down]);
     const hit = this.strike(area, {
-      damage: weapon.damage * move.power * edgeOf(player.arsenal.id), crit: weapon.crit, critPower: weapon.critPower, push: move.push,
-      stagger: move.stagger, echo: weapon.echo, heavy: move.heavy, kind: 'arme', weapon, move,
+      damage: weapon.damage * move.power * edgeOf(player.arsenal.id) * player.arsenal.keen, crit: weapon.crit, critPower: weapon.critPower, push: move.push,
+      stagger: move.stagger, echo: weapon.echo, heavy: move.heavy, kind: 'arme', weapon, move, digs: weapon.digs && move === weapon.down,
     }, struck);
     if (hit && move === weapon.down) { player.movement.bounce(300 * (weapon.spring ?? 1) * (1 + perk('spring'))); player.shield(0.08, 'rebond'); }
-  }
-
-  /** Ce qui part avec la lame : encre, onde de cloche, souffle retenu. */
-  #follow(move, weapon, id) {
-    const { player } = this, { x, facing } = player, y = player.y - 22, power = weapon.damage * edgeOf(id);
-    if (move === weapon.heavy && weapon.toll) this.#toll(power);
-    for (let i = 0; i < (move.drops ?? 0); i++) {
-      const a = move.drops > 1 ? -0.62 + i * 0.24 : -0.06;
-      this.cast(x + facing * 26, y - 4, Math.cos(a) * 330 * facing, Math.sin(a) * 330, weapon.ink * edgeOf(id), SHOTS.encre);
-    }
-    if (move.drops) audio.play('crache', { near: 0.4, rate: 1.4 });
-    const breath = perk('blade');
-    if (breath && this.#whole && move !== weapon.down) this.cast(x + facing * 30, y + 2, facing * 430, 0, power * move.power * breath, SHOTS.lame);
-  }
-
-  get #whole() { const { hp, maxHp } = this.player.vitals; return hp >= maxHp; }
-
-  /** Le Marteau-cloche sonne : le sol le répète des deux côtés, et les pierres qui chantent l'entendent. */
-  #toll(power) {
-    const { player, effects, barriers } = this, { x, y } = player;
-    effects.ring(x + player.facing * 40, y - 8, 'glow-warm', 5);
-    effects.spell('sceau', x + player.facing * 40, y - 4, 'or', { scale: 1.5, flat: 0.4 });
-    effects.shake(4.5, 0.35);
-    for (let i = -5; i <= 5; i++) effects.puffs.emitParticleAt(x + i * 26, y - 3, 2);
-    audio.play('glas', { near: 0.6, rate: 1.25 });
-    this.strike(rect(x, y, 1, [140, 140, 34, -4]), { damage: power * 0.9, critPower: 1.6, push: 120, stagger: 4, kind: 'onde', heavy: true });
-    for (const dx of [-90, -30, 30, 90]) barriers.sing(x + dx, y - 14);
   }
 
   /**
@@ -107,7 +86,7 @@ export class Combat {
       threat.torn(this.player.facing);
       this.effects.hold(0.03);
     }
-    if (this.barriers.strike(area, blow.kind, struck)) any = true;
+    if (this.barriers.strike(area, blow.digs ? 'glas' : blow.kind, struck)) any = true;
     if (this.scene.breakables.strike(area, struck)) any = true;
     return any;
   }
@@ -199,7 +178,7 @@ export class Combat {
     const dir = Math.sign(foe.x - player.x) || player.facing;
     // Le marteau passe toutes les gardes, sauf celle d'un gardien qui n'écoute pas encore.
     if (foe.guards(blow, dir) && (foe.sealed || !(blow.weapon?.breaks || blow.breaks))) { this.#deflect(foe, dir, blow); return; }
-    const keen = this.#craft(foe, blow, dir);
+    const keen = this.armory.craft(foe, blow, dir);
     const crit = this.sure || foe.stunned || Math.random() < (blow.crit ?? 0) + (blow.kind === 'arme' ? perk('crit') : 0);
     if (blow.kind === 'arme') this.sure = false;
     const amount = Math.max(1, Math.round(blow.damage * keen * this.#mood * (crit ? blow.critPower ?? 1.8 : 1) * (0.92 + Math.random() * 0.16)));
@@ -214,23 +193,25 @@ export class Combat {
     audio.play(crit ? 'crit' : foe.stats.hurtSound);
     if (blow.kind === 'arme') player.vitals.gain(blow.echo * (1 + perk('echo')));
     if (crit && perk('sip')) this.mend(perk('sip'));
-    if (!died) return;
+    if (blow.kind === 'arme' || blow.power) this.thirteenth.hit(blow.move ?? blow.power ?? blow.weapon);
+    this.armory.mark(foe, blow);
+    if (died) { this.#fell(foe, blow); return; }
+    if (blow.move?.lifts || blow.tosses) foe.launch(dir);
+    else if (blow.kind === 'arme' && !player.grounded && foe.juggle(dir)) player.movement.hover();
+  }
+
+  /** Une brûlure mord : pas d'arrêt sur image, pas de recul, juste la vie qui s'en va. */
+  scald(foe, power) {
+    if (foe.dead || foe.buried || foe.guards({ kind: 'feu' }, 0) || !foe.wound(Math.max(1, Math.round(power * this.#mood)), { dir: this.player.facing, push: 0, stagger: 0, kind: 'feu' })) return;
+    this.#fell(foe, {});
+  }
+
+  #fell(foe, blow) {
     audio.play(foe.stats.deathSound);
     if (blow.weapon?.leech) this.mend(blow.weapon.leech);
     if (perk('crew')) this.mend(perk('crew'));
     save.data.kills++;
     this.#spill(foe);
-  }
-
-  /** Le caractère de l'arme : dans le dos, du bout de la lame, sur un blessé. */
-  #craft(foe, { weapon, move }, dir) {
-    if (!weapon) return 1;
-    const { player } = this, gap = dir > 0 ? foe.body.x - player.x : player.x - foe.body.right;
-    let keen = 1;
-    if (weapon.behind && foe.facing === dir && foe.kind !== 'coeur') keen *= weapon.behind;
-    if (weapon.tip && gap >= weapon.tip[0] && move !== weapon.up && move !== weapon.down) keen *= weapon.tip[1];
-    if (weapon.finish && foe.hp < foe.maxHp * 0.35) keen *= weapon.finish;
-    return keen;
   }
 
   /** Dos au mur, ou menton levé. */
@@ -251,6 +232,7 @@ export class Combat {
 
   /** L'écho d'Eon refait un coup déjà donné, de là où il est ; il frappe un peu moins fort. */
   echo({ move, weapon, id }, { x, y }, facing, struck) {
+    if (move.arrows && !struck.has(move)) { struck.add(move); this.armory.repeat(move, weapon, id, { x, y }, facing); }
     const [back, front, up, down] = move.box;
     this.strike(rect(x, y, facing, [back, front, up, down]), { damage: weapon.damage * move.power * edgeOf(id) * 0.7, crit: weapon.crit, critPower: weapon.critPower, push: move.push, stagger: move.stagger, echo: 0, kind: 'arme' }, struck);
   }
@@ -378,7 +360,15 @@ export class Combat {
     const shot = new Projectile(this.scene, x, y, vx, vy, 0, look);
     Object.assign(shot, { owner: 'eon', power, struck: new Set() });
     if (look.flips) shot.sprite.setFlipX(vx < 0);
+    if (look.aims) shot.sprite.rotation = Math.atan2(vy, vx);
     this.shots.push(shot);
+    return shot;
+  }
+
+  /** Une flèche trouve autre chose que quelqu'un : des ronces, une jarre, un cristal. */
+  #lands(shot) {
+    const { blow, area, struck } = shot, wall = this.barriers.strike(area, blow.kind, struck);
+    return this.scene.breakables.strike(area, struck) || wall;
   }
 
   /** L'Ombrelle ouverte, prête à charger : rien ne passe devant. */
@@ -435,7 +425,7 @@ export class Combat {
       if (foe.stopped) foe.thaw();
       foe.step(dt, player);
       this.#loom(foe, body);
-      if (!foe.dead && !foe.buried && foe.touch && overlap(swell(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking, foe });
+      if (!foe.dead && !foe.buried && foe.touch && !(foe.aloft && !foe.body.blocked.down) && overlap(swell(foe.body, -2), body)) this.harm(foe.touch * (foe.attacking ? foe.touchPower : 1), foe.x, { dodged: foe.attacking, foe });
       if (slipping && perk('graze') && !foe.dead && !foe.buried && !this.grazed.has(foe) && overlap(bounds(foe.body), body)) { this.grazed.add(foe); this.#wound(foe, { damage: perk('graze'), critPower: 1.5, push: 30, stagger: 1 }); }
       return true;
     });
@@ -448,11 +438,11 @@ export class Combat {
         if (foe) {
           if (foe.returns?.(shot)) return true;          // il l'a reprise au vol
           const sent = shot.owner === 'eon' && shot.damage > 0;
-          this.#wound(foe, sent ? { damage: shot.power, crit: shot.perfect ? 1 : 0, critPower: 1.5, push: 110, stagger: shot.perfect ? 4 : 2, kind: 'renvoi', breaks: shot.perfect, heavy: shot.perfect, at: shot.y } : { damage: shot.power ?? 22, critPower: 1.5, push: 90, stagger: 0.8 });
+          this.#wound(foe, sent ? { damage: shot.power, crit: shot.perfect ? 1 : 0, critPower: 1.5, push: 110, stagger: shot.perfect ? 4 : 2, kind: 'renvoi', breaks: shot.perfect, heavy: shot.perfect, at: shot.y } : shot.blow ? { ...shot.blow, damage: shot.power, at: shot.y } : { damage: shot.power ?? 22, critPower: 1.5, push: 90, stagger: 0.8 });
           if (shot.boom) { this.#blast(shot, shot.x, shot.y, foe); shot.burst(this.effects); return false; }
           if (!shot.look.pierces) { shot.burst(this.effects); return false; }
           shot.struck.add(foe);
-        }
+        } else if (shot.blow && !shot.look.pierces && this.#lands(shot)) { shot.burst(this.effects); return false; }
       } else if (this.#parry(shot)) {
         return true;
       } else if (overlap(shot.area, body)) {
@@ -469,5 +459,8 @@ export class Combat {
       return false;
     });
     this.purse.update(dt, time);
+    this.ailments.update(world);
+    this.armory.update(dt);
+    this.thirteenth.update(dt);
   }
 }

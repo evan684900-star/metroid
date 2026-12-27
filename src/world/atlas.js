@@ -18,7 +18,7 @@ const INK = {
 };
 export { POWER_OF };
 /** Couleur d'un passage fermé : celle du pouvoir qui l'ouvre. */
-export const LOCK = { weapon: '#f6eed8', onde: '#86ece0', dash: '#c49bff', griffe: '#ff7d9a', vision: '#ffc45a', suspens: '#9fc4ff', braise: '#ff9a4a', double: '#8fd8ff', essor: '#f4a0b8', heure: '#ffe9a0', filin: '#f4dca8', plongee: '#8fa6c0', autrefois: '#e8c48a', canari: '#ffe68a', envers: '#9fe0ff' };
+export const LOCK = { weapon: '#f6eed8', onde: '#86ece0', dash: '#c49bff', griffe: '#ff7d9a', vision: '#ffc45a', glas: '#e8a860', suspens: '#9fc4ff', braise: '#ff9a4a', double: '#8fd8ff', essor: '#f4a0b8', heure: '#ffe9a0', filin: '#f4dca8', plongee: '#8fa6c0', autrefois: '#e8c48a', canari: '#ffe68a', envers: '#9fe0ff' };
 
 const within = (w, x, y) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h;
 const seenIn = (room) => (save.data.explored[room.past ?? room.id] ?? []).map((i) => room.walls[i]).filter(Boolean);

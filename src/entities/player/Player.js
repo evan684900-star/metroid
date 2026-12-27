@@ -121,7 +121,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   #relay() {
     // Une planche encore en route : il garde les mains vides un instant de plus.
-    const held = this.arsenal?.id, id = held && armed(this.scene.textures, held) ? held : null;
+    const held = this.arsenal?.inHand, id = held && armed(this.scene.textures, held) ? held : null;
     if (id && this.#swinging) this.#hold(`coups-${id}`, ARMS[id], this.#stroke);
     else if (id) this.#hold(`eon-${id}`, CARRY, this.frame.name);
     this.arms?.setVisible(this.shown && !!id);

@@ -100,7 +100,7 @@ pardonne un peu plus les sauts en retard (`touchEase`).
 - **Les talismans** (`src/data/talismans.js`) se cousent dans la doublure : trois points au départ, un
   de plus par gardien, trois à acheter. Dix-huit se vendent, sept sont cachés, un par région. On n'y
   touche pas en plein duel.
-- **Les armes** : quatre à trouver, quatre à acheter (ciseaux, marteau-cloche, plume, ombrelle). Quatre
+- **Les armes** : neuf à trouver, quatre à acheter (ciseaux, marteau-cloche, plume, ombrelle). Quatre
   à la ceinture. L'affûtage a quatre crans et vaut pour une arme à la fois.
 - **La garde-robe** (`src/data/wardrobe.js`) ne donne **aucun avantage** : 156 pièces en sept rayons,
   manteaux, écharpes, auréoles, coiffes, reflets de lame, sillages et compagnons. Chaque gardien
@@ -113,6 +113,18 @@ parures perdent des plumes ou des étincelles (`src/data/manners.js`, `src/life/
 Dégâts par seconde sans affûtage, en frappant sans arrêt : toutes entre 78 et 96. Les plus fortes sont
 les plus lentes ou les plus courtes. Un gardien tient de 11 à 20 secondes de coups ininterrompus, le
 Cœur près de 30 : en vrai, trois fois plus, puisqu'il faut esquiver.
+
+## Le métier d'Eon
+Aucun de ces gestes n'ajoute une touche : ils se cachent dans celles qu'on connaît.
+- **Une arme, une règle.** L'Arc-harpe tire et chaque flèche est une note ; la Rivelaine laisse des fêlures que le coup
+  chargé fait éclater ; l'Encensoir brûle et tourne ; le Cadran se lance et se rattrape ; l'Archet se joue en mesure.
+  Les règles vivent dans `src/systems/Armory.js` et `Ailments.js`, les nombres dans `src/data/weapons.js`.
+- **L'Envolée.** Le coup chargé vers le haut décolle les ennemis légers ; en l'air, ils ne blessent plus et nos coups les y gardent.
+- **La Relève.** Changer d'arme au milieu d'un enchaînement : la nouvelle arrive déjà lancée.
+- **Le Treizième Coup** (`src/systems/Thirteenth.js`). Une aiguille fait le tour de l'arme. Répéter le même geste l'avance peu,
+  varier et parer la font courir, être touché la fait reculer. À midi, le coup chargé est le treizième.
+- **Quatre pouvoirs sur les touches des autres** (`src/entities/player/arts/`) : Gerbe et Glas sur l'Onde, Faille sur la Griffe,
+  Ricochet sur « Agir ». Rien d'obligatoire ne les demande : ils ouvrent des cachettes, jamais la suite de l'histoire.
 
 ## L'air et les pas
 Chaque région a son air (`src/data/weather.js`) : spores qui s'allument dans la Forêt, cendre dans la
@@ -148,6 +160,10 @@ temps et le suivant d'Eon est un critique.
 | Suspens (acte II) | presses, roues, portes minutées | Grand Rouage |
 | Braise (acte II) | toiles d'ombre, ombres intouchables | Ville sans Fenêtres |
 | Double (acte II) | dalles jumelles à tenir ensemble | Théâtre des Ombres |
+| Ricochet (caché) | chemins de lucioles | haut de la Forêt des Murmures |
+| Glas (caché) | dalles fendues (la Rivelaine les ouvre aussi) | Cathédrale Noire |
+| Gerbe (cachée) | aucun : c'est un sort de combat | fond des Hauts Vents |
+| Faille (cachée) | aucun : c'est un sort de combat, et un moyen de revenir | Ville sans Fenêtres |
 
 L'**épreuve des serments** (Reliquaire) les demande à la suite : herse qui se referme, voile
 au-dessus des épines, dalles qui s'effondrent, cicatrice.

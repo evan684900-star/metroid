@@ -5,6 +5,7 @@ import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 
 const HERALD = 0.34;          // l'étoile d'or précède le coup d'autant : le temps de la voir et de répondre
+const AIRTIME = 7;             // coups qu'on peut donner à quelqu'un avant qu'il retombe
 export const WORN = [0xffffff, 0xe6c6cc, 0xb88c9a];      // la couleur le quitte peu à peu
 
 /**
@@ -219,7 +220,8 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
       this.stunFor = this.stats.steady;
       if (this.stats.elite) { this.scene.effects.slow(0.25, 0.4); this.scene.effects.ring(this.x, this.y - 30, 'glow-warm', 1.2); }
       this.knocked(dir, push);
-    } else if (!this.stats.armor) this.knocked(dir, push);
+    } else if (!push) return false;                       // une brûlure ne bouscule personne
+    else if (!this.stats.armor) this.knocked(dir, push);
     else if (this.body.blocked.down && !this.stats.anchored) this.body.velocity.x += dir * push * 0.25;
     return false;
   }
@@ -249,6 +251,36 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.body.setVelocity(x, y).setGravityY(g);
     this.anims.resume();
     this.setTint(this.tone).setTintMode(Phaser.TintModes.MULTIPLY);
+  }
+
+  /** Assez léger pour quitter le sol. */
+  get liftable() { const { elite, boss, armor, anchored, floats } = this.stats; return !(elite || boss || armor || anchored || floats || this.roof) && this.body.allowGravity; }
+
+  /** L'Envolée : il décolle, et il ne sait plus où est le bas. */
+  launch(dir) {
+    if (!this.liftable || this.dead) return;
+    this.act = null;
+    this.unsay();
+    this.enter('stunned', this.stats.daze ?? 'hurt');
+    this.stunFor = Math.max(1.2, this.stats.steady);
+    this.aloft = AIRTIME;
+    if (this.stopped) Object.assign(this.stopped, { x: dir * 20, y: -420 }); else this.body.setVelocity(dir * 20, -420);
+  }
+
+  /** On vient de prendre appui sur lui : il part de l'autre côté. */
+  shove(dx, dy) {
+    if (!this.liftable || this.dead) return;
+    const x = dx * 300, y = Math.min(260, dy * 300);
+    if (this.stopped) Object.assign(this.stopped, { x, y }); else this.body.setVelocity(x, y);
+  }
+
+  /** Frappé en l'air, il y reste, un peu moins longtemps à chaque fois. Renvoie vrai si le coup l'a porté. */
+  juggle(dir) {
+    if (!this.aloft || this.dead || this.stopped || this.body.blocked.down) { this.aloft = 0; return false; }
+    this.aloft--;
+    this.stunFor = Math.max(this.stunFor, this.clock + 0.6);
+    this.body.setVelocity(dir * 34, -120 - 14 * this.aloft);
+    return true;
   }
 
   knocked(dir, push) {

@@ -107,11 +107,48 @@ const DRAWINGS = {
     [(x, y) => Math.max(disc(12, 13, 10.6, 10)(x, y), y - 12.6 + Math.abs(Math.sin((x - 1.4) / 21.2 * Math.PI * 3)) * 2.2), VIOLET],
     [line([12, 0.6], [12, 2], 0.9), BONE],
   ],
+  arc: [
+    [join(stroke([[5, 2], [15.6, 5], [19.6, 12], [15.6, 19], [5, 22]], [1.1, 1.7, 2, 1.7, 1.1]), ring(5.4, 3.4, 2.4, 1.1)), GOLD],
+    [line([4.4, 6.6], [4.4, 21], 0.6), CYAN], [line([9, 6.6], [9, 19], 0.55), BONE], [line([13, 7.4], [13, 17.6], 0.55), BONE],
+  ],
+  rivelaine: [
+    [line([3, 21.6], [14.4, 9], 1.3), BONE],
+    [stroke([[4.6, 3.4], [13, 5.6], [18.6, 10.6], [21, 19.4]], [0.3, 2.1, 2.1, 0.3]), CYAN],
+  ],
+  encensoir: [
+    [join(disc(4.2, 3.6, 1.5), disc(7.2, 6.6, 1.2), disc(9.8, 9.2, 1.2)), BONE],
+    [cut(disc(15.4, 15.4, 6.6), line([12.4, 12.8], [12.4, 18], 0.8), line([15.6, 11.8], [15.6, 19], 0.8), line([18.8, 12.8], [18.8, 18], 0.8)), GOLD],
+    [disc(15.4, 15.4, 4.4), RED],
+  ],
+  cadran: [
+    [(x, y) => { const a = Math.atan2(y - 12, x - 12), r = Math.hypot(x - 12, y - 12); return Math.max(r - 9.4 - 1.8 * Math.abs(Math.cos(a * 4)), 6.6 - r); }, BONE],
+    [join(line([12, 12], [12, 7.4], 0.9), line([12, 12], [15.4, 13.8], 0.9)), RED],
+  ],
+  archet: [
+    [stroke([[2.4, 19.4], [9.6, 9.6], [20.6, 1.8]], [1.4, 1.1, 0.5]), GOLD],
+    [line([5.4, 21], [21.6, 4.8], 0.8), BONE],
+  ],
   // --- pouvoirs
   onde: [[disc(4.4, 12, 2.5), BONE], [join(arc(7, 1.15), arc(11.6, 1.15), arc(16.2, 1.15)), CYAN]],
+  gerbe: [
+    [join(line([12, 22], [12, 7], 1.5, 0.9), both(stroke([[10, 21], [8.6, 14], [4, 8.6]], [1.4, 1, 0.7]))), CYAN],
+    [join(disc(12, 4, 2.7), both(disc(3.6, 7, 2.3))), BONE],
+  ],
+  glas: [
+    [bell(12, 1.4, 14, 8.2), GOLD],
+    [join(line([3.4, 21.2], [20.6, 21.2], 1.1), disc(12, 17.6, 1.6)), CYAN],
+  ],
   dash: spirit(VIOLET),
   saut: wings(GOLD),
   griffe: [[join(stroke([[10.6, 1.4], [8.4, 9], [1.8, 15.4]], [0.2, 1.7, 0.2]), stroke([[18, 2], [14.4, 12.4], [5.4, 21.6]], [0.2, 2.1, 0.2]), stroke([[22.4, 8], [19.6, 15.6], [13, 22.4]], [0.2, 1.7, 0.2])), VIOLET]],
+  faille: [
+    [turn(cut(almond(12, 12, 11.2, 5.2), almond(12, 12, 8, 2.4)), -90), VIOLET],
+    [line([3.4, 17], [20.6, 7], 0.9), BONE], [ring(20.6, 6.8, 1.7, 0.8), BONE],
+  ],
+  ricochet: [
+    [join(line([11, 13], [18.4, 5.6], 1.5), poly3([14.4, 3], [22, 2], [21, 9.6])), GOLD],
+    [disc(7.6, 16.4, 5), CYAN],
+  ],
   vision: [
     [cut(almond(12, 12, 11.4, 7.6), almond(12, 12, 8.6, 5)), GOLD],
     [disc(12, 12, 3.6), CYAN],
@@ -217,6 +254,22 @@ const DRAWINGS = {
   choeur: [
     [join(disc(6.4, 18.2, 3.6, 3), disc(17, 16.2, 3.6, 3)), CYAN],
     [join(line([9, 18], [9, 5], 0.9), line([19.6, 16], [19.6, 3], 0.9), line([9, 5], [19.6, 3], 1.7)), GOLD],
+  ],
+  // --- ceux qui vont avec les gestes de la 4.8
+  'grande-aiguille': [
+    [ring(12, 12, 10, 1.4), GOLD],
+    [join(poly3([10.6, 13], [13.4, 13], [12, 2.6]), disc(12, 13, 2.2)), BONE],
+    [line([12, 13], [17, 16.4], 1), GOLD],
+  ],
+  battant: [
+    [ring(12, 4.4, 2.8, 1.3), GOLD],
+    [join(line([12, 7], [12, 16], 1.3), disc(12, 18, 4)), GOLD],
+    [join(line([3, 12], [5.6, 14.6], 0.9), line([21, 12], [18.4, 14.6], 0.9), line([2, 18], [5.4, 18], 0.9), line([22, 18], [18.6, 18], 0.9)), BONE],
+  ],
+  'bocal-perce': [
+    [cut(box(12, 14.2, 7, 7.8), box(12, 14.2, 5.2, 6)), BONE],
+    [box(12, 4, 5.6, 1.4), GOLD],
+    [join(disc(10, 16.4, 1.8), disc(14.4, 12, 1.5)), CYAN],
   ],
   // --- les talismans de Là-haut et de la chanson entière
   galibot: [

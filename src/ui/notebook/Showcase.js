@@ -2,6 +2,7 @@ import { ART } from '../../art/manifest.js';
 import { slashSheet, SLASH_FRAMES } from '../../art/slash.js';
 import { dye, recipe } from '../../art/dyes.js';
 import * as fx from '../../art/fx.js';
+import { arrow, rift, RIFT } from '../../art/armory.js';
 import { save } from '../../core/save.js';
 import { WEAPONS } from '../../data/weapons.js';
 import { piece } from '../../data/wardrobe.js';
@@ -64,6 +65,19 @@ export class Showcase {
     }[slot]?.() ?? [still, run, this.#still(held, 0.7), body('jump', 0.3, { hop: [0, 20] }), body('fall', 0.34, { hop: [20, 0] }), body('land')], ['reflet', 'sillage'].includes(slot) ? WIDE : CLOSE);
   }
 
+  /** Un savoir-faire commun à toutes les armes, montré avec celle qu'il tient. */
+  craft(id) {
+    const { weapon, weapons } = save.data, w = WEAPONS[weapon], other = weapons.find((o) => o !== weapon) ?? weapon, act = this.#act;
+    this.#wear(save.data.worn, weapon);
+    for (const o of [weapon, other]) this.dyes[o] = recipe(save.data.worn, o);
+    this.#play({
+      parade: () => [this.#still(weapon, 0.8), act(weapon, w.chain[0], 0.5)],
+      envolee: () => [this.#still(weapon, REST), act(weapon, w.up), { ...act(weapon, w.air), hop: [0, 26] }, { ...act(weapon, w.air), hop: [26, 0] }],
+      releve: () => [this.#still(weapon, REST), act(weapon, w.chain[0], w.chain[0].next), act(other, WEAPONS[other].chain.at(-1)), this.#still(other, REST)],
+      treizieme: () => [this.#still(weapon, REST), act(weapon, w.chain[0], w.chain[0].next), act(weapon, w.up), { ...act(weapon, w.heavy), effect: 'halo' }],
+    }[id]());
+  }
+
   power(id) {
     const held = save.data.weapon, body = this.#bodies(held), still = this.#still(held, 0.9);
     this.#wear(save.data.worn, held);
@@ -72,6 +86,10 @@ export class Showcase {
       dash: () => [still, body('dash', 0.32, { slide: 74, ghost: true }), body('idle', 0.7, { from: 74 })],
       saut: () => [still, body('jump', 0.3, { hop: [0, 26] }), body('double', 0.4, { hop: [26, 52] }), body('fall', 0.42, { hop: [52, 0] }), body('land')],
       griffe: () => [still, body('claw', 0.6, { effect: 'rift' })],
+      gerbe: () => [still, body('cast', 1, { effect: 'column' })],
+      glas: () => [still, body('jump', 0.3, { hop: [0, 46] }), body('apex', 0.14, { hop: [46, 46] }), body('fall', 0.12, { hop: [46, 0] }), body('land', 0.5, { effect: 'halo' })],
+      faille: () => [still, body('claw', 0.4, { effect: 'door' }), body('run', 0.5, { slide: 74, effect: 'door' }), body('idle', 0.4, { from: 74, effect: 'door' }), body('dash', 0.16, { from: 74, slide: -74, ghost: true }), still],
+      ricochet: () => [still, body('jump', 0.3, { hop: [0, 34] }), body('apex', 0.6, { hop: [34, 34], effect: 'halo' }), body('double', 0.4, { hop: [34, 62], slide: 30 }), body('fall', 0.42, { hop: [62, 0], from: 30 }), body('land', 0.3, { from: 30 })],
       vision: () => [still, body('receive', 1.5, { effect: 'halo' })],
       essor: () => [still, body('jump', 0.3, { hop: [0, 40] }), body('hang', 1.4, { hop: [40, 0] }), body('land')],
       suspens: () => [still, body('receive', 1.5, { effect: 'halo' })],
@@ -99,11 +117,16 @@ export class Showcase {
     if (this.pet !== 'aucun') image('familiers');
   }
 
+  #act = (id, move, part = 1) => {
+    const sheet = ART.arms[id], a = sheet.anims[move.anim], span = a.count / a.fps;
+    return { sheet, body: sheet, image: `coups-${id}`, dyed: id, anim: a, time: span * part, slash: move.slash, shoots: move.arrows, at: move.hit[0] * span, id };
+  };
+
   #strokes(id) {
-    const w = WEAPONS[id], sheet = ART.arms[id];
+    const w = WEAPONS[id];
     return [...w.chain, w.up, w.heavy].flatMap((move) => {
-      const a = sheet.anims[move.anim], span = a.count / a.fps, rest = move === w.chain.at(-1) || move === w.up || move === w.heavy;
-      return [{ sheet, body: sheet, image: `coups-${id}`, dyed: id, anim: a, time: rest ? span : span * move.next, slash: move.slash, at: move.hit[0] * span, id }, ...(rest ? [this.#still(id, REST)] : [])];
+      const rest = move === w.chain.at(-1) || move === w.up || move === w.heavy;
+      return [this.#act(id, move, rest ? 1 : move.next), ...(rest ? [this.#still(id, REST)] : [])];
     });
   }
   #bodies(held) { return (name, time, more = {}) => { const a = ART.eon.anims[name]; return { ...this.#skin(held), anim: a, time: time ?? a.count / a.fps, ...more }; }; }
@@ -147,7 +170,7 @@ export class Showcase {
     let act = this.acts[this.index];
     const before = this.clock;
     this.clock += dt;
-    if (act.slash && before <= act.at && this.clock > act.at) this.slashes.push({ act, t: 0 });
+    if ((act.slash || act.shoots) && before <= act.at && this.clock > act.at) this.slashes.push({ act, t: 0 });
     if (this.clock >= act.time) { this.clock = 0; this.index = (this.index + 1) % this.acts.length; act = this.acts[this.index]; }
     const { g } = this, { W, H, X, GROUND } = this.box, { sheet, anim, body } = act, t = this.clock, k = Math.min(1, t / act.time), run = act.run ? RUN : 0;
     const at = Math.floor(t * anim.fps), n = anim.start + (anim.loop ? at % anim.count : Math.min(anim.count - 1, at));
@@ -174,6 +197,13 @@ export class Showcase {
     for (const shed of this.sheds) { shed.update(dt, { x, y }, top, 1, run || Math.abs(vy), run * 0.7); shed.g.paint(g); }
     this.#pet(now, x, y);
     this.slashes = this.slashes.filter((s) => {
+      if (s.act.shoots) {                                     // une flèche s'en va
+        const up = s.act.anim === ART.arms[s.act.id].anims[WEAPONS[s.act.id].up.anim], far = 24 + (s.t += dt) * 420;
+        if (up) { g.save(); g.translate(X, GROUND - far - 14); g.rotate(-Math.PI / 2); }
+        g.drawImage(once('fleche', arrow), up ? 0 : X + far, up ? 0 : GROUND - 26);
+        if (up) g.restore();
+        return far < W;
+      }
       const f = Math.floor((s.t += dt) * 24);
       if (f >= SLASH_FRAMES) return false;
       const [shape, dx, dy, size] = s.act.slash, cell = size * 2 + 4, colors = this.reflet.colors ?? WEAPONS[s.act.id].colors;
@@ -231,6 +261,12 @@ export class Showcase {
       g.beginPath(); g.arc(X, GROUND - 20, r, 0, 7); g.stroke(); g.globalAlpha = 1;
       return;
     }
+    if (kind === 'column') {
+      for (let i = 0; i < 12; i++) { const u = (t * 2.2 + i / 12) % 1; g.globalAlpha = (1 - u) * Math.min(1, (1 - k) * 3); g.fillStyle = ['#aef5e6', '#4fd0c8', '#ffffff'][i % 3]; g.fillRect(Math.round(X + 26 + Math.sin(i * 2.4 + u * 5) * 9), Math.round(GROUND - u * 84), 2, 5); }
+      g.globalAlpha = 1;
+      return;
+    }
+    if (kind === 'door') { g.drawImage(once('door', rift), Math.floor(t * 11) % 4 * RIFT[0], 0, RIFT[0], RIFT[1], X - 13, GROUND - 44, RIFT[0], RIFT[1]); return; }
     const spec = kind === 'wave' ? fx.WAVE : fx.RIFT, sheet = once(kind, kind === 'wave' ? fx.waveSheet : fx.riftSheet);
     const f = kind === 'wave' ? Math.floor(t * 16) % spec.frames : Math.floor(t * 17);
     if (f >= spec.frames) return;
