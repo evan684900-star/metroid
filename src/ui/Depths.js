@@ -56,7 +56,7 @@ export class PitResult {
     this.stone.replaceChildren(
       badge('puits'), h('h2', {}, `Étage ${depth}`),
       h('p', { class: 'by' }, by === null ? 'Tu as lâché la corde' : culprit(by)),
-      h('p', {}, `${guarded ? 'Devant un gardien' : roomOf(room).title}, après ${formatTime(time)} et ${plural(kills, 'créature')}.`),
+      h('p', {}, `${guarded ? 'Devant un gardien' : roomOf(room).title}, après ${formatTime(time)} et ${kills ? plural(kills, 'créature') : 'pas une créature'}.`),
       pack(told),
     );
     this.root.querySelector('.record').textContent = !before ? 'Première descente. Le Puits a retenu ton nom.' : fresh ? `Nouveau record. L’ancien s’arrêtait à l’étage ${before}.` : `Ton record tient toujours : étage ${before}.`;

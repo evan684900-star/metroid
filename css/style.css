@@ -811,7 +811,8 @@ html:not(.touch):has(.inscription.show, .hint.show) .feat { bottom: 62%; }
 /* --- Le Puits sans fond --- */
 .depths .kit:empty { display: none; }
 .depths p, .depths .note { text-align: left; }
-.depths .side { flex-wrap: wrap; gap: 0.6em 1.8em; justify-content: flex-start; } .depths .side button { width: auto; white-space: nowrap; }
+.depths .side { flex-wrap: wrap; gap: 0.6em 1.8em; justify-content: flex-start; } .depths .side button { width: auto; min-width: 0; flex: none; white-space: nowrap; }
+[data-screen='drowned'] { background: rgb(3 4 14 / 0.86); }
 [data-screen='drowned'] nav { justify-items: center; align-items: center; } [data-screen='drowned'] nav button { width: auto; }
 [data-screen='drowned'] .stone > .icon { width: 5em; height: 5em; }
 .pack { flex-wrap: wrap; margin: 0; }

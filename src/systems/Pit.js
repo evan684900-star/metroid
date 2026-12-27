@@ -153,6 +153,7 @@ export class Pit {
     effects.spell('colonne', player.x, player.y + 2, 'or', { scale: 1.3, back: true });
     const hands = [{ title: `Étage ${this.depth}`, note: 'Prends une chose. Laisse les deux autres au Puits.' }];
     if (won) hands.push({ title: 'Encore une', note: `${TWISTS[twist].bonus} Tu l’as méritée.` });
+    save.data.pit.done = true;                    // fermer le jeu les cartes en main ne fait pas revenir la dernière vague
     this.#offer(hands, () => this.#open());
   }
 
