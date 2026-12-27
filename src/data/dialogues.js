@@ -53,6 +53,7 @@ const TALKS = {
   ],
   // ------------------------------------------------------------------ L'Enfant
   'enfant-seuil': [
+    { id: 'enfant-1', when: () => save.data.trials.cycle > 0 && !!save.data.name, lines: ['{nom} ! Tu es réveillé. Encore.', 'Je l’ai gardé, ton prénom. Je l’avais mis dans ma main gauche. Regarde : j’ai toujours cinq doigts.', 'Tu connais le chemin, maintenant. Lui aussi, il te connaît. Il a eu le temps de réfléchir.'] },
     { id: 'enfant-1', lines: ['Tu es réveillé ! J’ai soufflé sur tes paupières, j’ai fait « bouh ». Ça a mis longtemps.', 'Moi, je n’ai pas de prénom. Toi tu en as un. C’est lourd ? Ça se range où ?'] },
     { again: ['Va voir la porte. Elle fait semblant de dormir.', '{nom}. {nom}. … Rien. Je m’entraîne.'] },
   ],

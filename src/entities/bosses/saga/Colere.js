@@ -159,7 +159,7 @@ export class Colere extends Hoverer {
     return false;
   }
 
-  guards(blow, dir) { if (this.begging) { this.refused = true; return true; } return super.guards(blow, dir); }
+  guards(blow, dir) { if (this.begging) { this.refused ||= blow?.kind !== 'feu'; return true; } return super.guards(blow, dir); }
 
   *#last() {
     const { scene, field, stats: { run, ring } } = this, { player, effects } = scene;

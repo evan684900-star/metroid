@@ -37,7 +37,12 @@ export const Mix = {
   /** Vide une cachette dans les poches d'Eon ; renvoie le trésor, tel qu'il a vraiment été gagné. */
   open(data) {
     const { place, extra, id, weapon, power, gain, talisman, object, wear, purse, ...bare } = data;
-    if (!place) { Progress.collect(data); return data; }
+    if (!place) {
+      const spare = data.type === 'coffre' && fresh(data);         // Nouvelle partie +, ou acheté avant
+      if (spare && spare !== data) { const { weapon: _, talisman: __, ...rest } = data; data = { ...rest, ...spare }; }
+      Progress.collect(data);
+      return data;
+    }
     const won = fresh(extra ?? { id, weapon, power, gain, talisman, object, wear, purse });
     save.data.items.push(place);
     if (extra) Progress.collect(data);

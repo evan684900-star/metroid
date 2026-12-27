@@ -41,12 +41,15 @@ const MANTEAUX = {
   arlequin: m('Manteau d’Arlequin', 0, 'Cousu avec un bout de chaque trésor. Aucun n’est à sa place, et ça lui va très bien.', { manteau: '1c0820 5a1440 b0284c f06038 ffc048 fff4c0', pelerine: '04181c 0c404a 1c8080 48c0a0 a8f0b8 f4ffe0', cuir: '10081c 2c1848 583080 9058b8 d8a8f0' }, { feat: 'melange' }),
   naturaliste: m('Manteau de naturaliste', 0, 'Trente poches. Dans l’une d’elles, quelque chose bouge encore.', { manteau: '100c06 2c2412 54482a 8a7a4c c0b07c f0e8c0', pelerine: '08120a 162e18 2c5430 548054 94b484 dcecc0', cuir: '140a04 341c0c 603818 986030 d8a468' }, { feat: 'bestiaire' }),
   veillee: m('Manteau de veillée', 0, 'Taillé dans une nuit entière. On voit encore les plis de l’oreiller.', { manteau: '04061a 0c1238 1c2664 3a4aa0 7c8edc e8ecff', pelerine: '1a1206 3e2c10 74561e b48c34 e8c468 fff4c8', cuir: '08081a 14162e 262a4c 444a78 7c82b0' }, { feat: 'longue' }),
+  maudit: m('Manteau maudit', 0, 'Il a dit non à chaque étape. Tu l’as mis quand même.', { manteau: '0c0206 2c0612 5c0c20 981c30 dc4c4c ffb498', pelerine: '060208 140a18 28162e 482a4c 7a5078 c4a0bc', cuir: '1a1008 3c2410 6c441c a4702c d8a850 fff0b0' }, { feat: 'maudit' }),
+  revenant: m('Manteau de revenant', 0, 'Le même qu’avant. Il connaît le chemin, il te tire par la manche.', { manteau: '0a1420 1c3040 385868 6890a0 a8ccd0 f0fff8', pelerine: '1c1408 402e14 745626 b08c48 e0c888 fffae0', cuir: '10141c 242c38 465462 748692 b0c0c4' }, { feat: 'encore' }),
 };
 
 /** `colors` : ombre, corps, lumière. `more` : longueur, motif (voir life/Scarf.js), halo. */
 const s = (name, price, text, colors, more = {}) => ({ name, price, text, colors, ...more });
 const ECHARPES = {
   rouge: { name: 'Écharpe rouge', text: 'Quelqu’un l’a tricotée pour toi. Tu ne sais plus qui.', colors: ['851d35', 'c13a3f', 'ec7150'] },
+  bandages: s('Bandes de lutteur', 0, 'Déroulées, elles font encore peur.', ['8c7c68', 'd0c0a4', 'fff4dc'], { pattern: 'rayures', other: ['7c1c24', 'b83438', 'e87060'], feat: 'poings' }),
   bleue: s('Laine bleue', 20, 'Elle gratte un peu à gauche.', ['1c3a7a', '3468b8', '78b0ec']),
   verte: s('Laine verte', 20, 'Teinte aux orties. Elle gratte partout.', ['1c4a30', '3a8050', '88c878']),
   jaune: s('Laine jaune', 20, 'Visible de loin, même par temps de brume.', ['8a5010', 'd8942a', 'ffdc78']),
@@ -90,6 +93,8 @@ const AUREOLES = {
   veilleuse: a('Veilleuse', 320, 'Pas trop fort. Juste de quoi voir qu’il n’y a rien.', '1c0c08 4c2410 9c5820 f0a848 fff4c8', { light: 0xffd090, around: 'lucioles', late: true }),
   treizieme: a('Une de trop', 640, 'Treize crans. L’Horloger refuse de la regarder en face.', '101420 2c3c54 5c86a0 a8e0e4 fff8e0', { light: 0xc8f4f0, around: 'etoiles', late: true }),
   entier: a('Cadran entier', 0, 'Plus rien ne manque. Elle donne l’heure, et c’est la bonne.', '2c1404 7c4410 d89a28 ffe068 ffffff', { light: 0xfff0b0, around: 'etoiles', feat: 'tout' }),
+  cierge: a('Le dernier cierge', 0, 'Il n’y en avait qu’un. Il a suffi.', '1c1008 54300c a8681c f4c050 fffce0', { light: 0xffdc90, around: 'flammes', feat: 'unique' }),
+  puits: a('Le rond de ciel', 0, 'Tout ce qu’on voit du dehors, quand on est assez bas.', '04081c 0c2454 2468a8 78ccec f8ffff', { light: 0xb0e8ff, around: 'prisme', feat: 'puits20' }),
 };
 
 /** L'image vient de la planche coiffe-<id> ; voir tools/art/hats-model.js. */
@@ -163,6 +168,7 @@ const REFLETS = {
   filon: r('Filon', 0, 'Une veine de braise dans de la pierre noire. Elle bat.', [0xffffe0, 0xffb050, 0xd04820, 0x281820], '0c080a 201416 40282a 803c28 e07030 ffd080', { champion: 'etai' }),
   rampe: r('Feux de la rampe', 0, 'Éclaire surtout celui qui la tient.', [0xffffff, 0xffe0d0, 0xff7890, 0x8c2458], '20081c 4c1434 902c50 d85c68 ffb090 fff4dc', { champion: 'role', late: true }),
   'nuit-noire': r('Nuit noire', 0, 'Elle ne brille pas. Elle prend la lumière aux autres.', [0xffffff, 0x7040f0, 0x180838, 0x000004], '000002 04030c 0a0818 161030 2c1c60 a080ff', { feat: 'noire' }),
+  margelle: r('Eau du fond', 0, 'Froide, claire, et remontée de très loin.', [0xffffff, 0x58c8e8, 0x105078, 0x021020], '02060c 081828 103850 206c88 58b8c8 d8ffff', { feat: 'puits10' }),
 };
 
 /** Ce qu'Eon laisse derrière lui. `shape` : voir art/trinkets.js ; `ghosts` : couleurs du dash ; `move` : façon de tomber. */
@@ -191,6 +197,7 @@ const SILLAGES = {
   rouages: t('Petites pièces', 0, 'Il en manque trois. Il marchait très bien sans.', 'piece', [0xffe0a0, 0xc08038, 0xfff8e0], { move: 'gicle', ghosts: [0xc08038, 0xffe0a0], champion: 'un', late: true }),
   // Ceux des exploits (data/feats.js).
   veilleurs: t('Moutons comptés', 0, 'Ils sautent la barrière un par un. Le dernier n’arrive jamais.', 'plume', [0xf4f0ff, 0x8088d8, 0xfff0c0], { move: 'monte', glow: true, ghosts: [0x5058b0, 0xf4f0ff], feat: 'blanche' }),
+  cailloux: t('Cailloux', 0, 'Tu les lâches un par un, et tu écoutes.', 'eclat', [0xd8dce8, 0x7c88a4, 0x58c8d8], { move: 'gicle', ghosts: [0x7c88a4, 0xd8dce8], feat: 'puits5' }),
 };
 
 /** Une rangée chacun sur la planche familiers.png. `light` : couleur de sa lueur. */

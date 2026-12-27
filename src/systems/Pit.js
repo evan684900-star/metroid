@@ -238,7 +238,7 @@ export class Pit {
   lost(willing = false) {
     if (this.over) return;
     this.over = true;
-    const { data } = save, { pit } = data, { data: all } = records, told = Pit.told(data, willing ? null : this.scene.combat.blame), before = all.pit.best ?? 0;
+    const { data } = save, { pit } = data, { data: all } = records, told = Pit.told(data, willing ? null : this.scene.combat.blame ?? 'noir'), before = all.pit.best ?? 0;
     all.pit = { best: Math.max(before, pit.depth), runs: (all.pit.runs ?? 0) + 1, time: pit.depth > before ? told.time : all.pit.time };
     records.write();
     save.bury();
@@ -253,7 +253,7 @@ export class Pit {
   static room(dream) {
     const room = roomOf(dream.room);
     if (dream.cast) return { ...room, cast: dream.cast };
-    return dream.id ? { ...room, relics: [], inscriptions: [], people: [], lanterns: [], exits: [], hints: [], foes: [], door: undefined, throne: undefined, twin: undefined, chorus: undefined } : room;
+    return dream.id ? { ...room, relics: [], inscriptions: [], people: [], lanterns: [], exits: [], hints: [], foes: [], cast: [...(room.cast ?? []), ...room.foes.map(([kind]) => kind)], door: undefined, throne: undefined, twin: undefined, chorus: undefined } : room;
   }
   /** Pour Vitals : ce qu'il restait à Eon en arrivant. */
   static vitals() { const { hp, echo } = save.data.pit; return hp ? { hp, echo } : null; }

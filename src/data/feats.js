@@ -11,14 +11,19 @@ import { ENCORES } from './treize/encores.js';
 import { WARDROBE } from './wardrobe.js';
 import { completion, explored } from './completion.js';
 import { pages } from './bestiary.js';
+import { burden } from './trials.js';
 
 const WORLD = Object.values(ROOMS).filter((r) => !r.past);
 const ACT = { un: ['gardien', 'reine', 'devoreur', 'silence', 'coeur'], deux: ['nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier'], trois: ['porion', 'terril', 'compagnie', 'colere'], quatre: ['grisou', 'mains', 'grand-silence'] };
 const slain = (ids) => ({ data }) => [ids.filter((id) => data.bosses.includes(id)).length, ids.length];
 const held = (test) => { const all = RELICS.filter(test).map((r) => r.id); return ({ data }) => [all.filter((id) => data.items.includes(id)).length, all.length]; };
+/** Le premier acte, mais pas n'importe comment. */
+const sworn = (test) => (world) => (test(world.data.trials) ? slain(ACT.un)(world) : [0, ACT.un.length]);
+const HEAVY = 8;             // points de malédictions et de vœux
+const sunk = (n) => ({ chapter: 'voeux', sign: 'puits', on: 'sounded', test: ({ told }) => told.depth >= n });
 const some = (what, n) => ({ tally }) => [Math.min(n, tally[what] ?? 0), n];
 
-export const CHAPTERS = { route: 'La route', gardiens: 'Les gardiens', lame: 'La lame', recoins: 'Les recoins', nuits: 'Encore une fois' };
+export const CHAPTERS = { route: 'La route', gardiens: 'Les gardiens', lame: 'La lame', recoins: 'Les recoins', nuits: 'Encore une fois', voeux: 'Sans filet' };
 export const FEATS = {
   // --- La route
   lumiere: { chapter: 'route', sign: 'meche', name: 'Que la lumière', text: 'Rallumer une première lanterne.', test: ({ data }) => data.lanterns.length > 0 },
@@ -63,6 +68,14 @@ export const FEATS = {
   longue: { chapter: 'nuits', sign: 'berceuse', name: 'La Longue Nuit', text: 'Aller au bout de la Longue Nuit.', on: 'night', test: ({ told }) => told.won && told.kind === 'longue', gift: ['manteau', 'veillee'] },
   noire: { chapter: 'nuits', sign: 'duvet', name: 'La Nuit noire', text: 'Aller au bout de la Nuit noire.', on: 'night', test: ({ told }) => told.won && told.kind === 'noire', gift: ['reflet', 'nuit-noire'] },
   blanche: { chapter: 'nuits', sign: 'tisane', name: 'Nuit blanche', text: 'Finir une nuit d’au moins dix gardiens.', on: 'night', test: ({ told }) => told.won && told.list.length >= 10, gift: ['sillage', 'veilleurs'] },
+  // --- Sans filet
+  unique: { chapter: 'voeux', sign: 'tombe', name: 'Pas de deuxième fois', text: 'Finir le premier acte avec une seule vie.', count: sworn((t) => t.once), gift: ['aureole', 'cierge'] },
+  poings: { chapter: 'voeux', sign: 'poing', name: 'À mains nues', text: 'Finir le premier acte aux poings nus.', count: sworn((t) => t.fists), gift: ['echarpe', 'bandages'] },
+  maudit: { chapter: 'voeux', sign: 'verre', name: 'C’était ton idée', text: `Finir le premier acte avec au moins ${HEAVY} points de vœux et de malédictions.`, count: sworn((t) => burden(t) >= HEAVY), gift: ['manteau', 'maudit'] },
+  encore: { chapter: 'voeux', sign: 'sablier', name: 'On connaît la chanson', text: 'Finir le premier acte dans une Nouvelle partie +.', count: sworn((t) => t.cycle > 0), gift: ['manteau', 'revenant'] },
+  puits5: { ...sunk(5), name: 'Il y a de l’écho', text: 'Atteindre l’étage 5 du Puits sans fond.', gift: ['sillage', 'cailloux'] },
+  puits10: { ...sunk(10), name: 'Toujours pas de fond', text: 'Atteindre l’étage 10 du Puits sans fond.', gift: ['reflet', 'margelle'] },
+  puits20: { ...sunk(20), name: 'La pierre n’est pas arrivée', text: 'Atteindre l’étage 20 du Puits sans fond.', gift: ['aureole', 'puits'] },
   presse: { chapter: 'nuits', sign: 'ressort', name: 'Pas le temps', text: 'Vaincre le Cœur de l’Abîme en moins de trois heures de jeu.', test: ({ data }) => data.times.coeur < 3 * 3600 },
 };
 export const FEAT_IDS = Object.keys(FEATS);

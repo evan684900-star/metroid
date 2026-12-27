@@ -234,7 +234,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Entrée en scène : au bord de l'arène, face au gardien. */
-  #wings() { const { arena: [x, , w], y, x: boss } = this.room.bosses[0]; return { x: (boss - x > w / 2 ? x + 6 : x + w - 6) * TILE, y: y * TILE }; }
+  #wings() {
+    const { arena: [x, , w], y, x: boss } = this.room.bosses[0], ends = boss - x > w / 2 ? [x + 6, x + w - 6] : [x + w - 6, x + 6];
+    return { x: (ends.find((at) => this.terrain.grid.solid(at, y)) ?? ends[0]) * TILE, y: y * TILE };   // jamais au-dessus d'un trou
+  }
 
   /** Un départ enfoui dans la pierre (vieille sauvegarde, plan modifié) remonte jusqu'à l'air libre. */
   #surface({ x, y }) {
