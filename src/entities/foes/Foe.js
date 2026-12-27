@@ -4,6 +4,7 @@ import { EON, FOE_SHEETS } from '../../art/kit.js';
 import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
 import { spotted } from '../../systems/Sightings.js';
+import { Trials } from '../../systems/Trials.js';
 
 const HERALD = 0.34;          // l'étoile d'or précède le coup d'autant : le temps de la voir et de répondre
 const AIRTIME = 7;             // coups qu'on peut donner à quelqu'un avant qu'il retombe
@@ -32,6 +33,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     this.skin = skin;
     this.sheet = sheet;
     this.stats = stats;
+    this.haste = stats.boss ? 1 : Trials.haste;      // un gardien a son propre rythme (data/difficulty.js)
     this.home = { x: this.x, y: this.y };
     this.setDepth(DEPTH.player - 2).setOrigin(sheet.ox / sheet.width, sheet.oy / sheet.height);
     this.resize(...stats.body);
@@ -74,7 +76,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   show(anim, restart = false) {
     const key = `${this.skin}-${anim}`;
     if (restart || this.anims.currentAnim?.key !== key) this.play(key);
-    this.anims.timeScale = anim === 'idle' ? 1 + this.wear * 0.4 : 1;      // blessé, il halète
+    this.anims.timeScale = this.haste * (anim === 'idle' ? 1 + this.wear * 0.4 : 1);      // blessé, il halète
   }
 
   /** Change la place qu'il occupe, sans bouger ses pieds. */
@@ -131,7 +133,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     const pace = blow.pace ?? 1, length = this.lasts(blow);
     const cues = Object.entries(at).map(([t, act]) => [Number(t), act]).sort((a, b) => a[0] - b[0]), { body } = this;
     this.enter('strike', blow.anim);
-    this.anims.timeScale = pace;
+    this.anims.timeScale = pace * this.haste;
     if (blow.lunge) body.setVelocityX(this.facing * blow.lunge);
     if (blow.sound) this.sound(blow.sound);
     let struck = !blow.box;
@@ -155,7 +157,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
   sleep() { this.body.setVelocity(0, 0); if (this.body.allowGravity) this.body.setGravityY(0); }
 
   step(dt, player) {
-    this.dt = dt;
+    this.dt = dt *= this.dead ? 1 : this.haste;
     this.clock += dt;
     if (this.flash > 0 && (this.flash -= dt) <= 0) this.setTint(this.tone).setTintMode(Phaser.TintModes.MULTIPLY);
     if (this.dead) { this.rot(dt); return; }
@@ -362,7 +364,7 @@ export class Walker extends Foe {
     const { body } = this;
     if (this.clock % 6 < 2.2) { body.setVelocityX(0); this.show('idle'); return; }
     if (this.blockedAhead(this.facing) || (this.x - this.home.x) * this.facing > range) this.face(-this.facing);
-    body.setVelocityX(this.facing * this.stats.walk);
+    body.setVelocityX(this.facing * this.stats.walk * this.haste);
     this.show('walk');
   }
 
@@ -372,7 +374,7 @@ export class Walker extends Foe {
   /** Avance dans une direction sans tomber ; renvoie faux si rien ne va plus. */
   tread(dir, speed, anim = this.gait) {
     const stuck = this.blockedAhead(dir);
-    this.body.setVelocityX(stuck ? 0 : dir * speed);
+    this.body.setVelocityX(stuck ? 0 : dir * speed * this.haste);
     this.show(stuck ? 'idle' : anim);
     return !stuck;
   }

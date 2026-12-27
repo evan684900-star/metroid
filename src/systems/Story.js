@@ -20,6 +20,9 @@ import { GreatDoor } from '../entities/props/GreatDoor.js';
 import { Person } from '../entities/people/Person.js';
 import { Progress } from './Progress.js';
 import { Mix } from './Mix.js';
+import { Trials } from './Trials.js';
+import { Graves } from './Graves.js';
+import { homeward } from '../world/Twin.js';
 import { Nights } from './Nights.js';
 import { records } from '../core/records.js';
 import { Purse } from './Purse.js';
@@ -136,7 +139,7 @@ export class Story {
     if (!lantern) return;
     save.data.lanterns.push(lantern.id);
     this.#checkpoint(lantern);
-    player.vitals.fill();
+    player.vitals.fill({ flame: true });
     const count = this.litCount, total = this.room.lanterns.length;
     this.film(films.kindle, lantern, count, total, this.sealed && this.door.state === 'closed').then(() => bus.emit('lantern', { count, total, persistent: save.persistent }));
   }
@@ -166,7 +169,7 @@ export class Story {
     if (type === 'lampe') { await this.film(saga.founder, relic, LAMPS[id], LAMP_IDS.filter(has).length); return; }
     if (relic.data.object === 'aube') { await this.#awaken(relic); return; }
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
-    if (weapon) player.arsenal.equip(weapon);        // pas avant : elle est encore dans la pierre ou le coffre
+    if (weapon) player.arsenal.equip(save.data.weapon);        // pas avant : elle est encore dans la pierre ou le coffre
     player.vitals.tell();
     if (type === 'rocher' && !save.data.flags.lecon) this.scene.lessons.begin();
   }
@@ -183,7 +186,7 @@ export class Story {
     const { player } = this.scene, { weapon, gain } = found;
     if (weapon) this.scene.arm(weapon);
     await this.film(films.unveil, found);
-    if (weapon) player.arsenal.equip(weapon);
+    if (weapon) player.arsenal.equip(save.data.weapon);
     if (gain) player.vitals.fill();
     player.vitals.tell();
   }
@@ -446,11 +449,23 @@ export class Story {
     scene.scene.restart({ reborn: true });
   }
 
+  /** Une seule vie : la tombe est creusée, la partie effacée, et seulement après on baisse la lumière. */
+  #perish(delay) {
+    const { scene } = this, { safe } = scene.hazards, cam = scene.cameras.main, spot = homeward(this.room, safe.x, safe.y);
+    records.add('chutes');
+    const grave = Graves.dig({ ...spot, by: scene.combat.blame }), rules = { trials: structuredClone(save.data.trials), mix: !!save.data.mix };
+    save.bury();
+    audio.music(null, { fade: 1.2 });
+    scene.time.delayedCall(delay * 1000, () => cam.fadeOut(1400, ...NIGHT));
+    scene.time.delayedCall(delay * 1000 + 1900, () => bus.emit('perished', { grave, rules }));
+  }
+
   /** Eon tombe : la nuit, puis la dernière lanterne. */
   fall(delay = 1.7) {
     const { scene } = this, cam = scene.cameras.main;
     scene.busy = true;
     if (scene.dream) { records.add('chutes'); scene.time.delayedCall(delay * 700, () => this.endDream(false)); return; }
+    if (Trials.once) { this.#perish(delay); return; }
     const { safe } = scene.hazards;
     scene.combat.purse.drop(safe.x, safe.y);
     Object.assign(save.data, { deaths: save.data.deaths + 1, spot: null });

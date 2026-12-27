@@ -14,6 +14,7 @@ import { Parry } from './Parry.js';
 import { Ailments } from './Ailments.js';
 import { Armory } from './Armory.js';
 import { Thirteenth } from './Thirteenth.js';
+import { Trials } from './Trials.js';
 
 const rect = (x, y, facing, [back, front, up, down]) => new Phaser.Geom.Rectangle(facing > 0 ? x - back : x - front, y - up, back + front, up - down);
 const overlap = Phaser.Geom.Intersects.RectangleToRectangle;
@@ -37,6 +38,7 @@ export class Combat {
     this.turn = 0;                 // secondes avant qu'un autre ennemi ose attaquer
     this.sure = false;             // prochain coup critique garanti (esquive parfaite)
     this.grazed = new Set();       // frôlés pendant l'esquive en cours
+    this.blame = null;             // qui, ou quoi, a touché Eon en dernier
     this.purse = new Purse(scene);
     this.parry = new Parry(scene, { player, effects, combat: this });
     this.ailments = new Ailments(scene, this);
@@ -99,7 +101,7 @@ export class Combat {
   #sendBack(shot, heavy = false, quiet = false) {
     const { player, effects } = this, perfect = heavy || shot.due(player) < PERFECT;
     shot.reflect(player.facing, this.#thrower(shot), perfect);
-    shot.power = Math.max(22, shot.damage * 1.4) * (player.arsenal.id ? edgeOf(player.arsenal.id) : 1) * (perfect ? 2 : 1);
+    shot.power = Math.max(22, shot.damage * 1.4) * (Trials.fists ? Trials.might / 20 : player.arsenal.id ? edgeOf(player.arsenal.id) : 1) * (perfect ? 2 : 1);
     if (quiet) { bus.emit('sent-back', { perfect }); return; }
     player.vitals.gain(perfect ? 10 : 4);
     effects.impact(shot.x, shot.y, perfect ? 1.3 : 0.7);
@@ -147,6 +149,13 @@ export class Combat {
       if (foe === hit || foe.dead || foe.buried || Math.hypot(Phaser.Math.Clamp(x, foe.body.x, foe.body.right) - x, Phaser.Math.Clamp(y, foe.body.y, foe.body.bottom) - y) > BLAST) continue;
       this.#wound(foe, { damage: shot.power * 0.6, critPower: 1.5, push: 160, stagger: 2, kind: 'renvoi', heavy: true, at: y });
     }
+  }
+
+  /** À mains nues, le poing ouvre ce que la lame ouvrirait : ronces, jarres, murs creux. Il ne blesse personne. */
+  smash() {
+    const { player } = this, [back, front, up, down] = this.parry.reach, area = rect(player.x, player.y, player.facing, [back, front, up, down - 26]), struck = new Set();
+    const wall = this.barriers.strike(area, 'arme', struck), jar = this.scene.breakables.strike(area, struck);
+    if (wall || jar) this.effects.hold(0.03);
   }
 
   /** Le contrecoup d'une parade : tout de suite, à bout portant. */
@@ -239,22 +248,26 @@ export class Combat {
     this.strike(rect(x, y, facing, [back, front, up, down]), { damage: weapon.damage * move.power * edgeOf(id) * 0.7, crit: weapon.crit, critPower: weapon.critPower, push: move.push, stagger: move.stagger, echo: 0, kind: 'arme' }, struck);
   }
 
-  mend(amount) { this.player.vitals.heal(amount); this.effects.mend(this.player, amount > 10); }
+  mend(amount) {
+    if (Trials.has('soif')) return;
+    this.player.vitals.heal(amount);
+    this.effects.mend(this.player, amount > 10);
+  }
 
   /** Braises lâchées par un ennemi abattu. */
   #spill(foe) {
     const hurt = this.player.vitals.hp < this.player.vitals.maxHp * 0.5;
     for (let i = 0; i < foe.stats.motes; i++) this.motes.push(new Mote(this.scene, foe.x, foe.body.center.y, i === 0 && (hurt || foe.stats.elite) ? 'vie' : 'echo'));
-    if (foe.stats.purse && !foe.stats.boss) this.purse.spill(foe.x, foe.body.center.y, foe.stats.purse);
+    if (foe.stats.purse && !foe.stats.boss) this.purse.spill(foe.x, foe.body.center.y, foe.stats.purse * Trials.bounty);
   }
 
   // --- On frappe Eon ------------------------------------------------------------------
 
   /**
    * Un ennemi touche Eon. `dodged` : le coup était esquivable ; le frôler
-   * pendant une esquive ralentit le temps et promet un coup critique.
+   * pendant une esquive ralentit le temps et promet un coup critique. `by` : à qui s'en prendre, si ce n'est pas `foe`.
    */
-  harm(damage, fromX, { dodged = true, foe = null } = {}) {
+  harm(damage, fromX, { dodged = true, foe = null, by = foe } = {}) {
     const { player, effects } = this;
     if (player.dead || player.script || this.scene.busy) return false;
     if (foe && dodged && this.parry.meets(foe)) return false;
@@ -283,10 +296,17 @@ export class Combat {
     audio.duck(0.5, 0.3);
     bus.emit('hurt', amount);
     this.parry.broken();
+    this.blame = by?.kind ?? by ?? this.#nearest(fromX);
     player.hurt(amount, dir);
     if (spared) { this.mend(Math.round(player.vitals.maxHp * 0.3)); effects.ring(player.x, player.y - 18, 'glow-warm', 3); effects.slow(0.5, 0.3); audio.play('ignite'); }
     if (foe && !foe.dead && perk('thorns') && !foe.guards({ kind: 'ronce' }, -dir)) this.#wound(foe, { damage: perk('thorns'), push: 60, stagger: 1 });
     return true;
+  }
+
+  /** Une menace n'a pas de visage : c'est celle du gardien, ou de l'ennemi le plus proche. */
+  #nearest(x) {
+    const { arena } = this.scene, up = this.foes.filter((f) => !f.dead && f.noticed).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+    return arena?.fighting ? arena.id : up[0]?.kind ?? null;
   }
 
   /** Face à un gardien, ce que valent les coups : selon la difficulté, et selon le nombre de fois où il a déjà gagné. */
@@ -313,7 +333,7 @@ export class Combat {
     if (!overlap(rect(foe.x, foe.y, foe.facing, box), bounds(this.player.body))) return false;
     if (this.player.dead || this.player.script || this.scene.busy) return true;
     if (this.parry.meets(foe, crushing) || (!crushing && this.#clash(foe))) return true;
-    this.harm(damage, foe.x, crushing ? {} : { foe });
+    this.harm(damage, foe.x, crushing ? { by: foe } : { foe });
     return true;
   }
 
@@ -448,7 +468,7 @@ export class Combat {
       } else if (this.#parry(shot)) {
         return true;
       } else if (overlap(shot.area, body)) {
-        if (this.harm(shot.damage, shot.x)) { shot.burst(this.effects); return false; }
+        if (this.harm(shot.damage, shot.x, { by: shot.from })) { shot.burst(this.effects); return false; }
       }
       return true;
     });

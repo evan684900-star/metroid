@@ -4,7 +4,7 @@ import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { pc } from '../core/platform.js';
 import { wait } from '../ui/dom.js';
-import { deal } from '../data/mix/shuffle.js';
+import { deal, sprout } from '../data/mix/shuffle.js';
 import { Nights } from '../systems/Nights.js';
 
 /** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du chapitre. */
@@ -21,8 +21,11 @@ export class Flow {
       newGame: () => (save.any ? this.#choose('new') : ui.fresh.ask(1)),
       loadGame: () => this.#choose('load'),
       begin: (slot) => ui.fresh.ask(slot),
-      newStory: (slot) => this.newGame(slot),
-      newMix: (slot, seed) => this.newGame(slot, deal(seed)),
+      newStory: (slot, trials) => this.newGame(slot, { trials }),
+      newMix: (slot, seed, trials) => this.newGame(slot, { trials, mix: deal(seed) }),
+      newCycle: (slot, old, trials) => this.newGame(slot, { trials, old }),
+      again: () => this.#again(),
+      yard: () => { ui.tomb.list(); ui.open('yard'); },
       play: (slot) => this.play(slot),
       resume: () => this.resume(),
       voyage: (goal) => { this.resume(); bus.emit('voyage', goal); },
@@ -41,6 +44,7 @@ export class Flow {
     bus.on('pause-request', (screen) => this.pause(screen));
     bus.on('chapter-end', (info) => this.ending(info));
     bus.on('night-end', (told) => this.#nightEnd(told));
+    bus.on('perished', (told) => this.#perished(told));
     bus.on('intro-end', () => this.#afterIntro());
     bus.on('cinema', (on) => { if (this.state === 'playing') { input.clear(); input.enabled = !on; } });
     window.addEventListener('blur', () => this.pause());
@@ -80,13 +84,16 @@ export class Flow {
 
   #choose(mode) { this.ui.slots.mode = mode; this.ui.open('slots'); }
 
-  /** Nouvelle partie : la cinématique d'ouverture, puis le réveil d'Eon. `mix` : un tirage du Grand Mélange. */
-  newGame(slot, mix = null) {
+  /** Nouvelle partie : la cinématique d'ouverture, puis le réveil d'Eon. `start` : ce que veut `save.reset`. */
+  newGame(slot, start = {}) {
     return this.#transition(() => {
       pc?.keep();                              // sur PC, une copie de ce qu'il y avait là
-      save.reset(slot, mix);
+      if (start.old) this.bag = start.old;
+      save.reset(slot, start);
       this.ui.close();
+      this.ui.showHud(false);
       this.scenes.stop('Title');
+      this.scenes.stop('Game');
       this.scenes.start('Intro');
       this.state = 'intro';
     });
@@ -180,6 +187,25 @@ export class Flow {
       input.enabled = true;
       return there;
     });
+  }
+
+  // --- Une seule vie ------------------------------------------------------------------------
+
+  #perished({ grave, rules }) {
+    if (this.state !== 'playing') return;
+    this.state = 'ending';
+    this.last = { rules, slot: save.slot };
+    input.enabled = false;
+    input.clear();
+    audio.music('titre', { fade: 3 });
+    this.ui.perished(grave, { again: !rules.trials.cycle || !!this.bag });
+  }
+
+  /** La même partie, les mêmes règles ; au Grand Mélange, un autre tirage. */
+  #again() {
+    if (this.state !== 'ending' || !this.last) return undefined;
+    const { rules: { trials, mix }, slot } = this.last;
+    return this.newGame(slot, { trials, mix: mix ? deal(sprout()) : null, old: trials.cycle ? this.bag : null });
   }
 
   quitToMenu() {

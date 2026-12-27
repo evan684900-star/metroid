@@ -1,4 +1,4 @@
-import { groundShade, verminKey, verminSheet, verminSize, VERMIN_NAMES } from '../art/details.js';
+import { gravestone, groundShade, verminKey, verminSheet, verminSize, VERMIN_NAMES } from '../art/details.js';
 import { EON, SPRITES, FOE_SHEETS, ON_DEMAND, PROPS_FILE, HOME_BACKDROPS, sliceProps, ivy, pin } from '../art/kit.js';
 import { animate } from '../art/roomset.js';
 import { SPRITE_OVERRIDES } from '../art/overrides.js';
@@ -62,6 +62,7 @@ export class BootScene extends Phaser.Scene {
     add('dot', fx.dot(1));
     add('dot2', fx.dot(2));
     add('ombre-au-sol', groundShade());
+    add('tombe', gravestone());
     for (const name of VERMIN_NAMES) add(verminKey(name), verminSheet(name), [verminSize(name).frameWidth, verminSize(name).frameHeight]);
     add('gleam', fx.gleam());
     add('impact', fx.impactSheet(), [fx.IMPACT.size, fx.IMPACT.size]);

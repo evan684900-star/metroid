@@ -2,6 +2,7 @@ import { save } from '../core/save.js';
 import { bus } from '../core/bus.js';
 import { BELT } from '../data/weapons.js';
 import { WARDROBE } from '../data/wardrobe.js';
+import { Trials } from './Trials.js';
 
 /** Ce qu'Eon possède. Chaque gain est sauvegardé aussitôt et annoncé à l'interface. */
 export const Progress = {
@@ -17,20 +18,24 @@ export const Progress = {
     if (talisman && !data.charms.includes(talisman)) data.charms.push(talisman);
     if (gain) data.vessels[gain]++;
     if (wear) this.grant(...wear);
-    if (purse) { data.grelots += purse; bus.emit('purse', { total: data.grelots, change: purse }); }
+    if (purse) { purse = Math.round(purse * Trials.bounty); data.grelots += purse; bus.emit('purse', { total: data.grelots, change: purse }); }
     save.commit();
     bus.emit('equipment');
   },
 
   // --- Les armes : toutes au râtelier, quatre à la ceinture, une en main -----------------
 
-  /** Une nouvelle arme : elle va tout de suite en main. */
+  /** Une nouvelle arme : elle va tout de suite en main. Sauf à poings nus, ou si la première ne veut pas lâcher (data/trials.js). */
   arm(weapon) {
     const { data } = save;
     if (!data.weapons.includes(weapon)) data.weapons.push(weapon);
+    if (this.bound) return;
     this.hang(weapon);
     data.weapon = weapon;
   },
+
+  /** Ses mains ne changeront plus d'avis. */
+  get bound() { return Trials.fists || (Trials.has('fidele') && !!save.data.weapon); },
 
   /** Passe une arme à la ceinture. Pleine, elle rend celle qu'Eon tenait. */
   hang(weapon) {
@@ -42,7 +47,7 @@ export const Progress = {
 
   /** Prend une arme en main ; renvoie faux si Eon ne l'a pas. */
   wield(weapon) {
-    if (!save.data.weapons.includes(weapon) || save.data.weapon === weapon) return false;
+    if (this.bound || !save.data.weapons.includes(weapon) || save.data.weapon === weapon) return false;
     this.hang(weapon);
     save.data.weapon = weapon;
     bus.emit('equipment');
@@ -52,6 +57,7 @@ export const Progress = {
   /** Arme suivante à la ceinture. */
   nextWeapon() {
     const { belt, weapon } = save.data;
+    if (!belt.length) return null;
     return belt[(belt.indexOf(weapon) + 1) % belt.length];
   },
 

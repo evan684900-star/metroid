@@ -7,6 +7,7 @@ import { Coin, BELLS } from '../entities/props/Coin.js';
 import { perk } from './Perks.js';
 import { HUE } from '../data/hues.js';
 import { homeward } from '../world/Twin.js';
+import { Trials } from './Trials.js';
 
 const LEFT = 0.3;                // part de la bourse laissée derrière soi en tombant
 
@@ -62,6 +63,7 @@ export class Purse {
     if (settings.is('difficulty', 'balade') || perk('purse') || data.grelots < 10) return;
     const amount = Math.floor(data.grelots * LEFT);
     data.grelots -= amount;
+    if (Trials.has('avare')) { bus.emit('purse', { total: data.grelots, change: -amount }); return; }      // le noir garde tout
     const spot = homeward(this.scene.room, x, y);      // tombé la tête en bas : il attend à l'endroit
     data.bundle = { room: spot.room, x: Math.round(spot.x), y: Math.round(spot.y), amount };
     bus.emit('purse', { total: data.grelots, change: -amount });

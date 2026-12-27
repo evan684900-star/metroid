@@ -2,6 +2,7 @@ import { TILE } from '../data/constants.js';
 import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
+import { Trials } from './Trials.js';
 import { Souvenir } from '../entities/foes/Souvenir.js';
 
 /** `say` : ce qu'on lit, avec les vraies touches du joueur ({ key }) ; `goal` : combien de fois. */
@@ -14,6 +15,8 @@ const LESSONS = [
   { id: 'parade', title: 'Parer', say: ['L’étoile d’or annonce son coup : ', { key: 'parry' }, ' au même instant, et il lui revient'], goal: 2 },
   { id: 'soin', title: 'Se soigner', say: ['Garde ', { key: 'heal' }, ' appuyé : tes coups donnent de l’Echo, et l’Echo redevient de la vie'], goal: 1 },
 ];
+/** Ce qui a un sens pour lui : à poings nus on n'enchaîne rien, et la Soif ne se soigne pas. */
+const useful = () => LESSONS.filter(({ id }) => !(Trials.fists && ['combo', 'charge', 'rebond'].includes(id)) && !(Trials.has('soif') && id === 'soin'));
 const PLACE = { room: 'seuil', x: 22.5, y: 34, stone: 30.4 };
 const FAR = 300;              // au-delà, on a compris : Eon a mieux à faire
 const PRAISE = ['Tes mains s’en souviennent.', 'Voilà. Comme avant.', 'Plus haut que lui.', 'À l’envoyeur.', 'Il n’a touché que l’air.', 'Le temps lui-même s’est arrêté pour regarder.', 'On se relève. C’est la leçon la plus longue.'];
@@ -29,7 +32,7 @@ export class Lessons {
     this.here = room.id === PLACE.room && !scene.dream && !scene.flipped;
     this.partner = null;
     if (!this.here) return;
-    const { player } = scene, idle = () => !this.partner && !!save.data.weapon && scene.combat.foes.every((f) => f.kind !== 'souvenir');
+    const { player } = scene, idle = () => !this.partner && (!!save.data.weapon || Trials.fists) && scene.combat.foes.every((f) => f.kind !== 'souvenir');
     guide.offer({ x: PLACE.stone * TILE, y: PLACE.y * TILE, reach: 26, when: () => idle() && !!save.data.flags.lecon, label: () => 'S’entraîner', act: () => this.begin() });
     guide.offer({ get x() { return player.x; }, get y() { return player.y; }, reach: 10, when: () => !!this.partner && this.pause <= 0 && this.lesson.id !== 'soin', label: () => 'Passer l’entraînement', act: () => this.end(false) });
     const swing = (move, weapon) => { this.move = move; this.weapon = weapon; };
@@ -39,7 +42,7 @@ export class Lessons {
     scene.events.once('shutdown', () => { off(); healed(); bus.emit('lesson', null); });
   }
 
-  get lesson() { return this.partner ? LESSONS[this.step] : null; }
+  get lesson() { return this.partner ? this.course[this.step] : null; }
 
   begin() {
     if (!this.here || this.partner) return;
@@ -53,6 +56,7 @@ export class Lessons {
     scene.effects.release(partner.x, partner.y - 20, partner.stats.ichor, 30, 30);
     audio.play('whisper');
     this.partner = partner;
+    this.course = useful();
     this.step = -1;
     this.pause = 0;
     this.#next();
@@ -60,7 +64,7 @@ export class Lessons {
 
   #next() {
     this.step++;
-    if (this.step >= LESSONS.length) { this.end(true); return; }
+    if (this.step >= this.course.length) { this.end(true); return; }
     this.done = 0;
     const { id } = this.lesson;
     this.partner.lesson = id === 'soin' ? null : id;       // là, il attend

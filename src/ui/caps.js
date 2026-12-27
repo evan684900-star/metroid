@@ -36,7 +36,7 @@ const tilted = (way) => { const [dx, dy, where] = STICK[way]; return mini(`Stick
 
 /** Le bouton de l'écran, en petit ; pour une direction, le stick penché du bon côté. */
 function thumb(action) {
-  const weapon = save.data?.weapon in WEAPONS ? save.data.weapon : 'epee';
+  const weapon = save.data?.trials.fists ? 'poing' : save.data?.weapon in WEAPONS ? save.data.weapon : 'epee';
   if (STICK[action]) return tilted(action);
   if (action === 'attack') return mini('Frapper', badge(weapon));
   if (action === 'swap') return h('span', {}, 'touche l’arme, en haut à gauche');

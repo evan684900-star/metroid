@@ -10,7 +10,7 @@ import { BARKS } from '../../data/dialogues.js';
 import { piece } from '../../data/wardrobe.js';
 import { thumb } from '../thumbs.js';
 import { h, badge } from '../dom.js';
-import { STALLS, stall, buy } from './goods.js';
+import { STALLS, stalls, stall, buy } from './goods.js';
 
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 const VERBS = { fil: 'Acheter', talisman: 'Acheter', arme: 'Acheter', pierre: 'Aiguiser', parure: 'Acheter et porter' };
@@ -27,7 +27,7 @@ export class ShopScreen extends Folio {
     this.purse.before(badge('grelot'));
     this.tabs = new Map(STALLS.map(([id, label, sign]) => [id, h('button', { type: 'button', 'data-stall': id, onclick: () => { if (this.name !== id) { audio.play('page'); this.visit(id); } } }, badge(sign), h('span', {}, label))]));
     bar.querySelector('[role=tablist]').append(...this.tabs.values());
-    this.flip = (step) => { const i = STALLS.findIndex(([id]) => id === this.name); audio.play('page'); this.visit(STALLS[(i + step + STALLS.length) % STALLS.length][0]); };
+    this.flip = (step) => { const open = stalls(), i = open.findIndex(([id]) => id === this.name); audio.play('page'); this.visit(open[(i + step + open.length) % open.length][0]); };
     for (const b of bar.querySelectorAll('[data-flip]')) b.addEventListener('click', () => this.flip(Number(b.dataset.flip)));
     bus.on('purse', ({ total }) => { this.purse.textContent = total; });
   }
@@ -38,7 +38,9 @@ export class ShopScreen extends Folio {
     if (!on) { this.stage.stop(); return; }
     this.bark = any(BARKS.hello);
     this.purse.textContent = save.data.grelots;
-    this.visit(this.name);
+    const open = stalls().map(([id]) => id);
+    for (const [id, tab] of this.tabs) tab.hidden = !open.includes(id);
+    this.visit(open.includes(this.name) ? this.name : open[0]);
   }
 
   visit(name, focus = null) {

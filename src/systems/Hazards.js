@@ -59,6 +59,7 @@ export class Hazards {
     player.setVisible(false);
     player.body.moves = false;
     scene.eonGlow.setVisible(false);
+    scene.combat.blame = kind;
     if (left <= 0) { audio.play('mort'); scene.story.fall(0.7); return; }
     const wait = kind === 'eau' ? 420 : 240;
     scene.time.delayedCall(wait, () => cam.fadeOut(240, ...NIGHT));

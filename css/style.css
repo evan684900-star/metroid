@@ -291,12 +291,46 @@ kbd {
 .cadran > * { width: 2.6em; height: 2.6em; }
 .cadran i { border-radius: 50%; border: 2px dashed #34406e; scale: 0.72; }
 
+/* --- Les règles qu'on s'impose, et les tombes --- */
+.spice { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 0.9em; width: 100%; margin-top: 0.9em; padding: 0.55em 1.2em; text-align: left; background: rgb(18 22 58 / 0.5); border-left: 4px solid var(--stone); }
+.spice > .icon { grid-row: span 2; width: 2.4em; height: 2.4em; opacity: 0.8; }
+.spice strong { font: 400 1.35em/1.05 var(--title); }
+.spice span { grid-column: 2; font-size: 0.86em; color: var(--mist); }
+.spice .tokens { grid-area: 1 / 3 / span 2; margin: 0; }
+.spice:focus { background: var(--stone); border-color: var(--scarf); }
+.spice.on { border-color: #c0344a; } .spice.on span { color: var(--flame); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5em), 1fr)); gap: 0.4em 0.9em; }
+.rule { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8em; align-items: center; align-content: center; min-height: 3.9em; padding: 0.3em 0.8em; text-align: left; border-left: 4px solid transparent; }
+.rule > .icon { grid-row: span 2; width: 2.3em; height: 2.3em; opacity: 0.4; filter: grayscale(1); }
+.rule strong { font: 400 1.25em/1.1 var(--title); color: var(--mist); }
+.rule span { font-size: 0.82em; line-height: 1.25; color: #7d89a8; }
+.rule:focus { background: var(--stone); }
+.rule[aria-checked='true'] { background: rgb(84 18 40 / 0.55); border-color: #c0344a; }
+.rule[aria-checked='true'] > .icon { opacity: 1; filter: none; }
+.rule[aria-checked='true'] strong { color: #fff; } .rule[aria-checked='true'] span, .rule:focus span { color: #cfd9ea; }
+.rule:disabled { opacity: 0.35; }
+.sum { align-self: center; color: var(--flame); }
+.party > .sworn { color: #ec8a8a; }
+.stone { display: grid; justify-items: center; gap: 0.35em; text-align: center; }
+.stone > .icon { width: 5.5em; height: 5.5em; }
+.stone h2 { margin: 0; }
+.stone .by { font: 400 1.5em/1.1 var(--title); color: #ec8a8a; }
+.box .record { text-align: center; color: var(--gold); }
+.graves { display: grid; gap: 0.2em; max-height: 50vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: thin; scrollbar-color: var(--stone) transparent; }
+.graves li { display: grid; grid-template-columns: auto 1fr auto; column-gap: 0.8em; align-items: center; padding: 0.4em 0.6em; border-left: 4px solid var(--stone); }
+.graves li:focus { outline: none; background: var(--stone); }
+.graves .icon { width: 2em; height: 2em; } .graves > li > .icon { grid-row: span 2; }
+.graves strong { font: 400 1.25em/1.1 var(--title); } .graves span { grid-column: 2; font-size: 0.86em; color: var(--mist); }
+.graves small { grid-area: 1 / 3; color: var(--mist); } .graves .tokens { grid-area: 2 / 3; justify-content: flex-end; margin: 0; } .graves .tokens .icon { width: 1.3em; height: 1.3em; }
+
 /* --- Parties --- */
 .parties { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2em; }
 .parties article { display: grid; grid-template-rows: 1fr auto; }
 .party { display: grid; align-content: start; gap: 0.25em; min-height: 11.5em; padding: 0.9em 1em; background: rgb(18 22 58 / 0.7); border-left: 4px solid var(--stone); }
 /* Quelle partie ? Deux cartes, et la graine du Grand Mélange. */
 .parties.modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.parties.modes.more { max-height: 50vh; overflow-y: auto; }
+.parties.modes.more .party { padding: 0.8em 1.2em; }
 .modes .party { grid-template-columns: auto 1fr; column-gap: 0.9em; align-items: center; min-height: 0; padding: 1.2em; }
 .modes .party .icon { width: 3em; height: 3em; }
 .modes .party > span { grid-column: 1 / -1; padding-top: 0.5em; font-size: 0.95em; line-height: 1.4; }

@@ -5,6 +5,8 @@ import { save } from '../../core/save.js';
 import { audio } from '../../core/audio.js';
 import { bus } from '../../core/bus.js';
 import { edgeOf } from '../../systems/Perks.js';
+import { Progress } from '../../systems/Progress.js';
+import { Trials } from '../../systems/Trials.js';
 import { WEAPONS, WEAPON_ORDER, FOUND, BELT, EDGE } from '../../data/weapons.js';
 import { listed } from '../../data/acts.js';
 import { h, badge } from '../dom.js';
@@ -42,9 +44,9 @@ export class ArmsPage extends Folio {
     const rows = new Map(weapons.map((id) => [id, row(id)])), hidden = listed(FOUND, WEAPONS).filter((id) => !weapons.includes(id)).length, sold = WEAPON_ORDER.length - FOUND.length - weapons.filter((id) => !FOUND.includes(id)).length;
     const missing = [hidden ? `${hidden} ${hidden > 1 ? 'dorment' : 'dort'} quelque part dans le royaume` : '', sold ? `${sold} ${sold > 1 ? 'attendent' : 'attend'} chez une couturière` : ''].filter(Boolean).join(', ');
     this.fill([
-      section('À la ceinture', [belt.length, BELT]), h('div', { class: 'rack' }, ...belt.map((id) => rows.get(id))),
+      ...(Trials.fists ? [] : [section('À la ceinture', [belt.length, BELT]), h('div', { class: 'rack' }, ...belt.map((id) => rows.get(id)))]),
       rack.length ? section('Au râtelier') : null, rack.length ? h('div', { class: 'rack' }, ...rack.map((id) => rows.get(id))) : null,
-      weapons.length ? section('Le métier') : null, weapons.length ? h('div', { class: 'rack' }, ...CRAFT.filter((c) => !c.when || c.when(save.data)).map((c) => this.choice(c.id, [badge(c.icon), h('span', {}, c.name)], { 'data-craft': c.id }))) : null,
+      weapons.length || Trials.fists ? section('Le métier') : null, weapons.length || Trials.fists ? h('div', { class: 'rack' }, ...CRAFT.filter((c) => (Trials.fists ? c.id === 'parade' : !c.when || c.when(save.data))).map((c) => this.choice(c.id, [badge(c.icon), h('span', {}, c.name)], { 'data-craft': c.id }))) : null,
       missing ? h('p', { class: 'note' }, `${missing[0].toUpperCase()}${missing.slice(1)}.`) : null,
     ], rows.get(focus ?? weapon), 'Tes mains sont vides. Pour l’instant.');
     if (focus) rows.get(focus)?.focus();
@@ -54,7 +56,7 @@ export class ArmsPage extends Folio {
 
   /** Prend une arme. Du râtelier, elle prend la place de celle qu'Eon tenait. */
   #take(id) {
-    if (save.data.weapon === id) return;
+    if (Progress.bound || save.data.weapon === id) return;
     bus.emit('wield', id);
     audio.play('select');
     this.refresh(id);
@@ -69,10 +71,10 @@ export class ArmsPage extends Folio {
     this.stage.weapon(id);
     return [
       this.stage.canvas, h('strong', {}, w.name), h('p', {}, w.text),
-      id !== weapon && !belt.includes(id) ? h('small', {}, belt.length < BELT ? 'Au râtelier. La prendre l’accroche à ta ceinture.' : `Au râtelier. La prendre y range : ${WEAPONS[weapon].name}.`) : null,
+      Progress.bound && id !== weapon ? h('small', {}, Trials.fists ? 'Au râtelier, et elle y reste. Tu as promis.' : `Au râtelier. ${WEAPONS[weapon].name} ne veut pas lâcher ta main.`) : id !== weapon && !belt.includes(id) ? h('small', {}, belt.length < BELT ? 'Au râtelier. La prendre l’accroche à ta ceinture.' : `Au râtelier. La prendre y range : ${WEAPONS[weapon].name}.`) : null,
       gauges(id),
       h('dl', { class: 'moves pair' }, ...MOVES.map(([name, combo]) => h('div', {}, h('dt', {}, name), h('dd', {}, ...keycaps(combo))))),
-      id !== weapon ? h('div', { class: 'deal' }, h('button', { type: 'button', class: 'act', onclick: () => this.#take(id) }, 'Prendre en main')) : null,
+      id !== weapon && !Progress.bound ? h('div', { class: 'deal' }, h('button', { type: 'button', class: 'act', onclick: () => this.#take(id) }, 'Prendre en main')) : null,
     ];
   }
 }

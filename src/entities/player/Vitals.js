@@ -2,6 +2,7 @@ import { PLAYER as P } from '../../data/player.js';
 import { save } from '../../core/save.js';
 import { bus } from '../../core/bus.js';
 import { perk } from '../../systems/Perks.js';
+import { Trials } from '../../systems/Trials.js';
 
 /** Vie et énergie Echo d'Eon. L'interface est prévenue à chaque changement. */
 export class Vitals {
@@ -10,8 +11,9 @@ export class Vitals {
   get maxHp() { return P.health + P.healthStep * save.data.vessels.vie + perk('life'); }
   get maxEcho() { return P.echo + P.echoStep * save.data.vessels.echo; }
 
-  fill() {
-    this.hp = this.maxHp;
+  /** Tout est rendu. La Soif ne laisse ce soin qu'aux lanternes (`flame`). */
+  fill({ flame = false } = {}) {
+    if (flame || this.hp === undefined || !Trials.has('soif')) this.hp = this.maxHp;
     this.echo = Math.max(this.echo ?? 0, 60);
     this.tell();
   }
@@ -22,7 +24,7 @@ export class Vitals {
   tell() { bus.emit('vitals', { hp: this.hp, maxHp: this.maxHp, echo: this.echo, maxEcho: this.maxEcho }); }
 
   damage(amount) { this.hp = Math.max(0, this.hp - Math.round(amount)); this.tell(); return this.hp; }
-  heal(amount) { this.hp = Math.min(this.maxHp, this.hp + amount); this.tell(); }
+  heal(amount) { if (Trials.has('soif')) return; this.hp = Math.min(this.maxHp, this.hp + amount); this.tell(); }
   gain(amount) { this.echo = Math.min(this.maxEcho, this.echo + amount); this.tell(); }
 
   /** Dépense de l'Echo ; renvoie faux s'il en manque. */

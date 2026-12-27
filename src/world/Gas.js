@@ -72,7 +72,7 @@ export class Gas {
     }
     if (!p.burnt && inside(p, player.x, player.y - 12) && Math.abs(player.x - x) < 40) {
       p.burnt = true;
-      if (!this.sheltered(player)) combat.harm(BURN, x, { dodged: false });
+      if (!this.sheltered(player)) combat.harm(BURN, x, { dodged: false, by: 'grisou-gaz' });
       else { bus.emit('sheltered'); player.vitals.gain(8); }
     }
     for (const foe of combat.foes) if (!foe.dead && !foe.stats.boss && !foe.scorched && inside(p, foe.x, foe.y - 8) && Math.abs(foe.x - x) < 30) { foe.scorched = true; combat.strike(new Phaser.Geom.Rectangle(foe.x - 6, foe.y - 20, 12, 18), { damage: 60, push: 160, stagger: 6, kind: 'feu' }); }

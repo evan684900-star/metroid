@@ -11,6 +11,7 @@ import { TALISMANS, STITCHES } from '../data/talismans.js';
 import { WARDROBE } from '../data/wardrobe.js';
 import { sound } from '../data/mix/shuffle.js';
 import { recall } from '../data/bestiary.js';
+import { fair, free, heirloom } from '../data/trials.js';
 
 const VERSION = 1;
 export const SLOTS = [1, 2, 3];
@@ -57,6 +58,7 @@ function blank() {
     times: {},             // gardien → temps de jeu quand il est tombé
     encores: [],           // gardiens revaincus de mémoire, au Théâtre
     mix: null,             // { seed, table } : partie au Grand Mélange, voir data/mix/shuffle.js
+    trials: free(),        // règles choisies en commençant : vœux, malédictions, tours de royaume (data/trials.js)
   };
 }
 
@@ -75,11 +77,12 @@ function trade(clean, raw) {
   }
   if (!Number.isFinite(clean.grelots) || clean.grelots < 0) clean.grelots = 0;
   if (!finite(clean.bundle, ['x', 'y', 'amount'])) clean.bundle = null;
-  clean.belt = [...new Set([...clean.belt, ...(raw.belt ? [] : clean.weapons)])].filter((id) => clean.weapons.includes(id)).slice(0, BELT);
+  if (clean.trials.fists) clean.belt = [];
+  else clean.belt = [...new Set([...clean.belt, ...(raw.belt ? [] : clean.weapons)])].filter((id) => clean.weapons.includes(id)).slice(0, BELT);
   if (clean.weapon && !clean.belt.includes(clean.weapon)) clean.belt = [clean.weapon, ...clean.belt].slice(0, BELT);
   for (const [id, level] of Object.entries(clean.edge)) if (!EDGE[level]) delete clean.edge[id];
   clean.charms = clean.charms.filter((id) => TALISMANS[id]);
-  let room = STITCHES + clean.bosses.length + clean.thread;
+  let room = STITCHES + clean.bosses.length + clean.thread + clean.trials.kept;
   clean.sewn = [...new Set(clean.sewn)].filter((id) => clean.charms.includes(id) && (room -= TALISMANS[id].cost) >= 0);
   for (const [slot, id] of Object.entries(clean.worn)) if (!WARDROBE[slot]?.items[id] || (id !== WARDROBE[slot].start && !clean.owned.includes(`${slot}:${id}`))) delete clean.worn[slot];
 }
@@ -100,12 +103,14 @@ export function normalize(raw) {
   clean.name = typeof clean.name === 'string' ? tidy(clean.name) : null;
   for (const k of ['vie', 'echo']) if (!Number.isInteger(clean.vessels[k])) clean.vessels[k] = 0;
   // Parties commencées avant les armes : l'épée est déjà en main et la voie ouverte.
-  if (!clean.weapons.length && clean.lanterns.length) {
+  if (raw.weapons === undefined && clean.lanterns.length) {
     clean.weapons = ['epee'];
     clean.items = [...clean.items, 'epee'];
     clean.flags = { ...clean.flags, 'ronces-seuil': true };
   }
-  if (!clean.weapons.includes(clean.weapon)) clean.weapon = clean.weapons[0] ?? '';
+  clean.trials = fair(raw.trials);
+  if (clean.trials.fists) Object.assign(clean, { weapon: '', belt: [] });
+  else if (!clean.weapons.includes(clean.weapon)) clean.weapon = clean.weapons[0] ?? '';
   clean.beasts = Object.fromEntries(Object.entries(clean.beasts).filter(([, n]) => Number.isInteger(n) && n >= 0));
   if (!raw.beasts) clean.beasts = recall(clean);            // d'avant le bestiaire
   clean.mix = sound(clean.mix);
@@ -119,11 +124,12 @@ export const unwrap = (kept) => normalize(typeof kept === 'string' ? unseal(kept
 let doubled = 0;           // dernière écriture du double
 const DOUBLE = 60e3;
 
-function use(slot) { save.slot = slot; doubled = 0; storage.write('last', slot); }
+function use(slot) { save.slot = slot; save.over = false; doubled = 0; storage.write('last', slot); }
 
 export const save = {
   data: blank(),
   slot: 1,
+  over: false,             // la partie en cours est finie pour de bon : plus rien ne s'écrit
   persistent: true,
 
   peek(slot) { return unwrap(storage.read(keyOf(slot))) ?? (this.broken(slot) ? unwrap(storage.read(twinOf(slot))) : null); },
@@ -140,10 +146,16 @@ export const save = {
   get free() { return SLOTS.find((s) => !this.peek(s) && !this.broken(s)) ?? null; },
 
   /**
-   * Commence une partie ; `mix` : un tirage du Grand Mélange. La première lanterne y brûle déjà : avec des
+   * Commence une partie ; `mix` : un tirage du Grand Mélange ; `trials` : les règles choisies ; `old` : la partie
+   * finie dont on emporte le bagage. Au Grand Mélange, la première lanterne y brûle déjà : avec des
    * pouvoirs dans le désordre, on peut tomber là d'où l'on ne remonte pas, et la carte doit toujours en tirer Eon.
    */
-  reset(slot = 1, mix = null) { use(slot); this.data = { ...blank(), mix, ...(mix && { lanterns: ['nef'] }) }; this.commit(); },
+  reset(slot = 1, { mix = null, trials = {}, old = null } = {}) {
+    use(slot);
+    const bag = old ? heirloom(old) : {}, rules = fair({ ...trials, ...bag.trials });
+    this.data = { ...blank(), ...bag, mix, trials: rules, ...(mix && { lanterns: ['nef'] }), ...(rules.fists && { weapon: '', belt: [] }) };
+    this.commit();
+  },
   load(slot) {
     const found = this.peek(slot);
     if (found) { use(slot); this.data = found; storage.write(twinOf(slot), seal(found)); }
@@ -152,7 +164,10 @@ export const save = {
   erase(slot) { storage.remove(keyOf(slot)); storage.remove(twinOf(slot)); },
   /** Range une partie venue d'ailleurs. */
   adopt(slot, data) { const kept = seal(data); storage.write(twinOf(slot), kept); return storage.write(keyOf(slot), kept); },
+  /** Une seule vie, et elle est finie : l'emplacement se libère, et rien ne le remplira dans notre dos. */
+  bury() { this.over = true; this.erase(this.slot); },
   commit() {
+    if (this.over) return this.persistent;
     const kept = seal(this.data);
     if (Date.now() - doubled > DOUBLE) { doubled = Date.now(); storage.write(twinOf(this.slot), kept); }
     this.persistent = storage.write(keyOf(this.slot), kept);

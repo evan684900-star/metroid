@@ -1,4 +1,5 @@
 import { DUST } from '../data/details.js';
+import { FOES } from '../data/foes.js';
 import { bury } from '../world/Depths.js';
 import { Shades } from '../life/Shades.js';
 import { Vermin } from '../life/Vermin.js';
@@ -66,6 +67,8 @@ import { Arena } from '../systems/Arena.js';
 import { Story } from '../systems/Story.js';
 import { Progress } from '../systems/Progress.js';
 import { Nights } from '../systems/Nights.js';
+import { Trials } from '../systems/Trials.js';
+import { Graves } from '../systems/Graves.js';
 import { Feats } from '../systems/Feats.js';
 import { Keeper } from '../systems/Keeper.js';
 import { Quests } from '../systems/Quests.js';
@@ -76,6 +79,14 @@ import { wake, arrive, reborn } from '../cinema/cutscenes.js';
 const MAX_STEP = 0.05;
 const RETURN = 3;                // secondes où rien ne peut toucher Eon quand il revient à la lanterne
 const WEAPON_KEYS = ['weapon1', 'weapon2', 'weapon3', 'weapon4'];
+
+/** La Meute : chacun vient avec quelqu'un, à deux pas de lui, là où il y a la place. Les postés au mur restent seuls. */
+const pack = (foes, grid) => [...foes, ...foes.flatMap(([kind, x, y]) => {
+  const { anchored, floats, elite } = FOES[kind];
+  if (anchored || elite) return [];
+  const fits = (at) => { const tx = Math.floor(at); return !grid.solid(tx, y - 1) && !grid.solid(tx, y - 2) && (floats || grid.at(tx, y) >= 0); }, side = [2, -2, 1.2, -1.2, 3, -3].find((d) => fits(x + d));
+  return side ? [[kind, x + side, y]] : [];
+})];
 
 /**
  * Une salle en train de vivre. La scène ne contient aucune règle : elle crée
@@ -107,6 +118,7 @@ export class GameScene extends Phaser.Scene {
     if (struck) { data.flags.treize = true; save.commit(); }
     if (data.bosses.includes('hier')) audio.late(3);
     else audio.late(data.bosses.includes('coeur') ? 2 : 1);
+    Trials.settle();
     settleRoom(this, room);
     repaint(this.textures);
     this.arena = null;
@@ -117,7 +129,8 @@ export class GameScene extends Phaser.Scene {
     // Le monde
     this.backdrop = new Backdrop(this, size.height, { tint: theme?.backdrop, scenery: room.scenery, fog: theme?.fog });
     const grid = fence(new RoomGrid(room), room);
-    this.lighting = new Lighting(this, { color: dream ? 0x1c0614 : theme?.veil, alpha: theme?.dark, sky: theme?.backdrop, room, grid });
+    const blind = Trials.has('noir');
+    this.lighting = new Lighting(this, { color: blind ? 0x020208 : dream ? 0x1c0614 : theme?.veil, alpha: blind ? 0.965 : theme?.dark, dim: blind ? 0.62 : 1, sky: theme?.backdrop, room, grid });
     this.terrain = new Terrain(this, room, grid);
     this.water = new Water(this, room.water ?? []);
     this.decor = new Decor(this, room, this.terrain);
@@ -151,7 +164,7 @@ export class GameScene extends Phaser.Scene {
     if (vitals ?? spot) { const { hp, echo } = vitals ?? spot, v = this.player.vitals; v.hp = Math.min(hp, v.maxHp); v.echo = Math.min(echo, v.maxEcho); v.tell(); }
     if (spot) { this.player.face(spot.facing < 0 ? -1 : 1); this.player.shield(1.2, 'hurt'); }
     for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers, this.machines, this.tolls]) part?.collideWith(this.player);
-    this.eonLight = this.lighting.add({ radius: 112, power: 0.95, hue: HUE.eon, mist: 0.4 });
+    this.eonLight = this.lighting.add({ radius: 112, power: 0.95, hue: HUE.eon, mist: 0.4, keep: true });
     this.trail = new Trail(this);
     this.companion = new Companion(this, this.player);
     this.slag = new Slag(this, grid);
@@ -170,6 +183,7 @@ export class GameScene extends Phaser.Scene {
     this.hazards = new Hazards(this);
     this.director = new Director(this);
     this.guide = new Guide(this, room);
+    Graves.plant(this, room, this.guide);
     this.story = new Story(this, room);
     this.story.offerTo(this.guide);
     this.lessons = new Lessons(this, room, this.guide);
@@ -240,7 +254,7 @@ export class GameScene extends Phaser.Scene {
     this.combat.foes = [];
     this.champions.clear();
     if (this.registry.get('peace')) return;      // essais automatiques sans ennemis
-    this.combat.foes = (this.dream ? [] : this.room.foes).map((spec, i) => [spec, i]).filter(([, i]) => !this.twin.gone.has(i)).map(([spec, index]) => {
+    this.combat.foes = (this.dream ? [] : Trials.has('meute') ? pack(this.room.foes, this.terrain.grid) : this.room.foes).map((spec, i) => [spec, i]).filter(([, i]) => !this.twin.gone.has(i)).map(([spec, index]) => {
       const foe = Object.assign(spawnFoe(this, spec), { index });
       if (!foe.floats) { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
       this.champions.crown(foe, spec);
@@ -404,7 +418,7 @@ export class GameScene extends Phaser.Scene {
 
   #applyQuality() {
     const full = settings.get('effects') === 'full' && !pace.dim;
-    this.lighting.setEnabled(full);
+    this.lighting.setEnabled(full || Trials.has('noir'));
     this.weather.setQuality(full);
     this.decor.setQuality(full);
   }

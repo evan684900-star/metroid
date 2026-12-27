@@ -57,7 +57,7 @@ export class Machines {
       p.rod.setPosition(snap(p.cx), snap(y + 2)).setSize(10, Math.max(4, y - p.roof + 2));
       const near = Math.max(0, 1 - Math.hypot(p.cx - player.x, y - player.y) / 340);
       if (was < 1 && p.down === 1) { effects.shake(near * 2.2, 0.12); if (near) audio.play('presse', { near }); for (const s of [-1, 1]) effects.puffs.emitParticleAt(p.cx + s * p.w * 0.5, p.low + p.h - 2, 3); }
-      if (falling && Phaser.Geom.Intersects.RectangleToRectangle(new Phaser.Geom.Rectangle(p.cx - p.w / 2 + 2, y + p.h - 12, p.w - 4, 14), body)) combat.harm(CRUSH, p.cx);
+      if (falling && Phaser.Geom.Intersects.RectangleToRectangle(new Phaser.Geom.Rectangle(p.cx - p.w / 2 + 2, y + p.h - 12, p.w - 4, 14), body)) combat.harm(CRUSH, p.cx, { by: 'presse' });
     }
     for (const j of this.jets) {
       j.clock = (j.clock + dt) % (j.on + j.off);
@@ -70,7 +70,7 @@ export class Machines {
         j.owed += dt * (on ? 70 : soon ? 14 : 0);
         while (j.owed >= 1) { j.owed--; effects.steam(j.x + (Math.random() - 0.5) * 6, j.y - 10 - (on ? Math.random() * j.h * 0.7 : 0), on ? j.h : 12); }
       }
-      if (!frozen && j.power > 0.6 && Phaser.Geom.Intersects.RectangleToRectangle(new Phaser.Geom.Rectangle(j.x - 9, j.y - j.h, 18, j.h), body)) combat.harm(SCALD, j.x);
+      if (!frozen && j.power > 0.6 && Phaser.Geom.Intersects.RectangleToRectangle(new Phaser.Geom.Rectangle(j.x - 9, j.y - j.h, 18, j.h), body)) combat.harm(SCALD, j.x, { by: 'vapeur' });
     }
   }
 }

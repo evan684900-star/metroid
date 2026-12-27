@@ -4,7 +4,7 @@ import { storage } from './storage.js';
 import { seal, unseal } from './seal.js';
 
 const KEY = 'exploits';
-const blank = () => ({ feats: {}, fights: {}, marks: {}, nights: {}, tally: {} });
+const blank = () => ({ feats: {}, fights: {}, marks: {}, nights: {}, tally: {}, graves: {}, pit: {} });
 
 const read = () => {
   const kept = storage.read(KEY), found = typeof kept === 'string' ? unseal(kept) : null, clean = blank();

@@ -118,7 +118,7 @@
       <div class="box broad">
         <h2>Tes parties</h2>
         <div class="parties"></div>
-        <nav><button type="button" data-back>Retour</button></nav>
+        <nav class="side"><button type="button" data-back>Retour</button><button type="button" data-action="yard" hidden>Le cimetière</button></nav>
       </div>
     </section>
 
@@ -127,6 +127,7 @@
       <div class="box broad">
         <h2>Quelle partie ?</h2>
         <div class="parties modes"></div>
+        <button type="button" class="spice" data-open="trials"></button>
         <nav><button type="button" data-back>Retour</button></nav>
       </div>
     </section>
@@ -142,6 +143,36 @@
           <button type="button" data-again>Tirer une autre graine</button>
           <button type="button" data-back>Retour</button>
         </nav>
+      </div>
+    </section>
+
+    <!-- Les règles qu'on s'impose, les vies finies -->
+    <section class="screen panel" data-screen="trials" aria-label="Corser la partie" hidden>
+      <div class="box broad">
+        <h2>Corser la partie</h2>
+        <div class="rules"></div>
+        <nav class="side"><button type="button" data-back>C’est décidé</button><p class="sum" role="status"></p></nav>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="tomb" aria-label="Ta vie est finie" hidden>
+      <div class="box">
+        <div class="stone"></div>
+        <p class="note record"></p>
+        <nav>
+          <button type="button" data-action="again">Recommencer, mêmes règles</button>
+          <button type="button" data-action="yard">Le cimetière</button>
+          <button type="button" data-action="quit">Revenir au menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="yard" aria-label="Le cimetière" hidden>
+      <div class="box wide">
+        <h2>Le cimetière</h2>
+        <p class="note"></p>
+        <ul class="graves"></ul>
+        <nav><button type="button" data-back>Retour</button></nav>
       </div>
     </section>
 

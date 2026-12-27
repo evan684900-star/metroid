@@ -1,6 +1,7 @@
 import { bus } from '../core/bus.js';
 import { input } from '../core/input.js';
 import { save } from '../core/save.js';
+import { Progress } from '../systems/Progress.js';
 import { settings } from '../core/settings.js';
 import { POWERS } from '../data/powers.js';
 import { canMend } from '../entities/player/Mending.js';
@@ -183,12 +184,12 @@ export class TouchControls {
 
   /** Seuls les boutons utiles sont là : le reste arrive avec les pouvoirs, en brillant. */
   refresh() {
-    const { weapon, weapons, abilities } = save.data, shown = [];
+    const { weapons, abilities, trials: { fists } } = save.data, weapon = fists ? 'poing' : save.data.weapon, shown = [];
     this.pads.get('attack').replaceChildren(...(weapon ? [badge(weapon)] : []));
-    this.swap.hidden = weapons.length < 2;
+    this.swap.hidden = weapons.length < 2 || Progress.bound;
     for (const [action, el] of this.pads) {
       const need = el.dataset.needs;
-      if (need) el.hidden = need === 'weapon' ? !weapons.length : !need.split(' ').some((n) => abilities.includes(n));
+      if (need) el.hidden = need === 'weapon' ? (fists ? action === 'parry' : !weapons.length) : !need.split(' ').some((n) => abilities.includes(n));
       if (!need || el.hidden) continue;
       shown.push(action);
       if (this.known && !this.known.includes(action)) el.classList.add('fresh');

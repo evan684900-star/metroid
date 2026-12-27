@@ -7,12 +7,16 @@ import { WEAPONS, WEAPON_ORDER, EDGE } from '../../data/weapons.js';
 import { WARDROBE, SLOTS } from '../../data/wardrobe.js';
 import { reached } from '../../data/acts.js';
 import { Progress } from '../../systems/Progress.js';
+import { Trials } from '../../systems/Trials.js';
 import { sew, fits, stitches } from '../../systems/Perks.js';
 
 export const STALLS = [
   ['talismans', 'Talismans', 'fil'], ['armes', 'Armes', 'ciseaux'], ['affutage', 'Affûtage', 'pierre'],
   ...SLOTS.map((slot) => [slot, WARDROBE[slot].name, slot]),
 ];
+
+/** Ceux qui sont ouverts : à poings nus, elle range les lames et la meule. */
+export const stalls = () => STALLS.filter(([id]) => !Trials.fists || (id !== 'armes' && id !== 'affutage'));
 
 const open = (after = 0) => save.data.bosses.length >= after;
 const byPrice = (a, b) => a.sold - b.sold || a.price - b.price;
@@ -50,7 +54,7 @@ const finery = (slot) => Object.entries(WARDROBE[slot].items).filter(([, p]) => 
 /** Les articles d'un étal : { goods, crates } ; `crates` : ce qui attend encore dans les caisses du fond. */
 export function stall(id) {
   const all = id === 'talismans' ? charms() : id === 'armes' ? arms() : id === 'affutage' ? stone() : finery(id);
-  const goods = all.filter((g) => g.sold || open(g.after));
+  const goods = all.filter((g) => g.sold || open(g.after)).map((g) => ({ ...g, price: Trials.priced(g.price) }));
   if (id !== 'affutage') goods.sort(byPrice);
   return { goods, crates: all.length - goods.length };
 }

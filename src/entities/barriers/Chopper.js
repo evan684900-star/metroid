@@ -30,7 +30,7 @@ export class Chopper extends Barrier {
       const far = Math.hypot(player.x - this.x, player.y - this.top - half);
       if (was < 0.5 && now >= 0.5 && far < 260) { audio.play('cisaille', { near: 0.75 * (1 - far / 280) }); effects.sparks.emitParticleAt(this.x + (Math.random() - 0.5) * this.width, this.top + half, 2); }
       const b = player.body;
-      if (b.right > this.left - 2 && b.x < this.left + this.width + 2 && b.bottom > this.top + 4 && b.y < this.bottom - 2) this.scene.combat.harm(BITE, this.x);
+      if (b.right > this.left - 2 && b.x < this.left + this.width + 2 && b.bottom > this.top + 4 && b.y < this.bottom - 2) this.scene.combat.harm(BITE, this.x, { by: 'hachoir' });
     }
     const open = snap(this.gap * (half - 9));
     this.jaws[0].y = this.bottom + open;

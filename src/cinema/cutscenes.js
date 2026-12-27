@@ -2,6 +2,7 @@
 // renvoie un script pour le metteur en scène (voir Director.js).
 import { Curtain } from './Curtain.js';
 import { DEPTH, TILE } from '../data/constants.js';
+import { Trials } from '../systems/Trials.js';
 import { WEAPONS } from '../data/weapons.js';
 import { WELCOME, KEEPERS, KEEPER_ORDER } from '../data/story.js';
 import { letters } from '../data/acts.js';
@@ -102,8 +103,8 @@ export const drawSword = (s, relic) => async (d) => {
   effects.spell('colonne', relic.x, relic.y, 'or', { scale: 1.5 });
   const { weapon } = relic.data;
   await present(s, d, weapon === 'epee' ? 'epee-plantee' : relic.icon, {
-    icon: weapon, title: WEAPONS[weapon].name, text: weapon === 'epee' ? 'Elle a oublié ton nom. Tes mains, non.' : WEAPONS[weapon].text,
-    keys: [['attack', 'Frapper, jusqu’à trois fois'], ['up+attack', 'Vers le haut'], ['down+attack', 'En l’air : rebondir sur l’ennemi'], ['attack…', 'Coup chargé'], ['run!', 'Esquiver']],
+    icon: weapon, title: WEAPONS[weapon].name, text: Trials.fists ? 'Tu la soulèves. Tu la glisses dans ton dos, et tu la laisses dormir. Tu as promis.' : weapon === 'epee' ? 'Elle a oublié ton nom. Tes mains, non.' : WEAPONS[weapon].text,
+    keys: Trials.fists ? [['attack', 'Frapper juste quand il frappe'], ['run!', 'Esquiver']] : [['attack', 'Frapper, jusqu’à trois fois'], ['up+attack', 'Vers le haut'], ['down+attack', 'En l’air : rebondir sur l’ennemi'], ['attack…', 'Coup chargé'], ['run!', 'Esquiver']],
   });
   await d.to(rig.cine, { mix: 0 }, 0.7);
   release(s);
@@ -246,7 +247,7 @@ export const rest = (s, lantern) => async (d) => {
   const cam = s.cameras.main;
   await d.wait(0.7);
   if (!d.skipping) { cam.fadeOut(420, ...NIGHT); await d.wait(0.5); }
-  player.vitals.fill();
+  player.vitals.fill({ flame: true });
   player.vitals.gain(999);
   s.populate();
   s.breakables.mend();

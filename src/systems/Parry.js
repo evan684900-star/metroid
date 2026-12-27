@@ -4,6 +4,7 @@ import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { settings } from '../core/settings.js';
 import { edgeOf, perk } from './Perks.js';
+import { Trials } from './Trials.js';
 
 const POSE = 0.24;            // le bras tendu ; on peut quand même marcher, sauter, et esquiver
 const MISSED = 0.5;           // dans le vide : on ne martèle pas la touche
@@ -34,21 +35,22 @@ export class Parry {
     this.told = 0;
   }
 
-  /** Il faut avoir déjà tenu une arme : avant, ses mains ne se souviennent de rien. */
-  get known() { return !!this.player.arsenal.weapon; }
+  /** Il faut avoir déjà tenu une arme : avant, ses mains ne se souviennent de rien. À poings nus, elles n'ont jamais oublié. */
+  get known() { return Trials.fists || !!this.player.arsenal.weapon; }
 
   step(dt) {
-    const { player } = this;
+    const { player, combat } = this;
     this.open -= dt; this.wait -= dt; this.asked -= dt; this.since += dt; this.told -= dt;
     if (this.chain && (this.memory -= dt) <= 0) this.broken();
     if (player.script || player.dead || this.scene.busy) { this.open = this.asked = 0; return; }
-    if (input.justPressed('parry')) this.asked = EARLY;
+    if (input.justPressed('parry') || (Trials.fists && input.justPressed('attack'))) this.asked = EARLY;
     if (this.asked <= 0 || this.wait > 0 || !this.known || player.movement.busy || player.casting) return;
     this.asked = 0;
     this.open = settings.difficulty.parry;
     this.wait = MISSED;
     player.cast('parry', POSE, true);
     audio.play('poing');
+    if (Trials.fists) combat.smash();
   }
 
   // --- Ce que le combat demande ---------------------------------------------------------
@@ -62,8 +64,8 @@ export class Parry {
     player.face(way);
     this.#land(foe, player.x + way * 20, player.y - 22, way);
     if (foe.dead || !foe.wound) return true;              // un souvenir de coup : il n'y a personne au bout
-    const { weapon, id } = player.arsenal;
-    combat.riposte(foe, { damage: weapon.damage * 2.5 * edgeOf(id) * this.#climb, critPower: 1.5, push: 190, stagger: 0, kind: 'parade', breaks: true, heavy: true });
+    const { weapon, id } = player.arsenal, might = Trials.fists ? Trials.might * 1.6 : weapon.damage * edgeOf(id);
+    combat.riposte(foe, { damage: might * 2.5 * this.#climb, critPower: 1.5, push: 190, stagger: 0, kind: 'parade', breaks: true, heavy: true });
     combat.sure = true;
     foe.clashed = true;
     // Un gardien vacille ; les autres perdent pied à coup sûr.
@@ -106,11 +108,11 @@ export class Parry {
     this.memory = MEMORY;
     if (player.casting) player.casting.time = 0.1;
     player.shield(0.45, 'parade');
-    player.vitals.heal(8 + perk('parry'));
-    player.vitals.gain(16 * (1 + perk('echo')));
+    if (!Trials.has('soif')) player.vitals.heal(8 + perk('parry'));
+    player.vitals.gain((Trials.fists ? 22 : 16) * (1 + perk('echo')));
     player.glint(0xffe9b0, 0.08);
     scene.drama.counter(x, y, way, this.chain);
-    effects.mend(player, false);
+    if (!Trials.has('soif')) effects.mend(player, false);
     if (player.grounded) player.body.velocity.x = -way * 60; else player.body.velocity.y = Math.min(player.body.velocity.y, -110);
     audio.play('parade-or', { rate: 1 + 0.06 * (Math.min(this.chain, CLIMB) - 1) });
     audio.duck(0.6, 0.35);

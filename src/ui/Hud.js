@@ -8,6 +8,7 @@ import { cap } from './caps.js';
 import { fr } from './typo.js';
 import { PLAYER } from '../data/player.js';
 import { canMend, knowsMending } from '../entities/player/Mending.js';
+import { Trials } from '../systems/Trials.js';
 
 const CALM = 7;               // secondes sans rien lancer avant que les pouvoirs s'effacent
 
@@ -118,7 +119,7 @@ export class Hud {
   }
 
   refresh() {
-    const { weapon, belt, abilities } = save.data;
+    const { belt, abilities } = save.data, weapon = Trials.fists ? 'poing' : save.data.weapon;
     const dial = this.$('.dial');
     dial.replaceChildren(...(weapon ? [badge(weapon), this.hours] : []));
     dial.classList.toggle('many', belt.length > 1);
@@ -190,12 +191,12 @@ export class Hud {
 
   /** Conseils, avec les vraies commandes du joueur. */
   #hint(id) {
-    const armed = !!save.data.weapon, k = cap;
+    const armed = !!save.data.weapon, k = cap, { fists } = Trials;
     return {
       move: [k('left'), k('right'), ' pour avancer'],
       jump: [k('jump'), ' pour sauter. Garde appuyé : plus haut, et plus loin'],
       run: this.touch ? ['Pousse le stick à fond ', k('run'), ' pour courir'] : ['Garde ', k('run'), ' appuyé pour courir'],
-      sword: armed ? [k('attack'), ' pour frapper : les ronces ne tiendront pas longtemps'] : ['Ces ronces ne cèdent qu’à une lame. Il y en a une, plus à gauche'],
+      sword: fists ? ['Pas besoin de lame : ', k('attack'), ' contre les ronces, et insiste'] : armed ? [k('attack'), ' pour frapper : les ronces ne tiendront pas longtemps'] : ['Ces ronces ne cèdent qu’à une lame. Il y en a une, plus à gauche'],
       down: [k('down'), ' pour se laisser tomber à travers une plateforme'],
       grab: ['Saute vers un rebord pour t’y accrocher. Contre un mur, ', k('jump'), ' relance le saut'],
       spring: ['Tombe sur le champignon : il te renvoie plus haut que tes jambes'],
@@ -208,7 +209,7 @@ export class Hud {
       cloche: ['Une marche sur deux existe à chaque coup de cloche. Saute pile sur le coup : tu iras plus haut'],
       canari: [k('canari'), ' pour lancer le canari vers les clochettes, ou ', k('up'), ' et ', k('down'), ' avec. S’il se tait, cours à l’abri'],
       envers: [k('bascule'), ' pour que le plafond devienne le sol'],
-      parade: ['Frappe au moment où il frappe : les lames se bloquent, et c’est lui qui chancelle'],
+      parade: fists ? [k('attack'), ' au moment où il frappe : c’est toi qui lui fais mal'] : ['Frappe au moment où il frappe : les lames se bloquent, et c’est lui qui chancelle'],
       dalle: save.data.abilities.includes('glas') ? ['Une dalle fendue. Saute, puis ', k('down'), ' et ', k('onde'), ' : tombe dessus comme une cloche'] : ['Une dalle fendue. Elle sonne creux, mais tes pieds ne pèsent pas assez'],
       luciole: ['En l’air, près d’une luciole, garde ', k('interact'), ' : le temps se retient. Vise, puis lâche pour rebondir'],
       timed: ['La herse retombe vite. Réveille le cristal avec ', k('onde'), ', puis file'],

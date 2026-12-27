@@ -32,10 +32,25 @@ const values = {};
 for (const [key, [min, max, start]] of Object.entries(RANGES)) values[key] = Number.isFinite(stored[key]) ? Math.min(max, Math.max(min, stored[key])) : start;
 for (const [key, list] of Object.entries(CHOICES)) values[key] = list.includes(stored[key]) ? stored[key] : list[0];
 
+/** Les règles d'une partie plient la difficulté choisie (systems/Trials.js) ; on ne refait le compte que si l'une ou l'autre change. */
+let bends = null, bent = null;
+function warp(plain) {
+  const full = { ...plain };
+  for (const [k, v] of Object.entries(bends)) full[k] = k === 'pack' ? plain[k] + v : plain[k] * v;
+  return { plain, full };
+}
+
 export const settings = {
   get: (key) => values[key],
   is: (key, value) => values[key] === value,
-  get difficulty() { return DIFFICULTY[values.difficulty]; },
+  get difficulty() {
+    const plain = DIFFICULTY[values.difficulty];
+    if (!bends) return plain;
+    if (bent?.plain !== plain) bent = warp(plain);
+    return bent.full;
+  },
+  /** `factors` : { champ: facteur }, ou `null` pour la difficulté telle quelle. */
+  bend(factors) { bends = factors; bent = null; },
   set(key, value) {
     if (values[key] === value) return;
     values[key] = value;

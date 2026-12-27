@@ -16,8 +16,8 @@ import { Radiance } from './Radiance.js';
  * brume la montre ; `fine` : elle n'existe que pour l'éclairage de la version PC.
  */
 export class Lighting {
-  constructor(scene, { color = 0x04051a, alpha = 0.5, sky = null, room = null, grid = null } = {}) {
-    Object.assign(this, { scene, color, alpha, sky, room, grid });
+  constructor(scene, { color = 0x04051a, alpha = 0.5, sky = null, room = null, grid = null, dim = 1 } = {}) {
+    Object.assign(this, { scene, color, alpha, sky, room, grid, dim });      // `dim` : ce que valent les lumières du royaume, sauf `keep`
     this.lights = new Set();
     this.flashes = [];
     this.casters = () => [];      // ce qui fait de l'ombre : [{ x, y, w, h }], pieds en (x, y)
@@ -41,6 +41,7 @@ export class Lighting {
 
   add(light) {
     const full = { power: 1, flicker: 0, hue: HUE.flamme, mist: 1, seed: Math.random() * 100, ...light };
+    if (!full.keep) full.radius *= this.dim;
     this.lights.add(full);
     return full;
   }

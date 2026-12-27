@@ -5,7 +5,9 @@ import { ROOMS } from '../data/rooms/index.js';
 import { completion } from '../data/completion.js';
 import { SHARD_ORDER } from '../data/story.js';
 import { pc } from '../core/platform.js';
+import { Graves } from '../systems/Graves.js';
 import { h, badge, icon, formatTime, plural } from './dom.js';
+import { listed } from './Trials.js';
 
 const NAMES = ['Première partie', 'Deuxième partie', 'Troisième partie'];
 
@@ -23,6 +25,7 @@ export class Slots {
 
   refresh() {
     this.title.textContent = this.mode === 'new' ? 'Où commencer ?' : 'Tes parties';
+    this.root.querySelector('[data-action=yard]').hidden = !Graves.all.length;
     this.list.replaceChildren(...SLOTS.map((slot) => this.#card(slot, save.peek(slot))));
   }
 
@@ -44,6 +47,7 @@ export class Slots {
       h('button', { type: 'button', class: 'party', 'data-slot': slot, onclick: act(() => (mode === 'new' ? this.#replace(slot) : ui.actions.play(slot))) },
         h('small', {}, data.name ? `${NAMES[slot - 1]}, ${data.name}` : NAMES[slot - 1]), h('strong', {}, room.title),
         data.mix ? h('span', { class: 'mended' }, `Grand Mélange, « ${data.mix.seed} »`) : null,
+        data.trials.cycle || listed(data.trials) ? h('span', { class: 'sworn' }, [data.trials.cycle ? `Nouvelle partie + ${data.trials.cycle > 1 ? data.trials.cycle : ''}`.trim() : '', listed(data.trials)].filter(Boolean).join('. ')) : null,
         h('span', {}, `${completion(data)} %, ${formatTime(data.playTime)}, ${plural(data.lanterns.length, 'lanterne')}`),
         broken ? h('span', { class: 'mended' }, 'Son sceau était brisé : voici la dernière version intacte.') : null,
         h('div', { class: 'tokens' }, ...data.weapons.map(badge), ...data.abilities.map(badge)),

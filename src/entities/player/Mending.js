@@ -6,13 +6,14 @@ import { save } from '../../core/save.js';
 import { settings } from '../../core/settings.js';
 import { bus } from '../../core/bus.js';
 import { perk } from '../../systems/Perks.js';
+import { Trials } from '../../systems/Trials.js';
 
 const { focus: FOCUS } = PLAYER;
 const BEADS = 22, AROUND = 27;       // les perles de lumière qui se ferment autour d'Eon, et leur distance
 const REMIND = 24;                   // secondes entre deux rappels, tant qu'il ne s'est jamais soigné
 
 /** Il faut avoir frappé pour avoir de quoi se soigner. */
-export const knowsMending = () => !!save.data.weapon || save.data.abilities.includes('onde');
+export const knowsMending = () => !Trials.has('soif') && (!!save.data.weapon || Trials.fists || save.data.abilities.includes('onde'));
 /** Blessé, et assez d'Echo pour y remédier. */
 export const canMend = ({ hp, maxHp, echo }) => knowsMending() && hp > 0 && hp < maxHp && echo >= FOCUS.cost;
 
