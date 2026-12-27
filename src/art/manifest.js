@@ -951,7 +951,7 @@ export const ART = {
  },
   "cicatrice-treuils": { "x": 2878, "y": 282
  },
-  "cicatrice-lac": { "x": 3070, "y": 928
+  "cicatrice-lac": { "x": 3070, "y": 906
  },
   "mur-mines": { "x": 572, "y": 1062
  },

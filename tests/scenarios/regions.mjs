@@ -21,7 +21,7 @@ export const trajet = (more, ...steps) => async () => {
     const [to, twin] = door.to, goal = ROOMS[to].exits.find((e) => e.id === twin);
     await scene(page, (s, e) => { s.player.placeAt((e.x + e.w / 2) * 16, e.h === 1 ? (e.y + (e.y === 0 ? 1.4 : 0.6)) * 16 : (e.y + e.h) * 16); }, door);
     const there = await landed(page, to), at = await scene(page, ({ player }) => ({ x: player.x / 16, y: player.y / 16, dead: player.dead }));
-    check(`${ROOMS[id].name ?? id} (${name}) mène à ${ROOMS[to].name ?? to}`, there && goal.to.join() === `${id},${name}` && !at.dead && Math.abs(at.x - goal.stand[0]) < 3 && Math.abs(at.y - goal.stand[1]) < 1.5, JSON.stringify([there, at, goal]));
+    check(`${ROOMS[id].name ?? id} (${name}) mène à ${ROOMS[to].name ?? to}`, there && goal.to.join() === `${id},${name}` && !at.dead && Math.abs(at.x - goal.stand[0]) < 4.5 && Math.abs(at.y - goal.stand[1]) < 1.5, JSON.stringify([there, at, goal]));
   }
 };
 

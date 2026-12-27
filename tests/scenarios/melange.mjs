@@ -1,6 +1,6 @@
 // Le Grand Mélange et le bestiaire.
 import { boot, calm, check, game, openGame, resume, saved, scene, shot, waitState } from '../robot.mjs';
-import { deal, needs, within } from '../../src/data/mix/shuffle.js';
+import { mend, deal, needs, within } from '../../src/data/mix/shuffle.js';
 import { KEYS, PLACES } from '../../src/data/mix/places.js';
 import { prize, TREASURE_IDS } from '../../src/data/mix/prizes.js';
 
@@ -58,6 +58,16 @@ async tirages() {
   check('l’arme de la pierre change', first.size > 6 && !first.has('arc') && !first.has('cadran'), [...first].join());
   check('le Dash voyage', where.size > 12, `${where.size} cachettes`);
   check('chaque cachette a sa logique', PLACES.every((p) => needs(p.id).length));
+  // Une vieille partie où le Dash dort derrière un voile : on le remet à portée, même si tout le reste est déjà vidé.
+  const swap = (table, word, to) => { const from = Object.keys(table).find((id) => table[id] === word); [table[from], table[to]] = [table[to], table[from]]; return table; };
+  const shut = PLACES.find((p) => needs(p.id).every((set) => set.includes('dash'))).id;
+  for (const swept of [false, true]) {
+    const table = swap(deal('essai').table, 'dash', shut), words = Object.values(table).sort().join(), abilities = [], items = swept ? PLACES.filter((p) => within(p.id, new Set())).map((p) => `@${p.id}`) : [];
+    for (const id of items) { const { power } = prize(table[id.slice(1)]); if (power) abilities.push(power); }
+    mend({ mix: { seed: 'essai', table }, abilities, items });
+    const have = new Set(abilities); for (let more = true; more;) { more = false; for (const p of PLACES) { const { power } = prize(table[p.id]); if (power && !have.has(power) && !items.includes(`@${p.id}`) && within(p.id, have)) { have.add(power); more = true; } } }
+    check(`une partie d’avant se débloque toute seule${swept ? ', même déjà fouillée' : ''}`, KEYS.every((k) => have.has(k)) && Object.values(table).sort().join() === words, KEYS.filter((k) => !have.has(k)).join());
+  }
 },
 
 // N'importe quoi dans n'importe quoi.

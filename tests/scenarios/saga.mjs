@@ -196,6 +196,37 @@ async enversMeuble() {
   check('ce qui est cassé l’est encore', back.whole === before.whole && back.whole < back.all, JSON.stringify([before.whole, back.whole]));
 },
 
+// L'Envers n'est pas un passe-partout : ce qui barre la route la barre aussi au plafond, et le même pouvoir l'ouvre des deux côtés.
+async enversBarre() {
+  const page = await resume(game('foret', 40, 65, upstairs(undefined, { flags: {}, items: ['epee', 'aube', 'o-listes'] })));
+  const head = async (id, abilities, x, facing = 1) => {
+    const room = Object.values(ROOMS).find((r) => r.barriers?.some((b) => b.id === id)), b = room.barriers.find((b) => b.id === id);
+    await scene(page, (s, [flipped, abilities]) => { netherion.save.data.abilities = abilities; s.scene.restart({ flipped, vitals: { hp: 90, echo: 90 } }); },
+      [{ room: room.id, upside: true, kind: 'envers', x: x * 16, y: (room.height - b.y + b.h) * 16, vx: 0, vy: 0, facing, soar: 0, safe: 0, fight: null, flame: null }, abilities]);
+    await page.waitForTimeout(700); await side(page); await page.waitForTimeout(500);
+    return b;
+  };
+  const past = (b) => scene(page, (s, b) => (s.player.x < (b.x + b.w) * 16 ? 'passé' : 'bloqué'), b);
+  const walk = async (ms, key = 'KeyA') => { await page.keyboard.down(key); await page.waitForTimeout(ms); };
+  const CHOEUR = ROOMS.cathedrale.barriers.find((b) => b.id === 'cicatrice-choeur').x - 2.5;
+  let b = await head('voile-palais', POWERS.filter((p) => p !== 'dash'), 117, -1);
+  await walk(900); await press(page, 'KeyL', 500); await page.keyboard.up('KeyA');
+  check('au plafond, un voile arrête qui n’a pas le Dash', await past(b) === 'bloqué', JSON.stringify(await where(page)));
+  b = await head('voile-palais', POWERS, 117, -1);
+  await walk(300); await press(page, 'KeyL', 500); await page.keyboard.up('KeyA');
+  check('avec le Dash, il se traverse', await past(b) === 'passé', JSON.stringify(await where(page)));
+  await head('cicatrice-choeur', POWERS.filter((p) => p !== 'griffe'), CHOEUR);
+  await walk(700, 'KeyD'); await page.keyboard.up('KeyD'); await press(page, 'KeyC', 700);
+  check('une cicatrice tient aussi sans la Griffe', !(await saved(page)).flags['cicatrice-choeur'] && (await where(page)).x < CHOEUR + 2.5, JSON.stringify(await where(page)));
+  await head('cicatrice-choeur', POWERS, CHOEUR);
+  await walk(700, 'KeyD'); await page.keyboard.up('KeyD'); await press(page, 'KeyC', 900);
+  check('la Griffe l’ouvre, des deux côtés d’un coup', !!(await saved(page)).flags['cicatrice-choeur'], JSON.stringify(await where(page)));
+  await head('herse-cloitre', POWERS, 115.5);
+  await press(page, 'KeyR', 1500);
+  check('une herse se lève en chantant devant son cristal, même à l’envers', !!(await saved(page)).flags['herse-cloitre'], JSON.stringify(await where(page)));
+  await shot(page, 's-envers-barre');
+},
+
 // Trois coups contre un mur qui sonne creux : celui de la Chambre, puis celui de la Fosse.
 async mursCreux() {
   const page = await resume(game('chambre', 9, 46, upstairs('porion', { flags: { fosse: false, mure: false } })));

@@ -9,7 +9,7 @@ import { BELT, EDGE } from '../data/weapons.js';
 import { BOSS_STATS } from '../data/bosses.js';
 import { TALISMANS, STITCHES } from '../data/talismans.js';
 import { WARDROBE } from '../data/wardrobe.js';
-import { sound } from '../data/mix/shuffle.js';
+import { sound, mend } from '../data/mix/shuffle.js';
 import { recall } from '../data/bestiary.js';
 import { SEASONED, fair, free, heirloom } from '../data/trials.js';
 import { plumb } from '../data/pit/depth.js';
@@ -120,6 +120,7 @@ export function normalize(raw) {
   clean.beasts = Object.fromEntries(Object.entries(clean.beasts).filter(([, n]) => Number.isInteger(n) && n >= 0));
   if (!raw.beasts) clean.beasts = recall(clean);            // d'avant le bestiaire
   clean.mix = sound(clean.mix);
+  if (clean.mix) mend(clean);
   trade(clean, raw);
   return clean;
 }

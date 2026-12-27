@@ -68,6 +68,25 @@ export function sound(mix) {
   return { seed: mix.seed.slice(0, SEED), table: Object.fromEntries(Object.entries(mix.table).filter(([place, word]) => SPOTS.has(place) && prize(word))) };
 }
 
+/**
+ * Une partie commencée avant que le royaume ne change : un pouvoir s'y trouve peut-être derrière
+ * un passage refermé depuis. On l'échange alors contre un lot qu'Eon peut aller chercher.
+ */
+export function mend({ mix: { seed, table }, abilities, items }) {
+  const { shuffle } = dice(seed), full = (id) => !items.includes(`@${id}`);
+  for (let moved = true; moved;) {
+    moved = false;
+    const powers = gather(Object.fromEntries(Object.entries(table).filter(([id]) => full(id))), abilities);
+    const lost = PLACES.find((p) => full(p.id) && KEYS.includes(prize(table[p.id])?.power) && !powers.has(prize(table[p.id]).power));
+    if (!lost) return;
+    const near = shuffle(PLACES.filter((p) => table[p.id] && p.id !== STONE && within(p.id, powers) && !KEYS.includes(prize(table[p.id])?.power))), spot = near.find((p) => full(p.id)) ?? near[0];
+    if (!spot) return;
+    [table[lost.id], table[spot.id]] = [table[spot.id], table[lost.id]];
+    if (!full(spot.id)) items.splice(items.indexOf(`@${spot.id}`), 1);          // tout était déjà vidé : la cachette se remplit
+    moved = true;
+  }
+}
+
 // --- Les graines ----------------------------------------------------------------------------
 
 export const SEED = 32;

@@ -1,4 +1,4 @@
-import { RoomGrid, PLATFORM } from './RoomGrid.js';
+import { RoomGrid, PLATFORM, SOLID } from './RoomGrid.js';
 
 /**
  * Une salle la tête en bas. Il y reste la pierre et ce qui barre la route : à l'Envers, il n'y a
@@ -20,6 +20,8 @@ export function mirror(room) {
     water: [], thorns: [], crumbles: [], movers: [], springs: [], pendulums: [], winds: [], presses: [], jets: [], hearths: [], showers: [], plates: [], rings: [], fireflies: [], gas: [], notes: [], scatter: null, beams: [], motes: room.motes,
     ...room.envers,
   };
+  // Le cristal d'une herse se pose par terre des deux côtés : sinon l'Onde passerait dessous.
+  for (const { crystal } of flipped.barriers) if (crystal) while (crystal.y < height && flipped.rows[crystal.y][Math.floor(crystal.x)] !== SOLID) crystal.y++;
   // Une plateforme se tient sur son dessus : retournée, elle garde sa tuile.
   for (const p of flipped.slabs) for (let i = p.x; i < p.x + p.w; i++) flipped.rows[p.y][i] = PLATFORM;
   cache.set(room.id, flipped);
