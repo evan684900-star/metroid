@@ -1,11 +1,12 @@
 import { bus } from '../core/bus.js';
 import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
-import { save } from '../core/save.js';
+import { save, PIT } from '../core/save.js';
 import { pc } from '../core/platform.js';
 import { wait } from '../ui/dom.js';
 import { deal, sprout } from '../data/mix/shuffle.js';
 import { Nights } from '../systems/Nights.js';
+import { Pit } from '../systems/Pit.js';
 
 /** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du chapitre. */
 export class Flow {
@@ -25,6 +26,10 @@ export class Flow {
       newMix: (slot, seed, trials) => this.newGame(slot, { trials, mix: deal(seed) }),
       newCycle: (slot, old, trials) => this.newGame(slot, { trials, old }),
       again: () => this.#again(),
+      pit: () => ui.open('pit'),
+      descend: () => this.play(PIT),
+      dive: () => this.#askDive(),
+      abandon: () => ui.ask({ title: 'Lâcher la corde ?', text: 'La descente s’arrête là. Le Puits garde tout, sauf ton record.', no: 'Tenir bon', yes: 'Lâcher' }, () => this.#world.pit.lost(true)),
       yard: () => { ui.tomb.list(); ui.open('yard'); },
       play: (slot) => this.play(slot),
       resume: () => this.resume(),
@@ -45,13 +50,15 @@ export class Flow {
     bus.on('chapter-end', (info) => this.ending(info));
     bus.on('night-end', (told) => this.#nightEnd(told));
     bus.on('perished', (told) => this.#perished(told));
+    bus.on('drowned', (told) => this.#drowned(told));
+    bus.on('boon', (told) => this.#boon(told));
     bus.on('intro-end', () => this.#afterIntro());
     bus.on('cinema', (on) => { if (this.state === 'playing') { input.clear(); input.enabled = !on; } });
     window.addEventListener('blur', () => this.pause());
     window.addEventListener('gamepaddisconnected', () => { if (input.device === 'manette') this.pause(); });       // piles vides, fil arraché
     document.addEventListener('visibilitychange', () => document.hidden && this.pause());
     // Onglet fermé en pleine partie : on range ce qu'on peut.
-    window.addEventListener('pagehide', () => { if (['playing', 'paused'].includes(this.state)) save.commit(); });
+    window.addEventListener('pagehide', () => { if (['playing', 'paused', 'choosing'].includes(this.state)) save.commit(); });
   }
 
   get #world() { return this.scenes.getScene('Game'); }
@@ -141,7 +148,7 @@ export class Flow {
     this.state = 'playing';
     this.ui.close();
     input.clear();
-    input.enabled = true;
+    input.enabled = !this.ui.cinema;
     this.scenes.resume('Game');
   }
 
@@ -206,6 +213,46 @@ export class Flow {
     if (this.state !== 'ending' || !this.last) return undefined;
     const { rules: { trials, mix }, slot } = this.last;
     return this.newGame(slot, { trials, mix: mix ? deal(sprout()) : null, old: trials.cycle ? this.bag : null });
+  }
+
+  // --- Le Puits ------------------------------------------------------------------------------
+
+  /** Repartir du bord efface la descente en cours : on demande avant. */
+  #askDive() {
+    if (this.state !== 'ending' && Pit.running) this.ui.ask({ title: 'Recommencer du bord ?', text: `Ta descente en est à l’étage ${Pit.running.pit.depth}. Elle sera perdue.`, no: 'La garder', yes: 'Recommencer' }, () => this.#dive());
+    else this.#dive();
+  }
+
+  #dive() {
+    return this.#transition(() => {
+      Pit.start(this.ui.fresh.trials.now);
+      this.ui.close();
+      this.scenes.stop('Game');
+      return this.#enterWorld({});
+    });
+  }
+
+  /** L'étage est fini : trois cartes. S'il y a une autre main derrière, elle arrive avant qu'on reprenne. */
+  #boon(told) {
+    this.hand = told;
+    if (this.state === 'playing') { this.scenes.pause('Game'); input.enabled = false; input.clear(); }
+    this.state = 'choosing';
+    this.ui.choose(told, async (card) => {
+      await told.taken(card);
+      if (this.hand !== told || this.state !== 'choosing') return;
+      this.state = 'paused';
+      this.resume();
+    });
+  }
+
+  #drowned(told) {
+    if (!['playing', 'paused'].includes(this.state)) return;
+    this.scenes.pause('Game');
+    this.state = 'ending';
+    input.enabled = false;
+    input.clear();
+    audio.music('titre', { fade: 3 });
+    this.ui.drowned(told);
   }
 
   quitToMenu() {

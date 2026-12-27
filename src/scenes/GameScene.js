@@ -67,6 +67,7 @@ import { Arena } from '../systems/Arena.js';
 import { Story } from '../systems/Story.js';
 import { Progress } from '../systems/Progress.js';
 import { Nights } from '../systems/Nights.js';
+import { Pit } from '../systems/Pit.js';
 import { Trials } from '../systems/Trials.js';
 import { Graves } from '../systems/Graves.js';
 import { Feats } from '../systems/Feats.js';
@@ -97,9 +98,9 @@ export class GameScene extends Phaser.Scene {
 
   /** `dream` : une représentation du Souffleur. On joue ailleurs, mais Eon n'a pas bougé. */
   init({ dream = null, flipped = null } = {}) {
-    this.dream = dream;
+    this.dream = dream = dream ?? Pit.dream();
     this.flipped = flipped;
-    const room = ROOMS[dream?.room ?? flipped?.room ?? save.data.room] ?? ROOMS.seuil;
+    const room = dream?.pit ? Pit.room(dream) : ROOMS[dream?.room ?? flipped?.room ?? save.data.room] ?? ROOMS.seuil;
     this.room = flipped?.upside ? mirror(room) : room;
   }
 
@@ -112,7 +113,7 @@ export class GameScene extends Phaser.Scene {
   /** `waking` : tout début ; `arriving` : { by, face, first } ; `reborn` : on revient d'une chute ; `resumed` : partie reprise. */
   create({ waking = false, arriving = null, vitals = null, reborn: back = false, resumed = false, drowsy = null } = {}) {
     const { room, dream, flipped } = this, { theme } = room, { data } = save;
-    if (resumed || waking) forgetBroken();
+    if (resumed || waking || dream?.pit) forgetBroken();
     // Le royaume est fini, dans un sens ou dans l'autre : la treizième heure peut sonner.
     const struck = !dream && !flipped && !!data.ending && data.bosses.includes('coeur') && !data.flags.treize;
     if (struck) { data.flags.treize = true; save.commit(); }
@@ -129,8 +130,8 @@ export class GameScene extends Phaser.Scene {
     // Le monde
     this.backdrop = new Backdrop(this, size.height, { tint: theme?.backdrop, scenery: room.scenery, fog: theme?.fog });
     const grid = fence(new RoomGrid(room), room);
-    const blind = Trials.has('noir');
-    this.lighting = new Lighting(this, { color: blind ? 0x020208 : dream ? 0x1c0614 : theme?.veil, alpha: blind ? 0.965 : theme?.dark, dim: blind ? 0.62 : 1, sky: theme?.backdrop, room, grid });
+    const { blind } = this;
+    this.lighting = new Lighting(this, { color: blind ? 0x020208 : dream && !dream.pit ? 0x1c0614 : theme?.veil, alpha: blind ? 0.965 : theme?.dark, dim: blind ? 0.62 : 1, sky: theme?.backdrop, room, grid });
     this.terrain = new Terrain(this, room, grid);
     this.water = new Water(this, room.water ?? []);
     this.decor = new Decor(this, room, this.terrain);
@@ -158,10 +159,11 @@ export class GameScene extends Phaser.Scene {
 
     // Eon
     const spot = resumed ? this.#spot() : null;
-    const start = dream ? this.#wings() : flipped ??  this.#surface(spot ?? save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE });
+    const start = dream && !dream.waves && !dream.halt ? this.#wings() : flipped ??  this.#surface(spot ?? save.data.position ?? { x: room.spawn.x * TILE, y: room.spawn.y * TILE });
     this.player = new Player(this, start.x, start.y, this.terrain.grid);
     this.player.inVeil = () => this.barriers.inVeil(this.player);
-    if (vitals ?? spot) { const { hp, echo } = vitals ?? spot, v = this.player.vitals; v.hp = Math.min(hp, v.maxHp); v.echo = Math.min(echo, v.maxEcho); v.tell(); }
+    const kept = vitals ?? spot ?? (dream?.pit ? Pit.vitals() : null);
+    if (kept) { const { hp, echo } = kept, v = this.player.vitals; v.hp = Math.min(hp, v.maxHp); v.echo = Math.min(echo, v.maxEcho); v.tell(); }
     if (spot) { this.player.face(spot.facing < 0 ? -1 : 1); this.player.shield(1.2, 'hurt'); }
     for (const part of [this.terrain, this.barriers, this.traps, this.vision, this.movers, this.machines, this.tolls]) part?.collideWith(this.player);
     this.eonLight = this.lighting.add({ radius: 112, power: 0.95, hue: HUE.eon, mist: 0.4, keep: true });
@@ -192,6 +194,7 @@ export class GameScene extends Phaser.Scene {
     this.explorer = new Explorer(room);
     this.quests = new Quests();
     this.keeper = new Keeper(this);
+    this.pit = dream?.pit ? new Pit(this, dream) : null;
     this.arena = room.bosses?.length ? new Arena(this, room.bosses[0]) : null;
     this.populate();
     if (flipped?.fight) this.arena?.resume(flipped.fight);
@@ -207,6 +210,7 @@ export class GameScene extends Phaser.Scene {
     if (flipped) this.#land(flipped);
     else if (struck) this.story.strike().then(() => this.story.announce());
     else if (waking) this.story.film(wake).then(() => this.story.announce());
+    else if (this.pit) this.story.pass(Pit.landing).then(() => this.pit.begin());
     else if (dream) this.story.pass(arrive, arriving);
     else if (arriving) (arriving.first ? this.story.film(arrive, arriving) : this.story.pass(arrive, arriving)).then(() => this.story.announce());
     else if (back) this.story.film(reborn).then(() => this.player.shield(RETURN, 'retour'));
@@ -255,13 +259,22 @@ export class GameScene extends Phaser.Scene {
     this.champions.clear();
     if (this.registry.get('peace')) return;      // essais automatiques sans ennemis
     this.combat.foes = (this.dream ? [] : Trials.has('meute') ? pack(this.room.foes, this.terrain.grid) : this.room.foes).map((spec, i) => [spec, i]).filter(([, i]) => !this.twin.gone.has(i)).map(([spec, index]) => {
-      const foe = Object.assign(spawnFoe(this, spec), { index });
-      if (!foe.floats) { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
+      const foe = this.muster(spec, index);
       this.champions.crown(foe, spec);
       return foe;
     });
     this.arena?.enlist();
   }
+
+  /** Un ennemi de plus, prêt à marcher ; à qui l'appelle de le ranger dans la mêlée. */
+  muster(spec, index) {
+    const foe = Object.assign(spawnFoe(this, spec), { index });
+    if (!foe.floats) { this.terrain.collideWith(foe); this.barriers.collideWith(foe); }
+    return foe;
+  }
+
+  /** On n'y voit rien : une malédiction, ou un étage du Puits. */
+  get blind() { return Trials.has('noir') || this.dream?.twist === 'noir'; }
 
   update(time, delta) {
     pace.watch(delta);
@@ -270,7 +283,7 @@ export class GameScene extends Phaser.Scene {
     if (!dt) return;                             // arrêt sur image
     input.poll();
     const screen = !this.busy && ['pause', 'map', 'bag'].find((k) => input.justPressed(k));
-    if (screen) { bus.emit('pause-request', screen); return; }
+    if (screen) { bus.emit('pause-request', this.pit && screen === 'map' ? 'bag' : screen); return; }
     save.data.playTime += dt;
     this.director.update(dt);
 
@@ -308,7 +321,7 @@ export class GameScene extends Phaser.Scene {
     this.effects.update(dt);
     this.score.update(dt);
     this.explorer.update(player);
-    this.quests.update(dt, this.busy || this.arena?.state === 'fight');
+    if (this.pit) this.pit.update(dt); else this.quests.update(dt, this.busy || this.arena?.state === 'fight');
     this.keeper.update(dt);
     this.#clock(dt);
     this.decor.update(time, dt, player);
@@ -418,7 +431,7 @@ export class GameScene extends Phaser.Scene {
 
   #applyQuality() {
     const full = settings.get('effects') === 'full' && !pace.dim;
-    this.lighting.setEnabled(full || Trials.has('noir'));
+    this.lighting.setEnabled(full || this.blind);
     this.weather.setQuality(full);
     this.decor.setQuality(full);
   }

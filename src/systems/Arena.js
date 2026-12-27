@@ -41,7 +41,8 @@ export class Arena {
   enlist() {
     if (this.beaten) return;
     const boss = new TITANS[this.id](this.scene, this.data);
-    if (this.dream && (!this.scene.dream.night || NIGHTS[this.scene.dream.night.kind].loud)) boss.louder(LOUDER);
+    if (this.scene.dream?.pit) { this.scene.pit.measure(boss); this.lower(1); }
+    else if (this.dream && (!this.scene.dream.night || NIGHTS[this.scene.dream.night.kind].loud)) boss.louder(LOUDER);
     this.scene.terrain.collideWith(boss);
     this.scene.combat.foes.push(boss);
     this.boss = boss;
@@ -137,6 +138,7 @@ export class Arena {
 
   /** Ce combat, en chiffres : pour les exploits, les records et le chrono. */
   #tell() {
+    if (this.scene.dream?.pit) return;           // au fond du Puits, ils n'ont plus toute leur taille : ça ne compte pas
     const { id, scene, clock: time, hits, boss } = this, { data } = save, { hp, maxHp } = scene.player.vitals, night = scene.dream?.night;
     if (night) { night.hits += hits; night.splits.push({ id, time }); }
     if (!this.dream) {

@@ -14,6 +14,7 @@ import { PET_LIST, FAMILIAR, petFrames, petFrame } from './familiers-model.js';
 import { paintTerrain, paintWalls, paintSky, difference } from './terrain-model.js';
 import { RoomGrid } from '../../src/world/RoomGrid.js';
 import { ROOMS } from '../../src/data/rooms/index.js';
+import { PIT_ROOMS, roomOf } from '../../src/data/pit/rooms.js';
 
 const raw = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = ''; for (let i = 0; i < d.length; i += 32768) s += String.fromCharCode.apply(null, d.subarray(i, i + 32768)); return { w: c.width, h: c.height, data: btoa(s) }; };
 
@@ -52,16 +53,16 @@ globalThis.bake = {
   },
   backdrop(key) { const m = BACKDROPS.find((b) => b.bakes[key]); return { key, image: raw(sculpt(m, m.bakes[key])) }; },
   sky(id) { return { key: `${id}-sky`, image: raw(paintSky(SKIES[id])) }; },
-  room(id, layer) { const r = ROOMS[id], g = new RoomGrid(r); return { key: `${layer}-${id}`, image: raw(layer === 'terrain' ? paintTerrain(g, r) : paintWalls(g, r.walls, r)) }; },
+  room(id, layer) { const r = roomOf(id), g = new RoomGrid(r); return { key: `${layer}-${id}`, image: raw(layer === 'terrain' ? paintTerrain(g, r) : paintWalls(g, r.walls, r)) }; },
   /** Murs de mémoire et murs blessés : le terrain tel qu'il serait sans passage. */
   covers(id) {
-    const r = ROOMS[id], open = paintTerrain(new RoomGrid(r), r);
-    return (r.barriers ?? []).filter((b) => b.type === 'mur' || b.type === 'cicatrice').map((b) => {
+    const r = roomOf(id), open = paintTerrain(new RoomGrid(r), r);
+    return (r.barriers ?? []).filter((b) => ['mur', 'cicatrice', 'trappe'].includes(b.type)).map((b) => {
       const { canvas, x, y } = difference(open, paintTerrain(new RoomGrid({ ...r, terrain: [...r.terrain, ['fill', b.x, b.y - b.h, b.w, b.h]] }), r));
       return { key: b.id, x, y, image: raw(canvas) };
     });
   },
-  rooms: Object.keys(ROOMS), skies: Object.keys(SKIES), backdrops: BACKDROPS.flatMap((m) => Object.keys(m.bakes)),
+  rooms: [...Object.keys(ROOMS), ...Object.keys(PIT_ROOMS)], skies: Object.keys(SKIES), backdrops: BACKDROPS.flatMap((m) => Object.keys(m.bakes)),
   foes: Object.keys(FOES), arms: ARM_IDS, hats: Object.keys(HAT_LIST), hat: { ...HAT, swings: SWINGS, attitudes: attitudes.length },
   pets: Object.fromEntries(Object.entries(PET_LIST).map(([id, p]) => [id, p.model.name && p.glow ? p.glow : 0])),
 };

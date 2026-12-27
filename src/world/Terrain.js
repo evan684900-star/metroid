@@ -24,7 +24,7 @@ export class Terrain {
     for (const { x, y, w } of grid.platforms) {
       place(scene, slab(room.theme?.style, w, (x + y) % 2), (x + w / 2) * TILE, y * TILE, DEPTH.propsFront);
     }
-    if (!room.upside) this.#dress(/^(racine|marbre|chair|corons|ardoise)$/.test(room.theme?.style) ? 0 : 0.17, room.theme?.bare);
+    if (!room.upside) this.#dress(room, /^(racine|marbre|chair|corons|ardoise)$/.test(room.theme?.style) ? 0 : 0.17, room.theme?.bare);
   }
 
   collideWith(sprite) {
@@ -39,14 +39,14 @@ export class Terrain {
   }
 
   /** Accroche lierres et stalactites aux plafonds libres. */
-  #dress(stone, bare) {
+  #dress(room, stone, bare) {
     const { grid, scene } = this;
     for (let y = 1; y < grid.height - 1; y++) {
       for (let x = 1; x < grid.width - 1; x++) {
         if (!grid.solid(x, y) || grid.at(x, y + 1) >= 0 || grid.at(x, y + 2) >= 0 || grid.at(x, y + 3) >= 0) continue;
         const r = hash(x, y, 50), px = x * TILE + 8, py = (y + 1) * TILE;
         if (r < stone) place(scene, `stalactite-${Math.floor(hash(x, y, 51) * 4)}`, px, py - 7, DEPTH.terrain - 1);
-        else if (r < 0.36 && !bare) this.soft.push(new Sway(scene, `ivy-${this.id}-${Math.floor(hash(x, y, 52) * 5)}`, px, py - 7, { depth: r < 0.27 ? DEPTH.propsFront : DEPTH.propsBack - 1, amp: 1.6, speed: 0.8 }));
+        else if (r < 0.36 && !bare) this.soft.push(new Sway(scene, `ivy-${room.ivy ?? this.id}-${Math.floor(hash(x, y, 52) * 5)}`, px, py - 7, { depth: r < 0.27 ? DEPTH.propsFront : DEPTH.propsBack - 1, amp: 1.6, speed: 0.8 }));
       }
     }
   }

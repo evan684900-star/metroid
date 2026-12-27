@@ -14,6 +14,9 @@ export const Trials = {
   get once() { return save.data.trials.once; },
   get cycle() { return save.data.trials.cycle; },
 
+  /** Les gardiens montrent-ils ce qu'ils ont appris ? */
+  get schooled() { return save.data.trials.cycle > 0 || (save.data.pit?.depth ?? 0) > 10; },
+
   /** Ce que vaut un coup de poing. */
   get might() { return FIST * (1 + HARDER * (save.data.bosses.length + save.data.trials.kept)); },
   /** Ce qu'il y a en plus dans les bourses, et ce que coûtent les choses. */

@@ -339,6 +339,7 @@ export class Story {
   /** Fin de la représentation : Eon se retrouve devant le Souffleur. */
   async endDream(won) {
     const { scene } = this, { dream } = scene, { data } = save;
+    if (dream.pit) { if (won) scene.pit.won(); else scene.pit.lost(); return; }
     if (dream.night) { await Nights.turn(scene, won); return; }
     if (won && !data.encores.includes(dream.id)) { data.encores.push(dream.id); Purse.add(dream.purse); }
     save.commit();
@@ -464,6 +465,7 @@ export class Story {
   fall(delay = 1.7) {
     const { scene } = this, cam = scene.cameras.main;
     scene.busy = true;
+    if (scene.dream?.pit) { audio.music(null, { fade: 1.2 }); scene.time.delayedCall(delay * 1000, () => cam.fadeOut(900, ...NIGHT)); scene.time.delayedCall(delay * 1000 + 1300, () => this.endDream(false)); return; }
     if (scene.dream) { records.add('chutes'); scene.time.delayedCall(delay * 700, () => this.endDream(false)); return; }
     if (Trials.once) { this.#perish(delay); return; }
     const { safe } = scene.hazards;

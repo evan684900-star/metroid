@@ -21,6 +21,8 @@ import { NightResult } from './NightResult.js';
 import { Slots } from './Slots.js';
 import { NewGame } from './NewGame.js';
 import { Tomb } from './Tomb.js';
+import { PitMenu, PitResult, Boon, Floor, standing } from './Depths.js';
+import { Pit } from '../systems/Pit.js';
 import { Download, Updates } from './Edition.js';
 import { Navigator } from './Navigator.js';
 import { Notebook, NOTEBOOK } from './notebook/Notebook.js';
@@ -28,7 +30,7 @@ import { ShopScreen } from './shop/ShopScreen.js';
 import { capOf } from './caps.js';
 import { h, icon, wait, formatTime, plural } from './dom.js';
 
-const PANELS = ['options', 'confirm', 'slots', 'mode', 'seed', 'trials', 'yard', 'transfer', 'copies', 'download', 'updates', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
+const PANELS = ['options', 'confirm', 'slots', 'mode', 'seed', 'trials', 'yard', 'pit', 'transfer', 'copies', 'download', 'updates', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
 const ENDINGS = {
   chanter: { title: 'Le royaume s’éveille', text: 'Nétherion chante de nouveau. Un peu faux, un peu trop fort. Personne ne s’en plaint.' },
   taire: { title: 'Le roi se tait', text: 'Tout est calme. Tout en bas, quelqu’un répète un prénom pour ne pas l’oublier.' },
@@ -57,6 +59,10 @@ export class UI {
     this.slots = new Slots(this.screens.get('slots'), this.screens.get('transfer'), this.screens.get('copies'), this);
     this.fresh = new NewGame(this.screens.get('mode'), this.screens.get('seed'), this.screens.get('trials'), this);
     this.tomb = new Tomb(this.screens.get('tomb'), this.screens.get('yard'), this);
+    this.pit = new PitMenu(this.screens.get('pit'));
+    this.boon = new Boon(this.screens.get('boon'));
+    this.sunk = new PitResult(this.screens.get('drowned'));
+    this.floor = new Floor(this.$('.hud'));
     this.notebook = new Notebook(this.screens, this.$('.tabs.notebook'), (name) => this.open(name), () => this.eon(), (goal) => this.actions.voyage(goal), (kind) => this.actions.night(kind));
     this.shop = new ShopScreen(this.screens.get('shop'), this.$('.tabs.shop'));
     this.film = new Cinema(root, () => this.locked || !!this.current || this.talk.on);
@@ -140,8 +146,9 @@ export class UI {
     if (current === 'pause') this.#refreshPause();
     if (current === 'slots') this.slots.refresh();
     if (current === 'mode') this.fresh.refresh();
+    if (current === 'pit') this.pit.refresh();
     if (current === 'options') this.options.focus();
-    else ((current === 'shop' ? this.shop.first : this.notebook.first) ?? this.navigator.items[0])?.focus({ preventScroll: true });
+    else ((current === 'shop' ? this.shop.first : this.notebook.first) ?? this.screens.get(current).querySelector('[data-first]:not([hidden])') ?? this.navigator.items[0])?.focus({ preventScroll: true });
   }
 
   #refreshMenu() {
@@ -151,10 +158,15 @@ export class UI {
       ? `${(ROOMS[data.room] ?? ROOMS.seuil).title}, ${completion(data)} %, ${formatTime(data.playTime)}`
       : 'Aucune partie sauvegardée';
     this.$('[data-load]').hidden = !save.any;
+    const { running, best } = Pit;
+    this.$('[data-pit] small').textContent = running ? `Descente en cours, étage ${running.pit.depth}` : best ? `Record : étage ${best}` : 'Tomber, choisir, recommencer';
   }
 
   /** La pause dit où on en est avant de proposer quoi que ce soit. */
   #refreshPause() {
+    const deep = !!save.data.pit, pause = this.screens.get('pause');
+    for (const [action, off] of [['[data-world]', deep], ['[data-action=lantern]', deep], ['[data-action=abandon]', !deep]]) pause.querySelector(action).hidden = off;
+    if (deep) { this.$('.standing').replaceChildren(...standing(save.data)); return; }
     const { data } = save, room = ROOMS[data.room] ?? ROOMS.seuil, step = objective(), count = step.count?.();
     this.$('.standing').replaceChildren(
       h('strong', {}, room.title),
@@ -198,6 +210,23 @@ export class UI {
     this.open('tomb');
     this.locked = true;
     setTimeout(() => { this.locked = false; }, 1200);
+  }
+
+  /** Trois cartes à choisir ; un court verrou, pour ne pas en prendre une en finissant de se battre. */
+  choose(told, pick) {
+    this.boon.show(told, pick);
+    this.open('boon');
+    this.locked = true;
+    setTimeout(() => { this.locked = false; }, 550);
+  }
+
+  /** Une descente est finie. */
+  drowned(told) {
+    this.showHud(false);
+    this.sunk.show(told);
+    this.open('drowned');
+    this.locked = true;
+    setTimeout(() => { this.locked = false; }, 900);
   }
 
   #buttons() {

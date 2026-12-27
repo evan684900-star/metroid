@@ -10,11 +10,12 @@ import { HollowWall } from '../entities/barriers/HollowWall.js';
 import { BellDoor } from '../entities/barriers/BellDoor.js';
 import { MemoryWall } from '../entities/barriers/MemoryWall.js';
 import { Slab } from '../entities/barriers/Slab.js';
+import { Hatch } from '../entities/barriers/Hatch.js';
 import { BARRED, POWER_OF } from '../data/barred.js';
 import { bus } from '../core/bus.js';
 import { save } from '../core/save.js';
 
-const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor, sonnette: BellDoor, creux: HollowWall, scelle: HollowWall, dalle: Slab };
+const KINDS = { ronces: Thorns, voile: Veil, cicatrice: Scar, herse: Portcullis, mur: MemoryWall, toile: Cobweb, grille: Grate, hachoir: Chopper, heure: HourDoor, sonnette: BellDoor, creux: HollowWall, scelle: HollowWall, trappe: Hatch, dalle: Slab };
 const PUSH = 0.35;            // secondes à pousser un obstacle avant qu'il s'explique
 
 /** Tous les obstacles d'une salle, et ce qui les fait céder. */

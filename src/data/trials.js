@@ -45,14 +45,16 @@ export const BENDS = {
 /** Un royaume déjà fini `n` fois : tout y est plus dur, un peu plus à chaque tour. */
 export const again = (n) => (n ? { hp: 1.6 + 0.3 * (n - 1), girth: 1.3 + 0.2 * (n - 1), harm: 1.35 + 0.15 * (n - 1), pace: 1.15, breath: 0.85, turn: 0.8, lull: 0.82, wind: 0.94 } : {});
 
+/** Ses mains savent déjà : pas de leçon, pas de rappels. */
+export const SEASONED = { lecon: true, paume: true, soin: true, bestiaire: true };
+
 /** Ce qu'on emporte d'un royaume fini dans le suivant : tout ce qui se porte, rien de ce qui ouvre des portes. */
 export function heirloom(old) {
   const copy = structuredClone(old), { weapons, edge, charms, sewn, owned, worn, grelots, beasts, said } = copy, belt = copy.belt.slice(0, BELT);
   return {
     name: old.name, weapons, belt, weapon: old.weapon || belt[0] || '', edge, charms, sewn, owned, worn, grelots, beasts, said,
     thread: old.thread,
-    // Ses mains savent déjà : pas de leçon, pas de rappels.
-    flags: { lecon: true, paume: true, soin: true, bestiaire: true },
+    flags: { ...SEASONED },
     trials: { cycle: Math.min(MOST, old.trials.cycle + 1), kept: Math.min(MOST, Math.max(old.trials.kept, old.bosses.length)) },
   };
 }

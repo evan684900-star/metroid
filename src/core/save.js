@@ -11,10 +11,14 @@ import { TALISMANS, STITCHES } from '../data/talismans.js';
 import { WARDROBE } from '../data/wardrobe.js';
 import { sound } from '../data/mix/shuffle.js';
 import { recall } from '../data/bestiary.js';
-import { fair, free, heirloom } from '../data/trials.js';
+import { SEASONED, fair, free, heirloom } from '../data/trials.js';
+import { plumb } from '../data/pit/depth.js';
 
+/** Dans le Puits, Dame Mitaine sert sans raconter sa vie. */
+const MANNERS = [...[1, 2, 3, 4, 5, 6].map((n) => `mitaine-${n}`), 'mitaine-s1', 'mitaine-t1'];
 const VERSION = 1;
 export const SLOTS = [1, 2, 3];
+export const PIT = 'puits';          // la descente en cours, dans son coin : ce n'est pas une partie
 const keyOf = (slot) => (slot === 1 ? 'save' : `save-${slot}`), twinOf = (slot) => `${keyOf(slot)}-double`;
 
 // `room` et `position` : le dernier point sûr (lanterne ou entrée de salle), où l'on
@@ -58,6 +62,7 @@ function blank() {
     times: {},             // gardien → temps de jeu quand il est tombé
     encores: [],           // gardiens revaincus de mémoire, au Théâtre
     mix: null,             // { seed, table } : partie au Grand Mélange, voir data/mix/shuffle.js
+    pit: null,             // la descente en cours, dans l'emplacement du Puits (data/pit/depth.js)
     trials: free(),        // règles choisies en commençant : vœux, malédictions, tours de royaume (data/trials.js)
   };
 }
@@ -82,7 +87,7 @@ function trade(clean, raw) {
   if (clean.weapon && !clean.belt.includes(clean.weapon)) clean.belt = [clean.weapon, ...clean.belt].slice(0, BELT);
   for (const [id, level] of Object.entries(clean.edge)) if (!EDGE[level]) delete clean.edge[id];
   clean.charms = clean.charms.filter((id) => TALISMANS[id]);
-  let room = STITCHES + clean.bosses.length + clean.thread + clean.trials.kept;
+  let room = clean.pit ? Infinity : STITCHES + clean.bosses.length + clean.thread + clean.trials.kept;      // au fond du Puits, on coud tout
   clean.sewn = [...new Set(clean.sewn)].filter((id) => clean.charms.includes(id) && (room -= TALISMANS[id].cost) >= 0);
   for (const [slot, id] of Object.entries(clean.worn)) if (!WARDROBE[slot]?.items[id] || (id !== WARDROBE[slot].start && !clean.owned.includes(`${slot}:${id}`))) delete clean.worn[slot];
 }
@@ -109,6 +114,7 @@ export function normalize(raw) {
     clean.flags = { ...clean.flags, 'ronces-seuil': true };
   }
   clean.trials = fair(raw.trials);
+  clean.pit = plumb(raw.pit);
   if (clean.trials.fists) Object.assign(clean, { weapon: '', belt: [] });
   else if (!clean.weapons.includes(clean.weapon)) clean.weapon = clean.weapons[0] ?? '';
   clean.beasts = Object.fromEntries(Object.entries(clean.beasts).filter(([, n]) => Number.isInteger(n) && n >= 0));
@@ -124,7 +130,7 @@ export const unwrap = (kept) => normalize(typeof kept === 'string' ? unseal(kept
 let doubled = 0;           // dernière écriture du double
 const DOUBLE = 60e3;
 
-function use(slot) { save.slot = slot; save.over = false; doubled = 0; storage.write('last', slot); }
+function use(slot) { save.slot = slot; save.over = false; doubled = 0; if (SLOTS.includes(slot)) storage.write('last', slot); }
 
 export const save = {
   data: blank(),
@@ -147,13 +153,13 @@ export const save = {
 
   /**
    * Commence une partie ; `mix` : un tirage du Grand Mélange ; `trials` : les règles choisies ; `old` : la partie
-   * finie dont on emporte le bagage. Au Grand Mélange, la première lanterne y brûle déjà : avec des
+   * finie dont on emporte le bagage ; `pit`, `dress` : une descente, et de quoi s'habiller. Au Grand Mélange, la première lanterne y brûle déjà : avec des
    * pouvoirs dans le désordre, on peut tomber là d'où l'on ne remonte pas, et la carte doit toujours en tirer Eon.
    */
-  reset(slot = 1, { mix = null, trials = {}, old = null } = {}) {
+  reset(slot = 1, { mix = null, trials = {}, old = null, pit = null, dress = null } = {}) {
     use(slot);
-    const bag = old ? heirloom(old) : {}, rules = fair({ ...trials, ...bag.trials });
-    this.data = { ...blank(), ...bag, mix, trials: rules, ...(mix && { lanterns: ['nef'] }), ...(rules.fists && { weapon: '', belt: [] }) };
+    const bag = old ? heirloom(old) : { ...dress }, rules = fair({ ...trials, ...bag.trials });
+    this.data = { ...blank(), ...bag, mix, pit: plumb(pit), ...(pit && { talks: [...MANNERS], flags: { ...SEASONED } }), trials: rules, ...(mix && { lanterns: ['nef'] }), ...(rules.fists && { weapon: '', belt: [] }) };
     this.commit();
   },
   load(slot) {

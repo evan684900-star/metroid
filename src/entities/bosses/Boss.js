@@ -6,6 +6,10 @@ import { Walker } from '../foes/Foe.js';
 import { Fall } from '../foes/threats.js';
 import { SHOTS } from '../foes/Projectile.js';
 import { spellOf } from '../../art/magie.js';
+import { Trials } from '../../systems/Trials.js';
+import { SECONDS, CRIES } from './seconds.js';
+
+const EVERY = 3;               // attaques entre deux fois où il montre ce qu'il a appris
 
 /**
  * Un boss. Il dort jusqu'à ce que l'arène le réveille, choisit ses attaques
@@ -100,6 +104,12 @@ export class Boss extends Walker {
     if (this.perform(dt)) return;
     if (player.dead) { this.body.setVelocityX(0); this.show(this.calm); return; }
     if (this.rest > 0) { this.stalk(gap); return; }
+    if (Trials.schooled && SECONDS[this.kind] && (this.lesson = (this.lesson ?? 1) + 1) >= EVERY) {
+      this.lesson = 0;
+      this.last = 'second';
+      this.begin(this.#second());
+      return;
+    }
     this.last = this.choose(player, gap);
     this.begin(this.#attack(this.last));
   }
@@ -108,6 +118,15 @@ export class Boss extends Walker {
     if (this.stats.charms.includes(name)) this.scene.effects.charm(this, { scale: 1.9, back: true, alpha: 0.7 });
     yield* this[name]();
     this.rest = this.tired * (0.8 + Math.random() * 0.4);
+    this.enter('patrol', this.calm);
+  }
+
+  /** Ce qu'il a appris depuis la dernière fois (seconds.js). */
+  *#second() {
+    if (!this.shown) { this.shown = true; bus.emit('outcry', { text: CRIES[this.kind], last: false }); }
+    this.scene.effects.charm(this, { scale: 2.2, back: true, alpha: 0.8 });
+    yield* SECONDS[this.kind](this);
+    this.rest = this.tired * 1.1;
     this.enter('patrol', this.calm);
   }
 

@@ -12,6 +12,9 @@ import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { bus } from '../core/bus.js';
 import { Progress } from './Progress.js';
+import { Trials } from './Trials.js';
+import { ONE_IN, SKILLS, VETERAN } from '../data/veterans.js';
+import { hash } from '../art/pixels.js';
 
 /** Sa couleur, passée sur celle de l'usure. */
 const blend = (a, b) => [16, 8, 0].reduce((n, s) => n | (Math.round((((a >> s) & 255) * ((b >> s) & 255)) / 255) << s), 0);
@@ -174,6 +177,31 @@ class Champion {
   destroy() { this.scene.lighting.remove(this.light); }
 }
 
+/** Un ennemi ordinaire, au deuxième tour de royaume : il a pris une leçon. Personne ne connaît son nom, il ne s'annonce pas. */
+class Veteran {
+  constructor(scene, foe, trick) {
+    Object.assign(this, { scene, foe, trick, count: 0 });
+    foe.stats = { ...foe.stats, purse: Math.round(foe.stats.purse * VETERAN.purse) };
+    foe.hp = foe.maxHp = Math.round(foe.maxHp * VETERAN.hp);
+    foe.dye = WORN.map((c) => blend(c, VETERAN.dye));
+    foe.setTint(foe.dye[0]).setTintMode(Phaser.TintModes.MULTIPLY);
+    this.light = scene.lighting.add({ hue: VETERAN.hue, x: foe.x, y: foe.y - 20, radius: 58, power: 0.55, flicker: 0.1 });
+    const { enter, strike } = foe;
+    foe.strike = (blow, at) => { this.blow = blow; return strike.call(foe, blow, at); };
+    foe.enter = (state, anim) => { enter.call(foe, state, anim); if (state === 'strike' && this.count++ % VETERAN.every === 0) TRICKS[trick](this); };
+  }
+
+  get rage() { return 0; }
+
+  update() {
+    const { foe, light } = this;
+    light.x = foe.x; light.y = foe.y - 20;
+    light.power = foe.dead ? 0 : 0.55;
+  }
+
+  destroy() { this.scene.lighting.remove(this.light); }
+}
+
 /** Les champions de la salle, et leurs gestes à retardement. */
 export class Champions {
   constructor(scene) { Object.assign(this, { scene, list: [], waiting: [] }); }
@@ -184,7 +212,15 @@ export class Champions {
   /** Donne son nom à l'ennemi qui tient un poste de champion. */
   crown(foe, spec) {
     const id = holder(this.scene.room, spec, save.data.flags);
-    if (id) this.list.push(new Champion(this.scene, foe, id));
+    if (id) { this.list.push(new Champion(this.scene, foe, id)); return; }
+    const { room } = this.scene, draw = Math.floor(hash(foe.index * 7 + room.width, room.height + Trials.cycle * 13) * 1e6);
+    if (Trials.cycle && !foe.stats.elite && !foe.stats.anchored && draw % ONE_IN === 0) this.list.push(new Veteran(this.scene, foe, SKILLS[Math.floor(draw / ONE_IN) % SKILLS.length]));
+  }
+
+  /** Celui-là s'est entraîné, et c'est tout ce qu'on sait de lui. `more` : sa vie, en plus de celle d'un aguerri. */
+  train(foe, more = 1) {
+    foe.hp = foe.maxHp = Math.round(foe.maxHp * more);
+    this.list.push(new Veteran(this.scene, foe, Phaser.Utils.Array.GetRandom(SKILLS)));
   }
 
   /** Dans `wait` secondes de jeu ; oublié si `foe` est tombé entre-temps. */

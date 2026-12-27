@@ -807,3 +807,40 @@ html:not(.touch):has(.inscription.show, .hint.show) .feat { bottom: 62%; }
   .night .total { grid-column: 1; }
   .night .fights { grid-column: 2; grid-row: 1 / span 4; max-height: 52vh; }
 }
+
+/* --- Le Puits sans fond --- */
+.depths .kit:empty { display: none; }
+.depths p { text-align: left; }
+.pack { flex-wrap: wrap; margin: 0; }
+.pack .icon { width: 1.9em; height: 1.9em; }
+.floor { position: absolute; top: max(0.7em, env(safe-area-inset-top)); left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 0.2em; line-height: 1.1; text-shadow: 0 0 5px var(--night), 0 2px 0 var(--night); }
+.floor[hidden] { display: none; }
+.floor b { font: 400 1.5em/1 var(--title); }
+.floor small { color: var(--flame); } .floor small.late { color: #ec8a8a; }
+.floor ~ .chrono { top: auto; bottom: max(0.8em, env(safe-area-inset-bottom)); }
+.floor[hidden] ~ .chrono { top: max(0.8em, env(safe-area-inset-top)); bottom: auto; }
+.waves { display: flex; gap: 0.45em; }
+.waves i { width: 0.62em; height: 0.62em; rotate: 45deg; box-shadow: inset 0 0 0 2px var(--mist); }
+.waves .now { background: var(--flame); box-shadow: 0 0 8px var(--flame); } .waves .past { background: var(--mist); }
+.deep .map-button { display: none; }
+.boon { display: grid; align-content: center; justify-items: center; gap: 0.5em; padding: 1em; background: radial-gradient(ellipse at 50% 45%, rgb(8 10 26 / 0.62), rgb(4 5 14 / 0.93)); overflow-y: auto; }
+.boon h2 { margin: 0; } .boon .note { margin: 0 0 0.6em; text-align: center; }
+.fates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1em; width: min(100%, 48em); }
+.fate { display: grid; grid-template-rows: auto auto auto 1fr; justify-items: center; align-content: start; gap: 0.35em; min-height: 17em; padding: 1em 1.1em 1.2em; text-align: center; white-space: normal; background: rgb(18 22 58 / 0.92); border-top: 4px solid var(--stone); animation: dealt 0.42s calc(var(--i) * 90ms) both cubic-bezier(0.2, 0.9, 0.3, 1.15); transition: translate 0.18s, opacity 0.3s; }
+.fate small { color: var(--mist); letter-spacing: 0.04em; }
+.fate .icon { width: 4.6em; height: 4.6em; }
+.fate strong { font: 400 1.55em/1.05 var(--title); }
+.fate span { font-size: 0.92em; line-height: 1.35; color: #b9c4da; }
+.fate:focus { translate: 0 -0.5em; background: var(--stone); border-color: var(--flame); }
+.fate.pouvoir { border-color: #58c8c0; } .fate.arme { border-color: var(--scarf); } .fate.talisman { border-color: #c79ae8; } .fate.malediction { border-color: #c0344a; background: rgb(62 14 32 / 0.92); }
+.fates.done .fate { opacity: 0.15; } .fates.done .taken { opacity: 1; translate: 0 -1.1em; box-shadow: 0 0 40px rgb(255 214 140 / 0.35); }
+@keyframes dealt { from { opacity: 0; transform: translateY(2.4em) rotate(2deg); } }
+.calm .fate { animation: none; }
+@media (max-width: 40em) {
+  .fates { grid-template-columns: minmax(0, 1fr); gap: 0.6em; }
+  .fate { grid-template: auto auto 1fr / auto 1fr; justify-items: start; column-gap: 0.9em; row-gap: 0.1em; min-height: 0; padding: 0.7em 1em; text-align: left; border-top: 0; border-left: 4px solid var(--stone); }
+  .fate .icon { grid-area: 1 / 1 / span 3; width: 3em; height: 3em; align-self: center; } .fate :is(small, strong, span) { grid-column: 2; }
+}
+@media (max-height: 30em) and (min-width: 40.01em) {
+  .fate { min-height: 0; padding: 0.6em 0.8em 0.7em; gap: 0.15em; } .fate .icon { width: 2.8em; height: 2.8em; } .fate strong { font-size: 1.3em; } .fate span { font-size: 0.82em; }
+}

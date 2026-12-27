@@ -70,7 +70,7 @@ export class Breakables {
     effects.hold(0.035);
     effects.shake(1.4, 0.12);
     audio.play(ware.sound, { rate: 0.94 + Math.random() * 0.14 });
-    if (!scene.dream) this.#pour(pot);
+    if (!scene.dream || scene.dream.pit) this.#pour(pot);
     bus.emit('smashed', type);
   }
 

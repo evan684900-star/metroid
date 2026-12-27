@@ -14,7 +14,7 @@ export class NewGame {
   constructor(modes, seed, trials, ui) {
     Object.assign(this, { ui, seed, field: seed.querySelector('input'), slot: 1 });
     this.modes = modes.querySelector('.modes');
-    this.spice = modes.querySelector('.spice');
+    this.spices = ui.root.querySelectorAll('.spice');           // ici, et au bord du Puits
     this.trials = new TrialsScreen(trials, (now) => this.#season(now));
     this.refresh();
     seed.querySelector('[data-again]').addEventListener('click', () => { audio.play('page'); this.field.value = sprout(); });
@@ -44,8 +44,10 @@ export class NewGame {
   /** Ce qu'on s'est imposé, rappelé sous les cartes. */
   #season(now) {
     const names = listed(now);
-    this.spice.replaceChildren(badge('fiole-noire'), h('strong', {}, 'Corser la partie'), h('span', {}, names || 'Une seule vie, poings nus, malédictions : à tes risques'), h('i', { class: 'tokens' }, ...signs(now)));
-    this.spice.classList.toggle('on', !!names);
+    for (const spice of this.spices) {
+      spice.replaceChildren(badge('fiole-noire'), h('strong', {}, 'Corser la partie'), h('span', {}, names || 'Une seule vie, poings nus, malédictions : à tes risques'), h('i', { class: 'tokens' }, ...signs(now)));
+      spice.classList.toggle('on', !!names);
+    }
   }
 
   /** Demande quelle partie commencer dans cet emplacement. */

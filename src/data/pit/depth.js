@@ -1,5 +1,14 @@
 // Ce que la profondeur change, étage après étage.
 export const PACE = 5;               // un gardien tous les tant d'étages
+/** Une descente en cours, ou rien : { seed, depth, wave, halt, done, armed, taken, hands, hp, echo }. */
+export function plumb(raw) {
+  if (!raw || typeof raw !== 'object' || typeof raw.seed !== 'string' || !Number.isInteger(raw.depth) || raw.depth < 1) return null;
+  const whole = (n) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+  return {
+    seed: raw.seed.slice(0, 40), depth: Math.min(999, raw.depth), wave: whole(raw.wave), taken: whole(raw.taken), hp: whole(raw.hp), echo: whole(raw.echo),
+    halt: raw.halt === true, done: raw.done === true, armed: raw.armed === true, hands: Array.isArray(raw.hands) ? raw.hands.filter((h) => h && typeof h.title === 'string') : [],
+  };
+}
 export const guarded = (depth) => depth > 0 && depth % PACE === 0;
 
 /** Facteurs de difficulté à cet étage (voir data/difficulty.js). */

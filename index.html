@@ -27,6 +27,7 @@
       <div class="boss" role="status"><strong></strong><div class="needle"></div></div>
       <p class="purse" role="status"><b></b><small></small></p>
       <p class="streak" role="status"><b></b></p>
+      <div class="floor" hidden></div>
       <div class="chrono" hidden><b></b><small></small></div>
       <p class="toast" role="status"></p>
       <p class="news" role="status"><small></small><span></span></p>
@@ -67,6 +68,7 @@
         <button type="button" data-action="continueGame" data-continue>Continuer<small></small></button>
         <button type="button" data-action="newGame">Nouvelle partie</button>
         <button type="button" data-action="loadGame" data-load>Charger une partie</button>
+        <button type="button" data-action="pit" data-pit>Le Puits sans fond<small></small></button>
         <button type="button" data-open="options">Options</button>
         <button type="button" data-open="download" data-web>Télécharger le jeu<small>Version PC, Windows et Linux</small></button>
         <button type="button" data-open="updates" data-updates hidden></button>
@@ -167,6 +169,39 @@
       </div>
     </section>
 
+    <!-- Le Puits sans fond -->
+    <section class="screen panel" data-screen="pit" aria-label="Le Puits sans fond" hidden>
+      <div class="box wide depths">
+        <h2>Le Puits sans fond</h2>
+        <p>On tombe, on se bat, on choisit une chose sur trois, et le sol cède. Tu descends les mains vides et tu ne gardes rien, sauf ta tenue et ton record. Tes parties, elles, n’y risquent rien.</p>
+        <p class="note record"></p>
+        <div class="kit"></div>
+        <button type="button" class="spice" data-open="trials"></button>
+        <nav class="side">
+          <button type="button" data-action="descend" data-first></button>
+          <button type="button" data-action="dive" data-first></button>
+          <button type="button" data-back>Retour</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="screen boon" data-screen="boon" aria-label="Choisis une chose" hidden>
+      <h2></h2>
+      <p class="note"></p>
+      <div class="fates"></div>
+    </section>
+
+    <section class="screen panel" data-screen="drowned" aria-label="La descente est finie" hidden>
+      <div class="box">
+        <div class="stone"></div>
+        <p class="note record"></p>
+        <nav>
+          <button type="button" data-action="dive">Redescendre</button>
+          <button type="button" data-action="quit">Revenir au menu</button>
+        </nav>
+      </div>
+    </section>
+
     <section class="screen panel" data-screen="yard" aria-label="Le cimetière" hidden>
       <div class="box wide">
         <h2>Le cimetière</h2>
@@ -205,10 +240,11 @@
           <h2>Pause</h2>
           <nav>
             <button type="button" data-action="resume">Reprendre</button>
-            <button type="button" data-open="map">Carte</button>
+            <button type="button" data-open="map" data-world>Carte</button>
             <button type="button" data-open="notebook">Carnet</button>
             <button type="button" data-open="options">Options</button>
             <button type="button" data-action="lantern">Rentrer à la lanterne</button>
+            <button type="button" data-action="abandon" hidden>Lâcher la corde</button>
             <button type="button" data-action="quit">Revenir au menu</button>
           </nav>
         </div>

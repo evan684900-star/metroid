@@ -956,6 +956,30 @@ export const ART = {
   "mur-mines": { "x": 572, "y": 1062
  },
   "mur-vents": { "x": 94, "y": 1328
+ },
+  "trappe-nef": { "x": 406, "y": 416
+ },
+  "trappe-foret": { "x": 403, "y": 414
+ },
+  "trappe-mines": { "x": 164, "y": 416
+ },
+  "trappe-ruines": { "x": 400, "y": 414
+ },
+  "trappe-royaume": { "x": 120, "y": 416
+ },
+  "trappe-lac": { "x": 405, "y": 368
+ },
+  "trappe-rouage": { "x": 402, "y": 416
+ },
+  "trappe-ville": { "x": 674, "y": 416
+ },
+  "trappe-theatre": { "x": 402, "y": 416
+ },
+  "trappe-fosse": { "x": 703, "y": 416
+ },
+  "trappe-halte": { "x": 674, "y": 416
+ },
+  "trappe-mure": { "x": 404, "y": 416
  }
 },
  "foes": {

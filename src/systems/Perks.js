@@ -12,9 +12,10 @@ export function perk(effect) {
 }
 
 /** Points de couture : ceux qu'on a, ceux qui servent. */
-export const stitches = () => STITCHES + save.data.bosses.length + save.data.thread + save.data.trials.kept;
 export const stitched = () => save.data.sewn.reduce((n, id) => n + (TALISMANS[id]?.cost ?? 0), 0);
-export const fits = (id) => stitched() + TALISMANS[id].cost <= stitches();
+export const stitches = () => (save.data.pit ? stitched() : STITCHES + save.data.bosses.length + save.data.thread + save.data.trials.kept);
+/** Au fond du Puits, tout se coud : on ne compte plus. */
+export const fits = (id) => !!save.data.pit || stitched() + TALISMANS[id].cost <= stitches();
 
 /** Coud ou découd un talisman. Renvoie faux si la doublure est pleine. */
 export function sew(id) {

@@ -6,6 +6,7 @@ import { SPRITE_OVERRIDES } from './overrides.js';
 import { gear } from './outfit.js';
 import { soften } from '../core/viewport.js';
 import { ROOMS } from '../data/rooms/index.js';
+import { PIT_ROOMS } from '../data/pit/rooms.js';
 import { save } from '../core/save.js';
 import { mirror } from '../world/mirror.js';
 
@@ -49,7 +50,7 @@ export function settleRoom(scene, room) {
   for (const key of gear()) pin(scene.textures, key, SPRITES[key].sheet);
   for (const key of here.flatMap(casting)) animate(scene, key);
   const keep = new Set([...here.flatMap((r) => [...pictures(r), ...sceneryFiles(scenery(r))]), ...HOME_BACKDROPS]);
-  for (const other of Object.values(ROOMS)) {
+  for (const other of [...Object.values(ROOMS), ...Object.values(PIT_ROOMS)]) {
     if (here.includes(other)) continue;
     for (const key of [...pictures(other), ...sceneryFiles(scenery(other))]) if (!keep.has(key) && scene.textures.exists(key)) scene.textures.remove(key);
   }

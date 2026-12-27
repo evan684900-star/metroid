@@ -59,7 +59,7 @@ export class Decor {
     this.hung = [];           // lampes et lustres au bout de leur crochet
     for (const [type, x, y, options = {}] of room.props) this.#object(type, x, y, options);
     if (room.scatter) this.#scatter(room, terrain.grid);
-    if (!scene.dream && !room.upside) this.#stock(room, terrain.grid);
+    if ((!scene.dream || scene.dream.pit) && !room.upside) this.#stock(room, terrain.grid);
     for (const wall of room.walls) for (const w of wall.windows ?? []) this.#window(w);
     for (const [x, y, wide = 1, tall = 1] of room.shafts ?? []) this.#shaft(x * TILE, y * TILE, wide, tall, x, room.theme?.fog);
     this.#silhouettes(room);
