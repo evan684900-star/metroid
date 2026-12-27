@@ -7,15 +7,17 @@ import { WARDROBE } from '../data/wardrobe.js';
 export const Progress = {
   has: (id) => save.data.items.includes(id),
 
-  /** Range un trésor : { id, weapon }, { id, power }, { id, gain: 'vie' | 'echo' } ou { id, talisman }. */
-  collect({ id, weapon, power, gain, talisman }) {
+  /** Range un trésor : { id, weapon }, { id, power }, { id, gain: 'vie' | 'echo' }, { id, talisman }… Au Grand Mélange, aussi { wear: [rayon, pièce] } et { purse }, sans nom. */
+  collect({ id, weapon, power, gain, talisman, wear, purse }) {
     const { data } = save;
-    if (data.items.includes(id)) return;
-    data.items.push(id);
+    if (id && data.items.includes(id)) return;
+    if (id) data.items.push(id);
     if (weapon) this.arm(weapon);
     if (power && !data.abilities.includes(power)) data.abilities.push(power);
     if (talisman && !data.charms.includes(talisman)) data.charms.push(talisman);
     if (gain) data.vessels[gain]++;
+    if (wear) this.grant(...wear);
+    if (purse) { data.grelots += purse; bus.emit('purse', { total: data.grelots, change: purse }); }
     save.commit();
     bus.emit('equipment');
   },

@@ -122,6 +122,29 @@
       </div>
     </section>
 
+    <!-- Nouvelle partie : l'histoire, ou le Grand Mélange -->
+    <section class="screen panel" data-screen="mode" aria-label="Quelle partie ?" hidden>
+      <div class="box broad">
+        <h2>Quelle partie ?</h2>
+        <div class="parties modes"></div>
+        <nav><button type="button" data-back>Retour</button></nav>
+      </div>
+    </section>
+
+    <section class="screen panel" data-screen="seed" aria-label="Le Grand Mélange" hidden>
+      <div class="box wide">
+        <h2>Le Grand Mélange</h2>
+        <p>Chaque coffre, chaque autel, chaque éclat peut donner n’importe quoi. Un pouvoir, une arme, un talisman, un chapeau ridicule. On peut toujours aller au bout.</p>
+        <label class="seed">Ta graine<input type="text" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="none" enterkeyhint="go"></label>
+        <p class="note">La même graine donne le même mélange. Tape celle d’un ami pour jouer sa partie.</p>
+        <nav>
+          <button type="button" data-sow>Commencer</button>
+          <button type="button" data-again>Tirer une autre graine</button>
+          <button type="button" data-back>Retour</button>
+        </nav>
+      </div>
+    </section>
+
     <section class="screen panel" data-screen="transfer" aria-label="Emporter une partie" hidden>
       <div class="box wide">
         <h2></h2>
@@ -180,6 +203,7 @@
     <section class="screen folio" data-screen="charms" aria-label="Talismans" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="wardrobe" aria-label="Garde-robe" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="lore" aria-label="Mémoire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
+    <section class="screen folio" data-screen="bestiary" aria-label="Bestiaire" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <section class="screen folio" data-screen="feats" aria-label="Exploits" hidden><div class="shelf"></div><div class="page" role="status"></div></section>
     <header class="tabs notebook" hidden>
       <button type="button" class="flip" data-flip="-1" aria-label="Page précédente"></button>

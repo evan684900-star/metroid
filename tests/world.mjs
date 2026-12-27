@@ -6,6 +6,16 @@ import { ROOMS } from '../src/data/rooms/index.js';
 import { ART } from '../src/art/manifest.js';
 import { RoomGrid } from '../src/world/RoomGrid.js';
 import { explore, traps } from '../tools/monde/explorer.mjs';
+import { deal } from '../src/data/mix/shuffle.js';
+import { PLACES } from '../src/data/mix/places.js';
+import { prize } from '../src/data/mix/prizes.js';
+
+/** Le royaume tel que cette graine le mélange, lu par l'explorateur et non par la logique du tirage. */
+const mixed = (seed) => {
+  const { table } = deal(seed), hidden = new Set(PLACES.map((p) => p.id));
+  const swap = (r) => { if (!hidden.has(r.id)) return r; const { power, weapon } = prize(table[r.id]); return { ...r, power, weapon }; };
+  return Object.fromEntries(Object.entries(ROOMS).map(([id, room]) => [id, { ...room, relics: room.relics?.map(swap), ...(room.envers ? { envers: { ...room.envers, relics: room.envers.relics?.map(swap) } } : {}) }]));
+};
 
 const everything = () => {
   const all = [];
@@ -102,6 +112,10 @@ const QUESTIONS = {
     explore(ROOMS, { visited: (room, seen, have) => { if (!have.has('arme')) return; const t = traps(room, seen, have); if (t.length) stuck.add(`${room.id} avec [${[...have]}] : ${t.slice(0, 6).map((n) => `${n.x},${n.y}`).join(' ')}${t.length > 6 ? ` … (${t.length})` : ''}`); } });
     return [...stuck];
   },
+  ...Object.fromEntries(['tisane bancale 42', 'moufle têtue 17', 'girouette fêlée 88'].map((seed) => [`mélange « ${seed} » : tout est accessible`, () => {
+    const { found } = explore(mixed(seed)), missing = everything().filter((id) => !found.has(id));
+    return missing.length ? [`hors d'atteinte : ${missing.join(', ')}`] : [];
+  }])),
   ...Object.fromEntries(Object.entries(LOCKS).map(([power, { shut, open }]) => [`sans ${power}`, () => {
     // Les pouvoirs de l'acte II se jugent sans ceux de l'acte III, qui servent de raccourcis plus tard.
     const { found } = explore(ROOMS, { without: ['essor', 'suspens', 'braise', 'double'].includes(power) ? [power, 'fosse'] : ['glas', 'ricochet'].includes(power) ? [power, 'envers'] : [power] });

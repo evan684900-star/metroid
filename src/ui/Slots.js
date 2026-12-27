@@ -43,6 +43,7 @@ export class Slots {
     return h('article', {},
       h('button', { type: 'button', class: 'party', 'data-slot': slot, onclick: act(() => (mode === 'new' ? this.#replace(slot) : ui.actions.play(slot))) },
         h('small', {}, data.name ? `${NAMES[slot - 1]}, ${data.name}` : NAMES[slot - 1]), h('strong', {}, room.title),
+        data.mix ? h('span', { class: 'mended' }, `Grand Mélange, « ${data.mix.seed} »`) : null,
         h('span', {}, `${completion(data)} %, ${formatTime(data.playTime)}, ${plural(data.lanterns.length, 'lanterne')}`),
         broken ? h('span', { class: 'mended' }, 'Son sceau était brisé : voici la dernière version intacte.') : null,
         h('div', { class: 'tokens' }, ...data.weapons.map(badge), ...data.abilities.map(badge)),
@@ -53,7 +54,7 @@ export class Slots {
   }
 
   #replace(slot) {
-    this.ui.ask({ title: 'Tout recommencer ?', text: 'Cet emplacement contient déjà une partie. En commencer une nouvelle éteindra ses lanternes pour de bon.', no: 'Garder ma partie', yes: 'Effacer et recommencer' }, () => { pc?.keep(); this.ui.actions.begin(slot); });
+    this.ui.ask({ title: 'Tout recommencer ?', text: 'Cet emplacement contient déjà une partie. En commencer une nouvelle éteindra ses lanternes pour de bon.', no: 'Garder ma partie', yes: 'Effacer et recommencer' }, () => { this.ui.back(); this.ui.actions.begin(slot); });
   }
 
   #erase(slot) {

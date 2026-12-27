@@ -10,6 +10,7 @@ import { WEAPON_ORDER } from './weapons.js';
 import { ENCORES } from './treize/encores.js';
 import { WARDROBE } from './wardrobe.js';
 import { completion, explored } from './completion.js';
+import { pages } from './bestiary.js';
 
 const WORLD = Object.values(ROOMS).filter((r) => !r.past);
 const ACT = { un: ['gardien', 'reine', 'devoreur', 'silence', 'coeur'], deux: ['nourrice', 'horloger', 'allumeur', 'maitre-fil', 'hier'], trois: ['porion', 'terril', 'compagnie', 'colere'], quatre: ['grisou', 'mains', 'grand-silence'] };
@@ -27,6 +28,7 @@ export const FEATS = {
   trois: { chapter: 'route', sign: 'choeur', name: 'Quelqu’un frappe', text: 'Remonter jusqu’au clocher, et l’apaiser.', count: slain(ACT.trois) },
   quatre: { chapter: 'route', sign: 'canari', name: 'La porte ouverte', text: 'Traverser le Grand Silence.', count: slain(ACT.quatre) },
   quatorze: { chapter: 'route', sign: 'quatorze', name: 'La chanson entière', text: 'Ne laisser personne en bas.', secret: true, test: ({ data }) => data.ending === 'quatorze' },
+  melange: { chapter: 'route', sign: 'melange', name: 'Dans le désordre', text: 'Finir le premier acte au Grand Mélange.', count: (world) => (world.data.mix ? slain(ACT.un)(world) : [0, ACT.un.length]), gift: ['manteau', 'arlequin'] },
   // --- Les gardiens
   intact: { chapter: 'gardiens', sign: 'esquive', name: 'Pas une égratignure', text: 'Vaincre un gardien sans être touché.', on: 'guardian', test: ({ told }) => told.hits === 0 },
   cheveu: { chapter: 'gardiens', sign: 'sangsue', name: 'À un cheveu', text: 'Vaincre un gardien avec presque plus de vie.', on: 'guardian', test: ({ told }) => told.left <= 0.1 },
@@ -50,6 +52,7 @@ export const FEATS = {
   memoire: { chapter: 'recoins', sign: 'memoire', name: 'Quelqu’un s’en souvient', text: 'Ramasser tous les souvenirs.', count: held((r) => r.type === 'souvenir') },
   bocaux: { chapter: 'recoins', sign: 'berceuse', name: 'Les petites voix', text: 'Ouvrir tous les bocaux.', count: held((r) => r.type === 'bocal') },
   lampes: { chapter: 'recoins', sign: 'equipe', name: 'Le râtelier est complet', text: 'Rapporter toutes les lampes.', count: held((r) => r.type === 'lampe') },
+  bestiaire: { chapter: 'recoins', sign: 'bestiaire', name: 'Tout le monde est là', text: 'Remplir le bestiaire.', count: ({ data }) => pages(data), gift: ['manteau', 'naturaliste'] },
   murs: { chapter: 'recoins', sign: 'plume', name: 'Lu et approuvé', text: 'Lire toutes les inscriptions.', count: ({ data }) => [VERSES.filter((v) => data.inscriptions.includes(v.id)).length, VERSES.length] },
   elegant: { chapter: 'recoins', sign: 'habit', name: 'Tiré à quatre épingles', text: 'Porter une pièce de chaque rayon à la fois.', count: ({ data }) => { const slots = Object.keys(WARDROBE); return [slots.filter((s) => data.worn[s] && data.worn[s] !== WARDROBE[s].start).length, slots.length]; } },
   vaisselle: { chapter: 'recoins', sign: 'jarre', name: 'La vaisselle', text: 'Casser cent jarres, tonneaux ou caisses. Personne ne regarde.', count: some('casses', 100) },

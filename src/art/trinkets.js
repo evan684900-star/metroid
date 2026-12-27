@@ -37,6 +37,12 @@ export const bundle = () => draw([
   '..ollmlmmmmmddo.', '..olmmmmmdmmddo.', '.olmmmmmmmmmdddo', '.olmmdmmmmmmdddo', '.olmmmmmmmdmdddo', '..odmmmmmmmdddo.', '...oooooooooooo.',
 ].map((r) => r.padEnd(16, '.')), { o: 0x1c0a18, d: 0x5a1c34, m: 0x9a3448, l: 0xe07a5c });
 
+/** Un paquet de Dame Mitaine : papier bleu, ruban, et sûrement quelque chose de ridicule dedans. */
+export const parcel = () => draw([
+  '....oo...oo.....', '...orro.orro....', '...ororororo....', '....orrrrro.....', '..oooooroooooo..', '.obbbbbrrbbbbdo.', '.obllbbrrbbbbdo.', '.obbbbbrrbbbddo.',
+  '.orrrrrrrrrrrro.', '.oddddorroddddo.', '.obbbbbrrbbbddo.', '.oblbbbrrbbbddo.', '.obbbbbrrbbdddo.', '.obbbbdrrddddDo.', '..oooooooooooo..',
+], { o: 0x120e26, b: 0x4a5fa8, l: 0x8aa4e0, d: 0x33427c, D: 0x26305e, r: 0xffc45a });
+
 // --- Sillages : blancs, teintés au vol --------------------------------------------------
 const W = { w: 0xffffff, g: 0xb8b8c0, d: 0x707080 };
 const SHAPES = {

@@ -8,7 +8,7 @@ qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 cinq boss, deux fins. *La Treizième Heure* : cinq régions, quatre pouvoirs, cinq gardiens. *Là-haut* :
 quatre régions, trois pouvoirs, quatre gardiens. *La chanson entière* : trois régions, deux pouvoirs, trois
 gardiens et treize lampes à retrouver. Autour : une marchande, treize armes, quatre pouvoirs cachés, une quarantaine de talismans, une
-garde-robe de plus de cent pièces, un carnet, trois parties sauvegardées et des commandes réglables. La
+garde-robe de plus de cent pièces, un carnet et son bestiaire, un mode où tout change de place, trois parties sauvegardées et des commandes réglables. La
 version PC a ses propres lumières et se met à jour toute seule : voir [docs/PC.md](docs/PC.md). Reste la
 revue des modèles.
 
@@ -91,6 +91,10 @@ La partie s'enregistre toute seule dans le navigateur (`localStorage`) : aux lan
 au calme et en fermant la page. On reprend à l'endroit exact. Il y a **trois parties** ; « Emporter »
 en donne le texte, à coller sur un autre appareil.
 
+En commençant une partie, on choisit **l'histoire** ou **le Grand Mélange** : dans le second, chaque cachette
+peut donner n'importe quoi (pouvoir, arme, talisman, vêtement, grelots), et la partie reste toujours
+finissable. La même graine donne la même partie, chez n'importe qui.
+
 Les options règlent la difficulté, les conseils, la taille du texte, le volume général, la musique,
 les effets sonores, le plein écran, la finesse de l'image, les lumières, les particules, les
 secousses, la luminosité et le compteur d'images.
@@ -112,6 +116,8 @@ src/data/           tout l'équilibrage : Eon, armes, pouvoirs, ennemis, difficu
   treize/             l'acte II : ennemis, gardiens, rencontres, courrier, petites voix
   saga/               les actes III et IV : ennemis, gardiens, rencontres, jetons, lampes
   talismans.js, wardrobe.js, dyes.js   ce que vend Dame Mitaine
+  mix/                le Grand Mélange : cachettes, lots, tirage, et la logique qui le garde finissable
+  bestiary.js         ce qu'on sait de chaque créature et de chaque gardien
 src/entities/       ce qui agit dans le monde
   player/             Eon : déplacements, armes, vie et Echo, pouvoirs
   foes/               ennemis et projectiles
@@ -142,12 +148,13 @@ npm test               # le robot joue tout le jeu dans un vrai navigateur
 npm test -- gardien    # un ou plusieurs scénarios seulement
 npm run test:hasard    # un somnambule appuie sur tout, partout, en accéléré
 npm run test:triche    # un tricheur essaie la console F12 et les sauvegardes, sur la version en ligne
+node tools/monde/portee.mjs    # tout ce qui se ramasse est-il à portée de main ?
 node tests/sons.mjs    # chaque bruit demandé existe-t-il ?
 ```
 
 Le robot demande Playwright et Chromium. Ses scénarios sont rangés par thème dans
 `tests/scenarios` : `ruines`, `reliquaire`, `combat`, `regions`, `boss`, `heures` (l'acte II), `saga` (III et IV), `menus`,
-`marchand`, `telephone`, `ordinateur`. `SHOTS=dossier npm test` garde des images, et
+`marchand`, `telephone`, `ordinateur`, `melange` (le Grand Mélange et le bestiaire). `SHOTS=dossier npm test` garde des images, et
 `JEU=dossier npm test` joue une version préparée par `node tools/site.mjs dossier --atelier`.
 
 ## Images et sons

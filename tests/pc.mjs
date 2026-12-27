@@ -49,6 +49,8 @@ try {
   await hit(0); await page.waitForTimeout(500);
   check('le menu propose de quitter', await at() === 'menu' && await page.locator('[data-leave]').isVisible());
   if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, '60-pc-menu.png') });
+  await hit(0); await page.waitForTimeout(500);
+  check('la croix ouvre le choix de la partie', await page.evaluate(() => netherion.ui.current) === 'mode');
   await hit(0); await page.waitForFunction(() => netherion.flow.state === 'intro', null, { timeout: 15000 });
   check('la croix lance une nouvelle partie', true);
   for (let i = 0; i < 40 && await page.evaluate(() => netherion.flow.state !== 'playing' || netherion.ui.cinema); i++) await hit(0, 700);

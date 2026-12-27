@@ -17,6 +17,8 @@ async debut() {
   await shot(page, '02-options');
   await page.keyboard.press('Escape');
   await page.locator('[data-action=newGame]').click();
+  check('on choisit sa partie', await page.locator('[data-screen=mode]').isVisible());
+  await page.locator('[data-mode=histoire]').click();
   await page.waitForTimeout(900);
   await waitState(page, 'intro');
   const spoken = await page.waitForFunction(() => document.querySelector('.subtitle.show')?.textContent.length > 5, null, { timeout: 8000 }).catch(() => null);

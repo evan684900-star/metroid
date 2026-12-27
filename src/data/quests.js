@@ -12,6 +12,8 @@ import { late, known, listed, isLate, letters, rank, reached } from './acts.js';
 import { VOICES } from './treize/voices.js';
 import { MAIL, MAIL_ORDER } from './treize/mail.js';
 import { ENCORES } from './treize/encores.js';
+import { Mix } from '../systems/Mix.js';
+import { PLACES } from './mix/places.js';
 import { CHAMPIONS, CHAMPION_IDS, fallen, met } from './champions.js';
 
 export const RELICS = Object.values(ROOMS).flatMap((r) => [...(r.relics ?? []), ...(r.envers?.relics ?? [])].map((x) => ({ ...x, room: r, late: x.late ?? (isLate(r) || x.type === 'bocal' || (x.type === 'lampe' && 4)) })))
@@ -76,6 +78,12 @@ const QUESTS = [
     when: () => reached(4),
     steps: () => trail(WHOLE),
     over: () => !!save.data.flags.quatorze,
+  },
+  {
+    id: 'melange', title: 'Le Grand Mélange', get hook() { return `Tout a changé de place. Pour qu’un ami joue exactement la même partie, donne-lui ta graine : « ${save.data.mix.seed} ».`; },
+    when: () => !!save.data.mix,
+    steps: () => visited().map((r) => { const count = tally(PLACES.filter((p) => (p.room.past ?? p.room.id) === r.id), (p) => Mix.emptied(p.id)); return { text: `Cachettes vidées, ${r.title}`, count, done: count[0] === count[1] }; }).filter((s) => s.count[1]),
+    count: () => tally(PLACES, (p) => Mix.emptied(p.id)),
   },
   {
     id: 'lampes', title: 'Tant qu’il en manque une', loud: true, hook: 'Treize personnes ont marché dans le noir en se tenant par la manche. Chacune a laissé sa lampe quelque part dans le royaume. Il faut les anciens pouvoirs, et les nouveaux.',
@@ -175,7 +183,7 @@ const QUESTS = [
   {
     id: 'lames', title: 'Les lames perdues', loud: true, hook: 'Des armes ont survécu au royaume. Aucune n’est restée au même endroit.',
     when: () => save.data.weapons.length > 0,
-    steps: () => listed(FOUND, WEAPONS).map((id) => { const mine = save.data.weapons.includes(id); return { text: mine ? `${WEAPONS[id].name}, à toi.` : WHERE[id], done: mine }; }),
+    steps: () => listed(FOUND, WEAPONS).map((id) => { const mine = save.data.weapons.includes(id); return { text: mine ? `${WEAPONS[id].name}, à toi.` : save.data.mix ? 'Une lame a changé de cachette.' : WHERE[id], done: mine }; }),
   },
   {
     id: 'doublure', title: 'Tout ce qui tient dans une doublure', hook: 'Des sorts minuscules, cousus à l’envers du manteau. Dame Mitaine en vend, le royaume en cache.',

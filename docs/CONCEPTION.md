@@ -83,6 +83,8 @@ pardonne un peu plus les sauts en retard (`touchEase`).
   autre appareil. C'est ainsi qu'on passe de la version navigateur à la version PC.
 - La partie s'écrit aux lanternes, en ouvrant un menu, toutes les 20 secondes au calme et en fermant
   la page. On reprend **là où l'on était**, debout sur un sol sûr ; mourir ramène à la lanterne.
+- **Le bestiaire** (`src/data/bestiary.js`) : une page par créature croisée, champion ou gardien. L'image est vivante. Le
+  point faible ne se lit qu'après en avoir battu un ; les gardiens, eux, le disent tout de suite.
 - Les touches se changent dans Options, Commandes : deux par action. Une touche prise change de
   main, et rien ne peut rester sans commande.
 
@@ -305,10 +307,19 @@ tant qu'on ne s'approche pas, et chacun se bat d'une façon qui n'est qu'à lui 
 - **le renversé** (Envers), un sablier qui change de plafond quand son sable est écoulé.
 
 ## Rejouer
-- **Les exploits** (`src/data/feats.js`) : trente-sept, comptés pour le joueur et non pour une partie
-  (`src/core/records.js`) ; effacer une partie ne les efface pas. Quatre donnent une parure.
+- **Les exploits** (`src/data/feats.js`) : trente-neuf, comptés pour le joueur et non pour une partie
+  (`src/core/records.js`) ; effacer une partie ne les efface pas. Six donnent une parure.
 - **La Longue Nuit** (`src/systems/Nights.js`) : tous les gardiens déjà vaincus, à la file, avec un peu de vie rendue
   entre deux. C'est un rêve : la partie ne bouge pas. **La Nuit noire** refait la même en plus dur.
+- **Le Grand Mélange** (`src/data/mix/`, `src/systems/Mix.js`) : se choisit en commençant une partie. Une graine, et le contenu
+  des 193 cachettes change de place : pouvoirs, armes, talismans, objets, éclats, vêtements, bourses.
+  - `places.js` : les cachettes. Un souvenir ou un bocal garde ce qu'il raconte et cache une surprise **en plus**.
+  - `prizes.js` : les lots. `shuffle.js` bat les cartes : chaque pouvoir qui ouvre un chemin est posé là où l'on va sans lui.
+  - `logic.js` : pour chaque cachette, les plus petits jeux de pouvoirs qui y mènent. Écrit par `node tools/monde/logique.mjs`
+    (une vingtaine de minutes). **À refaire dès qu'une salle change** : `npm run test:monde -- mélange` dit si elle ment.
+  - La première lanterne du Seuil brûle dès le départ : si l'on tombe là d'où ces pouvoirs-là ne remontent pas, la carte ramène.
+  - Dans la sauvegarde, `@id` veut dire « cachette vidée », et `id` tout seul « Eon a la chose ».
+  - Le fil rouge (`lead.js`) nomme la région où chercher, jamais l'endroit. Un double devient des grelots.
 - **Le chrono** (options) : le temps de la partie, et l'écart avec son meilleur passage à chaque gardien.
 
 ## Se soigner

@@ -4,6 +4,7 @@ import { input } from '../core/input.js';
 import { save } from '../core/save.js';
 import { pc } from '../core/platform.js';
 import { wait } from '../ui/dom.js';
+import { deal } from '../data/mix/shuffle.js';
 import { Nights } from '../systems/Nights.js';
 
 /** Enchaînement des écrans : titre → menu → ouverture → jeu → pause → fin du chapitre. */
@@ -17,9 +18,11 @@ export class Flow {
     ui.actions = {
       start: () => this.showMenu(),
       continueGame: () => { if (save.last) this.play(save.last); },
-      newGame: () => (save.any ? this.#choose('new') : this.newGame(1)),
+      newGame: () => (save.any ? this.#choose('new') : ui.fresh.ask(1)),
       loadGame: () => this.#choose('load'),
-      begin: (slot) => this.newGame(slot),
+      begin: (slot) => ui.fresh.ask(slot),
+      newStory: (slot) => this.newGame(slot),
+      newMix: (slot, seed) => this.newGame(slot, deal(seed)),
       play: (slot) => this.play(slot),
       resume: () => this.resume(),
       voyage: (goal) => { this.resume(); bus.emit('voyage', goal); },
@@ -77,10 +80,11 @@ export class Flow {
 
   #choose(mode) { this.ui.slots.mode = mode; this.ui.open('slots'); }
 
-  /** Nouvelle partie : la cinématique d'ouverture, puis le réveil d'Eon. */
-  newGame(slot) {
+  /** Nouvelle partie : la cinématique d'ouverture, puis le réveil d'Eon. `mix` : un tirage du Grand Mélange. */
+  newGame(slot, mix = null) {
     return this.#transition(() => {
-      save.reset(slot);
+      pc?.keep();                              // sur PC, une copie de ce qu'il y avait là
+      save.reset(slot, mix);
       this.ui.close();
       this.scenes.stop('Title');
       this.scenes.start('Intro');

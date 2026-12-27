@@ -5,7 +5,7 @@ import { SPRITE_OVERRIDES } from '../art/overrides.js';
 import * as fx from '../art/fx.js';
 import * as hours from '../art/fx-heures.js';
 import * as saga from '../art/fx-saga.js';
-import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, trinket, airBlade } from '../art/trinkets.js';
+import { BELL_SIZES, SHAPE_NAMES, bellSheet, bundle, parcel, trinket, airBlade } from '../art/trinkets.js';
 import { ARMORY } from '../art/armory.js';
 import { canvas } from '../art/pixels.js';
 import { loadMagic, HANDY, spellOf } from '../art/magie.js';
@@ -98,6 +98,7 @@ export class BootScene extends Phaser.Scene {
     add('mote-vie', fx.mote([0xffffff, 0xffc9b0, 0xec5a50, 0x851d35]));
     for (const [kind, size] of Object.entries(BELL_SIZES)) add(`grelot-${kind}`, bellSheet(kind), size);
     add('baluchon', bundle());
+    add('paquet', parcel());
     add('lame-air', airBlade());
     for (const [key, [draw, size]] of Object.entries(ARMORY)) add(key, draw(), size);
     for (const shape of SHAPE_NAMES) add(`sillage-${shape}`, trinket(shape));

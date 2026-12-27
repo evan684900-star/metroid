@@ -3,13 +3,12 @@
 import { Curtain } from './Curtain.js';
 import { DEPTH, TILE } from '../data/constants.js';
 import { WEAPONS } from '../data/weapons.js';
-import { POWERS } from '../data/powers.js';
-import { WELCOME, OBJECTS, CHARMS, KEEPERS, KEEPER_ORDER } from '../data/story.js';
+import { WELCOME, KEEPERS, KEEPER_ORDER } from '../data/story.js';
 import { letters } from '../data/acts.js';
 import { spell } from './hours.js';
 import { place } from '../art/kit.js';
-import { charmImage } from '../art/charms.js';
-import { TALISMANS } from '../data/talismans.js';
+import { picture } from '../art/charms.js';
+import { cardOf, pictureOf } from './finds.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { Choir } from '../life/Choir.js';
@@ -101,8 +100,9 @@ export const drawSword = (s, relic) => async (d) => {
   effects.sparks.emitParticleAt(relic.x, relic.y - 26, 40);
   effects.ring(relic.x, relic.y - 30, 'glow-warm', 2.2);
   effects.spell('colonne', relic.x, relic.y, 'or', { scale: 1.5 });
-  await present(s, d, 'epee-plantee', {
-    icon: 'epee', title: WEAPONS.epee.name, text: 'Elle a oublié ton nom. Tes mains, non.',
+  const { weapon } = relic.data;
+  await present(s, d, weapon === 'epee' ? 'epee-plantee' : relic.icon, {
+    icon: weapon, title: WEAPONS[weapon].name, text: weapon === 'epee' ? 'Elle a oublié ton nom. Tes mains, non.' : WEAPONS[weapon].text,
     keys: [['attack', 'Frapper, jusqu’à trois fois'], ['up+attack', 'Vers le haut'], ['down+attack', 'En l’air : rebondir sur l’ennemi'], ['attack…', 'Coup chargé'], ['run!', 'Esquiver']],
   });
   await d.to(rig.cine, { mix: 0 }, 0.7);
@@ -111,7 +111,7 @@ export const drawSword = (s, relic) => async (d) => {
 
 /** Un pouvoir se donne, ou une lettre. */
 export const receive = (s, relic) => async (d) => {
-  const { player, rig, effects } = s, { power: id, charm, object } = relic.data, gift = id ? POWERS[id] : charm ? CHARMS[charm] : OBJECTS[object];
+  const { player, rig, effects } = s, { object, gain } = relic.data;
   Object.assign(rig.cine, { x: relic.x, y: relic.y - 50, mix: 0 });
   const camera = d.to(rig.cine, { mix: 1 }, 1.3);
   await stand(s, d, relic.x + (player.x > relic.x ? 33 : -33), player.x > relic.x ? -1 : 1);
@@ -135,26 +135,8 @@ export const receive = (s, relic) => async (d) => {
   effects.wisps.emitParticleAt(player.x, player.y - 28, 40);
   rig.shake(2, 0.4);
   audio.duck(6, 0.25);
-  const keys = {
-    onde: [['onde', 'Lancer l’onde'], ['interact…', 'Changer l’Echo en vie, même en combat']],
-    gerbe: [['up+onde', 'Lancer l’onde vers le ciel']],
-    glas: [['down+onde', 'En l’air : tomber comme une cloche']],
-    faille: [['down+griffe', 'Laisser une déchirure'], ['down+griffe', 'Y revenir, d’un trait']],
-    ricochet: [['interact…', 'Viser, en l’air'], ['up', 'Choisir où partir, et lâcher']],
-    dash: [['run!', 'Filer droit devant, au sol ou en l’air']],
-    saut: [['jump', 'Encore une fois, en l’air']],
-    griffe: [['griffe', 'Déchirer']],
-    vision: [['vision', 'Se souvenir']],
-    essor: [['jump…', 'Garder le saut appuyé, en tombant']],
-    suspens: [['suspens', 'Retenir le temps']],
-    double: [['double', 'Commencer la scène'], ['double', 'La couper, et la rejouer à deux']],
-    filin: [['interact', 'Près d’un anneau : s’accrocher'], ['jump', 'Se lâcher, dans l’élan']],
-    plongee: [['run!', 'Contre le schiste : plonger dedans']],
-    autrefois: [['bascule', 'Changer d’époque']],
-    canari: [['canari', 'L’envoyer devant'], ['canari', 'Le rappeler']],
-    envers: [['bascule', 'Mettre le monde à l’envers']],
-  }[id];
-  await present(s, d, null, { icon: id ?? gift.icon ?? relic.icon, title: gift.name, text: gift.text, keys });
+  await present(s, d, null, cardOf(relic.data));
+  if (gain) player.vitals.fill();
   const keeper = KEEPER_ORDER.find((k) => KEEPERS[k].letter === object);
   if (keeper) await d.say(KEEPERS[keeper].found, 3.4);
   if (keeper && letters().length === 4) await spell(s, d);
@@ -164,7 +146,7 @@ export const receive = (s, relic) => async (d) => {
 
 /** Un coffre s'ouvre. */
 export const openChest = (s, relic) => async (d) => {
-  const { player, rig, effects } = s, { weapon, gain, object, talisman } = relic.data, charm = TALISMANS[talisman];
+  const { player, rig, effects } = s, { gain } = relic.data;
   Object.assign(rig.cine, { x: relic.x, y: relic.y - 34, mix: 0 });
   const camera = d.to(rig.cine, { mix: 0.8 }, 0.9);
   const side = player.x > relic.x ? 1 : -1;
@@ -175,15 +157,22 @@ export const openChest = (s, relic) => async (d) => {
   d.sound('coffre');
   effects.sparks.emitParticleAt(relic.x, relic.y - 16, 22);
   await camera;
-  const w = WEAPONS[weapon];
-  await present(s, d, relic.icon, w
-    ? { icon: weapon, title: w.name, text: w.text, keys: [['swap', 'Changer d’arme'], ...(save.data.weapons.length > 1 ? [['swap', 'En plein enchaînement : elle arrive déjà lancée']] : [])] }
-    : charm ? { icon: talisman, title: charm.name, text: `${charm.text} ${charm.does}.`, keys: [['bag', 'Le coudre dans ton manteau']] }
-    : object ? { icon: relic.icon, title: OBJECTS[object].name, text: OBJECTS[object].text }
-      : gain === 'vie' ? { icon: 'eclat-vie', title: 'Éclat de vie', text: 'Quelqu’un l’avait mis de côté pour toi. Ta vie maximale augmente.' }
-      : { icon: 'eclat-echo', title: 'Éclat d’Echo', text: 'Il chante encore un peu. Ton Echo maximal augmente.' });
+  await present(s, d, relic.icon, cardOf(relic.data));
   if (gain) player.vitals.fill();
   await d.to(rig.cine, { mix: 0 }, 0.6);
+  release(s);
+};
+
+/** Une trouvaille ramassée au vol, et qui mérite qu'on s'arrête une fois retombé. */
+export const unveil = (s, found) => async (d) => {
+  const { player, rig, effects } = s;
+  player.script = {};
+  Object.assign(rig.cine, { x: player.x, y: player.y - 40, mix: 0 });
+  d.to(rig.cine, { mix: 0.8 }, 0.7);
+  effects.spell('sceau', player.x, player.y - 28, found.power ? 'echo' : 'or', { scale: 1.7, back: true });
+  audio.duck(5, 0.3);
+  await present(s, d, pictureOf(found), cardOf(found));
+  await d.to(rig.cine, { mix: 0 }, 0.5);
   release(s);
 };
 
@@ -191,7 +180,7 @@ export const openChest = (s, relic) => async (d) => {
 export async function present(s, d, key, card) {
   const { player } = s;
   player.pose = 'receive';
-  const held = key && (key.startsWith('talisman-') ? charmImage(s, key.slice(9), player.x, player.y - 58, DEPTH.fx) : place(s, key, player.x, player.y - 58, DEPTH.fx));
+  const held = key && picture(s, key, player.x, player.y - 58, DEPTH.fx);
   if (held) held.setAlpha(0);
   d.sound('relique');
   if (held) await d.run(0.5, (t) => held.setAlpha(t).setY(player.y - 50 - 10 * t));

@@ -14,10 +14,10 @@ export const reached = (mark, data = save.data) => act(data) >= rank(mark);
 /** La treizième heure a-t-elle sonné ? */
 export const late = (data = save.data) => act(data) >= 2;
 export const letters = (data = save.data) => LETTERS.filter((id) => data.items.includes(id));
-/** Une liste, sans ce que l'histoire cache encore. */
-export const known = (list, data = save.data) => list.filter((x) => reached(x.late, data));
+/** Une liste, sans ce que l'histoire cache encore. Au Grand Mélange, tout peut arriver dès le début : rien n'est caché. */
+export const known = (list, data = save.data) => (data.mix ? list : list.filter((x) => reached(x.late, data)));
 /** Même chose pour des identifiants rangés dans une table. */
-export const listed = (order, table, data = save.data) => order.filter((id) => reached(table[id].late, data));
+export const listed = (order, table, data = save.data) => (data.mix ? order : order.filter((id) => reached(table[id].late, data)));
 /** L'acte d'où vient une salle, ou faux si elle a toujours été là. */
 export const isLate = (room) => LATE[room.id] ?? false;
 /** Nombre de pièces d'une salle : celles qu'un acte ajoute ne comptent qu'une fois l'acte commencé. */

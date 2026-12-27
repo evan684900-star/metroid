@@ -19,6 +19,7 @@ import { Chrono } from './Chrono.js';
 import { FeatToast } from './FeatToast.js';
 import { NightResult } from './NightResult.js';
 import { Slots } from './Slots.js';
+import { NewGame } from './NewGame.js';
 import { Download, Updates } from './Edition.js';
 import { Navigator } from './Navigator.js';
 import { Notebook, NOTEBOOK } from './notebook/Notebook.js';
@@ -26,7 +27,7 @@ import { ShopScreen } from './shop/ShopScreen.js';
 import { capOf } from './caps.js';
 import { h, icon, wait, formatTime, plural } from './dom.js';
 
-const PANELS = ['options', 'confirm', 'slots', 'transfer', 'copies', 'download', 'updates', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
+const PANELS = ['options', 'confirm', 'slots', 'mode', 'seed', 'transfer', 'copies', 'download', 'updates', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
 const ENDINGS = {
   chanter: { title: 'Le royaume s’éveille', text: 'Nétherion chante de nouveau. Un peu faux, un peu trop fort. Personne ne s’en plaint.' },
   taire: { title: 'Le roi se tait', text: 'Tout est calme. Tout en bas, quelqu’un répète un prénom pour ne pas l’oublier.' },
@@ -53,6 +54,7 @@ export class UI {
     this.pads = new TouchControls(this.$('.hud'));
     this.options = new Options(this.screens.get('options'), this.touch, this);
     this.slots = new Slots(this.screens.get('slots'), this.screens.get('transfer'), this.screens.get('copies'), this);
+    this.fresh = new NewGame(this.screens.get('mode'), this.screens.get('seed'), this);
     this.notebook = new Notebook(this.screens, this.$('.tabs.notebook'), (name) => this.open(name), () => this.eon(), (goal) => this.actions.voyage(goal), (kind) => this.actions.night(kind));
     this.shop = new ShopScreen(this.screens.get('shop'), this.$('.tabs.shop'));
     this.film = new Cinema(root, () => this.locked || !!this.current || this.talk.on);

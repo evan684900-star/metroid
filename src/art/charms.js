@@ -1,5 +1,9 @@
 // Les talismans posés dans le monde : leur emblème, le même que dans le carnet.
 import { emblem, EMBLEM } from './emblems.js';
+import { place } from './kit.js';
+
+/** L'image d'une trouvaille, talisman ou objet du décor. */
+export const picture = (scene, key, x, y, depth) => (key.startsWith('talisman-') ? charmImage(scene, key.slice(9), x, y, depth) : place(scene, key, x, y, depth));
 
 /** Image du talisman `id`, centrée sur (x, y). */
 export function charmImage(scene, id, x, y, depth) {

@@ -5,6 +5,16 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.9.0', title: 'Le Grand Mélange',
+    news: [
+      'Le Grand Mélange : une nouvelle façon de jouer, à choisir en commençant une partie. Coffres, autels, éclats, bocaux : n’importe quoi peut contenir n’importe quoi. Un pouvoir, une arme, un talisman, un chapeau. Et on peut toujours aller au bout.',
+      'Chaque mélange a sa graine, quelques mots à retenir. Donnez-la à un ami : il jouera exactement la même partie que vous.',
+      'Le bestiaire : une page de plus dans le carnet. Tous ceux que vous croisez y bougent, avec leur histoire, ce qui les trahit, et combien vous en avez vaincu.',
+      'Deux exploits, et deux manteaux à gagner : celui d’Arlequin et celui du naturaliste.',
+      'Corrigé : huit souvenirs flottaient au-dessus du vide, et personne ne pouvait les ramasser. Ils s’attrapent maintenant au vol, et se racontent à l’atterrissage. Les cent pour cent sont enfin possibles.',
+    ],
+  },
+  {
     version: '4.8.1', title: 'Le treizième coup',
     news: [
       'La Rivelaine tient sa promesse : elle repousse moins, et son coup chargé rattrape l’ennemi pour faire éclater toutes ses fêlures.',

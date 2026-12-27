@@ -19,16 +19,18 @@ import { Lantern } from '../entities/props/Lantern.js';
 import { GreatDoor } from '../entities/props/GreatDoor.js';
 import { Person } from '../entities/people/Person.js';
 import { Progress } from './Progress.js';
+import { Mix } from './Mix.js';
 import { Nights } from './Nights.js';
 import { records } from '../core/records.js';
 import { Purse } from './Purse.js';
 import { forgetBroken } from '../world/Breakables.js';
 import * as films from '../cinema/cutscenes.js';
+import { lineOf } from '../cinema/finds.js';
 import * as tales from '../cinema/tales.js';
 import * as hours from '../cinema/hours.js';
 import * as saga from '../cinema/saga.js';
 
-const NIGHT = [3, 5, 14];
+const NIGHT = [3, 5, 14], BREATH = 3200;      // le temps de lire une petite voix avant ce qu'elle cachait
 /** Quelque chose s'est passé : un gardien tombé, un objet trouvé, une conversation finie. */
 const passed = (id) => beaten(id) || has(id) || save.data.talks.includes(id);
 
@@ -46,6 +48,7 @@ export class Story {
     this.racks = (room.racks ?? []).filter((r) => reached(r.late)).map((r) => new Rack(scene, r));
     const seat = room.throne ?? room.return;
     this.throne = seat ? new Throne(scene, seat, { drawn: !!room.throne }) : null;
+    this.wonders = [];                       // ramassé en l'air, à montrer une fois les pieds au sol
     for (const p of this.people) if (p.dock && !save.data.docks.includes(p.dock)) p.far = true;      // quai encore inconnu
   }
 
@@ -95,6 +98,7 @@ export class Story {
     if (shard) { this.#gather(shard); return; }
     const exit = this.#exit(player);
     if (exit) { this.#leave(exit); return; }
+    if (this.wonders.length && this.#marvel(player, time)) return;
     if (!player.grounded || player.movement.busy) return;
     this.#lanterns(player);
     if (this.door) this.#door(player);
@@ -155,10 +159,10 @@ export class Story {
   // --- Trésors ------------------------------------------------------------------------
 
   async #claim(relic) {
-    Progress.collect(relic.data);
-    const { player } = this.scene, { type, weapon, id } = relic.data;
+    relic.data = Mix.open(relic.data);
+    const { player } = this.scene, { type, weapon, id, extra } = relic.data;
     if (weapon) this.scene.arm(weapon);              // ses images arrivent pendant la scène
-    if (type === 'souvenir') { await this.film(tales.remember, relic, MEMORIES[id]); return; }
+    if (type === 'souvenir') { await this.film(tales.remember, relic, MEMORIES[id]); if (extra) await this.#unveil(extra); return; }
     if (type === 'lampe') { await this.film(saga.founder, relic, LAMPS[id], LAMP_IDS.filter(has).length); return; }
     if (relic.data.object === 'aube') { await this.#awaken(relic); return; }
     await this.film({ rocher: films.drawSword, autel: films.receive, coffre: films.openChest }[type], relic);
@@ -174,12 +178,51 @@ export class Story {
     this.#close('aube');
   }
 
+  /** Grand Mélange : ce qui n'attendait ni dans un coffre ni sur un autel. */
+  async #unveil(found) {
+    const { player } = this.scene, { weapon, gain } = found;
+    if (weapon) this.scene.arm(weapon);
+    await this.film(films.unveil, found);
+    if (weapon) player.arsenal.equip(weapon);
+    if (gain) player.vitals.fill();
+    player.vitals.tell();
+  }
+
+  /** Montre la prochaine trouvaille quand c'est le moment ; vrai si une scène commence. */
+  #marvel(player, time) {
+    const { found, grand, memory } = this.wonders[0];
+    this.wonders[0].at ??= time + (grand ? 0 : this.wonders[0].after);
+    if (time < this.wonders[0].at || (grand && (!player.grounded || player.movement.busy || this.#threatened() || this.scene.arena?.fighting))) return false;
+    this.wonders.shift();
+    if (memory) { this.#relive(player, memory, found); return true; }
+    if (grand) { this.#unveil(found); return true; }
+    if (found.gain) player.vitals.fill();
+    player.vitals.tell();
+    bus.emit('message', { text: lineOf(found), seconds: 3.6 });
+    return false;
+  }
+
+  /** Un souvenir pris en plein saut : il se raconte à l'atterrissage, juste devant lui. */
+  async #relive(player, id, extra) {
+    await this.film(tales.remember, { x: player.x + player.facing * 16, y: player.y - 25, ground: player.y, empty() {} }, MEMORIES[id]);
+    if (extra) await this.#unveil(extra);
+  }
+
   #gather(shard) {
-    const { effects, player } = this.scene, { gain, type, id } = shard.data;
-    Progress.collect(shard.data);
+    const data = shard.data = Mix.open(shard.data);
+    const { effects, player } = this.scene, { gain, type, id, place, extra } = data;
     shard.empty();
+    // Une arme, un pouvoir ou un objet, ça se regarde ; le reste tient en une ligne.
+    if (place && type !== 'souvenir') { const found = extra ?? data; this.wonders.push({ found, grand: !!(found.weapon || found.power || found.object), after: extra ? BREATH : 0 }); }
+    if (type === 'souvenir') { this.wonders.push({ found: extra, memory: id, grand: true }); effects.ring(shard.x, shard.y, 'glow-warm', 1.4); effects.sparks.emitParticleAt(shard.x, shard.y, 26); audio.play('vision'); return; }
     if (type === 'bocal') { this.#sing(shard, id); return; }
     if (type === 'jeton') { this.#token(shard, id); return; }
+    if (place) {
+      effects.ring(shard.x, shard.y, 'glow-warm');
+      effects.sparks.emitParticleAt(shard.x, shard.y, 26);
+      audio.play('cristal');
+      return;
+    }
     player.vitals.fill();
     effects.ring(shard.x, shard.y, gain === 'vie' ? 'glow-warm' : 'glow-cold');
     effects.sparks.emitParticleAt(shard.x, shard.y, 26);
@@ -393,7 +436,7 @@ export class Story {
 
   #close(ending) {
     const { playTime, kills, deaths, items, explored } = save.data;
-    bus.emit('chapter-end', { ending, playTime, kills, deaths, items: items.length, explored });
+    bus.emit('chapter-end', { ending, playTime, kills, deaths, items: Mix.count(save.data), explored });
   }
 
   /** Reprend l'exploration à la dernière lanterne après l'écran de fin. */

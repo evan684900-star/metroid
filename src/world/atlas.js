@@ -6,6 +6,7 @@ import { POWER_OF } from '../data/barred.js';
 import { explored } from '../data/completion.js';
 import { late, letters, pieces } from '../data/acts.js';
 import { perk } from '../systems/Perks.js';
+import { Mix } from '../systems/Mix.js';
 import { RoomGrid, PLATFORM } from './RoomGrid.js';
 
 // [vide, eau, contour]
@@ -59,7 +60,7 @@ export function survey() {
       // Un voile ou un mur du passé ne s'ouvre jamais pour de bon : une fois le pouvoir en poche, ce n'est plus une serrure.
       if (!(can && (b.hold || ['voile', 'mur', 'hachoir'].includes(b.type)))) mark('lock', b.x + b.w / 2, b.y - b.h / 2, { w: b.w, h: b.h, power, can });
     }
-    for (const r of room.relics ?? []) if (!data.items.includes(r.id) && !r.after && (r.type !== 'bocal' || late()) && (nose || known(room, r.x, r.y))) mark('tresor', r.x, r.y - 1);
+    for (const r of room.relics ?? []) if (!Mix.emptied(r.id, data) && !r.after && (r.type !== 'bocal' || late()) && (nose || known(room, r.x, r.y))) mark('tresor', r.x, r.y - 1);
     for (const p of room.people ?? []) if (p.dock && data.docks.includes(p.dock)) mark('barque', p.x, p.y - 1.5);
     for (const b of room.bosses ?? []) if (known(room, b.x, b.y)) mark(data.bosses.includes(b.id) ? 'vaincu' : 'boss', b.x, b.y - 3);
     for (const l of room.lanterns) if (known(room, l.x, l.y)) mark(data.lanterns.includes(l.id) ? 'lanterne' : 'eteinte', l.x, l.y - 1.5, { id: l.id });

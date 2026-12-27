@@ -70,12 +70,12 @@ try {
   await page.reload(); await at(page, 'title'); await page.waitForTimeout(600); await menu(page);
   await page.click('[data-load]'); await at(page, 'slots');
   await page.waitForTimeout(500);
-  check('une partie touchée à la main est repérée, et son double la remplace', await page.locator('.mended').count() === 1, await page.locator('.parties').innerText());
+  check('une partie touchée à la main est repérée, et son double la remplace', await page.locator('.mended').count() === 1, await page.locator('[data-screen=slots] .parties').innerText());
   if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, '70-sceau.png') });
 
   await page.evaluate(() => localStorage.setItem('netherion:save-double', localStorage.getItem('netherion:save')));
   await page.reload(); await at(page, 'title'); await page.waitForTimeout(600); await menu(page); await page.click('[data-load]'); await at(page, 'slots');
-  check('sans double intact, elle est refusée sans être effacée', (await page.locator('.party').first().innerText()).includes('Sceau brisé') && await kept(page) !== null, await page.locator('.parties').innerText());
+  check('sans double intact, elle est refusée sans être effacée', (await page.locator('.party').first().innerText()).includes('Sceau brisé') && await kept(page) !== null, await page.locator('[data-screen=slots] .parties').innerText());
 
   // --- Une fausse vieille partie ----------------------------------------------------------------
   const forged = await visit({ 'netherion:save': { ...rich, room: 'chambre', position: { x: 10, y: 10 }, grelots: 9999999, thread: 50, vessels: { vie: 500, echo: 500 }, abilities: ['onde', 'dash', 'saut', 'griffe', 'vision', 'essor', 'suspens', 'braise', 'double'], bosses: ['gardien', 'hier'], flags: { ...rich.flags, treize: true }, items: ['epee', 'lettre-a', 'aube'], charms: ['tout'], owned: ['coiffe:nimporte'] } });

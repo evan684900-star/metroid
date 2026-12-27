@@ -1,11 +1,10 @@
 import { TILE, DEPTH } from '../../data/constants.js';
-import { WEAPONS } from '../../data/weapons.js';
-import { POWERS } from '../../data/powers.js';
-import { CHARMS, OBJECTS } from '../../data/story.js';
 import { place } from '../../art/kit.js';
-import { TALISMANS } from '../../data/talismans.js';
+import { picture } from '../../art/charms.js';
+import { pictureOf } from '../../cinema/finds.js';
 import { save } from '../../core/save.js';
-import { Progress } from '../../systems/Progress.js';
+import { Mix } from '../../systems/Mix.js';
+import { footing } from '../../world/RoomGrid.js';
 import { GLOW_HUE } from '../../data/hues.js';
 
 const COLD = 'glow-cold', WARM = 'glow-warm', RIFT = 'glow-rift';
@@ -17,27 +16,30 @@ const LOOSE = ['eclat', 'bocal', 'jeton'];
 export class Relic {
   constructor(scene, data) {
     this.scene = scene;
-    this.data = data;
+    this.data = Mix.dress(data);
     this.x = data.x * TILE;
     this.y = data.y * TILE;
-    this.taken = Progress.has(data.id);
+    this.taken = Mix.emptied(data.id);
+    // Un souvenir suspendu au-dessus du vide s'attrape au vol.
+    this.adrift = data.type === 'souvenir' && !footing(scene.terrain.grid, data.x, data.y + 25 / TILE, 26 / TILE);
     // Certains autels ne se montrent qu'une fois leur gardien vaincu.
     this.hidden = !!data.after && !save.data.bosses.includes(data.after);
     if (!this.hidden) this[BUILD[data.type]]();
   }
 
-  get loose() { return LOOSE.includes(this.data.type); }
-  get label() { return { rocher: 'Prendre l’épée', autel: this.data.object === 'aube' ? 'Regarder' : this.data.object ? 'Prendre' : 'Toucher', coffre: 'Ouvrir', souvenir: 'Se souvenir', lampe: 'Décrocher la lampe' }[this.data.type]; }
+  get loose() { return this.adrift || LOOSE.includes(this.data.type); }
+  get label() { return { rocher: this.data.weapon === 'epee' ? 'Prendre l’épée' : 'Prendre l’arme', autel: this.data.object === 'aube' ? 'Regarder' : this.data.object ? 'Prendre' : 'Toucher', coffre: 'Ouvrir', souvenir: 'Se souvenir', lampe: 'Décrocher la lampe' }[this.data.type]; }
   get reach() { return this.data.type === 'autel' ? 34 : 28; }
   /** L'image de ce qu'il contient, pour la montrer au-dessus d'Eon. */
   get icon() {
-    const { weapon, power, gain, object, charm, talisman, type } = this.data;
-    if (type === 'jeton' || type === 'lampe') return `objet-${type}`;
-    if (talisman in TALISMANS) return `talisman-${talisman}`;
-    if (weapon) return WEAPONS[weapon].icon;
-    if (power) return POWERS[power].icon;
-    if (charm) return CHARMS[charm].icon;
-    return object ? `objet-${object}` : ['souvenir', 'bocal'].includes(type) ? type : `eclat-${gain}`;
+    const { type } = this.data;
+    return ['jeton', 'lampe'].includes(type) ? `objet-${type}` : ['souvenir', 'bocal'].includes(type) ? type : pictureOf(this.data);
+  }
+  /** Froide, tiède, ou déchirée : la lumière dit un peu ce que c'est. */
+  get #shine() {
+    const { object, power, charm, gain, talisman, weapon, wear, purse } = this.data;
+    if (charm || talisman || ['griffe', 'dash'].includes(power)) return RIFT;
+    return object || weapon || wear || purse || gain === 'vie' || power === 'braise' ? WARM : COLD;
   }
 
   #halo(x, y, key, radius, power = 0.85) {
@@ -48,16 +50,22 @@ export class Relic {
   rock() {
     place(this.scene, 'rocher', this.x, this.y + 1, DEPTH.props);
     if (this.taken) return;
-    this.item = place(this.scene, 'epee-plantee', this.x, this.y - 36, DEPTH.props - 1);
+    this.item = this.planted;
     this.#halo(this.x, this.y - 34, WARM, 74);
+  }
+
+  /** L'arme dans la pierre, la pointe en bas. */
+  get planted() {
+    if (this.data.weapon === 'epee') return place(this.scene, 'epee-plantee', this.x, this.y - 36, DEPTH.props - 1);
+    return this.scene.add.image(this.x, this.y - 32, this.icon).setDepth(DEPTH.props - 1).setAngle(180);
   }
 
   altar() {
     this.stand = place(this.scene, 'autel', this.x, this.y + 1, DEPTH.props);
     if (this.taken) return;
     this.float = this.y - 50;
-    this.item = place(this.scene, this.icon, this.x, this.float, DEPTH.props + 1);
-    this.#halo(this.x, this.float, this.data.object in OBJECTS || this.data.power === 'braise' ? WARM : ['griffe', 'dash'].includes(this.data.power) || this.data.charm ? RIFT : COLD, 110);
+    this.item = picture(this.scene, this.icon, this.x, this.float, DEPTH.props + 1);
+    this.#halo(this.x, this.float, this.#shine, 110);
   }
 
   chest() {
@@ -68,8 +76,8 @@ export class Relic {
   shard() {
     if (this.taken) return;
     this.float = this.y;
-    this.item = place(this.scene, this.icon, this.x, this.y, DEPTH.props);
-    this.#halo(this.x, this.y, this.data.gain === 'vie' ? WARM : COLD, 58);
+    this.item = picture(this.scene, this.icon, this.x, this.y, DEPTH.props);
+    this.#halo(this.x, this.y, this.#shine, 58);
   }
 
   /** Une petite voix. Elle cogne au couvercle. */

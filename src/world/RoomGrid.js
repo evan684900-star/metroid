@@ -45,6 +45,15 @@ export class RoomGrid {
   loose(x, y) { return this.at(x, y) === SLAG; }
 }
 
+/** Y a-t-il où se tenir debout pour se servir de ce qui est posé en (x, floor) ? Mêmes distances que systems/Guide.js, en tuiles. */
+export function footing(grid, x, floor, reach) {
+  for (let dx = -reach; dx <= reach; dx += 0.1) {
+    const c = Math.floor(x + dx);
+    for (let y = Math.floor(floor - 2); y <= floor + 2; y++) if (grid.at(c, y) !== EMPTY && !grid.solid(c, y - 1) && Math.abs(y - floor) * 16 < 26) return true;
+  }
+  return false;
+}
+
 /**
  * Ferme le bord du monde partout où il n'y a pas de sortie. À l'Envers, aucune porte ne mène
  * nulle part : sans ça, on marcherait dans l'embrasure et l'on tomberait de la carte.

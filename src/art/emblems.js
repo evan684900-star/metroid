@@ -70,6 +70,15 @@ const wings = (color) => [
 const arc = (r, w) => stroke([-58, -29, 0, 29, 58].map((a) => [5 + r * Math.cos(a * Math.PI / 180), 12 + r * Math.sin(a * Math.PI / 180)]), [0.4, w, w, w, 0.4]);
 
 const DRAWINGS = {
+  // --- les deux façons de commencer, et le bestiaire
+  melange: [
+    [cut(turn(box(10.4, 13.6, 7.6, 7.6), 14), disc(6.6, 10.6, 1.7), disc(10.4, 13.6, 1.7), disc(14.2, 16.6, 1.7)), BONE],
+    [star(19.4, 5, 4.4), GOLD],
+  ],
+  bestiaire: [
+    [join(disc(12, 16.6, 5.6, 4.6), disc(8, 18.6, 3, 2.6), disc(16, 18.6, 3, 2.6)), BONE],
+    [join(disc(3.8, 11.4, 2.3, 3), disc(8.8, 6, 2.4, 3.3), disc(15.2, 6, 2.4, 3.3), disc(20.2, 11.4, 2.3, 3)), RED],
+  ],
   // --- armes
   epee: [
     [line([6.6, 17.4], [3, 21], 1.3), GOLD],

@@ -9,6 +9,8 @@ import { BELT, EDGE } from '../data/weapons.js';
 import { BOSS_STATS } from '../data/bosses.js';
 import { TALISMANS, STITCHES } from '../data/talismans.js';
 import { WARDROBE } from '../data/wardrobe.js';
+import { sound } from '../data/mix/shuffle.js';
+import { recall } from '../data/bestiary.js';
 
 const VERSION = 1;
 export const SLOTS = [1, 2, 3];
@@ -42,6 +44,7 @@ function blank() {
     items: [],             // trésors ramassés, par identifiant de relique
     vessels: { vie: 0, echo: 0 },
     kills: 0,
+    beasts: {},            // créature → combien de vaincues ; 0 = seulement croisée, pour le bestiaire
     deaths: 0,
     bosses: [],            // gardiens vaincus
     zones: [],
@@ -53,6 +56,7 @@ function blank() {
     ending: '',            // dernier choix fait au fond de l'Abîme
     times: {},             // gardien → temps de jeu quand il est tombé
     encores: [],           // gardiens revaincus de mémoire, au Théâtre
+    mix: null,             // { seed, table } : partie au Grand Mélange, voir data/mix/shuffle.js
   };
 }
 
@@ -102,6 +106,9 @@ export function normalize(raw) {
     clean.flags = { ...clean.flags, 'ronces-seuil': true };
   }
   if (!clean.weapons.includes(clean.weapon)) clean.weapon = clean.weapons[0] ?? '';
+  clean.beasts = Object.fromEntries(Object.entries(clean.beasts).filter(([, n]) => Number.isInteger(n) && n >= 0));
+  if (!raw.beasts) clean.beasts = recall(clean);            // d'avant le bestiaire
+  clean.mix = sound(clean.mix);
   trade(clean, raw);
   return clean;
 }
@@ -132,7 +139,11 @@ export const save = {
   /** Premier emplacement libre, ou `null`. */
   get free() { return SLOTS.find((s) => !this.peek(s) && !this.broken(s)) ?? null; },
 
-  reset(slot = 1) { use(slot); this.data = blank(); this.commit(); },
+  /**
+   * Commence une partie ; `mix` : un tirage du Grand Mélange. La première lanterne y brûle déjà : avec des
+   * pouvoirs dans le désordre, on peut tomber là d'où l'on ne remonte pas, et la carte doit toujours en tirer Eon.
+   */
+  reset(slot = 1, mix = null) { use(slot); this.data = { ...blank(), mix, ...(mix && { lanterns: ['nef'] }) }; this.commit(); },
   load(slot) {
     const found = this.peek(slot);
     if (found) { use(slot); this.data = found; storage.write(twinOf(slot), seal(found)); }

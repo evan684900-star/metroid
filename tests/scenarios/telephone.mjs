@@ -8,6 +8,7 @@ async mobile() {
   await shot(phone, '12-mobile-titre');
   await phone.touchscreen.tap(200, 200);
   await phone.locator('[data-action=newGame]').tap();
+  await phone.locator('[data-mode=histoire]').tap();
   await waitState(phone, 'intro');
   await phone.waitForTimeout(1500);
   await shot(phone, '14-mobile-ouverture');

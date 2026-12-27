@@ -1,6 +1,7 @@
 import { fr } from './typo.js';
 import { bus } from '../core/bus.js';
 import { h, icon, badge } from './dom.js';
+import { thumb } from './thumbs.js';
 import { EMBLEMS } from '../art/emblems.js';
 import { keycaps } from './caps.js';
 
@@ -34,9 +35,9 @@ export class Cinema {
     root.parentElement.addEventListener('pointerdown', () => this.ask());
   }
 
-  #content({ icon: name, title, text, keys = [] }) {
+  #content({ icon: name, wear, title, text, keys = [] }) {
     return [
-      EMBLEMS.includes(name) ? badge(name) : icon(name),
+      wear ? thumb(...wear) : EMBLEMS.includes(name) ? badge(name) : icon(name),
       h('div', {}, h('h2', {}, title), h('p', {}, text),
         keys.length ? h('dl', {}, ...keys.map(([combo, what]) => h('div', {}, h('dt', {}, ...keycaps(combo)), h('dd', {}, what)))) : null),
     ];

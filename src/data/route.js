@@ -3,6 +3,7 @@
 // un mois plus tard.
 import { save } from '../core/save.js';
 import { ROOMS } from './rooms/index.js';
+import { hunt, nearest, toward } from './mix/lead.js';
 import { QUEST, HOUR, ABOVE, WHOLE, KEEPERS, KEEPER_ORDER, LAMP_IDS, objective, has, can, beaten } from './story.js';
 
 const rooms = Object.values(ROOMS).filter((r) => !r.past);
@@ -33,8 +34,8 @@ const LETTER_WAYS = {
 const FLAMES = ['nef', 'galerie', 'lac'];
 
 /** Du plus doux au plus exigeant : chacun ne demande que ce qu'Eon a déjà. */
-const shard = () => ['reine', 'gardien', 'devoreur', 'silence'].find((id) => !beaten(id));
-const letter = () => KEEPER_ORDER.find((id) => !has(KEEPERS[id].letter));
+const shard = () => nearest(['reine', 'gardien', 'devoreur', 'silence'].filter((id) => !beaten(id)));
+const letter = () => nearest(KEEPER_ORDER.filter((id) => !has(KEEPERS[id].letter)));
 const lamp = () => LAMP_IDS.find((id) => !has(id));
 
 // Une étape de l'histoire → [le chemin, l'endroit]. Même ordre que dans story.js.
@@ -77,14 +78,25 @@ const WAYS = new Map([
 ]);
 function relicRoom(id) { const room = rooms.find((r) => r.relics?.some((x) => x.id === id)); return room?.where ?? (room ? `quelque part : ${room.title}` : 'quelque part'); }
 
+// Au Grand Mélange, un pouvoir peut être n'importe où : l'étape demande de quoi la franchir avant de dire par où passer.
+const HURDLES = new Map([
+  [QUEST[0], () => 'Une arme est plantée dans la pierre, au Seuil, à deux pas du réveil. Laquelle ? Va voir.'],
+  [QUEST[3], () => hunt('onde')], [QUEST[4], () => hunt('dash')], [QUEST[5], () => toward(shard())], [QUEST[6], () => (can('vision') ? null : hunt('vision'))], [QUEST[8], () => toward('coeur')],
+  [HOUR[1], () => toward(letter())], [HOUR[3], () => toward('hier')],
+  [ABOVE[0], () => hunt('filin')], ...['porion', 'terril', 'compagnie', 'colere'].map((id, i) => [ABOVE[i + 1], () => toward(id)]),
+  [WHOLE[0], () => toward('grisou')], ...['grisou', 'mains', 'grand-silence'].map((id, i) => [WHOLE[i + 1], () => toward(id)]),
+]);
+
 /** Tombé dans les Mines par le trou près de Dame Mitaine, avant d'avoir le Dash : rien ne s'y ouvre encore. */
-const astray = () => save.data.room === 'mines' && !can('dash');
+const astray = () => !save.data.mix && save.data.room === 'mines' && !can('dash');
 const BACK = 'Les Mines ne s’ouvrent pas encore. Tout à droite de la salle, remonter le puits de plateforme en plateforme jusqu’à Dame Mitaine.';
 
 /** Où aller maintenant : { step, way, at: { room, x, y } }, ou `null` quand il n'y a plus qu'à flâner. */
 export function route() {
   const step = objective(), found = WAYS.get(step);
   if (!found) return null;
+  const hurdle = save.data.mix && HURDLES.get(step)?.();
+  if (hurdle) return { step, way: hurdle, at: step === QUEST[0] ? found[1]() : null };
   const [way, place] = found;
   const said = typeof way === 'function' ? way() : way;
   return { step, way: astray() ? `${BACK} ${said}` : said, at: place() };

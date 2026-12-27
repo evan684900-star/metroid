@@ -3,6 +3,7 @@ import { FOES } from '../../data/foes.js';
 import { EON, FOE_SHEETS } from '../../art/kit.js';
 import { settings } from '../../core/settings.js';
 import { audio } from '../../core/audio.js';
+import { spotted } from '../../systems/Sightings.js';
 
 const HERALD = 0.34;          // l'étoile d'or précède le coup d'autant : le temps de la voir et de répondre
 const AIRTIME = 7;             // coups qu'on peut donner à quelqu'un avant qu'il retombe
@@ -166,7 +167,7 @@ export class Foe extends Phaser.Physics.Arcade.Sprite {
     const dx = player.x - this.x, dy = player.y - this.y;
     this.gap = { x: Math.abs(dx), y: Math.abs(dy), dir: Math.sign(dx) || 1, dx, dy };
     const sees = !player.dead && !player.script && Math.hypot(dx, dy) < this.stats.sight * (this.noticed ? 1.5 : 1) && this.#clear(player);
-    if (sees && !this.noticed) { this.noticed = true; this.rest = Math.max(this.rest, 0.35); this.notice(); }
+    if (sees && !this.noticed) { this.noticed = true; this.rest = Math.max(this.rest, 0.35); spotted(this.kind); this.notice(); }
     if (!sees && this.noticed && this.clock > 2.5) this.noticed = false;
     this.think(dt, player, this.gap);
   }

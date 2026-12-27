@@ -295,6 +295,14 @@ kbd {
 .parties { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2em; }
 .parties article { display: grid; grid-template-rows: 1fr auto; }
 .party { display: grid; align-content: start; gap: 0.25em; min-height: 11.5em; padding: 0.9em 1em; background: rgb(18 22 58 / 0.7); border-left: 4px solid var(--stone); }
+/* Quelle partie ? Deux cartes, et la graine du Grand Mélange. */
+.parties.modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modes .party { grid-template-columns: auto 1fr; column-gap: 0.9em; align-items: center; min-height: 0; padding: 1.2em; }
+.modes .party .icon { width: 3em; height: 3em; }
+.modes .party > span { grid-column: 1 / -1; padding-top: 0.5em; font-size: 0.95em; line-height: 1.4; }
+.seed { display: grid; gap: 0.2em; color: var(--mist); }
+.seed input { width: 100%; min-height: 48px; padding: 0.1em 0.5em; font: 400 max(1.5em, 18px)/1.2 var(--title); color: var(--bone); caret-color: var(--flame); background: rgb(16 20 44 / 0.9); border: 0; border-bottom: 3px solid var(--flame); border-radius: 0; user-select: text; }
+.seed input:focus { outline: 2px solid var(--flame); outline-offset: 3px; }
 .party:focus { background: var(--stone); border-color: var(--scarf); }
 .party strong { font: 400 1.55em/1.05 var(--title); }
 .party small, .party > span { color: var(--mist); font-size: 0.86em; }
@@ -477,6 +485,8 @@ body:has(.herald.on) .zone, body:has(.outcry.on) .zone { opacity: 0; }
 .steps li.done::before { background: var(--stone); border-color: var(--stone); }
 .steps small { margin-left: 0.6em; color: var(--flame); white-space: nowrap; }
 .steps .done small { color: inherit; }
+.beast { display: block; max-height: 34vh; object-fit: contain; object-position: left bottom; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 88%, rgb(44 58 102 / 0.5), transparent 62%); }
+.page .weak { padding-left: 0.9em; border-left: 4px solid var(--flame); color: var(--bone); }
 .showcase { display: block; width: min(100%, 17em); image-rendering: pixelated; background: radial-gradient(ellipse at 42% 80%, rgb(44 58 102 / 0.45), transparent 62%); }
 .gauges, .moves { display: grid; gap: 0.2em; margin-top: 0.2em; }
 .gauges div { display: grid; grid-template-columns: 5em minmax(0, 13em); align-items: center; }
@@ -642,7 +652,7 @@ div.touch.grands { --k: 1.18; }
   .box.pause { grid-template-columns: 1fr; }
   .box.pause > div:first-child { width: auto; }
   .standing { order: -1; }
-  .parties { grid-template-columns: 1fr; gap: 0.7em; }
+  .parties, .parties.modes { grid-template-columns: 1fr; gap: 0.7em; }
   .party { min-height: 0; }
   .card { right: 5vw; width: 90vw; top: auto; bottom: calc(var(--bar) + 2vh); transform: translate(0, 1em); }
   .card.show { transform: none; }
@@ -657,6 +667,7 @@ div.touch.grands { --k: 1.18; }
   .folio { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0.8em; padding-top: calc(var(--tabs) + env(safe-area-inset-top) + 0.7em); }
   .folio .page { order: -1; }
   .folio .showcase { width: 13em; }
+  .folio .beast { max-height: 9.5em; }
   .folio .shelf { border-top: 2px solid var(--stone); padding-top: 0.5em; }
   .binds > div { grid-template-columns: minmax(0, 1fr) repeat(2, 4.6em); }
   .rows > label { flex-wrap: wrap; gap: 0 1em; }
@@ -696,6 +707,9 @@ div.touch.grands { --k: 1.18; }
   .party { min-height: 0; padding: 0.5em 0.8em; }
   .box.pause nav { display: grid; }
   .options h2 { display: none; }
+  [data-screen='seed'] h2 + p { display: none; }
+  [data-screen='seed'] nav { display: flex; flex-flow: row wrap; gap: 0 2.2em; }
+  .tabs.notebook [aria-selected='true'] span { display: none; }
 }
 @media (max-height: 640px) and (pointer: fine) { .box.wide { gap: 0.35em; } .box.wide h2 { font-size: 1.9em; } .rows > * { min-height: 0 !important; } input[type='range'] { height: 26px; } .keys { gap: 0.15em 1.4em; } .box.wide nav button { min-height: 0; } .panel { padding-block: 2vh; } }
 @media (prefers-reduced-motion: reduce) { .herald.on b, .herald.on i, .outcry.on { animation: none; } .press { animation: none; } nav button { transition: none; } .folio { animation: none; } }

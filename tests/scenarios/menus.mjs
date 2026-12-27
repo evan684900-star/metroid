@@ -47,7 +47,7 @@ async carnet() {
   check('talismans', await at(page) === 'charms');
   await press(page, 'KeyE');
   check('garde-robe', await at(page) === 'wardrobe');
-  await press(page, 'KeyE', 'KeyE', 'KeyE');
+  await press(page, 'KeyE', 'KeyE', 'KeyE', 'KeyE');
   check('le carnet fait le tour', await at(page) === 'map');
   await press(page, 'KeyQ');
   check('A revient en arrière', await at(page) === 'feats');
@@ -240,7 +240,7 @@ async parties() {
   await page.waitForTimeout(600);
   await press(page, 'Escape'); await page.locator('[data-screen=pause] [data-action=quit]').click(); await waitState(page, 'menu');
   await page.locator('[data-load]').click(); await page.waitForTimeout(200);
-  check('trois emplacements, un occupé', await page.locator('.party').count() === 3 && await page.locator('.empty').count() === 2);
+  check('trois emplacements, un occupé', await page.locator('[data-screen=slots] .party').count() === 3 && await page.locator('.empty').count() === 2);
   await shot(page, '28-parties');
   await page.getByText('Emporter', { exact: true }).click(); await page.waitForTimeout(300);
   const code = await page.locator('textarea').inputValue();

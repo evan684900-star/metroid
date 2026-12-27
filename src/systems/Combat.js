@@ -8,6 +8,7 @@ import { Mote } from '../entities/props/Mote.js';
 import { Purse } from './Purse.js';
 import { sparksOf } from '../art/outfit.js';
 import { perk, edgeOf } from './Perks.js';
+import { spotted } from './Sightings.js';
 import { grit } from './Grit.js';
 import { Parry } from './Parry.js';
 import { Ailments } from './Ailments.js';
@@ -211,6 +212,7 @@ export class Combat {
     if (blow.weapon?.leech) this.mend(blow.weapon.leech);
     if (perk('crew')) this.mend(perk('crew'));
     save.data.kills++;
+    spotted(foe.kind, 1);
     this.#spill(foe);
   }
 

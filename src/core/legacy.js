@@ -13,7 +13,7 @@ export function tame(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const { treize, fosse, mure, portes, quatorze, ...flags } = raw.flags ?? {}, here = ROOMS.includes(raw.room);
   return {
-    ...raw, flags, room: here ? raw.room : 'seuil', position: here ? raw.position : null, spot: here ? raw.spot : null,
+    ...raw, flags, mix: null, room: here ? raw.room : 'seuil', position: here ? raw.position : null, spot: here ? raw.spot : null,
     abilities: among(raw.abilities, POWERS), bosses: among(raw.bosses, GUARDIANS), encores: [],
     items: Array.isArray(raw.items) ? raw.items.filter((id) => !LATER.test(id)) : undefined,
     vessels: { vie: upTo(raw.vessels?.vie, VESSELS.vie), echo: upTo(raw.vessels?.echo, VESSELS.echo) },
