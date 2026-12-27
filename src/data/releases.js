@@ -5,6 +5,12 @@ export const DOWNLOADS = { windows: 'https://netherion.vercel.app/telecharger/wi
 
 export const RELEASES = [
   {
+    version: '4.8.1', title: 'Le treizième coup',
+    news: [
+      'La Rivelaine tient sa promesse : elle repousse moins, et son coup chargé rattrape l’ennemi pour faire éclater toutes ses fêlures.',
+    ],
+  },
+  {
     version: '4.8.0', title: 'Le treizième coup',
     news: [
       'Cinq armes à trouver, chacune avec sa façon de jouer. L’Arc-harpe tire, et chaque flèche est une note. La Rivelaine fêle, puis fait tout éclater. L’Encensoir met le feu et tourne autour de vous. Le Cadran se lance et se rattrape au vol. L’Archet se joue en mesure.',

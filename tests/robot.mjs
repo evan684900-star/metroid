@@ -170,6 +170,8 @@ function installBot() {
       key(code, true);
       setTimeout(() => { key(code, false); setTimeout(() => done(true), 60); }, hold);
     }),
+    // Garde une touche appuyée, compté en secondes de jeu : sur une machine chargée, le jeu vit moins vite que la montre.
+    hold: (code, dir, seconds) => { let spent = 0; if (dir) scene().player.face(dir); key(code, true); return loop(() => ((spent += scene().tempo ?? 0) >= seconds ? true : undefined), 15000).finally(() => key(code, false)); },
     // Se laisse tomber jusqu'à la ligne y.
     drop: (y) => { let sent = 0; return loop((t) => { const p = scene().player; if (p.grounded && Math.abs(p.y / 16 - y) < 0.15) return true; if (p.grounded && t - sent > 300) { sent = t; key('KeyS', true); } else key('KeyS', false); }, 5000); },
     until: (ms) => new Promise((done) => setTimeout(() => done(true), ms)),

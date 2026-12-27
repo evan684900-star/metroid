@@ -52,6 +52,11 @@ async metiers() {
   notes = await heard(page);
   check('et son coup chargé les fait toutes éclater', /brise|eclat|fracas|casse/.test(notes) && a - cracked > 30, `${a - cracked} ${notes}`);
 
+  await arm('rivelaine'); await heard(page);
+  await play([[0.05, J], [0.45, J], [0.85, J, 1.5]], 2.8);          // d'une traite, sans courir après lui
+  notes = await heard(page);
+  check('d’une traite, le coup chargé rattrape l’ennemi qu’on vient de repousser', /brise/.test(notes), notes);
+
   await arm('encensoir');
   const burn = await play([[0.05, J]], 2.4, [0.5, 2.3], (s) => 5000 - s.combat.foes[0].hp);
   check('l’Encensoir met le feu, et le feu continue tout seul', burn[1] > burn[0] + 3, burn.join(' '));

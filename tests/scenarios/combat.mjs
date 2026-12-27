@@ -43,7 +43,7 @@ async armes() {
       log = [];
       for (let n = 0; n < 9; n++) { await bot.tap('KeyJ', 1 - 2 * (i % 2), 40); await bot.until(110); }
       await bot.until(700);
-      await bot.tap('KeyJ', 1 - 2 * (i % 2), 1100); await bot.until(600);
+      await bot.hold('KeyJ', 1 - 2 * (i % 2), 1.1); await bot.until(600);
       out[id] = [...new Set(log)];
     }
     return out;

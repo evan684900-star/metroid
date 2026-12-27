@@ -171,14 +171,14 @@ export const WEAPONS = {
     damage: 15, crit: 0.08, critPower: 1.9, echo: 8, mobility: 0.45, charge: 0.5, cracks: 0.55, digs: true,
     colors: [0xffffff, 0xffe0b0, 0xaebfc1, 0x7a3a2a],
     chain: [
-      { anim: 'rivelaine-1', power: 1, box: [10, 46, 58, -2], hit: [0.4, 0.68], next: 0.66, lunge: 90, push: 60, stagger: 1.4, slash: ['taille', 4, 22, 46] },
-      { anim: 'rivelaine-2', power: 1, box: [10, 46, 58, -2], hit: [0.4, 0.66], next: 0.62, lunge: 90, push: 60, stagger: 1.4, slash: ['taille', 5, 24, 46] },
-      { anim: 'rivelaine-3', power: 1.5, box: [14, 48, 58, -2], hit: [0.4, 0.68], next: 0.78, lunge: 130, push: 150, stagger: 2.2, slash: ['remonte', 4, 24, 48], heavy: true },
+      { anim: 'rivelaine-1', power: 1, box: [10, 46, 58, -2], hit: [0.4, 0.68], next: 0.66, lunge: 90, push: 30, stagger: 1.4, slash: ['taille', 4, 22, 46] },
+      { anim: 'rivelaine-2', power: 1, box: [10, 46, 58, -2], hit: [0.4, 0.66], next: 0.62, lunge: 90, push: 30, stagger: 1.4, slash: ['taille', 5, 24, 46] },
+      { anim: 'rivelaine-3', power: 1.5, box: [14, 48, 58, -2], hit: [0.4, 0.68], next: 0.78, lunge: 130, push: 70, stagger: 2.2, slash: ['remonte', 4, 24, 48], heavy: true },
     ],
     up: { anim: 'rivelaine-haut', power: 1, box: [26, 30, 76, 12], hit: [0.3, 0.68], next: 0.72, push: 40, stagger: 1.4, slash: ['dome', 0, 25, 46] },
     air: { anim: 'rivelaine-air', power: 1, box: [14, 46, 56, -10], hit: [0.34, 0.7], next: 0.68, push: 80, stagger: 1.4, slash: ['taille', 3, 21, 46] },
     down: { anim: 'rivelaine-bas', power: 1.3, box: [16, 18, 14, -36], hit: [0.1, 1], next: 0.9, push: 20, stagger: 2, slash: ['plongeon', 0, 2, 42] },
-    heavy: { anim: 'rivelaine-charge', power: 1.7, box: [14, 58, 60, -4], hit: [0.36, 0.72], next: 0.92, lunge: 170, push: 220, stagger: 4, slash: ['taille', 8, 24, 56], heavy: true, shatters: true },
+    heavy: { anim: 'rivelaine-charge', power: 1.7, box: [12, 64, 60, -4], hit: [0.36, 0.72], next: 0.92, lunge: 380, push: 220, stagger: 4, slash: ['taille', 8, 24, 56], heavy: true, shatters: true },
   },
 
   encensoir: {
