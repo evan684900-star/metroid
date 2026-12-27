@@ -11,7 +11,7 @@ async agilite() {
     await bot.go(49.6 - 3); await bot.tap('KeyL', -1); await bot.until(500);
     // Le parement du gouffre : tomber dedans en longeant le mur, glisser puis ressauter.
     s.player.placeAt(66.6 * 16, 35 * 16);
-    await bot.tap('KeyD', 1, 260); await bot.until(300);
+    await bot.tap('KeyD', 1, 450); await bot.until(300);          // longtemps : la première image d'un coin neuf se fait attendre
     clearInterval(spy);
     return [...seen];
   });

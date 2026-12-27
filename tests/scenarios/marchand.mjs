@@ -131,7 +131,7 @@ async jarres() {
     s.player.placeAt(pot.x + side * 34, pot.y); s.player.face(-side); await bot.until(200);
     await bot.tap('KeyJ', 0, 40); await bot.until(260);
     const out = { before, after: pot.image.texture.key, whole: pot.whole, shards: s.breakables.flying.length, coins: s.combat.purse.coins.length };
-    await bot.until(2600);
+    for (let n = 0; n < 20 && s.breakables.flying.length; n++) await bot.until(500);
     return { ...out, left: s.breakables.flying.length, again: s.breakables.strike(pot.area, new Set()), index: pot.index };
   });
   const rich = await purse(page);
