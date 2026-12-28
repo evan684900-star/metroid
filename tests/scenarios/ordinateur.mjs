@@ -6,7 +6,7 @@ export default {
 async telecharger() {
   const page = await openGame({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36' });
   await page.keyboard.press('Enter');
-  await page.locator('[data-open=download]').click();
+  await page.locator('[data-web]').click();
   await page.locator('[data-screen=download]').waitFor({ timeout: 5000 });
   await shot(page, '62-telecharger');
   const links = await page.$$eval('[data-screen=download] [data-get]', (all) => all.map((a) => [a.dataset.get, a.href, a.target, a.rel]));
@@ -15,13 +15,13 @@ async telecharger() {
   check('Windows est prévenu que le jeu n’est pas signé', (await page.locator('[data-screen=download] .note').textContent()).includes('Exécuter quand même'));
   check('le site garde son éclairage léger', await page.evaluate(() => netherion.game.scene.getScene('Title').lighting.rich === false));
   await page.keyboard.press('Escape');
-  check('Échap revient au menu', await page.locator('[data-open=download]').isVisible());
+  check('Échap revient au menu', await page.locator('[data-web]').isVisible());
 },
 
 async lumiere() {
   const page = await openGame({}, null, { pc: game('reliquaire', 50, 40), peace: false });
   await page.keyboard.press('Enter'); await page.waitForTimeout(400);
-  check('l’application ne propose pas de se télécharger', !(await page.locator('[data-open=download]').isVisible()));
+  check('l’application ne propose pas de se télécharger', !(await page.locator('[data-web]').isVisible()));
   await page.evaluate(() => { netherion.pace.done = true; document.querySelector('[data-continue]').click(); });
   await waitState(page, 'playing'); await calm(page); await page.waitForTimeout(400);
   const seen = () => scene(page, (s) => ({ rich: s.lighting.rich, lamps: s.lighting.screen.counts?.lamps, bodies: s.lighting.screen.counts?.bodies, flame: s.children.list.filter((o) => /halo/.test(o.texture?.key ?? '')).length }));
