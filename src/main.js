@@ -11,6 +11,7 @@ import { stall, STALLS } from './ui/shop/goods.js';
 import { UI } from './ui/UI.js';
 import { Feats } from './systems/Feats.js';
 import { Flow } from './app/Flow.js';
+import { offline } from './pocket/offline.js';
 import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { IntroScene } from './scenes/IntroScene.js';
@@ -41,6 +42,8 @@ keepViewportFitted(game);
 game.events.once('step', () => { const { loop } = game, { callback } = loop; loop.callback = (...now) => { try { callback(...now); } catch (error) { reportError(error); } }; });
 const flow = new Flow(game, ui);
 bus.on('ready', () => flow.showTitle());
+offline.calm = () => flow.state !== 'playing';
+bus.on('ready', () => offline.watch());               // après le premier chargement, pas pendant
 ui.eon = () => { const { player, story, arena } = game.scene.getScene('Game'); return { x: player?.x ?? 0, y: player?.y ?? 0, harbor: story?.harbor ?? null, stranded: story ? story.stranded : 'reve', dueling: !!arena?.fighting }; };
 
 setInterval(() => { if (settings.is('fps', 'on')) bus.emit('fps', Math.round(game.loop.actualFps)); }, 500);
@@ -48,4 +51,4 @@ ui.restarts = () => game.scene.getScene('Game').keeper?.here ?? false;
 
 // La poignée de l'atelier, pour mettre au point et pour les robots. tools/site.mjs retire
 // cette ligne de ce qui part chez les joueurs.
-ATELIER: if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace, save, input, completion, stall, STALLS };
+ATELIER: if (location.hash === '#debug') globalThis.netherion = { game, flow, ui, audio, view, pace, save, input, completion, offline, stall, STALLS };

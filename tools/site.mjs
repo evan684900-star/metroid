@@ -4,8 +4,9 @@
 //   … --atelier                      garde la poignée de mise au point, pour les robots
 // Tout le code tient alors dans un seul fichier fermé, jeu.js : il se charge plus vite que
 // deux cents petits, et la console du navigateur ne peut plus en importer un morceau.
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, transform } from 'esbuild';
 
@@ -31,6 +32,17 @@ export async function site(out, { atelier = false } = {}) {
     banner: { js: 'const Phaser=globalThis.Phaser;delete globalThis.Phaser;' },
     dropLabels: atelier ? [] : ['ATELIER'],
   });
+  await pocket(out);
+}
+
+/** De quoi jouer sans réseau : la sentinelle, et la liste de tout ce qu'il faut ranger, avec le sceau et le poids de chacun. */
+async function pocket(out) {
+  const files = readdirSync(out, { recursive: true }).map((f) => join(out, f)).filter((f) => statSync(f).isFile() && !f.endsWith('.md'))
+    .map((f) => { const body = readFileSync(f); return [relative(out, f).split(sep).join('/'), createHash('sha256').update(body).digest('hex'), body.length]; }).sort(([a], [b]) => (a < b ? -1 : 1));
+  const id = createHash('sha256').update(files.map(([path, seal]) => `${path} ${seal}`).join('\n')).digest('hex').slice(0, 16);
+  writeFileSync(join(out, 'rangement.json'), JSON.stringify({ id, files }));
+  const { code } = await transform(readFileSync(join(ROOT, 'src', 'pocket', 'sentinelle.js'), 'utf8'), { minify: true, charset: 'utf8', legalComments: 'none' });
+  writeFileSync(join(out, 'sentinelle.js'), code);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

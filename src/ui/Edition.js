@@ -15,7 +15,7 @@ const PERKS = [
 const SITE = 'https://netherion.vercel.app';
 
 /** Sur quoi on lit cette page : 'windows', 'linux', 'mac', ou 'mobile'. */
-function machine() {
+export function machine() {
   const name = `${navigator.userAgentData?.platform ?? ''} ${navigator.platform ?? ''} ${navigator.userAgent}`;
   if (/android|iphone|ipad|ipod/i.test(name) || (/mac/i.test(name) && navigator.maxTouchPoints > 1)) return 'mobile';
   return /win/i.test(name) ? 'windows' : /mac/i.test(name) ? 'mac' : 'linux';

@@ -25,13 +25,15 @@ import { Tomb } from './Tomb.js';
 import { PitMenu, PitResult, Boon, Floor, standing } from './Depths.js';
 import { Pit } from '../systems/Pit.js';
 import { Download, Updates } from './Edition.js';
+import { Pocket } from './Pocket.js';
+import { homely } from '../pocket/offline.js';
 import { Navigator } from './Navigator.js';
 import { Notebook, NOTEBOOK } from './notebook/Notebook.js';
 import { ShopScreen } from './shop/ShopScreen.js';
 import { capOf } from './caps.js';
 import { h, icon, wait, formatTime, plural } from './dom.js';
 
-const PANELS = ['options', 'confirm', 'slots', 'mode', 'seed', 'trials', 'yard', 'pit', 'transfer', 'copies', 'download', 'updates', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
+const PANELS = ['options', 'confirm', 'slots', 'mode', 'seed', 'trials', 'yard', 'pit', 'transfer', 'copies', 'download', 'pocket', 'updates', ...NOTEBOOK];      // s'ouvrent par-dessus un autre écran
 const ENDINGS = {
   chanter: { title: 'Le royaume s’éveille', text: 'Nétherion chante de nouveau. Un peu faux, un peu trop fort. Personne ne s’en plaint.' },
   taire: { title: 'Le roi se tait', text: 'Tout est calme. Tout en bas, quelqu’un répète un prénom pour ne pas l’oublier.' },
@@ -83,7 +85,10 @@ export class UI {
       this.$('[data-web]').hidden = true;
       this.updates = new Updates(this.screens.get('updates'), this.$('[data-updates]'), this);
       pc.onPhoto((name) => { audio.play('page'); bus.emit('message', { text: name ? 'Photo rangée dans tes images.' : 'La photo n’a pas pu être rangée.', seconds: 2.5 }); });
-    } else this.download = new Download(this.screens.get('download'));
+    } else {
+      this.download = new Download(this.screens.get('download'));
+      this.pocket = new Pocket(this.screens.get('pocket'), this.$('[data-pocket]'), this.$('[data-web]'));
+    }
     bus.on('loading', (ratio) => this.$('.loading').style.setProperty('--done', ratio));
     bus.on('ready', () => this.$('.loading').classList.add('done'));
     // Entre deux régions, un cadran tourne si le chargement se fait attendre.
@@ -148,6 +153,7 @@ export class UI {
     if (current === 'slots') this.slots.refresh();
     if (current === 'mode') this.fresh.refresh();
     if (current === 'pit') this.pit.refresh();
+    if (current === 'pocket') this.pocket.refresh();
     if (current === 'options') this.options.focus();
     else ((current === 'shop' ? this.shop.first : this.notebook.first) ?? this.screens.get(current).querySelector('[data-first]:not([hidden])') ?? this.navigator.items[0])?.focus({ preventScroll: true });
   }
@@ -158,7 +164,10 @@ export class UI {
     button.querySelector('small').textContent = data
       ? `${(ROOMS[data.room] ?? ROOMS.seuil).title}, ${completion(data)} %, ${formatTime(data.playTime)}`
       : 'Aucune partie sauvegardée';
-    this.$('[data-load]').hidden = !save.any;
+    // Une app toute neuve n'a pas encore de partie, mais on peut y ramener la sienne.
+    const load = this.$('[data-load]'), empty = !save.any;
+    load.hidden = empty && !homely && !pc;
+    load.replaceChildren(empty ? 'Ramener une partie' : 'Charger une partie', ...(empty ? [h('small', {}, 'Depuis un autre appareil')] : []));
     const { running, best } = Pit;
     this.$('[data-pit] small').textContent = running ? `Descente en cours, étage ${running.pit.depth}` : best ? `Record : étage ${best}` : 'Tomber, choisir, recommencer';
   }

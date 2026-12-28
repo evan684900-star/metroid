@@ -1,7 +1,8 @@
 # Nétherion
 
 Metroidvania 2D en pixel art, jouable [dans le navigateur](https://netherion.vercel.app) ou
-[installé sur PC](https://github.com/evan684900-star/metroid/releases/latest). Tu incarnes **Eon**,
+[installé sur PC](https://github.com/evan684900-star/metroid/releases/latest), ou posé sur l'écran
+d'accueil d'un téléphone, [entier et sans réseau](docs/POCHE.md). Tu incarnes **Eon**,
 qui s'éveille dans les ruines d'un royaume souterrain réduit au silence.
 
 État du projet : **quatre actes jouables, du réveil à la vraie fin**. *Le Grand Silence* : sept régions,
@@ -151,6 +152,7 @@ npm run test:monde     # quelques minutes : le monde est-il finissable ? (un mot
 npm test               # le robot joue tout le jeu dans un vrai navigateur
 npm test -- gardien    # un ou plusieurs scénarios seulement
 npm run test:hasard    # un somnambule appuie sur tout, partout, en accéléré
+npm run test:poche     # un iPhone, l'écran d'accueil, et plus de réseau : le jeu tient-il dans la poche ?
 npm run test:triche    # un tricheur essaie la console F12 et les sauvegardes, sur la version en ligne
 node tools/monde/portee.mjs    # tout ce qui se ramasse est-il à portée de main ?
 node tests/sons.mjs    # chaque bruit demandé existe-t-il ?

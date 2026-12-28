@@ -95,6 +95,17 @@ nav.side { flex-direction: row; gap: 2.6em; }
 .perks strong, .releases h3 { display: block; font: 400 1.35em/1.1 var(--title); }
 .perks span { color: var(--mist); }
 .edition nav { font-size: 1.2em; }
+/* Dans ta poche : trois gestes, puis le rangement. */
+.box.pocket { width: min(100%, 34em); gap: 1em; }
+.gestures { display: grid; gap: 1em; list-style: none; padding: 0; margin: 0; }
+.gestures[hidden] { display: none; }
+.gestures li { display: flex; align-items: center; gap: 1em; }
+.gestures .icon { flex: none; width: 48px; height: 48px; }
+.gestures strong, .keeping strong { display: block; font: 400 1.35em/1.1 var(--title); }
+.gestures strong { margin-bottom: 0.25em; }
+.gestures span, .keeping p { color: var(--mist); }
+.keeping:not([hidden]) { display: grid; gap: 0.6em; }
+.keeping strong { color: var(--flame); }
 .releases { display: grid; gap: 1.4em; max-height: 56vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--stone) transparent; outline: none; }
 .releases h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; margin: 0 0 0.4em; }
 .releases h3 small { font: 400 0.62em 'Nétherion Texte', serif; color: var(--mist); }
@@ -750,6 +761,7 @@ div.touch.grands { --k: 1.18; }
   h1 { font-size: 92px; }
   h2 { font-size: 1.8em; }
   .menu nav { font-size: 1.15em; }
+  .gestures { font-size: 0.92em; }
   .screen { padding-block: 14px; }
   .folio { padding-top: calc(var(--tabs) + 10px); }
   .showcase { width: 9em; }
@@ -869,4 +881,15 @@ html:not(.touch):has(.inscription.show, .hint.show) .feat { bottom: 62%; }
 @media (max-height: 30em) and (min-width: 40.01em) {
   [data-screen='drowned'] .stone > .icon { width: 3em; height: 3em; }
   .fate { min-height: 0; padding: 0.6em 0.8em 0.7em; gap: 0.15em; } .fate .icon { width: 2.8em; height: 2.8em; } .fate strong { font-size: 1.3em; } .fate span { font-size: 0.82em; }
+}
+
+/* Un téléphone couché : tout le menu tient sans défiler, et les trois gestes se lisent côte à côte. */
+@media (max-height: 460px) and (min-width: 620px) and (orientation: landscape) {
+  .menu nav { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; gap: 0 3em; }
+  .box.pocket { width: min(100%, 48em); }
+  .gestures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2em; }
+  .gestures li { display: block; }
+  .gestures .icon { width: 36px; height: 36px; margin-bottom: 0.2em; }
+  .pocket .note { font-size: 0.8em; }
+  .pocket nav { display: flex; flex-flow: row wrap; gap: 0 2.2em; }
 }

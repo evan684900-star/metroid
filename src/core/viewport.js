@@ -51,7 +51,9 @@ function apply() {
 export function keepViewportFitted(instance) {
   game = instance;
   let pending = 0;
-  window.addEventListener('resize', () => { pending ||= requestAnimationFrame(() => { pending = 0; apply(); }); });
+  const refit = () => { pending ||= requestAnimationFrame(() => { pending = 0; apply(); }); };
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', () => setTimeout(refit, 350));      // sur iPhone, la taille juste arrive après l'annonce
 }
 
 /** Plafonne la finesse du rendu, en pixels ou en part du maximum (0,5 = la moitié) ; renvoie l'ancien plafond. */

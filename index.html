@@ -7,7 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
   <meta name="theme-color" content="#04050f">
   <meta name="description" content="Nétherion, un metroidvania en pixel art jouable dans le navigateur.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" href="assets/app/icone-192.png">
+  <link rel="apple-touch-icon" href="assets/app/icone-180.png">
+  <link rel="manifest" href="assets/app/netherion.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nétherion">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -71,6 +77,7 @@
         <button type="button" data-action="pit" data-pit>Le Puits sans fond<small></small></button>
         <button type="button" data-open="options">Options</button>
         <button type="button" data-open="download" data-web>Télécharger le jeu<small>Version PC, Windows et Linux</small></button>
+        <button type="button" data-open="pocket" data-pocket hidden></button>
         <button type="button" data-open="updates" data-updates hidden></button>
         <button type="button" data-action="leave" data-leave hidden>Quitter le jeu</button>
       </nav>
@@ -86,6 +93,22 @@
           <nav><button type="button" data-back>Retour</button></nav>
           <p class="note" role="status"></p>
         </div>
+      </div>
+    </section>
+
+    <!-- Sur un téléphone : poser le jeu sur l'écran d'accueil, et le garder sans réseau -->
+    <section class="screen panel" data-screen="pocket" aria-label="Jouer sans réseau" hidden>
+      <div class="box pocket">
+        <h2>Dans ta poche</h2>
+        <ol class="gestures"></ol>
+        <div class="keeping" role="status" hidden><strong></strong><div class="bar" aria-hidden="true"></div><p></p></div>
+        <p class="note luggage">Sur l’écran d’accueil, le jeu commence sans tes parties. « Emporter » copie la tienne, « Ramener une partie » la recolle là-bas.</p>
+        <nav class="side">
+          <button type="button" data-pocket-go hidden></button>
+          <button type="button" class="luggage" data-action="loadGame">Mes parties</button>
+          <button type="button" data-open="download">Version PC</button>
+          <button type="button" data-back data-first>Retour</button>
+        </nav>
       </div>
     </section>
 
